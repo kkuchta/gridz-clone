@@ -1,0 +1,16 @@
+{
+ "decoded": [
+  "The ToolBot stops in its current location.",
+  "It will not move until it is given another command.",
+  " ",
+  "Move around NetSpace activating inactive or damaged Nodes. ",
+  "(The is the default state for all Builders.)",
+  " ",
+  "Same as Work except damaged Nodes have priority over inactive Nodes.",
+  " ",
+  "The Builder confines itself to the area of NetSpace surrounding its current location. ",
+  "It will activate any damaged or inactive Nodes nearby.",
+  "If there are no damaged or inactive Nodes nearby it returns to the",
+  "location it was told to Maintain."
+ ]
+}

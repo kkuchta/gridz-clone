@@ -1,0 +1,125 @@
+{
+ "decoded": [
+  {
+   "rect": [
+    55,
+    245,
+    75,
+    335
+   ],
+   "type": "button",
+   "disabled": false,
+   "text": "Join Game"
+  },
+  {
+   "rect": [
+    55,
+    15,
+    75,
+    105
+   ],
+   "type": "button",
+   "disabled": false,
+   "text": "Cancel"
+  },
+  {
+   "rect": [
+    55,
+    128,
+    75,
+    218
+   ],
+   "type": "button",
+   "disabled": false,
+   "text": "New Game"
+  },
+  {
+   "rect": [
+    54,
+    16391,
+    70,
+    16488
+   ],
+   "type": "statText",
+   "disabled": true,
+   "text": "Network Type:"
+  },
+  {
+   "rect": [
+    17,
+    60,
+    33,
+    103
+   ],
+   "type": "statText",
+   "disabled": true,
+   "text": "Name:"
+  },
+  {
+   "rect": [
+    55,
+    16499,
+    71,
+    16590
+   ],
+   "type": "radio",
+   "disabled": false,
+   "text": "AppleTalk"
+  },
+  {
+   "rect": [
+    124,
+    16526,
+    140,
+    16617
+   ],
+   "type": "radio",
+   "disabled": false,
+   "text": "Novell IPX"
+  },
+  {
+   "rect": [
+    74,
+    16499,
+    90,
+    16636
+   ],
+   "type": "radio",
+   "disabled": false,
+   "text": "Internet (TCP/IP)"
+  },
+  {
+   "rect": [
+    109,
+    16630,
+    125,
+    16721
+   ],
+   "type": "radio",
+   "disabled": false,
+   "text": "Modem"
+  },
+  {
+   "rect": [
+    17,
+    117,
+    33,
+    341
+   ],
+   "type": "editText",
+   "disabled": false,
+   "text": "Name"
+  },
+  {
+   "rect": [
+    74,
+    16644,
+    90,
+    16707
+   ],
+   "type": "checkbox",
+   "disabled": false,
+   "text": "Public"
+  }
+ ]
+}

@@ -1,0 +1,37 @@
+{
+ "decoded": [
+  {
+   "rect": [
+    100,
+    297,
+    120,
+    365
+   ],
+   "type": "button",
+   "disabled": false,
+   "text": "Change"
+  },
+  {
+   "rect": [
+    100,
+    207,
+    119,
+    275
+   ],
+   "type": "button",
+   "disabled": false,
+   "text": "Quit"
+  },
+  {
+   "rect": [
+    18,
+    69,
+    82,
+    359
+   ],
+   "type": "statText",
+   "disabled": true,
+   "text": "This wacky game needs 256 colors. Do you want to be switched to 256 color mode? Your previous setting will be restored when you quit."
+  }
+ ]
+}

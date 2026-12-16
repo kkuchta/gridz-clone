@@ -1,0 +1,11 @@
+{
+ "format": 1,
+ "sampleRateFixed": 2559967232,
+ "sampleRateHz": 39062.0,
+ "wavSampleRate": 39062,
+ "samples": 20792,
+ "loopStart": 0,
+ "loopEnd": 20793,
+ "baseFrequency": 60,
+ "encoding": "8-bit unsigned mono"
+}

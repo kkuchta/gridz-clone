@@ -1,0 +1,37 @@
+{
+ "decoded": [
+  {
+   "rect": [
+    113,
+    279,
+    133,
+    359
+   ],
+   "type": "button",
+   "disabled": false,
+   "text": "Add"
+  },
+  {
+   "rect": [
+    113,
+    183,
+    133,
+    263
+   ],
+   "type": "button",
+   "disabled": false,
+   "text": "Don’t Add"
+  },
+  {
+   "rect": [
+    16,
+    73,
+    102,
+    344
+   ],
+   "type": "statText",
+   "disabled": true,
+   "text": "The name (or IP address) “^0” cannot currently be found on the network. Do you want to add this to your address book anyway?"
+  }
+ ]
+}

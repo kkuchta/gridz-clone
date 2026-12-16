@@ -1,0 +1,30 @@
+{
+ "decoded": {
+  "id": 129,
+  "title": "File",
+  "enableFlags": 4294967291,
+  "items": [
+   {
+    "text": "Pause",
+    "icon": 0,
+    "key": "P",
+    "mark": 0,
+    "style": 0
+   },
+   {
+    "text": "-",
+    "icon": 0,
+    "key": "",
+    "mark": 0,
+    "style": 0
+   },
+   {
+    "text": "Quit",
+    "icon": 0,
+    "key": "Q",
+    "mark": 0,
+    "style": 0
+   }
+  ]
+ }
+}

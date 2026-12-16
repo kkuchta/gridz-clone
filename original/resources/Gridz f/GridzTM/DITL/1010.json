@@ -1,0 +1,81 @@
+{
+ "decoded": [
+  {
+   "rect": [
+    222,
+    270,
+    242,
+    338
+   ],
+   "type": "button",
+   "disabled": false,
+   "text": "OK"
+  },
+  {
+   "rect": [
+    222,
+    190,
+    242,
+    254
+   ],
+   "type": "button",
+   "disabled": false,
+   "text": "Cancel"
+  },
+  {
+   "rect": [
+    37,
+    33,
+    53,
+    203
+   ],
+   "type": "statText",
+   "disabled": true,
+   "text": "Host Name or IP Address"
+  },
+  {
+   "rect": [
+    96,
+    33,
+    112,
+    71
+   ],
+   "type": "statText",
+   "disabled": true,
+   "text": "Notes"
+  },
+  {
+   "rect": [
+    60,
+    33,
+    76,
+    317
+   ],
+   "type": "editText",
+   "disabled": false,
+   "text": ""
+  },
+  {
+   "rect": [
+    118,
+    33,
+    200,
+    317
+   ],
+   "type": "editText",
+   "disabled": false,
+   "text": ""
+  },
+  {
+   "rect": [
+    6,
+    82,
+    22,
+    269
+   ],
+   "type": "statText",
+   "disabled": true,
+   "text": "Enter New Host Information"
+  }
+ ]
+}

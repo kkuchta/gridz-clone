@@ -1,0 +1,13 @@
+{
+ "decoded": [
+  "The ToolBot stops in its current location.",
+  "It will not move until it is given another command.",
+  " ",
+  "All enemy Nodes are equal targets for destruction.",
+  "(This is the default state for all Hackers.)",
+  " ",
+  "Active or damaged Nodes have priority over inactive Nodes.",
+  " ",
+  "Nodes that enclose enemy Gridz have priority over all other Nodes."
+ ]
+}

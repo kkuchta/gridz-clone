@@ -1,0 +1,48 @@
+{
+ "decoded": [
+  {
+   "rect": [
+    60,
+    210,
+    80,
+    276
+   ],
+   "type": "button",
+   "disabled": false,
+   "text": "Quit"
+  },
+  {
+   "rect": [
+    9,
+    64,
+    51,
+    266
+   ],
+   "type": "statText",
+   "disabled": true,
+   "text": "Please insert the CD-ROM named “^0”.\r"
+  },
+  {
+   "rect": [
+    10,
+    20,
+    42,
+    52
+   ],
+   "type": "icon",
+   "disabled": true,
+   "resID": 401
+  },
+  {
+   "rect": [
+    36,
+    16484,
+    52,
+    16588
+   ],
+   "type": "statText",
+   "disabled": true,
+   "text": "^0"
+  }
+ ]
+}

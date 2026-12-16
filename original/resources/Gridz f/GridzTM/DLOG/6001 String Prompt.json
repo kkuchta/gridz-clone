@@ -1,0 +1,16 @@
+{
+ "decoded": {
+  "rect": [
+   187,
+   241,
+   303,
+   565
+  ],
+  "procID": 1,
+  "visible": false,
+  "goAway": false,
+  "refCon": 0,
+  "title": "Enter String Dialog",
+  "ditl": 6001
+ }
+}

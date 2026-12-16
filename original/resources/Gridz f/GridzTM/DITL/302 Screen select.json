@@ -1,0 +1,102 @@
+{
+ "decoded": [
+  {
+   "rect": [
+    354,
+    207,
+    374,
+    265
+   ],
+   "type": "button",
+   "disabled": false,
+   "text": "OK"
+  },
+  {
+   "rect": [
+    354,
+    138,
+    374,
+    196
+   ],
+   "type": "button",
+   "disabled": false,
+   "text": "Quit"
+  },
+  {
+   "rect": [
+    46,
+    23,
+    226,
+    273
+   ],
+   "type": "user",
+   "disabled": true
+  },
+  {
+   "rect": [
+    13,
+    23,
+    40,
+    274
+   ],
+   "type": "statText",
+   "disabled": true,
+   "text": "Please select a monitor to play the game on from the available monitors shown below."
+  },
+  {
+   "rect": [
+    246,
+    16407,
+    261,
+    16657
+   ],
+   "type": "statText",
+   "disabled": true,
+   "text": "Changes take affect after program is restarted."
+  },
+  {
+   "rect": [
+    233,
+    23,
+    274,
+    272
+   ],
+   "type": "statText",
+   "disabled": true,
+   "text": "Screens shown in dark grey can be used for this game. The currently selected monitor is outlined in green."
+  },
+  {
+   "rect": [
+    285,
+    67,
+    301,
+    227
+   ],
+   "type": "checkbox",
+   "disabled": false,
+   "text": "Remember Settings"
+  },
+  {
+   "rect": [
+    307,
+    115,
+    339,
+    229
+   ],
+   "type": "statText",
+   "disabled": true,
+   "text": "Accelerated For QuickDraw3D™"
+  },
+  {
+   "rect": [
+    285,
+    65,
+    317,
+    97
+   ],
+   "type": "icon",
+   "disabled": true,
+   "resID": 402
+  }
+ ]
+}

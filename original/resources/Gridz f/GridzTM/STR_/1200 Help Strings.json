@@ -1,0 +1,23 @@
+{
+ "decoded": [
+  "Click here to connect to the internet address which is selected in the above list.",
+  "Click here to remove the internet address which is selected in the above list.",
+  "Click here to add a new internet address to the above list.",
+  "This is a list of all of the internet addresses which have been entered so far.",
+  "Click here if you don’t want to join a game.",
+  "Click here to edit the internet address which is selected in the above list.",
+  "Select a machine which has started a game and click “Connect”.",
+  "Help information is displayed here for the item beneath the mouse cursor.",
+  "Help information is displayed here for the item beneath the mouse cursor.",
+  "This is your machine’s internet host name.",
+  "This is your machine’s IP address.",
+  "This is your machine’s internet host name.",
+  "This is your machine’s IP address.",
+  "If this list is empty, the game server doesn’t know about any games right now.",
+  "Click here to ask the game server for the previous set of games.",
+  "Click here to ask the game server for the next set of games.",
+  "Click here to view your saved address list.",
+  "Click here to view games annouced to the game server.",
+  "Select a machine which has started a game and click “Connect”."
+ ]
+}

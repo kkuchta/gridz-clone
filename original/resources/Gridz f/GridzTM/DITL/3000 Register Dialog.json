@@ -1,0 +1,103 @@
+{
+ "decoded": [
+  {
+   "rect": [
+    270,
+    270,
+    290,
+    338
+   ],
+   "type": "button",
+   "disabled": false,
+   "text": "OK"
+  },
+  {
+   "rect": [
+    270,
+    190,
+    290,
+    254
+   ],
+   "type": "button",
+   "disabled": false,
+   "text": "Quit"
+  },
+  {
+   "rect": [
+    168,
+    63,
+    180,
+    93
+   ],
+   "type": "statText",
+   "disabled": true,
+   "text": "Name"
+  },
+  {
+   "rect": [
+    165,
+    101,
+    181,
+    336
+   ],
+   "type": "editText",
+   "disabled": false,
+   "text": ""
+  },
+  {
+   "rect": [
+    206,
+    56,
+    218,
+    93
+   ],
+   "type": "statText",
+   "disabled": true,
+   "text": "Handle"
+  },
+  {
+   "rect": [
+    202,
+    101,
+    218,
+    336
+   ],
+   "type": "editText",
+   "disabled": false,
+   "text": ""
+  },
+  {
+   "rect": [
+    240,
+    14,
+    252,
+    93
+   ],
+   "type": "statText",
+   "disabled": true,
+   "text": "Serial Number"
+  },
+  {
+   "rect": [
+    238,
+    101,
+    254,
+    336
+   ],
+   "type": "editText",
+   "disabled": false,
+   "text": ""
+  },
+  {
+   "rect": [
+    7,
+    83,
+    150,
+    267
+   ],
+   "type": "picture",
+   "disabled": false,
+   "resID": 1000
+  }
+ ]
+}

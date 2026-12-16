@@ -1,0 +1,146 @@
+{
+ "decoded": [
+  {
+   "rect": [
+    327,
+    225,
+    347,
+    305
+   ],
+   "type": "button",
+   "disabled": false,
+   "text": "Connect"
+  },
+  {
+   "rect": [
+    264,
+    276,
+    284,
+    356
+   ],
+   "type": "button",
+   "disabled": false,
+   "text": "Remove"
+  },
+  {
+   "rect": [
+    264,
+    93,
+    284,
+    173
+   ],
+   "type": "button",
+   "disabled": false,
+   "text": "Add"
+  },
+  {
+   "rect": [
+    85,
+    34,
+    245,
+    416
+   ],
+   "type": "user",
+   "disabled": false
+  },
+  {
+   "rect": [
+    327,
+    133,
+    347,
+    213
+   ],
+   "type": "button",
+   "disabled": false,
+   "text": "Cancel"
+  },
+  {
+   "rect": [
+    264,
+    185,
+    284,
+    265
+   ],
+   "type": "button",
+   "disabled": false,
+   "text": "Edit"
+  },
+  {
+   "rect": [
+    54,
+    139,
+    70,
+    312
+   ],
+   "type": "statText",
+   "disabled": true,
+   "text": "Select Host Address:"
+  },
+  {
+   "rect": [
+    293,
+    29,
+    309,
+    102
+   ],
+   "type": "statText",
+   "disabled": true,
+   "text": "Quick Help:"
+  },
+  {
+   "rect": [
+    295,
+    109,
+    319,
+    411
+   ],
+   "type": "statText",
+   "disabled": true,
+   "text": "Help Content"
+  },
+  {
+   "rect": [
+    11,
+    29,
+    27,
+    179
+   ],
+   "type": "statText",
+   "disabled": true,
+   "text": "Your machine name is:"
+  },
+  {
+   "rect": [
+    29,
+    54,
+    45,
+    179
+   ],
+   "type": "statText",
+   "disabled": true,
+   "text": "Your IP address is:"
+  },
+  {
+   "rect": [
+    13,
+    187,
+    29,
+    417
+   ],
+   "type": "statText",
+   "disabled": true,
+   "text": "www.greendragon.com"
+  },
+  {
+   "rect": [
+    31,
+    187,
+    47,
+    417
+   ],
+   "type": "statText",
+   "disabled": true,
+   "text": "0.0.0.0"
+  }
+ ]
+}

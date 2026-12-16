@@ -1,0 +1,200 @@
+{
+ "decoded": [
+  {
+   "rect": [
+    373,
+    231,
+    393,
+    311
+   ],
+   "type": "button",
+   "disabled": false,
+   "text": "Connect"
+  },
+  {
+   "rect": [
+    310,
+    276,
+    330,
+    356
+   ],
+   "type": "button",
+   "disabled": false,
+   "text": "Remove"
+  },
+  {
+   "rect": [
+    310,
+    93,
+    330,
+    173
+   ],
+   "type": "button",
+   "disabled": false,
+   "text": "Add"
+  },
+  {
+   "rect": [
+    131,
+    34,
+    291,
+    416
+   ],
+   "type": "user",
+   "disabled": false
+  },
+  {
+   "rect": [
+    373,
+    139,
+    393,
+    219
+   ],
+   "type": "button",
+   "disabled": false,
+   "text": "Cancel"
+  },
+  {
+   "rect": [
+    310,
+    185,
+    330,
+    265
+   ],
+   "type": "button",
+   "disabled": false,
+   "text": "Edit"
+  },
+  {
+   "rect": [
+    100,
+    154,
+    116,
+    297
+   ],
+   "type": "statText",
+   "disabled": true,
+   "text": "Select Host Address:"
+  },
+  {
+   "rect": [
+    339,
+    29,
+    355,
+    102
+   ],
+   "type": "statText",
+   "disabled": true,
+   "text": "Quick Help:"
+  },
+  {
+   "rect": [
+    341,
+    109,
+    365,
+    411
+   ],
+   "type": "statText",
+   "disabled": true,
+   "text": "Help Content"
+  },
+  {
+   "rect": [
+    11,
+    29,
+    27,
+    179
+   ],
+   "type": "statText",
+   "disabled": true,
+   "text": "Your machine name is:"
+  },
+  {
+   "rect": [
+    29,
+    54,
+    45,
+    179
+   ],
+   "type": "statText",
+   "disabled": true,
+   "text": "Your IP address is:"
+  },
+  {
+   "rect": [
+    13,
+    187,
+    29,
+    417
+   ],
+   "type": "statText",
+   "disabled": true,
+   "text": "www.greendragon.com"
+  },
+  {
+   "rect": [
+    31,
+    187,
+    47,
+    417
+   ],
+   "type": "statText",
+   "disabled": true,
+   "text": "0.0.0.0"
+  },
+  {
+   "rect": [
+    131,
+    34,
+    291,
+    416
+   ],
+   "type": "user",
+   "disabled": false
+  },
+  {
+   "rect": [
+    310,
+    140,
+    330,
+    220
+   ],
+   "type": "button",
+   "disabled": false,
+   "text": "Previous"
+  },
+  {
+   "rect": [
+    310,
+    231,
+    330,
+    311
+   ],
+   "type": "button",
+   "disabled": false,
+   "text": "Next"
+  },
+  {
+   "rect": [
+    58,
+    125,
+    74,
+    285
+   ],
+   "type": "radio",
+   "disabled": false,
+   "text": "Use Address List"
+  },
+  {
+   "rect": [
+    74,
+    125,
+    90,
+    325
+   ],
+   "type": "radio",
+   "disabled": false,
+   "text": "Use GridzNet Game Server"
+  }
+ ]
+}

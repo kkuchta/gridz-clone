@@ -1,0 +1,22 @@
+{
+ "decoded": [
+  "The Tool Bar contains the tools that you will use during the game.",
+  " ",
+  " ",
+  "The Selection tool is used to direct and command ToolBots. Click on a ToolBot",
+  "to bring up its command menu. Click and drag to direct the ToolBot.",
+  "Different ToolBots have different commands.",
+  "The selection tool is also activated when the Option key is held down.",
+  " ",
+  "The Node tool is used to place Nodes in NetSpace.",
+  "You can only create Nodes next to your other Nodes.",
+  "This tool is automatically activated when the 3D cursor is over neutral Gridz.",
+  " ",
+  " ",
+  "Up to six additional tools can be on the Tool Bar. These are used to create ToolBots.",
+  "You can only create ToolBots on Gridz that you own.",
+  "The cost of a ToolBot is measured in energy.  Higher level ToolBots cost more.",
+  "If you don’t have enough energy to create a ToolBot,",
+  "its icon will be removed from the Tool Bar."
+ ]
+}

@@ -1,0 +1,26 @@
+{
+ "decoded": [
+  {
+   "rect": [
+    102,
+    390,
+    128,
+    464
+   ],
+   "type": "button",
+   "disabled": false,
+   "text": "OK"
+  },
+  {
+   "rect": [
+    10,
+    70,
+    93,
+    460
+   ],
+   "type": "statText",
+   "disabled": true,
+   "text": "Gridz™\r\rSoftware by Howard Shere\r\r© 1997 Green Dragon Creations, Inc."
+  }
+ ]
+}

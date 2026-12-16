@@ -1,0 +1,28 @@
+{
+ "decoded": [
+  "Red Tile Control",
+  "tile, red.PICR",
+  "bar, red.PICR",
+  "hook, red.PICR",
+  "Power Pole 2 Control",
+  "0",
+  "home, light purple.PICR",
+  "tile, light purple.PICR",
+  "bar, light purple.PICR",
+  "hook, light purple.PICR",
+  "Power Pole 4 Control",
+  "6",
+  "Blue Red Tile Control",
+  "tile, dark blue.PICR",
+  "bar, dark blue.PICR",
+  "hook, dark blue.PICR",
+  "Power Pole 10 Control",
+  "4",
+  "home, light green.PICR",
+  "tile, light green.PICR",
+  "bar, light green.PICR",
+  "hook, light green.PICR",
+  "Power Pole 5 Control",
+  "3"
+ ]
+}

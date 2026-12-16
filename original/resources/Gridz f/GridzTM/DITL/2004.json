@@ -1,0 +1,26 @@
+{
+ "decoded": [
+  {
+   "rect": [
+    36,
+    22,
+    54,
+    368
+   ],
+   "type": "editText",
+   "disabled": false,
+   "text": ""
+  },
+  {
+   "rect": [
+    8,
+    92,
+    28,
+    284
+   ],
+   "type": "statText",
+   "disabled": true,
+   "text": "Enter the IP address or DNS."
+  }
+ ]
+}

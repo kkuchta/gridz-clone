@@ -1,0 +1,65 @@
+{
+ "decoded": {
+  "id": 130,
+  "title": "Edit",
+  "enableFlags": 4294967163,
+  "items": [
+   {
+    "text": "Undo",
+    "icon": 0,
+    "key": "Z",
+    "mark": 0,
+    "style": 0
+   },
+   {
+    "text": "-",
+    "icon": 0,
+    "key": "",
+    "mark": 0,
+    "style": 0
+   },
+   {
+    "text": "Cut",
+    "icon": 0,
+    "key": "X",
+    "mark": 0,
+    "style": 0
+   },
+   {
+    "text": "Copy",
+    "icon": 0,
+    "key": "C",
+    "mark": 0,
+    "style": 0
+   },
+   {
+    "text": "Paste",
+    "icon": 0,
+    "key": "V",
+    "mark": 0,
+    "style": 0
+   },
+   {
+    "text": "Clear",
+    "icon": 0,
+    "key": "",
+    "mark": 0,
+    "style": 0
+   },
+   {
+    "text": "-",
+    "icon": 0,
+    "key": "",
+    "mark": 0,
+    "style": 0
+   },
+   {
+    "text": "Serial Number",
+    "icon": 0,
+    "key": "",
+    "mark": 0,
+    "style": 0
+   }
+  ]
+ }
+}

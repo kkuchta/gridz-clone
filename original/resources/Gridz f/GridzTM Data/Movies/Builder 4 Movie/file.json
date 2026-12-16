@@ -1,0 +1,17 @@
+{
+ "name": "Builder 4 Movie",
+ "type": "MooV",
+ "creator": "TVOD",
+ "finderFlags": "0x0100",
+ "dataForkSize": 364080,
+ "resourceForkSize": 2957,
+ "movie": [
+  {
+   "codec_name": "smc",
+   "codec_type": "video",
+   "width": 320,
+   "height": 240,
+   "r_frame_rate": "12/1"
+  }
+ ]
+}

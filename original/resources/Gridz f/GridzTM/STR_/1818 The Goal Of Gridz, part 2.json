@@ -1,0 +1,9 @@
+{
+ "decoded": [
+  "Gridz are captured when surrounded by active Nodes.",
+  "Builder ToolBots seek out and activate Nodes.",
+  "You can place an inactive Node next to any of your existing Nodes.",
+  "When Gridz are surrounded by active Nodes, they are captured.",
+  "Captured Gridz take on the texture of the player who captured them."
+ ]
+}

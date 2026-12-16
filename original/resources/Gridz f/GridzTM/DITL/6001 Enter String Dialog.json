@@ -1,0 +1,48 @@
+{
+ "decoded": [
+  {
+   "rect": [
+    81,
+    244,
+    101,
+    312
+   ],
+   "type": "button",
+   "disabled": false,
+   "text": "OK"
+  },
+  {
+   "rect": [
+    81,
+    164,
+    101,
+    228
+   ],
+   "type": "button",
+   "disabled": false,
+   "text": "Cancel"
+  },
+  {
+   "rect": [
+    43,
+    8,
+    59,
+    313
+   ],
+   "type": "editText",
+   "disabled": false,
+   "text": ""
+  },
+  {
+   "rect": [
+    4,
+    5,
+    36,
+    315
+   ],
+   "type": "statText",
+   "disabled": true,
+   "text": "^0"
+  }
+ ]
+}

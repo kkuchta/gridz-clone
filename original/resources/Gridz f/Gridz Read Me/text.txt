@@ -1,0 +1,109 @@
+Gridz™
+
+Version 1.3.1
+
+Thanks for buying Gridz!
+
+This file contains helpful troubleshooting tips, last minute information, and the license agreement that the lawyers made us add. Click "Continue" when you have read and agreed to the terms of the license.
+
+Changes in version 1.3
+
+Node Recycling (NetGridz only)
+
+You can now recycle nodes to gain energy. Only interior nodes (those inside the NetSpace that you own, not along the edges) can be recycled. You also cannot recycle the 4 nodes which surround your domain.
+
+Click on the node recycle tool on the tool palette and then click on the node you want to recycle. The node will be destroyed and you will gain energy.
+
+GridzNet Game Server
+
+The biggest improvement in Gridz 1.3 is the addition of the GridzNet game server. This is an easy to use way to find other players who want to play NetGridz. This only works in the Internet (TCP/IP) version of Gridz.
+
+There is a new checkbox in the Net Play dialog which is labeled "public". When this is checked (which is the default) and the "New Game" button is clicked, the game is announced to the GridzNet game server.
+
+There are new options in the Internet Gridz dialog which allow the GridzNet game server to be contacted for a list of currently announced games.
+
+See the new help screens within Gridz for more details on how the GridzNet game server works.
+
+Memory
+
+To run Gridz on a machine with less than 24MB of RAM, you may need to start up without extensions turned on. To do this, restart your machine and hold the shift key down while it is starting up.
+
+To play all of the levels of Gridz on a machine with 16MB of RAM, you may need to turn on virtual memory. The levels beyond level 10 may need more memory than is free on a 16MB machine, even with extensions turned off. Turning virtual memory on will leave plenty of memory free for Gridz. You can also adjust the Gridz memory requirements in the "Get Info" box for the Gridz application.
+
+Virtual Memory is turned on and off using the Memory control panel.
+
+If Gridz does run out of memory during a game, you will have to start over at the beginning of the level.
+
+Networking
+
+This version includes NetGridz. NetGridz can be played over the Internet or over an AppleTalk network. See the help screens for more information. Internet NetGridz requires Open Transport. We recommend version 1.1.2 or later.
+
+Different versions of Gridz cannot play against each other in a network game. All players in a network game must be running the same version of Gridz.
+
+Your Serial Number & The Gridz CD & NetGridz
+
+The first time you run Gridz, it will ask for your serial number. A serial number is included in the Gridz package. You will need the Gridz CD in your CD-ROM drive when you enter your serial number.
+
+The same serial number cannot be used on multiple machines in a network game. You can play against anyone with a regular serial number or anyone with a network serial number. 3 network serial numbers are included in the Gridz package. A network serial number does not allow single player play.
+
+Additional network serial numbers can be purchased from our web site (www.gridz.com).
+
+To change the serial number of a copy of Gridz which has already been installed, throw away the Gridz Prefs file in the Preferences folder in your system folder. The next time you run Gridz, you will be asked for a serial number. You will need the Gridz CD in your CD-ROM drive when you enter your serial number.
+
+Support
+
+Our web site (www.gridz.com) will always have the latest news, information, and updates about Gridz.
+
+E-mail technical support is available at "gridz-support@greendragon.com".
+
+Telephone technical support is available at 1-601-473-4225.
+
+Bug Reports
+
+If you find a bug, please send e-mail to "gridz-support@greendragon.com". Send as much information as possible including:
+
+1) Details about your machine (model, MacOS version, extensions, etc.)
+2) What happened?
+3) Can you make it happen again?
+4) How did you make it happen?
+5) Anything else that you feel is important
+
+Thanks
+
+Thanks again for purchasing the very first game developed and published by Green Dragon Creations! We have two more games on the way. Keep an eye on our website for news about Gridz and our new games.
+
+Howard Shere
+President
+Green Dragon Creations, Inc.
+www.greendragon.com
+
+Gridz™ License Agreement
+
+This is a legal agreement between you and Green Dragon Creations, Inc. covering your use of Gridz.  Be sure to read the following agreement before using the software.  BY INSTALLING GRIDZ FROM THE CD-ROM, YOU AGREE TO BE BOUND BY ALL TERMS AND CONDITIONS OF THIS LICENSE AGREEMENT. If you do not accept or agree to these terms you may, within fifteen (15) days return this entire package to the person from whom you acquired it for a full refund.
+
+You may install Gridz on only one computer at any one time. You may physically transfer the Product from one computer to another; provided that the Product is used on only one computer at a time.
+
+You may not rent or lease the software, nor may you modify, adapt, translate, reverse engineer, decompile, or disassemble the software.  If you violate any part of this agreement, your right to use this software terminates automatically.
+
+This license is not a sale. Title and copyrights to the Product and any copy made by you remain with GREEN DRAGON CREATIONS, INC..
+
+Unauthorized copying or transmission to others of the Product or failure to comply with the above restrictions, will result in automatic termination of this license and will make available to GREEN DRAGON CREATIONS, INC. other legal remedies. In the event of termination of this license, you must return all copies of the Product to  GREEN DRAGON CREATIONS, INC. and erase any copies which you have made.
+
+LIMITED WARRANTY AND LIMITATION OF LIABILITY
+
+This warranty applies to the Product and the media on which it may have been provided. Warranty on  GREEN DRAGON CREATIONS, INC. Product shall be limited to replacement of the defective Product only for ninety (90) days from date of purchase.  GREEN DRAGON CREATIONS, INC. further warrants for the same period that the Product, under normal use, will substantially perform when used on supported hardware and system software, provided such hardware and system software is in good working order.
+
+
+GREEN DRAGON CREATIONS, INC., its distributors or resellers entire liability and your exclusive remedy under this warranty (which is subject to you returning the Product to  GREEN DRAGON CREATIONS, INC. with a copy of your receipt) will be, at  GREEN DRAGON CREATIONS, INC. option, to attempt to correct or help you around errors with efforts which  GREEN DRAGON CREATIONS, INC. believes suitable to the problem, to replace the Product with functionally equivalent Product or media, as applicable, or to refund the purchase price and terminate this Agreement. All sales final.
+
+For warranty support contact: Green Dragon Creations, Inc. P.O. Box 70, Water Valley, MS 38965 (601)473-4225, fax (601)473-2122
+
+
+EXCEPT FOR THE PRIOR EXPRESS LIMITED WARRANTIES, GREEN DRAGON CREATIONS, INC. OR ITS DISTRIBUTORS AND RESELLERS MAKES, AND YOU RECEIVE, NO WARRANTIES, EXPRESS, IMPLIED, STATUTORY OR IN ANY COMMUNICATION WITH YOU, AND  GREEN DRAGON CREATIONS, INC. SPECIFICALLY DISCLAIMS ANY IMPLIED WARRANTY OF MERCHANTABILITY OR FITNESS FOR A PARTICULAR PURPOSE.  GREEN DRAGON CREATIONS, INC. DOES NOT WARRANT THAT THE OPERATION OF THE PRODUCT WILL BE UNINTERRUPTED OR ERROR-FREE AND IS DELIVERED "AS IS" AND WITH ALL FAULTS.
+
+IN NO EVENT WILL GREEN DRAGON CREATIONS, INC. AND ITS DISTRIBUTORS OR RESELLERS BE LIABLE FOR ANY DAMAGES, INCLUDING LOSS OF DATA, LOST PROFITS, COST OF COVER OR OTHER SPECIAL, INCIDENTAL, CONSEQUENTIAL OR INDIRECT DAMAGES ARISING FROM THE USE OF THE PRODUCT, HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY. THIS LIMITATION WILL APPLY EVEN IF  GREEN DRAGON CREATIONS, INC., ITS DISTRIBUTORS OR AN AUTHORIZED DEALER HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGE. YOU ACKNOWLEDGE THAT THE LICENSE FEE REFLECTS THIS ALLOCATION OF RISK. SOME STATES DO NOT ALLOW THE LIMITATION OR EXCLUSION OF LIABILITY FOR INCIDENTAL OR CONSEQUENTIAL DAMAGES, SO THE ABOVE LIMITATION MAY NOT APPLY TO YOU.
+
+Use, duplication, or disclosure by the Government is subject to restrictions as set forth in subdividison (c)(1)(ii) of the Rights in Technical Data and Computer Software clause at 252.227-7013.
+
+The user may not sublicense, assign or transfer this Agreement or the Product. This Agreement will be governed by the laws of the State of Mississippi. This Agreement is the entire agreement between us and supersedes any other communications or advertising with respect to the Product. If any provision of this Agreement is held invalid, the remainder of this Agreement shall continue in full force and effect.
+

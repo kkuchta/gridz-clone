@@ -1,0 +1,37 @@
+{
+ "decoded": [
+  {
+   "rect": [
+    156,
+    295,
+    176,
+    371
+   ],
+   "type": "button",
+   "disabled": false,
+   "text": "Continue"
+  },
+  {
+   "rect": [
+    156,
+    205,
+    176,
+    281
+   ],
+   "type": "button",
+   "disabled": false,
+   "text": "Cancel"
+  },
+  {
+   "rect": [
+    18,
+    69,
+    130,
+    359
+   ],
+   "type": "statText",
+   "disabled": true,
+   "text": "MacOS versions 7.5.5 and 7.6 may crash when attempting to join an AppleTalk game. You can start an AppleTalk game without having this problem.\r\rUpdating to MacOS 7.6.1 will fix this problem."
+  }
+ ]
+}

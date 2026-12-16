@@ -1,0 +1,103 @@
+{
+ "decoded": [
+  {
+   "rect": [
+    318,
+    120,
+    338,
+    188
+   ],
+   "type": "button",
+   "disabled": false,
+   "text": "OK"
+  },
+  {
+   "rect": [
+    3,
+    64,
+    146,
+    248
+   ],
+   "type": "picture",
+   "disabled": false,
+   "resID": 1000
+  },
+  {
+   "rect": [
+    244,
+    100,
+    292,
+    264
+   ],
+   "type": "statText",
+   "disabled": true,
+   "text": "Copyright © 1997 - 2001 \rGreen Dragon Creations, Inc.\rwww.greendragon.com"
+  },
+  {
+   "rect": [
+    236,
+    32,
+    293,
+    89
+   ],
+   "type": "picture",
+   "disabled": false,
+   "resID": 1001
+  },
+  {
+   "rect": [
+    152,
+    12,
+    164,
+    60
+   ],
+   "type": "statText",
+   "disabled": true,
+   "text": "^0"
+  },
+  {
+   "rect": [
+    173,
+    12,
+    194,
+    104
+   ],
+   "type": "statText",
+   "disabled": true,
+   "text": "Registered to:"
+  },
+  {
+   "rect": [
+    173,
+    109,
+    193,
+    302
+   ],
+   "type": "statText",
+   "disabled": true,
+   "text": "^1"
+  },
+  {
+   "rect": [
+    193,
+    109,
+    213,
+    302
+   ],
+   "type": "statText",
+   "disabled": true,
+   "text": "^2"
+  },
+  {
+   "rect": [
+    213,
+    109,
+    233,
+    302
+   ],
+   "type": "statText",
+   "disabled": true,
+   "text": "^3"
+  }
+ ]
+}

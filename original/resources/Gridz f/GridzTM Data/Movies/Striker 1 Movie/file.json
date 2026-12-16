@@ -1,0 +1,17 @@
+{
+ "name": "Striker 1 Movie",
+ "type": "MooV",
+ "creator": "TVOD",
+ "finderFlags": "0x0100",
+ "dataForkSize": 402338,
+ "resourceForkSize": 1235,
+ "movie": [
+  {
+   "codec_name": "smc",
+   "codec_type": "video",
+   "width": 320,
+   "height": 240,
+   "r_frame_rate": "15/1"
+  }
+ ]
+}

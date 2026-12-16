@@ -1,0 +1,23 @@
+{
+ "decoded": [
+  "Click here to accept these settings and choose your ToolBots.",
+  "Click here to go back to the choices screen.",
+  "Click here to change the size of the board for this custom level.",
+  "Click here to change the color of your ToolBots for this custom level.",
+  "Click here to change the number of computer players for this custom level.",
+  "Click this to increase token count by 1. Option-Click this to increase token count by 10.",
+  "Click this to decrease token count by 1. Option-Click this to decrease token count by 10.",
+  "This is the number of tokens that can be used for this custom level.",
+  "Click here to change the texture of your tiles.",
+  "A normal game ends when only one player is left in the game.",
+  "A timed game ends when the timer expires. The player owning the most NetSpace wins.",
+  "A percent game ends when one player captures 2/3 of NetSpace.",
+  "A flag game ends when one player captures all marked gridz.",
+  "Select this option to make nodes vanish if not activated within 30 seconds of being created.",
+  "Select this option to show blips on the map where hackers are attacking.",
+  "Only the 8 x 8 board is available in this demo.",
+  "Only the domain game is available in this demo.",
+  "Tokens for better Toolbots are not available in this demo.",
+  "Select this option to make the enemy players harder to destroy."
+ ]
+}

@@ -1,0 +1,15 @@
+{
+ "decoded": [
+  "To direct a ToolBot, use the Selection Tool. Click on the ToolBot and drag to",
+  "send it in that direction. Drag further and the ToolBot will move further.",
+  "To select a flying ToolBot (D’ Bug or Flail), click on the ToolBot’s shadow.",
+  " ",
+  " ",
+  "The Selection tool can be activated by holding down the Option key ",
+  "regardless of which other tool is currently selected.",
+  " ",
+  "To command a ToolBot, click on it and hold the mouse button down.",
+  "The ToolBot's command menu will appear.",
+  "Move the mouse over the command you want to give the ToolBot and release."
+ ]
+}

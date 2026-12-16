@@ -1,0 +1,378 @@
+{
+ "decoded": [
+  {
+   "rect": [
+    320,
+    181,
+    340,
+    249
+   ],
+   "type": "button",
+   "disabled": false,
+   "text": "OK"
+  },
+  {
+   "rect": [
+    320,
+    101,
+    340,
+    165
+   ],
+   "type": "button",
+   "disabled": false,
+   "text": "Cancel"
+  },
+  {
+   "rect": [
+    13,
+    117,
+    29,
+    233
+   ],
+   "type": "statText",
+   "disabled": true,
+   "text": "Tool Palette Keys"
+  },
+  {
+   "rect": [
+    180,
+    16416,
+    192,
+    16454
+   ],
+   "type": "statText",
+   "disabled": true,
+   "text": "No Gas"
+  },
+  {
+   "rect": [
+    169,
+    147,
+    185,
+    204
+   ],
+   "type": "statText",
+   "disabled": true,
+   "text": "Forward"
+  },
+  {
+   "rect": [
+    99,
+    57,
+    115,
+    81
+   ],
+   "type": "editText",
+   "disabled": false,
+   "text": "1"
+  },
+  {
+   "rect": [
+    99,
+    90,
+    115,
+    114
+   ],
+   "type": "editText",
+   "disabled": false,
+   "text": "2"
+  },
+  {
+   "rect": [
+    99,
+    123,
+    115,
+    147
+   ],
+   "type": "editText",
+   "disabled": false,
+   "text": "3"
+  },
+  {
+   "rect": [
+    99,
+    156,
+    115,
+    180
+   ],
+   "type": "editText",
+   "disabled": false,
+   "text": "4"
+  },
+  {
+   "rect": [
+    99,
+    189,
+    115,
+    213
+   ],
+   "type": "editText",
+   "disabled": false,
+   "text": "5"
+  },
+  {
+   "rect": [
+    99,
+    222,
+    115,
+    246
+   ],
+   "type": "editText",
+   "disabled": false,
+   "text": "6"
+  },
+  {
+   "rect": [
+    99,
+    255,
+    115,
+    279
+   ],
+   "type": "editText",
+   "disabled": false,
+   "text": "7"
+  },
+  {
+   "rect": [
+    99,
+    288,
+    115,
+    312
+   ],
+   "type": "editText",
+   "disabled": false,
+   "text": "8"
+  },
+  {
+   "rect": [
+    190,
+    16429,
+    206,
+    16453
+   ],
+   "type": "editText",
+   "disabled": false,
+   "text": "9"
+  },
+  {
+   "rect": [
+    161,
+    16420,
+    177,
+    16444
+   ],
+   "type": "editText",
+   "disabled": false,
+   "text": "0"
+  },
+  {
+   "rect": [
+    173,
+    16401,
+    185,
+    16449
+   ],
+   "type": "statText",
+   "disabled": true,
+   "text": "Steering"
+  },
+  {
+   "rect": [
+    223,
+    45,
+    239,
+    74
+   ],
+   "type": "statText",
+   "disabled": true,
+   "text": "Left"
+  },
+  {
+   "rect": [
+    177,
+    16414,
+    189,
+    16474
+   ],
+   "type": "statText",
+   "disabled": true,
+   "text": "Hold Wheel"
+  },
+  {
+   "rect": [
+    223,
+    277,
+    239,
+    313
+   ],
+   "type": "statText",
+   "disabled": true,
+   "text": "Right"
+  },
+  {
+   "rect": [
+    224,
+    93,
+    240,
+    153
+   ],
+   "type": "editText",
+   "disabled": false,
+   "text": "A"
+  },
+  {
+   "rect": [
+    193,
+    145,
+    209,
+    205
+   ],
+   "type": "editText",
+   "disabled": false,
+   "text": "S"
+  },
+  {
+   "rect": [
+    256,
+    145,
+    272,
+    205
+   ],
+   "type": "editText",
+   "disabled": false,
+   "text": "D"
+  },
+  {
+   "rect": [
+    138,
+    128,
+    154,
+    222
+   ],
+   "type": "statText",
+   "disabled": true,
+   "text": "Scrolling Keys"
+  },
+  {
+   "rect": [
+    176,
+    16395,
+    192,
+    16419
+   ],
+   "type": "editText",
+   "disabled": false,
+   "text": "N"
+  },
+  {
+   "rect": [
+    286,
+    16384,
+    298,
+    16460
+   ],
+   "type": "statText",
+   "disabled": true,
+   "text": "Forward Gear"
+  },
+  {
+   "rect": [
+    224,
+    198,
+    240,
+    258
+   ],
+   "type": "editText",
+   "disabled": false,
+   "text": "F"
+  },
+  {
+   "rect": [
+    283,
+    142,
+    299,
+    209
+   ],
+   "type": "statText",
+   "disabled": true,
+   "text": "Backward"
+  },
+  {
+   "rect": [
+    168,
+    16456,
+    184,
+    16480
+   ],
+   "type": "editText",
+   "disabled": false,
+   "text": "R"
+  },
+  {
+   "rect": [
+    179,
+    16412,
+    191,
+    16445
+   ],
+   "type": "statText",
+   "disabled": true,
+   "text": "Brake"
+  },
+  {
+   "rect": [
+    171,
+    16414,
+    187,
+    16438
+   ],
+   "type": "editText",
+   "disabled": false,
+   "text": "B"
+  },
+  {
+   "rect": [
+    156,
+    65,
+    168,
+    285
+   ],
+   "type": "statText",
+   "disabled": true,
+   "text": "(Holding Shift Key Down Scrolls Faster)"
+  },
+  {
+   "rect": [
+    185,
+    16458,
+    201,
+    16482
+   ],
+   "type": "editText",
+   "disabled": false,
+   "text": "SPC"
+  },
+  {
+   "rect": [
+    30,
+    53,
+    42,
+    298
+   ],
+   "type": "statText",
+   "disabled": true,
+   "text": "(Option Click Also Works For Selection Tool)"
+  },
+  {
+   "rect": [
+    49,
+    36,
+    90,
+    317
+   ],
+   "type": "picture",
+   "disabled": true,
+   "resID": 1003
+  }
+ ]
+}

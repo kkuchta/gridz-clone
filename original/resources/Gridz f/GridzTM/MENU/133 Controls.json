@@ -1,0 +1,37 @@
+{
+ "decoded": {
+  "id": 133,
+  "title": "Controls",
+  "enableFlags": 4294967287,
+  "items": [
+   {
+    "text": "Use Default Controls",
+    "icon": 0,
+    "key": "",
+    "mark": 0,
+    "style": 0
+   },
+   {
+    "text": "Set Custom Controls",
+    "icon": 0,
+    "key": "",
+    "mark": 0,
+    "style": 0
+   },
+   {
+    "text": "-",
+    "icon": 0,
+    "key": "",
+    "mark": 0,
+    "style": 0
+   },
+   {
+    "text": "Set InputSprocket Controls",
+    "icon": 0,
+    "key": "",
+    "mark": 0,
+    "style": 0
+   }
+  ]
+ }
+}
