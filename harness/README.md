@@ -71,13 +71,29 @@ Useful options for `play`: `--every N` captures every Nth tick, `--no-screens` s
 
 ## Per-frame tick deltas and the RNG
 
-Gridz has no fixed tick: each pass of its event loop advances the world by however many ticks passed since the previous pass (often 0, 1, or 2). Energy income per frame is sqrt(k·dt), so the clone has to replay the same dt sequence. Capture that sequence like this:
+Gridz has no fixed tick: each pass of its event loop advances the world by however many ticks passed since the previous pass (often 0, 1, or 2). Energy income per frame is sqrt(k·dt), so the clone has to replay the same per-frame time sequence. Random() also has to match call by call. The decompile thread gave these addresses as offsets into PEF section 0 (code); Ghidra address = 0x10000000 + offset.
 
-1. Run `python3 harness/gridz_harness.py locate "<path to the Gridz™ data fork>"` with Gridz running in the `start` snapshot. It prints where the PEF code section sits in guest RAM. The data fork can be extracted from the CD image with `7z x`.
-2. Add the offset of the update function (from `docs/decompile/`) to that base, and pass the sum as `--frame-pc 0x...`.
+| Hook | Offset | What it logs |
+|---|---|---|
+| `Controller::ChangeTime(now)` | `code+0x5d7d0` | Runs once per frame. r3 = `now` (TickCount). Logged as `r3` in `frames.jsonl`. |
+| `Random` glue | `code+0xa2c88` | Each call's result, r3 at the caller's return address, in `hooks.jsonl` (`short` is the signed 16-bit value). |
+| dt, lastTime | `r2+0x668c`, `r2+0x6690` | r2 is the app's TOC (data section + 0x8000) while stopped in ChangeTime. |
 
-`frames.jsonl` then holds each frame's `dt`. The dt sequence belongs to this emulated machine, whose speed `--icount-shift` sets, so the clone should take dt from the capture rather than from its own clock.
+Steps:
 
-`RndSeed` (`0x156`) in low memory is the system's seed. `Random()` uses QuickDraw's `randSeed` in the app's QuickDraw globals, and its address is still unknown. Once it's found, add it as a region and capture with `--frame-pc`. The first record then shows the seed at launch, which settles whether it starts at 1.
+1. With Gridz running in the `start` snapshot, run `python3 harness/gridz_harness.py locate "<path to the Gridz™ data fork>"` to print the code section's base in guest RAM. The data fork can be extracted from the CD image with `7z x`.
+2. Play with the hooks:
 
-A breakpoint costs one round trip per hit. Put `--frame-pc` on code that runs once per frame, not inside an inner loop.
+```sh
+python3 harness/gridz_harness.py play script.json --name rng \
+  --code-base 0x<base> --frame-pc code+0x5d7d0 --ret-hook Random=code+0xa2c88 \
+  --regions harness/examples/gridz_time_regions.json
+```
+
+If `randSeed` starts at 1, the first five Random results are 16807, 15089, −21287, 3114, −18558 (`re/reference/gridz.mjs` `qdRandom()` generates the rest). Robot guide sounds draw `GetRandom(10)` only when sound is available, so record the game's sound setting with each capture.
+
+The frame sequence belongs to this emulated machine, whose speed `--icount-shift` sets, so the clone should take `now` from the capture rather than from its own clock.
+
+Region addresses can be absolute (`0x904`) or relative to a register at the stop (`r2+0x668c`). Register-relative addresses only make sense in `frames.jsonl`, where the stop is inside the game's own code.
+
+A breakpoint costs a few round trips per hit. Hook code that runs about once per frame, not inside an inner loop.

@@ -307,9 +307,33 @@ def key_combos(text):
     return out
 
 
+def resolve(expr, code_base=None):
+    """Turns "0x1234" or "code+0x5d7d0" (an offset in the app's PEF code section) into an address."""
+    expr = str(expr)
+    if expr.startswith("code+"):
+        if code_base is None:
+            sys.exit(f"{expr} needs --code-base (run `locate` to find it)")
+        return int(str(code_base), 0) + int(expr[5:], 0)
+    return int(expr, 0)
+
+
+def region_addr(expr, regs):
+    """Region addresses may be relative to a register at the stop, such as "r2+0x668c" (r2 = the TOC)."""
+    expr = str(expr)
+    for sign in "+-":
+        reg, _, off = expr.partition(sign)
+        if off and reg in regs:
+            return (regs[reg] + (1 if sign == "+" else -1) * int(off, 0)) & 0xFFFFFFFF
+    return int(expr, 0)
+
+
 class Session:
-    def __init__(self, run_dir, qmp, gdb, regions, capture_screens=True):
+    def __init__(self, run_dir, qmp, gdb, regions, capture_screens=True, frame_pcs=(), ret_hooks=None):
         self.run_dir, self.qmp, self.gdb = run_dir, qmp, gdb
+        self.frame_pcs = set(frame_pcs)
+        self.ret_hooks = ret_hooks or {}  # function entry -> name; logs r3 when the call returns
+        self.pending = {}  # return address -> hook name
+        self.hook_log = open(os.path.join(run_dir, "hooks.jsonl"), "w")
         self.regions = regions
         self.capture_screens = capture_screens
         self.state_log = open(os.path.join(run_dir, "state.jsonl"), "w")
@@ -321,19 +345,26 @@ class Session:
         self.frame = -1
         self.frame_ticks = None
 
-    def log_frame(self):
+    def log_frame(self, regs):
         ticks = int.from_bytes(self.gdb.read(TICKS_ADDR, 4), "big")
         self.frame += 1
         rec = {"frame": self.frame, "tick": self.tick, "guest_ticks": ticks,
                "dt": None if self.frame_ticks is None else ticks - self.frame_ticks,
-               "icount": self.icount(), "pc": self.gdb.regs()["pc"]}
+               "icount": self.icount(), "pc": regs["pc"], "r3": regs["r3"]}
         self.frame_ticks = ticks
-        regions = {name: self.gdb.read(int(str(r["addr"]), 0), int(str(r["size"]), 0)).hex()
+        regions = {name: self.gdb.read(region_addr(r["addr"], regs), int(str(r["size"]), 0)).hex()
                    for name, r in self.regions.items()}
         if regions:
             rec["regions"] = regions
         self.frame_log.write(json.dumps(rec, separators=(",", ":")) + "\n")
         self.frame_log.flush()
+
+    def log_hook(self, name, regs):
+        r3 = regs["r3"]
+        rec = {"hook": name, "frame": self.frame, "tick": self.tick, "icount": self.icount(),
+               "r3": r3, "short": (r3 & 0xFFFF) - 0x10000 if r3 & 0x8000 else r3 & 0xFFFF}
+        self.hook_log.write(json.dumps(rec, separators=(",", ":")) + "\n")
+        self.hook_log.flush()
 
     def step(self):
         """Runs the guest until Ticks changes. Returns the new Ticks value.
@@ -347,10 +378,21 @@ class Session:
             if not reply.startswith("T"):
                 raise RuntimeError(f"unexpected gdb stop: {reply}")
             if "watch:" not in reply:
-                self.log_frame()
+                regs = self.gdb.regs()
+                pc = regs["pc"]
+                if pc in self.pending:
+                    self.log_hook(self.pending.pop(pc), regs)
+                    self.gdb.cmd(f"z0,{pc:x},4")
+                if pc in self.frame_pcs:
+                    self.log_frame(regs)
+                if pc in self.ret_hooks and regs["lr"] not in self.pending:
+                    # Break once at the caller's return address to read the result in r3.
+                    self.pending[regs["lr"]] = self.ret_hooks[pc]
+                    self.gdb.cmd(f"Z0,{regs['lr']:x},4")
+                if pc not in self.frame_pcs and pc not in self.ret_hooks:
+                    continue
                 # The gdbstub would stop at this breakpoint again, so step over it
                 # with the breakpoint removed, as a GDB client does.
-                pc = self.gdb.regs()["pc"]
                 self.gdb.cmd(f"z0,{pc:x},4")
                 reply = self.gdb.cmd("s")
                 self.gdb.cmd(f"Z0,{pc:x},4")
@@ -381,7 +423,7 @@ class Session:
         }
         regions = {}
         for name, r in self.regions.items():
-            regions[name] = self.gdb.read(int(str(r["addr"]), 0), int(str(r["size"]), 0)).hex()
+            regions[name] = self.gdb.read(region_addr(r["addr"], rec["regs"]), int(str(r["size"]), 0)).hex()
         if regions:
             rec["regions"] = regions
         if self.capture_screens:
@@ -476,7 +518,7 @@ def run_ticks(sess, n_ticks, by_tick, capture_every):
         sess.steer_mouse(mouse_targets)
 
 
-def open_session(m, run_dir, rr, regions, screens, frame_pcs=()):
+def open_session(m, run_dir, rr, regions, screens, frame_pcs=(), ret_hooks=None):
     proc = start_qemu(m, run_dir, rr=rr)
     try:
         qmp = QMP(os.path.join(run_dir, "qmp.sock"), proc=proc)
@@ -487,14 +529,14 @@ def open_session(m, run_dir, rr, regions, screens, frame_pcs=()):
         reply = gdb.cmd(f"Z2,{TICKS_ADDR:x},4")
         if reply != "OK":
             raise RuntimeError(f"gdbstub refused the Ticks watchpoint: {reply}")
-        for pc in frame_pcs:
-            reply = gdb.cmd(f"Z0,{int(str(pc), 0):x},4")
+        for pc in set(frame_pcs) | set(ret_hooks or {}):
+            reply = gdb.cmd(f"Z0,{pc:x},4")
             if reply != "OK":
-                raise RuntimeError(f"gdbstub refused the breakpoint at {pc}: {reply}")
+                raise RuntimeError(f"gdbstub refused the breakpoint at {pc:#x}: {reply}")
     except Exception:
         proc.kill()
         raise
-    return proc, Session(run_dir, qmp, gdb, regions, screens)
+    return proc, Session(run_dir, qmp, gdb, regions, screens, frame_pcs, ret_hooks)
 
 
 def stop_qemu(proc, sess):
@@ -524,11 +566,17 @@ def cmd_play(a):
     shutil.copy(a.inputs, os.path.join(run_dir, "inputs.json"))
     regions = load_regions(a.regions)
     n = a.ticks or spec.get("ticks") or (max(by_tick) + 1 if by_tick else 60)
+    frame_pcs = [resolve(x, a.code_base) for x in a.frame_pc or []]
+    ret_hooks = {}
+    for h in a.ret_hook or []:
+        name, _, addr = h.partition("=")
+        ret_hooks[resolve(addr, a.code_base)] = name
     meta = {"machine": m, "ticks": n, "capture_every": a.every, "regions": regions,
-            "frame_pcs": a.frame_pc or [], "rr": "record"}
+            "code_base": a.code_base, "frame_pcs": frame_pcs,
+            "ret_hooks": {str(k): v for k, v in ret_hooks.items()}, "rr": "record"}
     with open(os.path.join(run_dir, "run.json"), "w") as f:
         json.dump(meta, f, indent=1)
-    proc, sess = open_session(m, run_dir, "record", regions, not a.no_screens, meta["frame_pcs"])
+    proc, sess = open_session(m, run_dir, "record", regions, not a.no_screens, frame_pcs, ret_hooks)
     try:
         run_ticks(sess, n, by_tick, a.every)
         # Record one tick past the last capture: replay exits when its log runs out.
@@ -550,7 +598,8 @@ def cmd_replay(a):
     meta["rr"] = "replay"
     with open(os.path.join(run_dir, "run.json"), "w") as f:
         json.dump(meta, f, indent=1)
-    proc, sess = open_session(m, run_dir, "replay", meta["regions"], True, meta.get("frame_pcs", []))
+    ret_hooks = {int(k): v for k, v in meta.get("ret_hooks", {}).items()}
+    proc, sess = open_session(m, run_dir, "replay", meta["regions"], True, meta.get("frame_pcs", []), ret_hooks)
     try:
         # Inputs come from the replay log; the harness only steps and captures.
         run_ticks(sess, meta["ticks"], {}, meta["capture_every"])
@@ -616,15 +665,18 @@ def cmd_compare(a):
         diffs += 1
     # Play records one tick past the end so replay has log to finish on; compare
     # only the frames both runs saw, those that ran before the last captured tick.
-    def frames(name):
+    def records(name, log):
         with open(os.path.join(HERE, "out", name, "run.json")) as f:
             last = json.load(f)["ticks"] - 1
-        with open(os.path.join(HERE, "out", name, "frames.jsonl")) as f:
+        path = os.path.join(HERE, "out", name, log)
+        if not os.path.exists(path):
+            return [], last
+        with open(path) as f:
             return [l for l in f if json.loads(l)["tick"] < last], last
-    (fa, la), (fb, lb) = frames(a.a), frames(a.b)
-    if la != lb or fa != fb:
-        print("frames.jsonl differs")
-        diffs += 1
+    for log in ("frames.jsonl", "hooks.jsonl"):
+        if records(a.a, log) != records(a.b, log):
+            print(f"{log} differs")
+            diffs += 1
     print("identical" if not diffs else f"{diffs} ticks differ")
     sys.exit(1 if diffs else 0)
 
@@ -651,8 +703,11 @@ def main():
     pl.add_argument("--every", type=int, default=1, help="capture every Nth tick")
     pl.add_argument("--regions", help="JSON map of named memory regions to capture each tick")
     pl.add_argument("--no-screens", action="store_true")
-    pl.add_argument("--frame-pc", action="append", help="guest address of the game's per-frame update; "
-                    "each hit logs a frame with its tick delta to frames.jsonl (repeatable; see `locate`)")
+    pl.add_argument("--code-base", help="guest address of the app's PEF code section, from `locate`")
+    pl.add_argument("--frame-pc", action="append", help="address (0x... or code+0x...) of code that runs once "
+                    "per game frame; each hit logs the frame, its tick delta, and r3 to frames.jsonl")
+    pl.add_argument("--ret-hook", action="append", metavar="NAME=ADDR", help="function entry (0x... or "
+                    "code+0x...); each call logs its result (r3 at return) to hooks.jsonl, e.g. Random=code+0xa2c88")
     pl.add_argument("--no-snapshot", action="store_true", help="cold boot instead of loading 'start'")
     pl.set_defaults(func=cmd_play)
 

@@ -1,0 +1,4 @@
+{
+ "dt": {"addr": "r2+0x668c", "size": 4},
+ "lastTime": {"addr": "r2+0x6690", "size": 4}
+}
