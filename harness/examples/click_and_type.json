@@ -1,0 +1,12 @@
+{
+ "ticks": 600,
+ "events": [
+  {"tick": 10, "type": "mouse_to", "x": 320, "y": 240, "max_step": 8},
+  {"tick": 90, "type": "button", "down": true},
+  {"tick": 93, "type": "button", "down": false},
+  {"tick": 120, "type": "move", "dx": 40, "dy": -12},
+  {"tick": 150, "type": "key", "key": "spc", "hold_ms": 50},
+  {"tick": 180, "type": "key", "key": "meta_l-q", "hold_ms": 50},
+  {"tick": 240, "type": "type", "text": "4USJEXHM"}
+ ]
+}

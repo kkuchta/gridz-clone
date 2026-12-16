@@ -1,0 +1,678 @@
+#!/usr/bin/env python3
+"""Runs classic Mac software in QEMU (PowerMac mac99) one guest tick at a time.
+
+The guest runs with a deterministic instruction counter (-icount) and, during
+`play`, under QEMU record/replay. A GDB write watchpoint on the Mac OS low-memory
+global Ticks (0x16A) stops the VM each time the 60 Hz tick counter changes. While
+the VM is stopped the harness captures the screen, low memory, registers, and any
+named memory regions, then injects the inputs scheduled for that tick.
+
+Subcommands:
+  prepare   Boot a user-supplied Mac OS 9 disk with the Gridz CD attached, let a
+            person (VNC) get the game to the start point, then save snapshot "start".
+  play      Load "start", play an input script tick by tick, capture every tick,
+            and write a QEMU replay log.
+  replay    Re-run a play's replay log and capture again (proves determinism).
+  compare   Compare the captures of two runs tick by tick.
+"""
+import argparse
+import hashlib
+import json
+import os
+import select
+import shutil
+import socket
+import subprocess
+import sys
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+WORK = os.path.join(HERE, "work")
+MACHINE_JSON = os.path.join(WORK, "machine.json")
+
+# Mac OS low-memory globals read on every tick (big-endian).
+LOWMEM = {
+    "RndSeed": (0x156, 4),   # system random seed (QuickDraw's own seed lives in the app's QD globals)
+    "Ticks": (0x16A, 4),
+    "MBState": (0x172, 1),   # 0x80 = button up
+    "KeyMap": (0x174, 16),
+    "MTemp": (0x828, 4),     # cursor position as Point (v, h)
+    "RawMouse": (0x82C, 4),
+    "Mouse": (0x830, 4),
+}
+TICKS_ADDR = 0x16A
+
+# Stock QEMU drops input sent while the VM is paused; build_qemu.sh builds one that queues it.
+QEMU = os.path.join(WORK, "qemu", "bin", "qemu-system-ppc")
+
+
+# ---------------------------------------------------------------- QMP client
+
+class QMP:
+    def __init__(self, path, timeout=60, proc=None):
+        self.sock = socket.socket(socket.AF_UNIX)
+        deadline = time.time() + timeout
+        while True:
+            try:
+                self.sock.connect(path)
+                break
+            except OSError:
+                if proc is not None and proc.poll() is not None:
+                    log = os.path.join(os.path.dirname(path), "qemu.log")
+                    sys.exit(f"QEMU exited during startup:\n{open(log).read()}")
+                if time.time() > deadline:
+                    raise
+                time.sleep(0.1)
+        self.f = self.sock.makefile("rwb")
+        self._read()  # greeting
+        self.cmd("qmp_capabilities")
+
+    def _read(self):
+        line = self.f.readline()
+        if not line:
+            raise EOFError("QMP closed")
+        return json.loads(line)
+
+    def cmd(self, name, **args):
+        self.f.write(json.dumps({"execute": name, "arguments": args}).encode() + b"\n")
+        self.f.flush()
+        while True:
+            msg = self._read()
+            if "return" in msg:
+                return msg["return"]
+            if "error" in msg:
+                raise RuntimeError(f"QMP {name}: {msg['error']}")
+            # asynchronous events are ignored
+
+    def hmp(self, line):
+        return self.cmd("human-monitor-command", **{"command-line": line})
+
+
+# ---------------------------------------------------------- GDB remote client
+
+class GDB:
+    def __init__(self, path, timeout=60):
+        self.sock = socket.socket(socket.AF_UNIX)
+        deadline = time.time() + timeout
+        while True:
+            try:
+                self.sock.connect(path)
+                break
+            except OSError:
+                if time.time() > deadline:
+                    raise
+                time.sleep(0.1)
+        self.buf = b""
+        self.kick = None
+        self.cmd("?")
+
+    def _recv_byte(self):
+        while not self.buf:
+            # Under record/replay QEMU's main loop can miss a wakeup: an idle guest's
+            # virtual clock stops warping, and gdbstub requests go unanswered until
+            # some other socket activity wakes the loop. After 20 ms of silence,
+            # self.kick sends a QMP query to wake it. With sleep=off the clock warps
+            # straight to the next timer deadline, so when the kick arrives doesn't
+            # change what the guest sees.
+            if self.kick and not select.select([self.sock], [], [], 0.02)[0]:
+                self.kick()
+                continue
+            chunk = self.sock.recv(65536)
+            if not chunk:
+                raise EOFError("gdbstub closed")
+            self.buf += chunk
+        b, self.buf = self.buf[:1], self.buf[1:]
+        return b
+
+    def _send(self, data):
+        pkt = b"$" + data.encode() + b"#" + b"%02x" % (sum(data.encode()) & 0xFF)
+        while True:
+            self.sock.sendall(pkt)
+            ack = self._recv_byte()
+            while ack not in (b"+", b"-"):
+                ack = self._recv_byte()
+            if ack == b"+":
+                return
+
+    def _recv_packet(self):
+        while self._recv_byte() != b"$":
+            pass
+        data = b""
+        while True:
+            c = self._recv_byte()
+            if c == b"#":
+                break
+            data += c
+        self._recv_byte(), self._recv_byte()  # checksum
+        self.sock.sendall(b"+")
+        return data.decode()
+
+    def cmd(self, data):
+        self._send(data)
+        return self._recv_packet()
+
+    def read(self, addr, size):
+        out = b""
+        while size:
+            n = min(size, 0x400)
+            reply = self.cmd(f"m{addr:x},{n:x}")
+            if reply.startswith("E"):
+                raise RuntimeError(f"gdb read {addr:#x}: {reply}")
+            out += bytes.fromhex(reply)
+            addr += n
+            size -= n
+        return out
+
+    def regs(self):
+        raw = bytes.fromhex(self.cmd("g"))
+        r = {f"r{i}": int.from_bytes(raw[4 * i:4 * i + 4], "big") for i in range(32)}
+        base = 32 * 4  # QEMU's ppc core register set: GPRs, then these (FPRs are a separate feature)
+        for i, name in enumerate(["pc", "msr", "cr", "lr", "ctr", "xer"]):
+            r[name] = int.from_bytes(raw[base + 4 * i:base + 4 * i + 4], "big")
+        return r
+
+
+# -------------------------------------------------------------- QEMU launch
+
+def qemu_args(m, run_dir, rr=None, extra_display=None):
+    """Builds the QEMU command line. Every run of one machine uses the same args."""
+    w, h, depth = m["resolution"].split("x")
+    rr_opts = ""
+    if rr:
+        rr_opts = f",rr={rr},rrfile={os.path.join(run_dir, 'replay.bin')}"
+    disk = os.path.join(run_dir, "machine.qcow2")
+    args = [
+        QEMU,
+        "-M", f"mac99,via={m['via']}",
+        "-m", str(m["ram_mb"]),
+        "-g", f"{w}x{h}x{depth}",
+        "-prom-env", "boot-args=-v" if m.get("verbose_boot") else "auto-boot?=true",
+        "-prom-env", "vga-ndrv?=true",
+        "-boot", "c",
+        "-rtc", f"base={m['rtc_base']},clock=vm",
+        "-icount", f"shift={m['icount_shift']},align=off,sleep=off{rr_opts}",
+        "-net", "none",
+        "-serial", "none",
+        "-qmp", f"unix:{os.path.join(run_dir, 'qmp.sock')},server=on,wait=off",
+        "-chardev", f"socket,id=gdb0,path={os.path.join(run_dir, 'gdb.sock')},server=on,wait=off",
+        "-gdb", "chardev:gdb0",
+        "-S",
+    ]
+    if m["via"] == "pmu":
+        args += ["-device", "usb-kbd", "-device", "usb-mouse"]
+    # Record/replay requires every block device to go through blkreplay.
+    drives = [(disk, "qcow2", False)] + [(p, "raw", True) for p in m["extra_disks"]]
+    for i, (path, fmt, ro) in enumerate(drives):
+        ro_opt = ",read-only=on" if ro else ""
+        if rr:
+            args += ["-drive", f"file={path},format={fmt},if=none,id=raw{i}{ro_opt}",
+                     "-drive", f"driver=blkreplay,if=none,image=raw{i},id=d{i}{ro_opt}"]
+        else:
+            args += ["-drive", f"file={path},format={fmt},if=none,id=d{i}{ro_opt}"]
+        # The OS disk is a hard disk on the first IDE bus; the Gridz image is a CD-ROM on the second.
+        dev = "ide-cd" if ro else "ide-hd"
+        args += ["-device", f"{dev},drive=d{i},bus=ide.{min(i, 1)},unit={max(i - 1, 0)}"]
+    args += ["-display", extra_display or "none"]
+    return args
+
+
+def start_qemu(m, run_dir, rr=None, display=None):
+    for s in ("qmp.sock", "gdb.sock"):
+        try:
+            os.unlink(os.path.join(run_dir, s))
+        except FileNotFoundError:
+            pass
+    args = qemu_args(m, run_dir, rr, display)
+    with open(os.path.join(run_dir, "qemu_args.json"), "w") as f:
+        json.dump(args, f, indent=1)
+    log = open(os.path.join(run_dir, "qemu.log"), "w")
+    proc = subprocess.Popen(args, stdout=log, stderr=subprocess.STDOUT)
+    return proc
+
+
+def load_machine():
+    if not os.path.exists(MACHINE_JSON):
+        sys.exit(f"{MACHINE_JSON} is missing: run `prepare` first.")
+    with open(MACHINE_JSON) as f:
+        return json.load(f)
+
+
+def fresh_run_dir(name):
+    run_dir = os.path.join(HERE, "out", name)
+    if os.path.exists(run_dir):
+        shutil.rmtree(run_dir)
+    os.makedirs(os.path.join(run_dir, "frames"))
+    return run_dir
+
+
+# ---------------------------------------------------------------- prepare
+
+def cmd_prepare(a):
+    os.makedirs(WORK, exist_ok=True)
+    gridz_img = os.path.join(WORK, "gridz15.img")
+    if not os.path.exists(gridz_img):
+        sys.exit("Run harness/fetch_gridz.sh first.")
+    os_disk = os.path.abspath(a.os_disk)
+    fmt = subprocess.run(["qemu-img", "info", "--output=json", os_disk],
+                         capture_output=True, text=True, check=True)
+    base_fmt = json.loads(fmt.stdout)["format"]
+    m = {
+        "os_disk": os_disk,
+        "via": a.via,
+        "ram_mb": a.ram,
+        "resolution": a.resolution,
+        "icount_shift": a.icount_shift,
+        "rtc_base": a.rtc_base,
+        "extra_disks": [gridz_img],
+        "snapshot": "start",
+    }
+    # The machine image is a qcow2 overlay; the user's disk is never written.
+    machine = os.path.join(WORK, "machine.qcow2")
+    if os.path.exists(machine) and not a.reset:
+        print(f"Reusing {machine} (pass --reset to start over from the OS disk).")
+    else:
+        subprocess.run(["qemu-img", "create", "-q", "-f", "qcow2", "-F", base_fmt,
+                        "-b", os_disk, machine], check=True)
+    with open(MACHINE_JSON, "w") as f:
+        json.dump(m, f, indent=1)
+
+    proc = start_qemu(m, WORK, rr=None, display=a.display)
+    qmp = QMP(os.path.join(WORK, "qmp.sock"), proc=proc)
+    qmp.cmd("cont")
+    print(f"QEMU is running ({a.display}). Boot Mac OS, install/launch Gridz from the 'Gridz 1.5' disk,")
+    print("and stop at the screen where recordings should start. Then press Enter here.")
+    input()
+    qmp.cmd("stop")
+    print(qmp.hmp("savevm start") or "Saved snapshot 'start'.")
+    qmp.cmd("quit")
+    proc.wait()
+
+
+# ------------------------------------------------------------- tick engine
+
+QCODES = {c: c for c in "abcdefghijklmnopqrstuvwxyz0123456789"}
+QCODES.update({" ": "spc", "\n": "ret", ";": "semicolon", "-": "minus", "=": "equal",
+               ",": "comma", ".": "dot", "/": "slash", "'": "apostrophe"})
+SHIFTED = {":": ";", "@": "2", "!": "1", "+": "=", "_": "-", "\"": "'", "?": "/",
+           "<": ",", ">": ".", "(": "9", ")": "0", "*": "8", "#": "3", "$": "4", "%": "5"}
+
+
+def key_combos(text):
+    """Expands typed text to sendkey combos such as "shift-a"."""
+    out = []
+    for ch in text:
+        shift = ch.isupper() or ch in SHIFTED
+        q = QCODES[SHIFTED.get(ch, ch.lower())]
+        out.append(f"shift-{q}" if shift else q)
+    return out
+
+
+class Session:
+    def __init__(self, run_dir, qmp, gdb, regions, capture_screens=True):
+        self.run_dir, self.qmp, self.gdb = run_dir, qmp, gdb
+        self.regions = regions
+        self.capture_screens = capture_screens
+        self.state_log = open(os.path.join(run_dir, "state.jsonl"), "w")
+        self.input_log = open(os.path.join(run_dir, "inputs_applied.jsonl"), "w")
+        self.last_ticks = None
+        self.tick = -1
+        self.typing = []  # pending sendkey combos
+        self.frame_log = open(os.path.join(run_dir, "frames.jsonl"), "w")
+        self.frame = -1
+        self.frame_ticks = None
+
+    def log_frame(self):
+        ticks = int.from_bytes(self.gdb.read(TICKS_ADDR, 4), "big")
+        self.frame += 1
+        rec = {"frame": self.frame, "tick": self.tick, "guest_ticks": ticks,
+               "dt": None if self.frame_ticks is None else ticks - self.frame_ticks,
+               "icount": self.icount(), "pc": self.gdb.regs()["pc"]}
+        self.frame_ticks = ticks
+        regions = {name: self.gdb.read(int(str(r["addr"]), 0), int(str(r["size"]), 0)).hex()
+                   for name, r in self.regions.items()}
+        if regions:
+            rec["regions"] = regions
+        self.frame_log.write(json.dumps(rec, separators=(",", ":")) + "\n")
+        self.frame_log.flush()
+
+    def step(self):
+        """Runs the guest until Ticks changes. Returns the new Ticks value.
+
+        A stop at a frame breakpoint (--frame-pc) logs one game frame and
+        continues: Gridz advances its world by however many ticks passed since
+        its previous frame, so frames.jsonl records each frame's tick delta.
+        """
+        while True:
+            reply = self.gdb.cmd("c")
+            if not reply.startswith("T"):
+                raise RuntimeError(f"unexpected gdb stop: {reply}")
+            if "watch:" not in reply:
+                self.log_frame()
+                # The gdbstub would stop at this breakpoint again, so step over it
+                # with the breakpoint removed, as a GDB client does.
+                pc = self.gdb.regs()["pc"]
+                self.gdb.cmd(f"z0,{pc:x},4")
+                reply = self.gdb.cmd("s")
+                self.gdb.cmd(f"Z0,{pc:x},4")
+                if "watch:" not in reply:
+                    continue
+            ticks = int.from_bytes(self.gdb.read(TICKS_ADDR, 4), "big")
+            if ticks != self.last_ticks:
+                self.last_ticks = ticks
+                self.tick += 1
+                return ticks
+
+    def icount(self):
+        try:
+            return self.qmp.cmd("query-replay").get("icount")
+        except RuntimeError:
+            return None
+
+    def capture(self):
+        lm = {k: self.gdb.read(addr, n).hex() for k, (addr, n) in LOWMEM.items()}
+        rec = {
+            "tick": self.tick,
+            "guest_ticks": self.last_ticks,
+            "icount": self.icount(),
+            "mouse": point(lm["MTemp"]),
+            "button_down": int(lm["MBState"], 16) & 0x80 == 0,
+            "lowmem": lm,
+            "regs": self.gdb.regs(),
+        }
+        regions = {}
+        for name, r in self.regions.items():
+            regions[name] = self.gdb.read(int(str(r["addr"]), 0), int(str(r["size"]), 0)).hex()
+        if regions:
+            rec["regions"] = regions
+        if self.capture_screens:
+            png = os.path.join(self.run_dir, "frames", f"{self.tick:06d}.png")
+            self.qmp.cmd("screendump", filename=png, format="png")
+            rec["screen_sha1"] = sha1_png_pixels(png)
+        self.state_log.write(json.dumps(rec, separators=(",", ":")) + "\n")
+        self.state_log.flush()
+        return rec
+
+    def mouse(self):
+        lm = self.gdb.read(LOWMEM["MTemp"][0], 4)
+        return point(lm.hex())
+
+    def send(self, hmp_line, note):
+        # The VM is paused here. The patched QEMU queues these events so they reach the
+        # guest at this exact instruction count; record/replay logs them.
+        reply = self.qmp.hmp(hmp_line)
+        if reply.strip():
+            raise RuntimeError(f"{hmp_line}: {reply.strip()}")
+        self.input_log.write(json.dumps({"tick": self.tick, "icount": self.icount(),
+                                         "hmp": hmp_line, "from": note}) + "\n")
+        self.input_log.flush()
+
+    def apply(self, ev, mouse_targets):
+        kind = ev["type"]
+        if kind == "move":
+            self.send(f"mouse_move {ev['dx']} {ev['dy']}", ev)
+        elif kind == "mouse_to":
+            mouse_targets.append(ev)
+        elif kind == "button":
+            self.send(f"mouse_button {1 if ev['down'] else 0}", ev)
+        elif kind == "key":
+            # Press and release; the hold runs on QEMU's virtual clock, so it is deterministic.
+            self.send(f"sendkey {ev['key']} {ev.get('hold_ms', 50)}", ev)
+        elif kind == "type":
+            self.typing += key_combos(ev["text"])
+        else:
+            raise ValueError(f"unknown input type {kind}")
+
+    def steer_mouse(self, mouse_targets):
+        """Moves the cursor toward pending mouse_to targets with relative motion.
+
+        Mac OS accelerates mouse motion, so each tick sends the remaining distance
+        (clamped) and reads the real cursor position back from MTemp next tick.
+        """
+        if not mouse_targets:
+            return
+        t = mouse_targets[0]
+        pos = self.mouse()
+        dx, dy = t["x"] - pos["x"], t["y"] - pos["y"]
+        if dx == 0 and dy == 0:
+            mouse_targets.pop(0)
+            return
+        clamp = lambda v: max(-t.get("max_step", 8), min(t.get("max_step", 8), v))
+        self.send(f"mouse_move {clamp(dx)} {clamp(dy)}", {"type": "mouse_to", "target": t})
+
+
+def point(hexstr):
+    v = int(hexstr[0:4], 16)
+    h = int(hexstr[4:8], 16)
+    sign = lambda x: x - 0x10000 if x & 0x8000 else x
+    return {"x": sign(h), "y": sign(v)}
+
+
+def sha1_png_pixels(path):
+    # The PNG encoder output is stable for identical pixels, so hashing the file is enough.
+    with open(path, "rb") as f:
+        return hashlib.sha1(f.read()).hexdigest()
+
+
+def load_inputs(path):
+    with open(path) as f:
+        spec = json.load(f)
+    by_tick = {}
+    for ev in spec.get("events", []):
+        by_tick.setdefault(int(ev["tick"]), []).append(ev)
+    return spec, by_tick
+
+
+def run_ticks(sess, n_ticks, by_tick, capture_every):
+    mouse_targets = []
+    for _ in range(n_ticks):
+        sess.step()
+        if sess.tick % capture_every == 0:
+            sess.capture()
+        for ev in by_tick.get(sess.tick, []):
+            sess.apply(ev, mouse_targets)
+        # Typed text goes out one key every 4 ticks, each held for 2 ticks (33 ms).
+        if sess.typing and sess.tick % 4 == 0:
+            sess.send(f"sendkey {sess.typing.pop(0)} 33", {"type": "type"})
+        sess.steer_mouse(mouse_targets)
+
+
+def open_session(m, run_dir, rr, regions, screens, frame_pcs=()):
+    proc = start_qemu(m, run_dir, rr=rr)
+    try:
+        qmp = QMP(os.path.join(run_dir, "qmp.sock"), proc=proc)
+        if m.get("snapshot"):
+            qmp.hmp(f"loadvm {m['snapshot']}")
+        gdb = GDB(os.path.join(run_dir, "gdb.sock"))
+        gdb.kick = lambda: qmp.cmd("query-status")
+        reply = gdb.cmd(f"Z2,{TICKS_ADDR:x},4")
+        if reply != "OK":
+            raise RuntimeError(f"gdbstub refused the Ticks watchpoint: {reply}")
+        for pc in frame_pcs:
+            reply = gdb.cmd(f"Z0,{int(str(pc), 0):x},4")
+            if reply != "OK":
+                raise RuntimeError(f"gdbstub refused the breakpoint at {pc}: {reply}")
+    except Exception:
+        proc.kill()
+        raise
+    return proc, Session(run_dir, qmp, gdb, regions, screens)
+
+
+def stop_qemu(proc, sess):
+    try:
+        sess.qmp.cmd("quit")
+        proc.wait(timeout=30)
+    except Exception:
+        proc.kill()
+        proc.wait()
+
+
+def load_regions(path):
+    if not path:
+        return {}
+    with open(path) as f:
+        return json.load(f)
+
+
+def cmd_play(a):
+    m = load_machine()
+    if a.no_snapshot:
+        m["snapshot"] = None
+    spec, by_tick = load_inputs(a.inputs)
+    run_dir = fresh_run_dir(a.name)
+    # Each run gets its own copy of the machine image so every run starts from identical disk state.
+    shutil.copy(os.path.join(WORK, "machine.qcow2"), os.path.join(run_dir, "machine.qcow2"))
+    shutil.copy(a.inputs, os.path.join(run_dir, "inputs.json"))
+    regions = load_regions(a.regions)
+    n = a.ticks or spec.get("ticks") or (max(by_tick) + 1 if by_tick else 60)
+    meta = {"machine": m, "ticks": n, "capture_every": a.every, "regions": regions,
+            "frame_pcs": a.frame_pc or [], "rr": "record"}
+    with open(os.path.join(run_dir, "run.json"), "w") as f:
+        json.dump(meta, f, indent=1)
+    proc, sess = open_session(m, run_dir, "record", regions, not a.no_screens, meta["frame_pcs"])
+    try:
+        run_ticks(sess, n, by_tick, a.every)
+        # Record one tick past the last capture: replay exits when its log runs out.
+        sess.step()
+    finally:
+        stop_qemu(proc, sess)
+    os.unlink(os.path.join(run_dir, "machine.qcow2"))
+    print(f"Captured {sess.tick + 1} ticks to {run_dir}")
+
+
+def cmd_replay(a):
+    src = os.path.join(HERE, "out", a.source)
+    with open(os.path.join(src, "run.json")) as f:
+        meta = json.load(f)
+    m = meta["machine"]
+    run_dir = fresh_run_dir(a.name)
+    shutil.copy(os.path.join(src, "replay.bin"), os.path.join(run_dir, "replay.bin"))
+    shutil.copy(os.path.join(WORK, "machine.qcow2"), os.path.join(run_dir, "machine.qcow2"))
+    meta["rr"] = "replay"
+    with open(os.path.join(run_dir, "run.json"), "w") as f:
+        json.dump(meta, f, indent=1)
+    proc, sess = open_session(m, run_dir, "replay", meta["regions"], True, meta.get("frame_pcs", []))
+    try:
+        # Inputs come from the replay log; the harness only steps and captures.
+        run_ticks(sess, meta["ticks"], {}, meta["capture_every"])
+    finally:
+        stop_qemu(proc, sess)
+    os.unlink(os.path.join(run_dir, "machine.qcow2"))
+    print(f"Replayed {sess.tick + 1} ticks to {run_dir}")
+
+
+def cmd_locate(a):
+    """Finds where the PEF code section of the running app sits in guest RAM."""
+    m = load_machine()
+    with open(a.pef, "rb") as f:
+        pef = f.read()
+    if pef[:12] != b"Joy!peffpwpc":
+        sys.exit(f"{a.pef} is not a PowerPC PEF data fork")
+    off, raw = int.from_bytes(pef[60:64], "big"), int.from_bytes(pef[56:60], "big")
+    code = pef[off:off + raw]
+    run_dir = fresh_run_dir("locate")
+    shutil.copy(os.path.join(WORK, "machine.qcow2"), os.path.join(run_dir, "machine.qcow2"))
+    proc = start_qemu(m, run_dir)
+    qmp = QMP(os.path.join(run_dir, "qmp.sock"), proc=proc)
+    try:
+        qmp.hmp(f"loadvm {m['snapshot']}")
+        dump = os.path.join(run_dir, "ram.bin")
+        qmp.cmd("pmemsave", val=0, size=m["ram_mb"] << 20, filename=dump)
+        with open(dump, "rb") as f:
+            ram = f.read()
+        os.unlink(dump)
+    finally:
+        qmp.cmd("quit")
+        proc.wait()
+    # Relocated words differ, so match a run of the section's first bytes.
+    probe = code[:64]
+    hits = []
+    i = ram.find(probe)
+    while i >= 0 and len(hits) < 20:
+        hits.append(i)
+        i = ram.find(probe, i + 1)
+    for h in hits:
+        same = sum(1 for k in range(0, min(raw, len(ram) - h), 4) if ram[h + k:h + k + 4] == code[k:k + 4])
+        print(f"code section at {h:#x} ({100 * same // (raw // 4)}% of words match the file)")
+    if not hits:
+        print("code section not found: is Gridz running in the 'start' snapshot?")
+    os.unlink(os.path.join(run_dir, "machine.qcow2"))
+
+
+def cmd_compare(a):
+    def load(name):
+        with open(os.path.join(HERE, "out", name, "state.jsonl")) as f:
+            return [json.loads(l) for l in f]
+    ra, rb = load(a.a), load(a.b)
+    keys = ["guest_ticks", "icount", "lowmem", "regs", "regions", "screen_sha1"]
+    diffs = 0
+    for x, y in zip(ra, rb):
+        bad = [k for k in keys if x.get(k) != y.get(k)]
+        if bad:
+            diffs += 1
+            if diffs <= 10:
+                print(f"tick {x['tick']}: differs in {', '.join(bad)}")
+    if len(ra) != len(rb):
+        print(f"length differs: {len(ra)} vs {len(rb)}")
+        diffs += 1
+    # Play records one tick past the end so replay has log to finish on; compare
+    # only the frames both runs saw, those that ran before the last captured tick.
+    def frames(name):
+        with open(os.path.join(HERE, "out", name, "run.json")) as f:
+            last = json.load(f)["ticks"] - 1
+        with open(os.path.join(HERE, "out", name, "frames.jsonl")) as f:
+            return [l for l in f if json.loads(l)["tick"] < last], last
+    (fa, la), (fb, lb) = frames(a.a), frames(a.b)
+    if la != lb or fa != fb:
+        print("frames.jsonl differs")
+        diffs += 1
+    print("identical" if not diffs else f"{diffs} ticks differ")
+    sys.exit(1 if diffs else 0)
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    pp = sub.add_parser("prepare", help="boot Mac OS interactively and save the 'start' snapshot")
+    pp.add_argument("--os-disk", required=True, help="bootable Mac OS 9 disk image you are licensed to use")
+    pp.add_argument("--via", default="pmu", choices=["pmu", "cuda"], help="pmu: USB input (Mac OS 9); cuda: ADB")
+    pp.add_argument("--ram", type=int, default=256)
+    pp.add_argument("--resolution", default="640x480x32")
+    pp.add_argument("--icount-shift", type=int, default=5, help="virtual ns per instruction = 2^shift")
+    pp.add_argument("--rtc-base", default="1998-01-01T12:00:00")
+    pp.add_argument("--display", default="vnc=:1", help="QEMU -display value, e.g. vnc=:1 or gtk")
+    pp.add_argument("--reset", action="store_true", help="discard work/machine.qcow2 and start over")
+    pp.set_defaults(func=cmd_prepare)
+
+    pl = sub.add_parser("play", help="play an input script from the 'start' snapshot and capture each tick")
+    pl.add_argument("inputs")
+    pl.add_argument("--name", required=True)
+    pl.add_argument("--ticks", type=int)
+    pl.add_argument("--every", type=int, default=1, help="capture every Nth tick")
+    pl.add_argument("--regions", help="JSON map of named memory regions to capture each tick")
+    pl.add_argument("--no-screens", action="store_true")
+    pl.add_argument("--frame-pc", action="append", help="guest address of the game's per-frame update; "
+                    "each hit logs a frame with its tick delta to frames.jsonl (repeatable; see `locate`)")
+    pl.add_argument("--no-snapshot", action="store_true", help="cold boot instead of loading 'start'")
+    pl.set_defaults(func=cmd_play)
+
+    rp = sub.add_parser("replay", help="replay a play run's log and capture again")
+    rp.add_argument("source")
+    rp.add_argument("--name", required=True)
+    rp.set_defaults(func=cmd_replay)
+
+    lc = sub.add_parser("locate", help="find the app's PEF code section in guest RAM at the 'start' snapshot")
+    lc.add_argument("pef", help="the app's data fork (PEF), e.g. Gridz\u2122 extracted from the CD image")
+    lc.set_defaults(func=cmd_locate)
+
+    cp = sub.add_parser("compare", help="compare two runs tick by tick")
+    cp.add_argument("a")
+    cp.add_argument("b")
+    cp.set_defaults(func=cmd_compare)
+
+    a = p.parse_args()
+    a.func(a)
+
+
+if __name__ == "__main__":
+    main()

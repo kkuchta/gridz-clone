@@ -1,0 +1,4 @@
+# Downloaded game images, user-supplied Mac OS disks, snapshots, and captures stay local.
+work/
+out/
+__pycache__/

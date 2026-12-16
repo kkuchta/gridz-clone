@@ -1,0 +1,56 @@
+diff -ru a/accel/tcg/icount-common.c b/accel/tcg/icount-common.c
+--- a/accel/tcg/icount-common.c	2026-12-16 22:54:01.559377975 +0000
++++ b/accel/tcg/icount-common.c	2026-12-16 22:54:01.563378009 +0000
+@@ -394,6 +394,13 @@
+ void icount_account_warp_timer(void)
+ {
+     if (!icount_sleep) {
++        /*
++         * Record/replay delivers queued input and disk events only here, so
++         * without this, sleep=off loses them. Gridz harness change.
++         */
++        if (runstate_is_running()) {
++            replay_async_events();
++        }
+         return;
+     }
+ 
+diff -ru a/ui/input.c b/ui/input.c
+--- a/ui/input.c	2026-12-16 22:54:01.559377975 +0000
++++ b/ui/input.c	2026-12-16 22:54:01.563378009 +0000
+@@ -142,7 +142,7 @@
+         }
+     }
+ 
+-    if (!runstate_is_running() && !runstate_check(RUN_STATE_SUSPENDED)) {
++    if (!runstate_is_running() && !runstate_check(RUN_STATE_SUSPENDED) && !runstate_check(RUN_STATE_PAUSED) && !runstate_check(RUN_STATE_DEBUG)) {
+         error_setg(errp, "VM not running");
+         return;
+     }
+@@ -339,7 +339,7 @@
+         evt->u.key.data->key->u.qcode.data = Q_KEY_CODE_PRINT;
+     }
+ 
+-    if (!runstate_is_running() && !runstate_check(RUN_STATE_SUSPENDED)) {
++    if (!runstate_is_running() && !runstate_check(RUN_STATE_SUSPENDED) && !runstate_check(RUN_STATE_PAUSED) && !runstate_check(RUN_STATE_DEBUG)) {
+         return;
+     }
+ 
+@@ -365,7 +365,7 @@
+ 
+ void qemu_input_event_sync(void)
+ {
+-    if (!runstate_is_running() && !runstate_check(RUN_STATE_SUSPENDED)) {
++    if (!runstate_is_running() && !runstate_check(RUN_STATE_SUSPENDED) && !runstate_check(RUN_STATE_PAUSED) && !runstate_check(RUN_STATE_DEBUG)) {
+         return;
+     }
+ 
+@@ -414,7 +414,7 @@
+ 
+ void qemu_input_event_send_key_delay(uint32_t delay_ms)
+ {
+-    if (!runstate_is_running() && !runstate_check(RUN_STATE_SUSPENDED)) {
++    if (!runstate_is_running() && !runstate_check(RUN_STATE_SUSPENDED) && !runstate_check(RUN_STATE_PAUSED) && !runstate_check(RUN_STATE_DEBUG)) {
+         return;
+     }
+ 
