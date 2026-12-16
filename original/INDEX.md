@@ -8,7 +8,7 @@ Generated from `resources/index.json`, which lists every resource with its size,
 |---|---|
 | `#Img` | Sprite sheet header, 9 words → `.json` (meaning not yet decoded) |
 | `ALRT` | Alert template → `.json` |
-| `Alst` | Animation list → `.json` as words (inferred; not decoded) |
+| `Alst` | Animation list → `.json` as words; fields are left to the robot and AI decompile in `docs/decompile/` |
 | `BNDL` | Finder bundle (raw only) |
 | `CURS` | 16×16 cursor + mask → `.png` |
 | `DITL` | Dialog item list → `.json` |
@@ -18,14 +18,14 @@ Generated from `resources/index.json`, which lists every resource with its size,
 | `GrdZ` | Creator signature string → `.json` |
 | `ICN#` | 32×32 icon + mask → `.png` |
 | `ICON` | 32×32 1-bit icon → `.png` |
-| `Lvls` | Game progression table, 31 levels × 11 words → `.json` (field meanings not yet decoded) |
+| `Lvls` | Campaign table, 31 levels × 11 shorts → `.json` as words; fields are documented in `docs/decompile/gridz-reference.md` (Levels) |
 | `MENU` | Menu → `.json` |
 | `PICT` | QuickDraw picture → `.png` |
 | `PNT#` | One point per frame, likely the sprite hot spot → `.json` |
 | `SIZE` | Memory partition and flags → `.json` |
 | `STR#` | String list → `.json` |
 | `Slst` | Sound ID list for a screen → `.json` (-2/-1 look like markers) |
-| `Stbl` | State table for a control or bot → `.json` as words (inferred; not decoded) |
+| `Stbl` | State table for a control or bot → `.json` as words; fields are left to the robot and AI decompile in `docs/decompile/` |
 | `WIND` | Window template → `.json` |
 | `actb` | Alert colour table (raw only) |
 | `acur` | Animated cursor frame list → `.json` |
@@ -317,8 +317,8 @@ All sprites, backgrounds, buttons and bot animations live here, 3122 records in 
 - `#Img`: Sprite sheet header, 9 words → `.json` (meaning not yet decoded)
 - `PNT#`: One point per frame, likely the sprite hot spot → `.json`
 - `ANAM`: Name of the PICR group an animation plays → `.json`
-- `Alst`: Animation list → `.json` as words (inferred; not decoded)
-- `Stbl`: State table for a control or bot → `.json` as words (inferred; not decoded)
+- `Alst`: Animation list → `.json` as words; fields are left to the robot and AI decompile in `docs/decompile/`
+- `Stbl`: State table for a control or bot → `.json` as words; fields are left to the robot and AI decompile in `docs/decompile/`
 - `TILE`: 128×128 board texture, 8-bit, row stride 144 → `.png`
 - `RECT`: Tile rectangle → `.json`
 

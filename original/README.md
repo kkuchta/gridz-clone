@@ -32,7 +32,7 @@ The Quilt `PICT` records are not QuickDraw pictures. They are raw 8-bit indexed 
 
 ## Gaps and caveats
 
-- `Alst`, `Stbl`, `#Img`, and `Lvls` are dumped as 16-bit word arrays in `.json`; their fields are not decoded yet. `Lvls` 1000 "Game Progression" (31 rows of 11 words) and the `Stbl` state tables matter most for tick-accurate behaviour.
+- `Lvls`, `Alst`, `Stbl`, and `#Img` are dumped here as 16-bit word arrays in `.json`. The field-by-field layout of `Lvls` 1000 "Game Progression" (31 campaign levels × 11 shorts) is in the [game logic reference](../docs/decompile/gridz-reference.md#levels). Decoding the `Stbl` and `Alst` tables belongs to the robot and AI work in `docs/decompile/`, since that code reads them.
 - The 6 movie poster `PICT`s use QuickTime `rpza` compression and render only partially (their `.json` notes it). The same frames are in the movies.
 - Each of the 18 movies (`Movies/*`) is also written as `movie.mov`, a playable flattened QuickTime file: Apple Graphics (`smc`) video at 320×240, 12 fps (two at 15 and one at 30). None has an audio track.
 - Every `snd ` is uncompressed 8-bit mono. WAV headers need an integer rate, so rates like 22254.545 Hz are rounded; the exact Fixed rate and loop points are in each `.json`.
