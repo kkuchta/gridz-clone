@@ -1,0 +1,73 @@
+// node --test game/test   (run from the repository root)
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { parseLevels, LEVELS_PATH } from '../src/engine/levels.js';
+import { Game } from '../src/engine/game.js';
+import { runReplay } from '../src/engine/replay.js';
+
+const levels = parseLevels(readFileSync(LEVELS_PATH));
+
+test('level table decodes to the rows in gridz-reference.md', () => {
+  assert.equal(levels.length, 31);
+  assert.deepEqual(levels[12], { boardSize: 32, enemies: 3, tokens: 15, moveTimeMin: 20, moveTimeMax: 25, robotLevels: [2, 3, 4, 3, 1, 3] });
+  assert.deepEqual(levels[29].robotLevels, [2, 5, 2, 5, 2, 5]);
+});
+
+// Level 1 is 8x8; the human's home tile is (6, 6), with posts on its corners.
+function ring(posts) {
+  const g = new Game({ levels, level: 0 });
+  for (const [x, y] of posts) assert.ok(g.board.plantPost(x, y, 1, 10), `plant ${x},${y}`);
+  for (const [x, y] of posts) g.board.activatePost(x, y, 1);
+  g.board.tallyOwnedTiles();
+  return g.board;
+}
+
+test('closing a ring of posts captures the tiles inside', () => {
+  const b = ring([[6, 5], [5, 5], [5, 6], [5, 7]]);
+  assert.equal(b.getOwnedTiles(1), 3);
+  assert.equal(b.getTileOwner(5, 5), 1);
+  assert.equal(b.getTileOwner(5, 6), 1);
+  assert.equal(b.getTileOwner(4, 5), 0);
+});
+
+test('only tiles fully closed by walls are captured', () => {
+  // (5,6) joins (6,6), closing tile (5,5); tile (5,6) stays open to the bottom.
+  const b = ring([[6, 5], [5, 5], [5, 6]]);
+  assert.equal(b.getOwnedTiles(1), 2);
+  assert.equal(b.getTileOwner(5, 5), 1);
+  assert.equal(b.getTileOwner(5, 6), 0);
+});
+
+test('the clock keeps dt at 0 on the first pass, then uses tick differences', () => {
+  const g = new Game({ levels, level: 0 });
+  g.step({ now: 500 }); assert.equal(g.dt, 0);
+  g.step({ now: 502 }); assert.equal(g.dt, 2);
+  g.step({ now: 502 }); assert.equal(g.dt, 0);
+});
+
+test('energy depends on how ticks split across frames, and replays reproduce it', () => {
+  const frames = (deltas) => {
+    let now = 1000;
+    return [{ now }, ...deltas.map(d => ({ now: (now += d) }))];
+  };
+  const ones = runReplay(levels, { header: { level: 4 }, frames: frames(Array(600).fill(1)) }).frames.at(-1);
+  const twos = runReplay(levels, { header: { level: 4 }, frames: frames(Array(300).fill(2)) }).frames.at(-1);
+  assert.equal(ones.now, twos.now);
+  // Income is sqrt(k*dt) per frame: 1-tick frames earn sqrt(1)=1 unit, 2-tick frames sqrt(2)->1.
+  assert.equal(ones.players[0].energy * 35 + ones.players[0].rem - 25 * 35, 600);
+  assert.equal(twos.players[0].energy * 35 + twos.players[0].rem - 25 * 35, 300);
+  const again = runReplay(levels, { header: { level: 4 }, frames: frames(Array(600).fill(1)) }).frames.at(-1);
+  assert.deepEqual(again, ones);
+});
+
+test('a new Thing takes the slot of a destroyed one, so it updates in that position', () => {
+  const g = new Game({ levels, level: 0 });
+  const a = g.makeRobot(0x28, 1, [39, 0, 39]);
+  const b = g.makeRobot(0x28, 1, [39, 0, 39]);
+  const slot = g.world.things.indexOf(a);
+  g.world.remove(a);
+  const c = g.makeRobot(0x2d, 1, [39, 0, 39]);
+  assert.equal(g.world.things.indexOf(c), slot);
+  assert.ok(g.world.things.indexOf(c) < g.world.things.indexOf(b));
+});

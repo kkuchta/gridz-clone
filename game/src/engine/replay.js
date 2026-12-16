@@ -1,0 +1,37 @@
+// Replays: a session header plus one input record per pass of the event loop.
+//
+//   { "header": { "seed": 1, "sound": true, "level": 0, "gameType": 1, "aiType": 2 },
+//     "frames": [ { "now": 1234, "cam": 0, "keys": [], "cmds": [] }, ... ] }
+//
+// `now` is TickCount() for the pass. Leave it out and give `dt` for synthetic runs. Harness
+// captures also carry the game's own `lastTime`; when present, runReplay checks that the engine
+// derived the same clock (the harness's own `dt` field counts ticks between hook hits and is
+// not used). Commands: { click: [x, z], tool: type } plants or buys like a mouse click on the
+// board, { guide: { robot, angle, ticks } } steers a robot, { order: { robot, state } } gives it
+// a command state.
+import { Game } from './game.js';
+
+export function runReplay(levels, replay, { onFrame, full = false } = {}) {
+  const h = replay.header ?? {};
+  const game = new Game({ levels, ...h });
+  const out = [];
+  for (const f of replay.frames) {
+    const before = game.lastTime;
+    if (f.lastTime !== undefined && f.lastTime !== before) {
+      throw new Error(`frame ${game.frame + 1}: harness lastTime ${f.lastTime}, engine ${before}`);
+    }
+    game.step(f);
+    const snap = game.snapshot(full);
+    out.push(snap);
+    onFrame?.(snap, game);
+    game.events.length = 0;
+  }
+  return { game, frames: out };
+}
+
+// Recorder used by the browser: everything the simulation reads, frame by frame.
+export class Recorder {
+  constructor(header) { this.header = { ...header }; this.frames = []; }
+  push(frame) { this.frames.push(JSON.parse(JSON.stringify(frame))); }
+  toJSON() { return { header: this.header, frames: this.frames }; }
+}

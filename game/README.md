@@ -1,0 +1,58 @@
+# Gridz in the browser
+
+A JavaScript clone of Gridz 1.5.1, built to match the original tick for tick. The simulation (`src/engine/`) is separate from the drawing and sound code (`src/render.js`, `src/assets.js`). It reads the art, sounds, and level table straight from `original/`, and the random-number, movement, and energy code from `re/reference/gridz.mjs`.
+
+## Running it
+
+Serve the repository root over HTTP and open `/game/`:
+
+```sh
+python3 -m http.server 8000      # then open http://localhost:8000/game/?level=1
+node --test game/test            # engine tests
+node game/tools/replay.mjs run.json [--full] [--out frames.jsonl]
+```
+
+`?level=N` starts campaign level N, and `?type=2|3|4` picks the percent, timed, or flag game. Click an empty post corner to plant a post. Click one of your own tiles to buy the chosen robot there. To steer a robot, click it, then right-click where it should go. The arrow keys turn the camera.
+
+## Replays
+
+The game has no fixed tick. Each pass of the loop advances the world by the ticks since the last pass, so a replay records one input per pass:
+
+```json
+{ "header": { "seed": 1, "sound": true, "level": 0, "gameType": 1, "aiType": 2 },
+  "frames": [ { "now": 1234, "cam": 0, "cmds": [ { "click": [33, 0, 33], "tool": 40 } ] } ] }
+```
+
+- `now` is `TickCount()` for that pass. The engine applies `Controller::ChangeTime`: `dt = now - lastTime`, except on the first pass, where `dt` stays 0.
+- From the emulator harness, take `now` and the game's `lastTime` from each frame's log entry. Do not use the harness `dt` field, which counts ticks between hook hits.
+- If a frame carries `lastTime`, the replay stops with an error when the engine's clock disagrees.
+- `sound` and `cam` (camera heading) are simulation inputs. Guide voice lines draw random numbers only when sound is on, and bored robots turn relative to the camera.
+
+`replay.mjs` writes one JSON line per frame with the following fields:
+- `now`, `dt`, the RNG seed, and the draw count;
+- each player's energy, energy remainder, tile count, and percent;
+- each robot's position, heading, armor, and state table;
+- a hash of the board.
+
+`--full` adds every board cell. In the browser, **Save replay** downloads the session and **Verify replay** re-runs it headless against the live state.
+
+## What matches the original and what does not yet
+
+Transcribed from the decompile (`docs/decompile/`):
+- the frame order and `dt`;
+- the shared random stream and every setup draw (AI constructors, `SetMoveTime`, `SetRobotLevels`, `MakeRobot` headings, `MakeTokens`);
+- level loading and starting positions (decoded from the PowerPC jump table);
+- planting, activation, walls, the flood-fill capture, and wall and post destruction;
+- energy income and unit costs;
+- the percent, timed, and elimination win checks;
+- the robot steering core from `robots.md`.
+
+Provisional, each marked in the code:
+- collision pair order and box sizes, which are unmapped, so contacts use distance checks;
+- `LimitMotion` and `IsPinned`;
+- pushes;
+- the level-specific robot subclasses, which run their base class;
+- the Control File animation scripts, except the hacker's hack cycle;
+- the AIPGController4/5 decision logic (`AIController.decide`), which is a hook still to be ported from `ai-players.md`;
+- the flag game, and the timed game's starting time;
+- rendering, which is a flat top-down map rather than the original's 3D camera.
