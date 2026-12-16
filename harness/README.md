@@ -77,7 +77,7 @@ Gridz has no fixed tick: each pass of its event loop advances the world by howev
 |---|---|---|
 | `Controller::ChangeTime(now)` | `code+0x5d7d0` | Runs once per frame. r3 = `now` (TickCount). Logged as `r3` in `frames.jsonl`. |
 | `Random` glue | `code+0xa2c88` | Each call's result, r3 at the caller's return address, in `hooks.jsonl` (`short` is the signed 16-bit value). |
-| dt, lastTime | `r2+0x668c`, `r2+0x6690` | r2 is the app's TOC (data section + 0x8000) while stopped in ChangeTime. |
+| dt, lastTime | `r2+0x668c`, `r2+0x6690` | r2 is the app's TOC (data section + 0x8000) while stopped in ChangeTime. At entry these still hold the **previous** frame's values. |
 
 Steps:
 
@@ -89,6 +89,8 @@ python3 harness/gridz_harness.py play script.json --name rng \
   --code-base 0x<base> --frame-pc code+0x5d7d0 --ret-hook Random=code+0xa2c88 \
   --regions harness/examples/gridz_time_regions.json
 ```
+
+The current frame's dt is `r3 − lastTime` from the same `frames.jsonl` record. The exception is the first frame: lastTime is 0 there, and the game leaves dt at 0. The game writes the current dt at `code+0x5d80c`, and the `dt` region at entry still shows the previous frame's dt. `frames.jsonl`'s own `dt` field is the change in the Ticks global between hook hits; it is not the game's dt.
 
 If `randSeed` starts at 1, the first five Random results are 16807, 15089, −21287, 3114, −18558 (`re/reference/gridz.mjs` `qdRandom()` generates the rest). Robot guide sounds draw `GetRandom(10)` only when sound is available, so record the game's sound setting with each capture.
 
