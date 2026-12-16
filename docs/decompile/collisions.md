@@ -1,0 +1,203 @@
+# Collisions and motion limits
+
+Once per frame, after every Thing has updated, each Thing that changed that frame is tested against the Things in the 3 × 3 block of grid cells around it. Every overlapping pair with a handler in the type table fires that handler once per direction it is tested in. This document gives the enumeration order, the box sizes and overlap test, the handler table for every pair of types, and how robot contacts turn into pushes and movement limits. Read it next to [gridz-reference.md](gridz-reference.md) for the frame order and [robots.md](robots.md) for the robot controllers.
+
+Addresses are Ghidra addresses in `re/bin/Gridz.pef`. Every claim here was read from the disassembly unless it is marked inferred.
+
+## Things update in slot order, and freed slots are reused
+
+The global Thing list (`0x100b7660`, created in `Thing::Init` @ `0x10000300`) is an `OrderedCollection`: a 1,024-slot table with a used flag per slot and the sort function `Thing::PrioritySort`. `OrderedCollection::Add` @ `0x10045e30`:
+
+```text
+start = priority(+0x12) * (capacity >> 2)        // PrioritySort; capacity starts at 1024, so priority*256
+i = start
+while used[i]: i++; if i >= capacity: grow capacity by 100 (Expand) and keep probing
+store at i, mark used
+```
+
+`Thing::UseThing(0)` frees the slot (`Remove` clears the flag). `UpdateThings` and the global collision path walk slots 0 to capacity−1 and skip free ones. So:
+
+- **A new Thing takes the lowest free slot at or above `priority × 256`**, which is often a slot a destroyed Thing freed earlier, not the end of the list.
+- **Most Things have priority 0**: robots, posts, home robots. Bullets, sensors, and trails get priority 1 when used (slots from 256), the camera 1, the horizon 2, and the selector and tool icons 0 or 3. Priority −1 means the Thing is never added.
+- A Thing created during the update pass, such as a bullet fired by a robot, is updated in the same frame if its slot is after the current one, and not until the next frame if it is before.
+
+## Only Things that changed this frame are tested
+
+`Thing::UpdateThing` @ `0x100012d0` appends a Thing to the changed list (`0x100b7664`, a plain `Collection_gdc`) and rebuilds its box when its controller's `Change` returned true or its force flag `+0x25` is set. `RobotWorkerController::PrivateChange` returns true on every frame with `dt > 0` unless the robot was destroyed, so **on a frame with `dt == 0` robots are not tested at all**.
+
+`Thing::CheckForCollisions` @ `0x10000f60` runs after `UpdateThings` and both `ScanBoard` calls:
+
+```text
+for A in changedList (in the order UpdateThing appended them):          // Collection_gdc::Do
+    if no area grid, or type(A) is 0xf (camera), 0x12, or 0x19 (sensor):
+        for B in global list, in slot order: Test(A, B)
+        remove A from the area grid
+    else:
+        (ax, az) = A's grid cell
+        for x in max(ax-1, 0) .. min(ax+1, n-1):          // x outer
+            for z in max(az-1, 0) .. min(az+1, n-1):      // z inner
+                if area grid is gone: stop
+                for B in cell (x, z), in cell order: Test(A, B)
+changedList.Clear()
+```
+
+`Thing::CheckThingForCollision` @ `0x10001100`, which is `Test(A, B)`:
+
+```text
+if A == B, or the collider is missing, or objectID(A) == -1, or objectID(B) == -1: skip
+h = table[type(A)][type(B)]; if h == nil: skip
+if A.min.x <= B.max.x && B.min.x <= A.max.x &&
+   A.min.z <= B.max.z && B.min.z <= A.max.z &&
+   A.min.y <= B.max.y && B.min.y <= A.max.y:
+    h(A, B)
+```
+
+The overlap test is inclusive on all three axes, and it does not check whether a handler destroyed A or B earlier in the same pass. **Only `table[type(A)][type(B)]` is consulted.** For a pair whose reverse entry is empty, the handler fires only while the Thing whose type is the row is the one that changed. Robots change every frame, so robot pairs are found from the lower type's side. When both robots are the same type, the pair is tested from both sides, and the `SameType` handlers below drop one of the two calls.
+
+## The area grid has boardSize/4 cells per side
+
+`Board::InitNewBoard` @ `0x10081460` sets `n = boardSize / 4` (signed divide rounding toward zero) and calls `SetMapSize(boardSize)`. `Ground::SetMapSize` @ `0x1007d9b0` sets the world limits and calls `Area::MakeAreas(0, maxX, 0, maxZ, n)` @ `0x100887e0`:
+
+```text
+maxX = maxZ = boardSize * worldPerTile     // SetWorldLimits @ 0x10012fe0
+cellW = maxX / n;  cellD = maxZ / n
+```
+
+`MakeAreas` keeps the old grid when the width, depth, and `n` are unchanged.
+
+**The grid uses the world-per-tile value left over from before the board.** `InitNewBoard` calls `SetMapSize` at `0x100814a4` and only then `SetWorldPerTile(6.0)` at `0x10081518`. `SetWorldPerTile` updates the world limits but does not rebuild the grid. The last caller before a board is either the previous board (6.0) or `PowerGridGame::ShowAbout` (25.0, the title and "You Win" screens). So the first game of a session builds 100-unit cells (about 17 tiles), and later boards build 24-unit cells (4 tiles). This only changes the order in which pairs are tested, not which pairs touch. Inferred: no other `SetWorldPerTile` caller runs between the title screen and `InitNewBoard`; the harness can confirm by reading `0x100b774c` when `MakeAreas` runs.
+
+`Area::ChangeAreas` @ `0x10088b70`, called from `BuildCollisionBox` for every Thing of type 0x10 or above:
+
+```text
+cx = clamp(trunc(x / cellW), 0, n-1);  cz = clamp(trunc(z / cellD), 0, n-1)
+if Thing is in no cell: if x != 0 || z != 0: append to cell (cx, cz)
+elif its cell changed: remove from the old cell (later entries shift down); then the same append
+```
+
+Each cell is therefore ordered by when each Thing last moved into it. A Thing at exactly x = 0 and z = 0 is never put in a cell. Types below 0x10 are removed from the grid.
+
+## Boxes are axis-aligned and ignore rotation
+
+`Thing::BuildCollisionBox` @ `0x100015b0`: `min = pos + lo(+0xac)` and `max = pos + hi(+0xb8)`, stored at `+0xc4` and `+0xd0`. When the rotation-centre offset `+0xa0` is nonzero, `pos` is first replaced by that offset rotated by the Thing's rotation plus the position. No class in Gridz sets that offset (inferred), so boxes never rotate.
+
+| Class | `lo` | `hi` | Set in |
+| --- | --- | --- | --- |
+| Thing default | (−0.75, −0.75, −0.75) | (0.75, 0.75, 0.75) | `Thing::Thing` @ `0x10000020` |
+| `Sprite_gdc` | (−2, −0.1, −2) | (2, 4, 2) | `0x10084e00` |
+| `PieceSprite`: robots, posts (`PostSprite` derives from it), flail ball | (−1, −0.1, −1) | (1, 3.5, 1) | `0x10088fc0` |
+| `BulletSprite`: bullets, pulse rings, missiles | (−1, −1, −1) | (1, 1, 1) | `0x1008e140` |
+| `SensorSprite` | (−20, −5, −20) | (20, 5, 20) | `0x1008f370` |
+| whip, flail ball, selection rectangle | set by `SetBLLnFUROffsets(lo, hi)` | | `ArmController::MakeWhip` @ `0x1007afe0`, `Hacker5Controller::MakeFlailBall` @ `0x10073250`, `UIPGSelector` |
+
+`SetBLLnFUROffsets` @ `0x100023d0` stores `lo` negated, and skips either vector when it is (0, 0, 0). The flail ball passes (0, 3.5, 0) for both, so its box is x and z ±0 and y from −3.5 to +3.5 around its position (inferred from the call's arguments; check the vector order before relying on it).
+
+**Walls are not Things.** `Board::CreateWallX` and `CreateWallZ` (`0x1007f1a0`, `0x1007f2f0`) only mark the cell's flags and owner and store a nil Thing pointer. The `Robot_WallX` and `Robot_WallZ` handlers therefore never fire in a normal game, and walls stop robots only through tile ownership: the tile limits below and the probes in [robots.md](robots.md).
+
+## The handler table
+
+`PowerGridGame::SetupCollider` @ `0x1002e4e0`, then `AddRobotCollisions` @ `0x1003a0f0` (120 entries; the decompiler drops two of them, (0x2d, 0x2e) and (0x2f, 0x2f), which are read from the disassembly):
+
+| Row (A) | Column (B) | Handler |
+| --- | --- | --- |
+| builders 0x28-0x2c | post 0x27 | `Worker_Post` |
+| robots 0x28-0x36 | walls 0x20, 0x21 | `Robot_WallX`, `Robot_WallZ` (never fire) |
+| whip 0x23 | robots | `Whip_Piece` |
+| bullet 0x10 | robots | `Bullet_Piece` |
+| sensors 0x16, 0x19 | robots | `Sensor_Sprite` |
+| cursor 0x18 | robots / shadow 0x1a | `Cursor_Robot` / `Cursor_Shadow` |
+| pulse ring 0x22 | post 0x27 | `PulseRing_Post` |
+| flail ball 0x24 | post 0x27 | `FlailBall_Post` |
+
+Robot against robot, with the row type ≤ the column type (empty below the diagonal):
+
+| A \ B | builders 0x28-0x2c | striker 0x2d | striker 0x2e | boomer 0x2f | 0x30-0x36 |
+| --- | --- | --- | --- | --- | --- |
+| builders 0x28-0x2c | same type `Robot_Robot_SameType`, else `Robot_Robot` | `Robot_Striker` | `Robot_Striker` | `Robot_Boomer` | `Robot_Robot` |
+| striker 0x2d | | `Striker_Striker_SameType` | `Striker_Striker` | `Striker_Boomer` | `Striker_Robot` |
+| striker 0x2e | | | `Striker_Striker_SameType` | `Striker_Boomer` | `Striker_Robot` |
+| boomer 0x2f | | | | `Boomer_Boomer` | `Boomer_Robot` |
+| 0x30-0x36 | | | | | same type `Robot_Robot_SameType`, else `Robot_Robot` |
+
+Strikers level 4 and 5 (0x30, 0x31) sit in the plain-robot group, so they never ram. A level 1 or 2 striker rams them with `Striker_Robot`, but they do not ram back.
+
+## What each handler does
+
+- `Robot_Striker(A, B)` = `Striker_Robot(B, A)`, and `Boomer_Robot(A, B)` = `Robot_Boomer(B, A)`. The striker or boomer is always passed second to the wrapped handler.
+- `Striker_Robot(S, R)` @ `0x10030d00`: if the owners match, `Robot_Robot(S, R)`. Otherwise, if `S.CanAttack()` (30-tick cooldown), `R.ApplyDamage(-S.weapons)`, and a destroyed `R` explodes, plays its sound, and is deleted.
+- `Striker_Striker(A, B)` @ `0x10034a20`: A hits B, then B hits A, each gated by its own cooldown.
+- `Robot_Boomer(R, B)` and `Striker_Boomer(S, B)`: if the owners differ, the boomer's `DoBoom` sets its fire flag. Then `Robot_Robot(R, B)` or `Striker_Robot(S, B)`.
+- `Boomer_Boomer(A, B)` @ `0x1008acb0` runs only when **B's address is below A's** (`cmplw`, an unsigned heap pointer compare). Different owners make both boom, then `Robot_Robot(A, B)`. A port can pick either fixed order, since the two orders differ only by which side of `Robot_Robot` each boomer is on.
+- The `SameType` handlers run their inner handler only when `objectID(A) < objectID(B)`.
+- `Worker_Post(W, P)` @ `0x10030ac0`, same owner only (and in network play only for player 1): `P.ApplyDamage(+W.weapons)` (repair), `P.CheckState(0x7d4)`, `PostAffected`, `Board::ActivatePost`, `Board::RepairPost`, and a sound when the post activates.
+- `Whip_Piece(whip, R)` @ `0x100342f0`, offline: if the owners differ, `R.SetOwner(whip owner)` (slot 0x84), so **the enslaver converts the robot**. If the whip belongs to player 1 it then draws **`GetRandom(10)`** and plays sound 0x697d when the result is below 3. This draw does not depend on the sound setting. Once converted, the owners match and the draws stop. In network play the master instead deals 32 damage and recreates the robot for the whip's owner.
+- `Bullet_Piece` and `Sensor_Sprite`: see [robots.md](robots.md).
+
+## Robot contacts push or block
+
+`PieceSprite::Robot_Robot(A, B)` @ `0x10089390`, with the constants at `0x100a4a28`:
+
+```text
+(vB, dirB) = LastVelocity(B); (vA, dirA) = LastVelocity(A)
+toA = AngleToTarget(B.pos, A.pos)
+pushed = false
+r = AddAngle(toA, -dirB)
+if r <= 45 || r >= 315:              A.controller.StartPush(vB * mass(B) * 0.3, dirB); pushed = true   // B drove into A
+r = AddAngle(AddAngle(toA, 180), -dirA)
+if !(45 < r && r < 315):             B.controller.StartPush(vA * mass(A) * 0.3, dirA); pushed = true   // A drove into B
+if !pushed:                                                                                           // block instead
+    if A.x <= B.x: A.limit.maxX = B.box.min.x; B.limit.minX = A.box.max.x
+    else:          B.limit.maxX = A.box.min.x; A.limit.minX = B.box.max.x
+    if A.z <= B.z: A.limit.maxZ = B.box.min.z; B.limit.minZ = A.box.max.z
+    else:          B.limit.maxZ = A.box.min.z; A.limit.minZ = B.box.max.z
+```
+
+`PieceSprite::ComputeLastVelocity` @ `0x1008a740` gives speed `= distance(prior position +0x88, position +0x64) / dt`, or the table constant when `dt` is 0, and direction `= AngleToTarget(prior, position)`. The prior position is saved at the start of the robot's own `Controller::Change` (and again in `DoRandomMove`), so this is how far the robot moved during its last update. **Every Thing has mass 1.0** (`+0xe4`, set in the Thing constructor and never changed), so a push starts at 0.3 × speed and slows by 0.1 per tick (see `ApplyPush` in [robots.md](robots.md)). A robot standing still has speed 0, and the angle test against direction 0 can still start a zero-speed push. That push ends on the next `ApplyPush` and blocks the limit branch.
+
+## Motion limits clamp a robot's box once per frame
+
+Every `Sprite_gdc` carries limits `min (+0x118)` and `max (+0x124)`. During a frame they collect constraints in this order:
+
+1. At the end of the previous frame's `LimitMotion`, `PieceSprite::ResetLimits` (slot 0x80) @ `0x100898d0` sets them to the world limits, `(0, −50, 0)` to `(size·wpt, −50, size·wpt)` (`SetWorldLimits` @ `0x10012fe0`). The y limits do not matter because the clamp only touches x and z.
+2. In the collision pass, `Robot_Robot`'s block branch overwrites single faces. A later contact in the same pass overwrites an earlier one, with no min or max.
+3. In the robot's next `PrivateChange`, after its movement step, `LimitMotion` @ `0x10065530` runs:
+
+```text
+AdjustLimitsForCurrentTile():                                 // 0x1008a8f0, only when the robot stands on its own tile
+    (tx, tz) = World2Tile(pos); c0 = TileCorner2World(tx, tz); c1 = TileCorner2World(tx+1, tz+1)
+    if owner(tx, tz-1) not in {mine, 0}: minZ = max(minZ, c0.z)
+    if owner(tx, tz+1) not in {mine, 0}: maxZ = min(maxZ, c1.z)
+    if owner(tx-1, tz) not in {mine, 0}: minX = max(minX, c0.x)
+    if owner(tx+1, tz) not in {mine, 0}: maxX = min(maxX, c1.x)
+(lo, hi) = limits; ResetLimits()
+p = position; (bmin, bmax) = current box                     // box from the last BuildCollisionBox
+if bmin.x < lo.x: p.x += lo.x - bmin.x
+if bmax.x > hi.x: p.x -= bmax.x - hi.x
+if bmin.z < lo.z: p.z += lo.z - bmin.z
+if bmax.z > hi.z: p.z -= bmax.z - hi.z
+if owner(World2Tile(p)) in {0, mine}: MoveTo(p)
+BuildCollisionBox()
+```
+
+The box used is the one built after the previous frame's update, unless the movement step rebuilt it. The tile owner check uses `World2Tile`, which truncates `x / wpt` toward zero. **Enemy neighbour tiles act as walls only while the robot stands on its own tile**, and an unowned neighbour never blocks. `IsPinned` (both limit extents below 2.0) is measured right after `ResetLimits`, so it sees the next frame's limits, which are mostly the world limits plus this frame's collisions (inferred from the call order).
+
+## Starting positions
+
+The engine thread decoded `PowerGridGame::GetStartingPosition(player, &x, &z)` @ `0x10039980`, which Ghidra could not follow. Three of its cases were checked against capstone disassembly of the PEF: 3 players, 4 players, and all of 10 players. The outer jump table at `r2−0x1f0c` (`0x100b04c4`) is keyed by the player count `+0x316`; counts 0 and 1 call `ErrorTerminate`. For 8, 9, and 10 players a second jump table keyed by player number picks the case. With `S` the board size `+0x31c` and `h = trunc(S/2)`, results are tile `(x, z)`:
+
+| Players | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2 | (1, 1) | | | | | | | | |
+| 3 | (h, 1) | (1, h) | | | | | | | |
+| 4 | (1, 1) | (S−2, 1) | (1, S−2) | | | | | | |
+| 5-8 | (h, 1) | (h, S−2) | (1, h) | (S−2, h) | (1, 1) | (S−2, 1) | (1, S−2) | | |
+| 9 | as 8 | | | | | | | (h−1, h−1) | |
+| 10 | (h, 0) | (h, S−1) | (0, h) | (S−1, h) | (1, 1) | (S−2, 1) | (1, S−2) | (trunc(S/3)+1, h) | (trunc(2S/3), h−1) |
+
+Player 1 is always `(S−2, S−2)`. A player number with no case returns without writing `x` or `z`. In network play (`+0x3a` set) the player number is first mapped through `NetGame::RemoveSkippedFromOrder`.
+
+## Open items
+
+- `Thing::Camera_Thing`, `Cursor_Robot`, `Cursor_Shadow`, `PulseRing_Post`, and `FlailBall_Post` are not transcribed.
+- What sends robot state 0x835 (Stbl 1001, the spin state).
+- The exact `lo` and `hi` of the whip from `ArmController::MakeWhip`.

@@ -2,7 +2,7 @@
 
 Gridz runs a **variable timestep**: each pass through the event loop advances the world by the number of 60 Hz ticks (`TickCount()`) since the previous pass, which is often 0, 1, or 2 on a fast machine. A tick-exact clone must replay the same sequence of per-frame tick deltas, the same input on the same frames, and the same order of calls into one shared QuickDraw random stream.
 
-This document covers what the decompiled code shows about the main loop, timing, input, random numbers, level loading, the board, energy, scoring, and collisions. Each section names the original functions and addresses, so you can read the annotated output under `re/decomp/` next to it. The last section lists what is still open. Two companion documents cover the entities: [robots.md](robots.md) for the builder, striker, and hacker controllers, and [ai-players.md](ai-players.md) for the computer players.
+This document covers what the decompiled code shows about the main loop, timing, input, random numbers, level loading, the board, energy, scoring, and collisions. Each section names the original functions and addresses, so you can read the annotated output under `re/decomp/` next to it. The last section lists what is still open. Three companion documents go deeper: [robots.md](robots.md) for the builder, striker, and hacker controllers, [ai-players.md](ai-players.md) for the computer players, and [collisions.md](collisions.md) for collision order, boxes, pushes, and motion limits.
 
 ## The binary is PowerPC, with its original names
 
@@ -82,7 +82,7 @@ lastTime = now;                              // global 0x100b8a60
 
 On the first frame `dt` keeps its previous value, which starts at 0. Outside network play, `dt` is never clamped, so a long stall produces one large step.
 
-`Thing::UpdateThings` then calls `Do(UpdateThing, now)` on the global Thing collection (`*(r2+0x5290)`). It visits Things in collection order, which is insertion order with removed slots skipped. Creation order therefore changes results whenever handlers consume random numbers or interact.
+`Thing::UpdateThings` then calls `Do(UpdateThing, now)` on the global Thing collection (`*(r2+0x5290)`). It visits Things in slot order. A new Thing takes the lowest free slot at or above `priority × 256`, so freed slots are reused and the order is not simply creation order ([collisions.md](collisions.md) has the rule). That order changes results whenever handlers consume random numbers or interact.
 
 `Thing::UpdateThing(thing)` @ `0x100012d0`:
 
@@ -270,7 +270,7 @@ Note the probe counter is checked after the step, exactly as written. Copy the l
 
 ### Starting tiles
 
-`GetStartingPosition(player)` @ `0x10039980`: player 1 starts at tile `(size-2, size-2)`. Other players start at corners and edge midpoints, `1`, `size/2`, or `size-2` per axis, chosen by a jump table keyed by player count and player number. Ghidra does not resolve that jump table; it is open item 3.
+`GetStartingPosition(player)` @ `0x10039980`: player 1 starts at tile `(size-2, size-2)`. Other players start at corners and edge midpoints, chosen by a jump table keyed by player count and player number. The full table is in [collisions.md](collisions.md), under "Starting positions".
 
 ## Board
 
@@ -359,7 +359,7 @@ The result is stored as `+0xa5c = 1` and winner `+0xa5e` (1-based), then state 0
 | flail ball 0x24 | post | `PostSprite::FlailBall_Post` |
 | robot | robot | added by virtual `AddRobotCollisions` (slot 0x110): `Striker_Robot`, `Striker_Striker`, and others |
 
-`CheckForCollisions` runs once per frame, after all Things have moved. It calls the collision manager's `Do` (slot 0x2c) and then its resolve step (slot 0x38). The pair enumeration order lives in that manager class (open item).
+`CheckForCollisions` runs once per frame, after all Things have moved. It tests each Thing that changed this frame against the Things in the 3 × 3 area-grid cells around it, then clears the changed list. [collisions.md](collisions.md) gives the order, box sizes, the full robot-against-robot table, and how contacts push or block robots.
 
 **Striker against another player's robot** (`Striker_Robot` @ `0x10030d00`): same owner means a plain bump (`Robot_Robot`). Otherwise, if the striker `CanAttack()`, the target takes `ApplyDamage(-weapons)` (slot 0x8c). When that destroys it, the target explodes, plays its destroy sound, has its target cleared, and is deleted. **Two strikers** (`Striker_Striker` @ `0x10034a20`) both hit each other in the same call (A on B first, then B on A), and either or both can die.
 
@@ -368,8 +368,8 @@ The result is stored as `+0xa5c = 1` and winner `+0xa5e` (1-based), then state 0
 These are not mapped yet. Each one names where to start.
 
 1. Robot and AI leftovers, listed at the end of [robots.md](robots.md) and [ai-players.md](ai-players.md): what sends the robot spin state 0x835, who calls `StartPush`, Builder3's best-direction functions, the whip timing, `FastSin`/`FastCos`, `CheckAggression`, and the default AI difficulty.
-2. Collision pair enumeration and box tests (`BuildCollisionBox`, the collision manager behind `0x100b7664`).
-3. The starting-position jump table at `r2-0x1f0c` (`GetStartingPosition`) and the robot level shuffle's use in robot purchase.
+2. The collision handlers not yet transcribed: `Camera_Thing`, `Cursor_Robot`, `Cursor_Shadow`, `PulseRing_Post`, `FlailBall_Post`.
+3. The robot level shuffle's use in robot purchase.
 4. The state and animation scripts of non-robot controllers in `re/decomp/control_scripts.txt` (game, posts, UI), mapped to their `DoMethod` handlers.
 5. The `Board+0x118` per-tile array that `ChangeOwner` reads for energy bonuses and penalties.
 6. Tick deltas for a reference run, from the emulator harness: launch seed, per-frame `TickCount`, and input. These would let a JS port be checked frame for frame.

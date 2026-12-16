@@ -237,7 +237,7 @@ else:               Turn(-dir);     d = CMD(0.1);   if IsDirectionClear(d, 180):
 - if `s > 0`: moves to `x − trunc(s·FastSin(angle))`, `z − trunc(s·FastCos(angle))` when the current tile is unowned or the robot's own, and otherwise zeroes `speed`;
 - sets `speed -= decel·dt`, and once it drops to 0 or below, sets it to 0 and ends the push.
 
-Note the integer truncation. Robot collisions call `StartPush` (inferred).
+Note the integer truncation. `Robot_Robot` collisions call `StartPush` ([collisions.md](collisions.md)).
 
 ### Strikers chase targets, guard, or patrol
 
@@ -354,11 +354,12 @@ The hacker subclasses change movement and add a weapon:
 | `DoRandomMove` | `GetRandom(2)` | all three directions blocked |
 | `DoRandomMove` | toolbox `Random()` | each time `tRand` expires |
 | `PlayGuideStartSound`, `PlayGuideEndSound` | `GetRandom(10)` | only when the sound system exists (`0x100b7724 != 0`) |
+| `Whip_Piece` collision | `GetRandom(10)` | player 1's whip converts an enemy robot (offline) |
 
 **Sound settings can change the random stream.** If the sound system object is absent, the guide-sound draws do not happen; the emulator harness should record whether sound is on. Bullet scatter uses per-bullet seeds and leaves the global stream alone. No other robot or weapon class calls the RNG.
 
 ## Open items
 
-- What sends 0x835 (Stbl 1001, the spin state) and who calls `StartPush`. Both are probably collision handlers (`Robot_Robot`, `Whip_Piece`).
+- What sends 0x835 (Stbl 1001, the spin state).
 - `ReverseToBestDirection` and `ForwardToBestDirection` for Builder3, and `ArmController`'s whip timing.
 - `FastSinDegrees` and `FastCosDegrees`, which pushes use: lookup tables, not libm.
