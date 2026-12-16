@@ -1,0 +1,375 @@
+# Gridz 1.5.1 game logic reference
+
+Gridz runs a **variable timestep**: each pass through the event loop advances the world by the number of 60 Hz ticks (`TickCount()`) since the previous pass, which is often 0, 1, or 2 on a fast machine. A tick-exact clone must replay the same sequence of per-frame tick deltas, the same input on the same frames, and the same order of calls into one shared QuickDraw random stream.
+
+This document covers what the decompiled code shows about the main loop, timing, input, random numbers, level loading, the board, energy, scoring, and collisions. Each section names the original functions and addresses, so you can read the annotated output under `re/decomp/` next to it. The last section lists what is still open.
+
+## The binary is PowerPC, with its original names
+
+Gridz 1.5.1 has no 68k `CODE` resources. The application is a Carbon PEF container (`Joy!peffpwpc`) in the data fork, and the resource fork holds only UI, `Lvls`, `STR#`, and similar resources.
+
+| File | Source | SHA-1 |
+| --- | --- | --- |
+| `re/bin/Gridz.pef` | data fork of `Gridz™`, from `gridz15.img` (Macintosh Garden, MD5 `ec970a9a5e4fb7b56cd4048fdafa30d9`) | `28d32427882d1141fbacb5f3a42dc5ac600f3a55` |
+| `re/bin/Gridz.rsrc` | resource fork of `Gridz™` | `9d5f6d833479e7dd9579daf79baa7c5d9c00d78c` |
+
+The PEF is byte-identical to `original/resources/Gridz f/GridzTM/data_fork.pef` on `origin/main`, and both `vers` resources read 1.5.1.
+
+CodeWarrior left a traceback table after every function, so 2,788 of the 2,905 functions carry their original mangled C++ names, such as `PowerGridGame::CheckGameOver()`. C++ virtual calls all go through `__ptr_glue` (`FUN_100a3200`). The annotation pass recovers 137 vtables (`re/decomp/vtables.tsv`) and puts a `VCALL slot 0xNN: A | B | ...` comment above each of the 1,654 virtual call sites, naming every method that occupies that slot in any class. Pick the candidate whose class matches the object.
+
+Conventions in this document:
+
+- Offsets such as `+0x31c` are byte offsets into the object named in the heading (`this`).
+- The global `Game*` lives at `0x100b7720` and the global `Board*` at `0x100b8abc`. The TOC register r2 is `0x100b23d0` everywhere.
+- Integer types follow the original code: `short` is 16-bit signed, `long` and `UInt32` are 32-bit. Floats are IEEE single precision, and PowerPC single-precision ops round after every step (see "Float precision").
+
+## Main loop and timing
+
+### The event loop runs one game update per pass, with no frame cap
+
+`EventLoopCarbon()` @ `0x10010df0`:
+
+```c
+pending = 0; nextWNE = 0;
+while (!quit) {                        // quit = byte 0x100b7717
+    realTime = byte 0x100b7716;        // "real-time mode", on during play
+    now = TickCount();
+    GiveISpTime();                     // InputSprocket, no-op in Carbon builds
+    if (pending > 0 || nextWNE < now || !realTime || EventAvail(everyEvent, &ev)) {
+        got = WaitNextEvent(everyEvent, &ev, /*sleep*/ realTime ? 0 : 1, nil);
+        pending--;
+        nextWNE = TickCount() + 54;    // poll the OS at least every 54 ticks
+    }
+    if (got && (n = HandleEvent(&ev)) > pending) pending = n;
+    if (!quit && game) game->Update();  // Game::Update @ 0x10027070
+}
+```
+
+Nothing limits the frame rate. The game updates as fast as the machine renders, and the tick delta each frame carries all of the timing.
+
+### Each frame runs in a fixed order
+
+`Game::Update()` @ `0x10027070` (when not paused, `+0x254 == 0`):
+
+1. `GetInputs()` (InputSprocket, empty under Carbon) and `GetCurrentKeyboardSnapShot()` (a `GetKeys` KeyMap).
+2. `now = GetGameTime()` @ `0x10027e40`: `TickCount()`, or the net game clock in network play.
+3. Virtual `PrivateUpdate(now)` (vtable slot 0x28) runs `PowerGridGame::PrivateUpdate` @ `0x1002f4a0`.
+4. Deliver any queued click (`+0x26`, `+0x2a`), reset the click point, and read the mouse position into `+0x30`.
+5. Cmd-Shift-3 (KeyMap bytes 6 bit 7, 7 bit 0, and 2 bit 4) turns real-time mode off.
+
+`PowerGridGame::PrivateUpdate(now)`:
+
+1. `SpriteGame::PrivateUpdate(now)` @ `0x100286d0`, or `NoCameraUpdate` before the camera exists. This is the simulation step:
+   1. `Thing::UpdateThings(now)` @ `0x10001250` sets the controller clock and then updates every Thing (below).
+   2. Two virtual `ScanBoard`/`UpdateNetwork` calls (slot 0x7c).
+   3. `Thing::CheckForCollisions()` @ `0x10000f60`.
+   4. Build and render both scenes. Rendering does not change game state.
+2. `CheckArrowKeys`, `UpdateVictoryConditionString`, `CheckHelpLine`, and `UpdateMacCursor`.
+3. Tool-palette state changes, `MovePlayerToHomeTile`, `CheckPaletteButtons`, and the four deferred commands (flags `+0xa56..+0xa59` send controller states 0x32a, 0x353, 0x32b, and 0x323).
+4. `CheckGameOver()`, `CheckCursorIcon()`, `CheckGuages()`, and `PieceSprite::SetSelectionFrame(now)`.
+
+### The controller clock gives every entity the same delta
+
+`Controller::ChangeTime(now)` @ `0x1005d7d0`:
+
+```c
+if (lastTime != 0) {
+    dt = now - lastTime;                     // UInt32, global 0x100b8a5c
+    if (netGame && dt > 600) dt = 0;         // only in network play
+}
+lastTime = now;                              // global 0x100b8a60
+```
+
+On the first frame `dt` keeps its previous value, which starts at 0. Outside network play, `dt` is never clamped, so a long stall produces one large step.
+
+`Thing::UpdateThings` then calls `Do(UpdateThing, now)` on the global Thing collection (`*(r2+0x5290)`). It visits Things in collection order, which is insertion order with removed slots skipped. Creation order therefore changes results whenever handlers consume random numbers or interact.
+
+`Thing::UpdateThing(thing)` @ `0x100012d0`:
+
+```c
+changed = false;
+if (thing->controller && (thing->alwaysUpdates /*+0x26*/ || thing->inScene /*+0x28*/))
+    changed = thing->controller->Change(thing);
+if (thing->objectID != -1) {
+    if (changed || thing->forceRebuild /*+0x25*/) {
+        thing->dirty = 1; thing->BuildCollisionBox();
+        if (spatialIndex) spatialIndex->Add(thing);   // slot 0x18
+    }
+    if (--thing->updateCountdown /*+0x14*/ < 1) thing->alwaysUpdates = 0;
+}
+```
+
+`Controller::Change(thing)` @ `0x1005d690`:
+
+1. `thing->SetPriorPosition()`.
+2. Virtual `PrivateChange(thing)` (slot 0x14) runs the entity's own logic: AI, robots, posts.
+3. If the Thing still exists: `CheckNextStep()` advances its animation and state script, then `MoveBy(dt)` runs if `+0x12` is set and `RotateBy(dt)` if `+0x13` is set.
+
+### Animation steps are timed in ticks
+
+`Controller::CheckNextStep()` @ `0x1005dee0` walks the current animation list (`+0x18`, records of 0x16 bytes, index `+0x20`). When `lastTime >= nextStepTime (+0x22)`, it decrements the repeat count `+0x26`. When that reaches 0, it either jumps to another list (record `+0x12`/`+0x14`) or advances the index by `+0x14`. It then reloads the step (`GetStepInfo`) and sets `nextStepTime = lastTime + record.duration (+0x08)`. A step's optional method `+0x16` with argument `+0x1a` is dispatched through virtual `DoMethod` (slot 0x1c). That is how state scripts drive behavior.
+
+`Controller::CheckState(id)` @ `0x1005e8c0` looks up a state script (`+0x38`, records of 0x10 bytes) by id. It changes the animation list and the state collection (999 means "the saved one"), then dispatches its method. Many game actions are state ids, for example 0x349 (board size), 0x359 (game over), 0x33b and 0x33c (arrow keys), and 0x57b (mouse up). These scripts come from the `Control Files` resources, which the asset thread is extracting. Their record layout is above.
+
+### Movement integrates velocity and acceleration each frame
+
+`Thing::MoveBy(UInt32 dt)` @ `0x10000780`. `RotateBy(dt)` @ `0x10000a80` is identical but uses rotation fields `+0x38`/`+0x50` and does not save the prior velocity.
+
+```text
+t = (float)dt
+if accel (+0x2c,+0x30,+0x34) is all zero:
+    MoveBy(v.x*t, v.y*t, v.z*t)                      // v at +0x44,+0x48,+0x4c
+else per axis i:
+    if accel[i] != 0:
+        nv[i]  = fmadds(accel[i], t, v[i])           // fused, one rounding
+        avg[i] = 0.5f * (v[i] + nv[i])
+    else nv[i] = avg[i] = v[i]
+    MoveBy(avg.x*t, avg.y*t, avg.z*t)
+    priorVelocity (+0x94..) = v;  v = nv
+```
+
+`re/reference/gridz.mjs` exports `integrate()` and a correctly rounded `fmadds()`. Random float32 tests match exact rounding in 20,000 of 20,000 cases, while plain `Math.fround(a*b+c)` gets 54 wrong.
+
+### Float precision
+
+The code uses PowerPC single-precision instructions (`fadds`, `fmuls`, `fmadds`, `fsubs`), so every intermediate result rounds to float32. In JS, wrap every float operation in `Math.fround`, and use `fmadds()` wherever the disassembly shows `fmadds`/`fmsubs`. Integer-to-float conversion uses the `0x43300000_00000000` magic double, unsigned for `UInt32` and with `^0x80000000` for signed values. Both give exact results for ticks.
+
+## Input
+
+- **Keyboard events.** `HandleEvent` @ `0x10010bd0` sends key-down and auto-key events without Command to `HandleKeyDown` @ `0x10010b50`, which calls the game's virtual `HandleKeyDown(keyCode, charCode)` (slot 0x78). In `PowerGridGame` @ `0x100432f0`, that handler only edits the network chat line. Gameplay keys are polled instead.
+- **Polled keys.** Each frame reads a `GetKeys` snapshot. In `CheckArrowKeys` @ `0x10040a90`, KeyMap byte 15 bit 6 (key code 0x7E, up arrow) sends state 0x33b to the game controller, and bit 5 (0x7D, down arrow) sends 0x33c. Key code `k` lives in byte `k >> 3`, bit `k & 7`. More polled keys live in `UIPGController::CheckDisplayKeys` (open item).
+- **Mouse.** `HandleMouseDown` @ `0x100109a0` routes content clicks to the game's virtual `DoClick(point)`. `PowerGridGame::GetMousePosition` @ `0x10045760` and `CheckClickedThing` implement picking. Holding the button is polled with `StillDown()` while `+0x368` is set, and release sends state 0x57b.
+- **Suspend and resume** (OS event 15) pause and unpause the game and save and restore real-time mode.
+
+Input takes effect on the frame in which the loop sees it. A replay must record input per frame, not per tick.
+
+## Random numbers
+
+### Toolbox `Random()`
+
+Gridz calls the Carbon `Random()` trap. Its algorithm comes from Apple's `QuickDraw/Util.a`:
+
+```text
+randSeed = (randSeed * 16807) mod 2147483647     // Park-Miller, Schrage's method
+r = low 16 bits of randSeed, as a signed short
+if r == -32768: r = 0                             // range -32767..32767
+```
+
+`qdRandom()` in `re/reference/gridz.mjs` transcribes the 68k code. It matches a plain BigInt Lehmer step over 160,000 steps from eight starting seeds, and it reaches the published checkpoint of 1043618065 after 10,000 steps from seed 1. The first values from seed 1 are 16807, 15089, -21287, 3114, -18558.
+
+### Game wrappers
+
+```c
+short GetRandom(short range)                       // @ 0x10013180
+{ short r = Random(); return (short)(((UInt32)abs(r) * range) >> 15); }   // 0..range-1
+
+short GetRandomFromSeed(short range, long *seed)   // @ 0x100131f0
+{ save = GetQDGlobalsRandomSeed(); SetQDGlobalsRandomSeed(*seed);
+  r = Random(); *seed = GetQDGlobalsRandomSeed(); SetQDGlobalsRandomSeed(save);
+  return (short)(((UInt32)abs(r) * range) >> 15); }
+```
+
+Three functions call `Random()` directly and use its sign or raw value: `RobotWorkerController::DoRandomMove` @ `0x10065ba0` (three calls), `Board::FindFarthestEmptyPostPlace` @ `0x10081080`, and `RandomController::PrivateChange` @ `0x1006da00`. These also advance the global seed.
+
+### Seeding
+
+- **The global seed is never set by the game.** `SetQDGlobalsRandomSeed` appears only inside `GetRandomFromSeed`, which restores the old value. The global stream therefore starts at `InitGraf`'s default of **1** and continues for the whole session, across menus and levels. Every `GetRandom` call anywhere advances it, including level setup, AI decisions, token placement, and robot behavior. **Unverified:** that CarbonLib and Mac OS X also start `randSeed` at 1, and that no system code calls `Random()` in the game's process. The emulator harness should log the seed at launch and at the first level start.
+- **Per-object streams.** `Controller::SetObjectID(id)` @ `0x1005fb30` sets the controller's private seed `+0x72 = id`. `BulletController::DoMethod` @ `0x1006a390` draws twice from it with `GetRandomFromSeed(31, &seed)` to scatter shots by ±15 units times the spread factor. These streams depend only on object id and draw count.
+
+There are 42 `GetRandom` call sites. The ones that shape a level are listed with each mechanic below. The full list is `grep -n "_GetRandom(" re/decomp/raw/all.c`.
+
+## Levels
+
+### `Lvls` 1000 holds the 31 campaign levels
+
+The resource (`Gridz.rsrc`, `Lvls` id 1000, named "Game Progression") is a big-endian `short count` followed by `count` records of 11 shorts:
+
+| # | Field | Stored at (PowerGridGame) | Meaning |
+| --- | --- | --- | --- |
+| 0 | board size | `+0x31c` | Tiles per side: 8, 16, or 32 |
+| 1 | enemies | `+0x316` (as value + 1) | Computer players. `+0x316` counts all players including you; clamped to 10 |
+| 2 | tokens | `+0xab0` | Token rings placed on the board |
+| 3 | AI move time min | `+0x324` | Ticks; see `SetMoveTime` |
+| 4 | AI move time max | `+0x326` | |
+| 5-10 | robot levels | `+0x328..+0x332` | Six values shuffled into each AI's builder, striker, and hacker level range |
+
+`PowerGridGame::LoadNextLevel()` @ `0x1003f070` loads record `SavedGameFile::GetLastLevel()`. `AnotherLevel()` @ `0x10040290` marks the game finished after the last record (index `count-1`) and then sets `+0xa5b`, which plays the reward sequence.
+
+```text
+size en tok  min max  r0 r1 r2 r3 r4 r5
+   8  1   3   40  40   1  1  1  0  0  0     level 1
+   8  2   3   40  40   1  1  1  0  0  0
+   8  1   4   30  40   1  1  1  2  0  0
+   8  2   5   30  40   1  1  1  2  0  0
+  16  1   6   35  35   1  2  1  2  1  0
+  16  2   9   35  35   1  2  1  3  1  0
+   8  3   4   30  35   1  3  1  3  1  2
+  16  3   7   30  35   1  2  1  4  1  0
+  16  4   6   30  35   1  3  1  3  1  3
+  16  6   8   25  30   1  3  1  4  1  2     level 10
+  16  4   7   20  25   1  4  1  3  1  3
+  16  8  10   20  25   2  4  2  3  1  3
+  32  3  15   20  25   2  3  4  3  1  3
+   8  6   3   20  25   1  3  1  4  1  5
+  16  6  10   20  25   1  4  2  4  2  4
+  16  3  15   20  20   2  3  3  4  2  5
+  16  3  15   20  20   2  5  3  4  2  4
+  32  6  20   20  20   3  4  2  5  2  5
+  32  1  20   20  20   2  5  2  5  3  5
+  32  9   4   15  15   4  5  2  5  3  5     level 20
+   8  9   0   15  15   1  5  1  5  1  5
+  16  9   0   15  15   3  5  2  5  3  5
+  16  3   0   10  15   3  5  2  5  3  5
+  16  5   0   10  10   3  5  2  5  3  5
+  32  3   0   10  10   4  5  2  3  2  5
+  32  5   0   10  10   4  5  2  3  2  5
+  32  7   0   10  10   4  5  2  3  2  5
+  32  1   0   10  10   1  5  1  5  1  5
+  16  2   0   10  10   1  5  1  5  1  5
+  16  4   0    5  10   2  5  2  5  2  5     level 30
+   8  1   1    1   1   1  1  1  1  1  1     record 31: end marker / reward level
+```
+
+### Custom games roll their AI levels from the player's tokens
+
+Without a saved campaign (`+0xbc6 == 0`), `AnotherLevel` sets min 20, max 40, no tokens, robot levels `{1,1,1,0,0,0}`. It then reads the player's token count `t` (collection `+0xa78`, item 0):
+
+- `t >= 120`: r3..r5 = 5 and t -= 120. Otherwise `t >= 60`: 4, t -= 60. Otherwise `t >= 30`: 3, t -= 30. Otherwise `t >= 15`: 2, t -= 15.
+- Then with the remaining t: `>= 60` sets r0..r2 = `2 + GetRandom(3)` each. `>= 30` sets `2 + GetRandom(2)` each. `>= 15` sets 2.
+
+### Level setup order
+
+`PowerGridGame::PopulateLevel1()` @ `0x1002c420`, in order. Steps 4, 5, 8, 9, and 10 consume the global random stream.
+
+1. Game-over flags cleared. Energy accumulation rate `+0xa70 = 35`. Tile total `+0xa72 = size²`. Board built (`TestFastBoard`).
+2. Players clamped to 10. The percent game sets its target `+0x334 = 66`; other game types set 0. The flag game calls `MakeFlags()`.
+3. `NewPlayer()` creates the human as player 1.
+4. `CreateOtherPlayer(p, aiType)` for p = 2..players. For AI types 2 and 3, `SetMoveTime(min, max)` stores `min + GetRandom(max-min+1)` when `min < max`, then `SetRobotLevels(&r0)` runs (below).
+5. Gauges, palette, and templates are created. For each player: home tile (`Board::CreateHomeTile`), then `MakeRobot(0x37, owner, homeTileCenter)`, the home robot.
+6. `SetMapColors`, then `MakeTokens()`. For each token, it repeats `RandomTile()` (`x = GetRandom(size)`, `y = GetRandom(size)`) until the tile is not near a home tile and holds no token.
+
+`AIPGController4::SetRobotLevels(short a[6])` @ `0x10064ae0`:
+
+```c
+s = GetRandom(6);
+for (n = 0; ; ) {                      // find a zero entry, at most 6 probes
+    if (a[s] == 0) break;
+    if (++s > 5) s = 0;
+    if (++n > 5) break;
+}
+// rotate the array starting at s into three (lo, hi) pairs
+builderLo  = a[s];   strikerLo = a[s+1]; hackerLo = a[s+2];
+builderHi  = a[s+3]; strikerHi = a[s+4]; hackerHi = a[s+5];   // indices mod 6
+// each pair is swapped so lo <= hi; builder is then forced to {lo=1} or {hi=1}
+builderCost = robotCost[0x28];
+strikerCost = robotCost[0x2c + (strikerLo ? strikerLo : strikerHi)];
+hackerCost  = robotCost[0x31 + (hackerLo ? hackerLo : hackerHi)];
+```
+
+Note the probe counter is checked after the step, exactly as written. Copy the loop as is.
+
+### Starting tiles
+
+`GetStartingPosition(player)` @ `0x10039980`: player 1 starts at tile `(size-2, size-2)`. Other players start at corners and edge midpoints, `1`, `size/2`, or `size-2` per axis, chosen by a jump table keyed by player count and player number. Ghidra does not resolve that jump table; it is open item 3.
+
+## Board
+
+`Board` (global `0x100b8abc`) stores a lattice of `(2N+1) × (2N+1)` cells of 20 bytes, at `+0x2c2` with the row stride in cells at `+0x2c6`. N is the board size (`+0x280`). Cells with both coordinates even are post sites (the grid corners where you plant nodes). Cells with one odd coordinate are walls, the edges between posts. Cells with both odd are tiles. Post `(px, py)` is cell `(2px, 2py)`.
+
+Known cell fields:
+
+| Offset | Meaning |
+| --- | --- |
+| `+0` | `Thing*` of the post or wall sprite |
+| `+4` | tile texture / owner graphic |
+| `+8` | owner player (byte). 0 means none, 0xFE means blocked |
+| `+9` | flags: 1 = active post or wall, 2 = planted, not yet active (inferred from `ActivatePost`), 4 = damaged (`DamagePost`/`RepairPost`), 0x20 = tile holds a token |
+| `+10` | tile owner used by the capture flood fill (0xFF while it runs) |
+| `+0xc`, `+0x10` | set to 1 and 0 when a tile is captured |
+| `+0xd` | 1 when a token sits on the tile (`AddToken` @ `0x10082e60`) |
+
+Owned-tile counts per player live at `Board+0x2d8 + 4*player` (`GetOwnedTiles`).
+
+### Building
+
+- **Planting** (`Board::PlantPost(px, py, player, kind)` @ `0x1007eac0`) succeeds when the post site is empty and not next to an enemy (`PostNextToEnemy`). Kind 0x14 always qualifies. Otherwise the player needs an adjacent owned post (`OwnedPostAdjacent`) and no adjacent owned tile (`OwnedTileAdjacent`). It creates the post Thing from the player's post template; timed posts use template flag 0x24 instead of 6. Player 1 hears sound 0x6985.
+- **Activation** (`Board::ActivatePost(px, py, player)` @ `0x1007ed80`) happens when a builder reaches a planted (flag 2) post that the player owns. The post gets state 0x7d1, flag 1, and `PostSprite::SetPostActive`. For each of the four neighbour posts that is active, owned by the same player, and has no wall between, it creates a wall (`CreateWallX` / `CreateWallZ`).
+- **Capture** (`Board::ChangeOwner(player)` @ `0x1007f4a0`) scans every tile cell whose capture mark (`+10`) equals the player. It also reads a second per-tile array (`Board+0x118`, 8-byte records, byte `+0xb`, indexed by tile): value 3 gives **+500 energy** (`PowerGridGame::AddEnergy` multiplies by the accumulation rate of 35, so 17,500 units), value 2 takes **250 energy** with `force` set. Both reset the byte to 0. What sets those values is not traced yet (open item 5). The tile becomes owned (`+8 = player`, `+9 = 1`), and `CheckAdjacentPosts` destroys enemy posts on its four corners. Player 1 hears sound 0x6984. It returns the number of tiles captured. The marks come from `FindTileOwner` and `CheckTileOwner` @ `0x10081fa0` / `0x10081d00`, recursive flood fills over tiles in steps of 2 cells that stop at walls.
+- **Destroying a post** (`Board::DestroyPost(px, py)` @ `0x1007f740`) frees the post's Thing and destroys the walls on all four sides.
+
+## Robots, costs, and energy
+
+### Thing types
+
+| Type | What |
+| --- | --- |
+| 0x27 | post (node), costs 1 |
+| 0x28-0x2c | builders levels 1-5: 20, 30, 45, 68, 101 energy |
+| 0x2d-0x31 | strikers levels 1-5: 40, 60, 90, 135, 203 |
+| 0x32-0x36 | hackers levels 1-5: 60, 90, 135, 203, 304 |
+| 0x37 | home robot |
+| 0x20 / 0x21 | wall X / wall Z |
+| 0x10, 0x16, 0x18, 0x19, 0x1a, 0x22, 0x23, 0x24 | bullet, sensor, cursor, sensor, shadow, pulse ring, whip, flail ball (from the collision table below) |
+
+The costs come from `GetEnergyCost` @ `0x10031e80` and `SetRobotCosts` @ `0x1003da90` (table at `PowerGridGame+0x922 + 2*type`). Type 0x2d (striker level 1) also spawns a blade when it attacks (`MakeBlade`).
+
+### Energy income depends on the share of the map you own
+
+Every frame, for each player in the game, `UIPGController::CheckEnergy` @ `0x10077bd0` runs `ComputeEnergy` @ `0x10078620` and then `PlayerPieceSprite::AddEnergy` @ `0x1008c440`. Read from the disassembly:
+
+```text
+pct    = (ownedTiles * 100) / (mapSize * mapSize)                 // UInt32 divide
+units  = trunc( f32( sqrt( f32( (floor(2*pct/3) + 1) * dt ) ) ) ) // 2p/3 via mulhwu 0xAAAAAAAB
+remainder += units
+while remainder >= 35: remainder -= 35; energy = min(energy + 1, 32767)
+```
+
+`energyTick()` in `re/reference/gridz.mjs` implements this. Because income is `sqrt(k·dt)` per frame, it is **frame-rate dependent**: two 1-tick frames earn 2·√k, while one 2-tick frame earns √(2k). This is the main reason the frame and tick sequence must be reproduced exactly.
+
+Spending uses `TakeEnergy(amount, force)`. It fails when energy is short, unless `force` is set, in which case energy is zeroed. `SuckEnergy(from, to, n)` transfers n and multiplies the amount the receiver gets by the accumulation rate.
+
+## Scoring and game over
+
+`PowerGridGame::CheckGameOver()` @ `0x10035760` runs every frame while the game controller is in state 0x3e9 and no result exists yet. The game type is at `+0x320`:
+
+| Type | Win condition |
+| --- | --- |
+| 2, percent | The first player whose percent owned reaches `+0x334` (66) wins; everyone else loses. Within 10 points, the warning flag `+0x369` is set. |
+| 3, timed | When the game timer reaches 0, the player with the most owned tiles wins. Ties go to the lowest player number, and if nobody owns a tile the winner is recorded as 0. Below 2,701 ticks remaining (45 s), the warning flag is set. |
+| 4, flags | When the board owner (`GetTileOwner`) under all four flags is the same non-zero player, that player wins. |
+| all types | If you (player 1) are out of the game, the first remaining player wins. If every AI is out, you win. |
+
+The result is stored as `+0xa5c = 1` and winner `+0xa5e` (1-based), then state 0x359 starts. Losers run `PlayerHasLost`, which removes their posts, walls, tiles, and robots (`Board::RemovePlayer`, `RemovePieces`). The end-of-level token award lives in `ShowGameSummery` @ `0x1003f2d0` (open item).
+
+## Collisions
+
+`Collider` holds a 128 × 128 table of handler functions indexed by the two Things' types: `handler = table[typeA][typeB]` at `+0xc + typeA*0x200 + typeB*4` (`AddCollision` / `GetCollision`). `PowerGridGame::SetupCollider` @ `0x1002e4e0` fills it:
+
+| A | B | Handler |
+| --- | --- | --- |
+| 0xf (camera) | any | `Thing::Camera_Thing` |
+| builders 0x28-0x2c | post 0x27 | `PowerGridGame::Worker_Post` |
+| every robot 0x28-0x36 | wall 0x20 / 0x21 | `PieceSprite::Robot_WallX` / `Robot_WallZ` |
+| whip 0x23 | robot | `PowerGridGame::Whip_Piece` |
+| bullet 0x10 | robot | `PieceSprite::Bullet_Piece` |
+| sensor 0x16, 0x19 | robot | `SensorSprite::Sensor_Sprite` |
+| cursor 0x18 | robot | `PowerGridGame::Cursor_Robot` |
+| cursor 0x18 | shadow 0x1a | `PowerGridGame::Cursor_Shadow` |
+| pulse ring 0x22 | post | `PostSprite::PulseRing_Post` |
+| flail ball 0x24 | post | `PostSprite::FlailBall_Post` |
+| robot | robot | added by virtual `AddRobotCollisions` (slot 0x110): `Striker_Robot`, `Striker_Striker`, and others |
+
+`CheckForCollisions` runs once per frame, after all Things have moved. It calls the collision manager's `Do` (slot 0x2c) and then its resolve step (slot 0x38). The pair enumeration order lives in that manager class (open item).
+
+**Striker against another player's robot** (`Striker_Robot` @ `0x10030d00`): same owner means a plain bump (`Robot_Robot`). Otherwise, if the striker `CanAttack()`, the target takes `ApplyDamage(-weapons)` (slot 0x8c). When that destroys it, the target explodes, plays its destroy sound, has its target cleared, and is deleted. **Two strikers** (`Striker_Striker` @ `0x10034a20`) both hit each other in the same call (A on B first, then B on A), and either or both can die.
+
+## Open items
+
+These are not mapped yet. Each one names where to start.
+
+1. The per-type `PrivateChange` logic for builders, strikers, and hackers (`RobotWorkerController`, `AttackerRobotController`, `RobotBreakerController`, and the robot `DoMethod` handlers) and the AI players (`AIPGController3/4/5`, including `HandleNextAIEvent` @ `0x10094cd0` and `CheckWaitEnergyTimer`). These hold most of the remaining `GetRandom` calls.
+2. Collision pair enumeration and box tests (`BuildCollisionBox`, the collision manager behind `0x100b7664`).
+3. The starting-position jump table at `r2-0x1f0c` (`GetStartingPosition`) and the robot level shuffle's use in robot purchase.
+4. The state and animation scripts in `Control Files` (record layouts above), which carry most step timings.
+5. The `Board+0x118` per-tile array that `ChangeOwner` reads for energy bonuses and penalties.
+6. Tick deltas for a reference run, from the emulator harness: launch seed, per-frame `TickCount`, and input. These would let a JS port be checked frame for frame.
