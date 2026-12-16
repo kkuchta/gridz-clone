@@ -15,7 +15,8 @@ public class DumpWords extends GhidraScript {
             long w = mem.getInt(a) & 0xffffffffL;
             String extra = "";
             Address p = toAddr(w);
-            if (mem.contains(p)) {
+            MemoryBlock pb = mem.getBlock(p);
+            if (pb != null && pb.isInitialized() && mem.contains(p.add(3))) {
                 long w2 = mem.getInt(p) & 0xffffffffL;
                 Function f = getFunctionAt(toAddr(w2));
                 Function g = getFunctionAt(p);

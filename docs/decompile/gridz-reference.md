@@ -2,7 +2,7 @@
 
 Gridz runs a **variable timestep**: each pass through the event loop advances the world by the number of 60 Hz ticks (`TickCount()`) since the previous pass, which is often 0, 1, or 2 on a fast machine. A tick-exact clone must replay the same sequence of per-frame tick deltas, the same input on the same frames, and the same order of calls into one shared QuickDraw random stream.
 
-This document covers what the decompiled code shows about the main loop, timing, input, random numbers, level loading, the board, energy, scoring, and collisions. Each section names the original functions and addresses, so you can read the annotated output under `re/decomp/` next to it. The last section lists what is still open.
+This document covers what the decompiled code shows about the main loop, timing, input, random numbers, level loading, the board, energy, scoring, and collisions. Each section names the original functions and addresses, so you can read the annotated output under `re/decomp/` next to it. The last section lists what is still open. Two companion documents cover the entities: [robots.md](robots.md) for the builder, striker, and hacker controllers, and [ai-players.md](ai-players.md) for the computer players.
 
 ## The binary is PowerPC, with its original names
 
@@ -109,7 +109,7 @@ if (thing->objectID != -1) {
 
 `Controller::CheckNextStep()` @ `0x1005dee0` walks the current animation list (`+0x18`, records of 0x16 bytes, index `+0x20`). When `lastTime >= nextStepTime (+0x22)`, it decrements the repeat count `+0x26`. When that reaches 0, it either jumps to another list (record `+0x12`/`+0x14`) or advances the index by `+0x14`. It then reloads the step (`GetStepInfo`) and sets `nextStepTime = lastTime + record.duration (+0x08)`. A step's optional method `+0x16` with argument `+0x1a` is dispatched through virtual `DoMethod` (slot 0x1c). That is how state scripts drive behavior.
 
-`Controller::CheckState(id)` @ `0x1005e8c0` looks up a state script (`+0x38`, records of 0x10 bytes) by id. It changes the animation list and the state collection (999 means "the saved one"), then dispatches its method. Many game actions are state ids, for example 0x349 (board size), 0x359 (game over), 0x33b and 0x33c (arrow keys), and 0x57b (mouse up). These scripts come from the `Control Files` resources, which the asset thread is extracting. Their record layout is above.
+`Controller::CheckState(id)` @ `0x1005e8c0` looks up a state script (`+0x38`, records of 0x10 bytes) by id. It changes the animation list and the state collection (999 means "the saved one"), then dispatches its method. Many game actions are state ids, for example 0x349 (board size), 0x359 (game over), 0x33b and 0x33c (arrow keys), and 0x57b (mouse up). These scripts come from the `Control Files` quilt. `re/scripts/dump_control_scripts.py` decodes every Stbl and Alst record into `re/decomp/control_scripts.txt`, and its docstring gives the record layouts.
 
 ### Movement integrates velocity and acceleration each frame
 
@@ -367,9 +367,9 @@ The result is stored as `+0xa5c = 1` and winner `+0xa5e` (1-based), then state 0
 
 These are not mapped yet. Each one names where to start.
 
-1. The per-type `PrivateChange` logic for builders, strikers, and hackers (`RobotWorkerController`, `AttackerRobotController`, `RobotBreakerController`, and the robot `DoMethod` handlers) and the AI players (`AIPGController3/4/5`, including `HandleNextAIEvent` @ `0x10094cd0` and `CheckWaitEnergyTimer`). These hold most of the remaining `GetRandom` calls.
+1. Robot and AI leftovers, listed at the end of [robots.md](robots.md) and [ai-players.md](ai-players.md): what sends the robot spin state 0x835, who calls `StartPush`, Builder3's best-direction functions, the whip timing, `FastSin`/`FastCos`, `CheckAggression`, and the default AI difficulty.
 2. Collision pair enumeration and box tests (`BuildCollisionBox`, the collision manager behind `0x100b7664`).
 3. The starting-position jump table at `r2-0x1f0c` (`GetStartingPosition`) and the robot level shuffle's use in robot purchase.
-4. The state and animation scripts in `Control Files` (record layouts above), which carry most step timings.
+4. The state and animation scripts of non-robot controllers in `re/decomp/control_scripts.txt` (game, posts, UI), mapped to their `DoMethod` handlers.
 5. The `Board+0x118` per-tile array that `ChangeOwner` reads for energy bonuses and penalties.
 6. Tick deltas for a reference run, from the emulator harness: launch seed, per-frame `TickCount`, and input. These would let a JS port be checked frame for frame.

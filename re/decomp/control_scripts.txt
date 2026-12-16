@@ -1,0 +1,3454 @@
+== AI Player 2 Control
+  Stbl 1000: default method 2401 arg 0
+    state  3001 (0xbb9): stbl 1001 anim    0/0   method  2402 (0x962) arg 0
+    state  3002 (0xbba): stbl 1002 anim    0/0   method  2403 (0x963) arg 0
+    state  3003 (0xbbb): stbl 1003 anim    0/0   method  2404 (0x964) arg 0
+    state  3004 (0xbbc): stbl 1004 anim    0/0   method  2405 (0x965) arg 0
+    state  3005 (0xbbd): stbl 1005 anim    0/0   method  2406 (0x966) arg 0
+    state  3006 (0xbbe): stbl 1000 anim    0/0   method  2301 (0x8fd) arg 0
+  Stbl 1001: default method 2402 arg 0
+    state  3001 (0xbb9): stbl 1001 anim    0/0   method  2402 (0x962) arg 0
+    state  3002 (0xbba): stbl 1002 anim    0/0   method  2403 (0x963) arg 0
+    state  3003 (0xbbb): stbl 1003 anim    0/0   method  2404 (0x964) arg 0
+    state  3004 (0xbbc): stbl 1004 anim    0/0   method  2405 (0x965) arg 0
+    state  3005 (0xbbd): stbl 1005 anim    0/0   method  2406 (0x966) arg 0
+    state  3006 (0xbbe): stbl 1000 anim    0/0   method  2401 (0x961) arg 0
+  Stbl 1002: default method 2403 arg 0
+    state  3001 (0xbb9): stbl 1001 anim    0/0   method  2402 (0x962) arg 0
+    state  3002 (0xbba): stbl 1002 anim    0/0   method  2403 (0x963) arg 0
+    state  3003 (0xbbb): stbl 1003 anim    0/0   method  2404 (0x964) arg 0
+    state  3004 (0xbbc): stbl 1004 anim    0/0   method  2405 (0x965) arg 0
+    state  3005 (0xbbd): stbl 1005 anim    0/0   method  2406 (0x966) arg 0
+    state  3006 (0xbbe): stbl 1000 anim    0/0   method  2401 (0x961) arg 0
+  Stbl 1003: default method 2404 arg 0
+    state  3001 (0xbb9): stbl 1001 anim    0/0   method  2402 (0x962) arg 0
+    state  3002 (0xbba): stbl 1002 anim    0/0   method  2403 (0x963) arg 0
+    state  3003 (0xbbb): stbl 1003 anim    0/0   method  2404 (0x964) arg 0
+    state  3004 (0xbbc): stbl 1004 anim    0/0   method  2405 (0x965) arg 0
+    state  3005 (0xbbd): stbl 1005 anim    0/0   method  2406 (0x966) arg 0
+    state  3006 (0xbbe): stbl 1000 anim    0/0   method  2401 (0x961) arg 0
+  Stbl 1004: default method 2405 arg 0
+    state  3001 (0xbb9): stbl 1001 anim    0/0   method  2402 (0x962) arg 0
+    state  3002 (0xbba): stbl 1002 anim    0/0   method  2403 (0x963) arg 0
+    state  3003 (0xbbb): stbl 1003 anim    0/0   method  2404 (0x964) arg 0
+    state  3004 (0xbbc): stbl 1004 anim    0/0   method  2405 (0x965) arg 0
+    state  3005 (0xbbd): stbl 1005 anim    0/0   method  2406 (0x966) arg 0
+    state  3006 (0xbbe): stbl 1000 anim    0/0   method  2401 (0x961) arg 0
+  Stbl 1005: default method 2406 arg 0
+    state  3001 (0xbb9): stbl 1001 anim    0/0   method  2402 (0x962) arg 0
+    state  3002 (0xbba): stbl 1002 anim    0/0   method  2403 (0x963) arg 0
+    state  3003 (0xbbb): stbl 1003 anim    0/0   method  2404 (0x964) arg 0
+    state  3004 (0xbbc): stbl 1004 anim    0/0   method  2405 (0x965) arg 0
+    state  3005 (0xbbd): stbl 1005 anim    0/0   method  2406 (0x966) arg 0
+    state  3006 (0xbbe): stbl 1000 anim    0/0   method  2401 (0x961) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +1
+
+== Abacus Control
+  Stbl 1000: default method 0 arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +1
+
+== Arrow Outline Display Control
+  Stbl 1000: default method 0 arg 0
+  Alst 1000: 6 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +1
+     1:    5 ticks x0 frame 1 flags 0x24 advance +1
+     2:    5 ticks x0 frame 2 flags 0x24 advance +1
+     3:    5 ticks x0 frame 3 flags 0x24 advance +1
+     4:    5 ticks x0 frame 4 flags 0x24 advance +1
+     5:    5 ticks x0 frame 5 flags 0x24 advance +1
+
+== Big Blue Rect Control
+  Stbl 1000: default method 0 arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +1
+
+== Blue Rect Control
+  Stbl 1000: default method 0 arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +1
+
+== Blue Token Control
+  Stbl 1000: default method 0 arg 0
+    state  2002 (0x7d2): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  2001 (0x7d1): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +1
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +1
+
+== BoardSize Button Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1005 anim    0/0   method     0 (0x000) arg 0
+    state   841 (0x349): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1401 (0x579): stbl 1006 anim    0/0   method     0 (0x000) arg 0
+    state   841 (0x349): stbl 1002 anim 1002/0   method     0 (0x000) arg 0
+  Stbl 1002: default method 0 arg 0
+    state  1401 (0x579): stbl 1007 anim    0/0   method     0 (0x000) arg 0
+    state   841 (0x349): stbl 1003 anim 1003/0   method     0 (0x000) arg 0
+  Stbl 1003: default method 0 arg 0
+    state  1401 (0x579): stbl 1008 anim    0/0   method     0 (0x000) arg 0
+    state   841 (0x349): stbl 1004 anim 1004/0   method     0 (0x000) arg 0
+  Stbl 1004: default method 0 arg 0
+    state  1401 (0x579): stbl 1009 anim    0/0   method     0 (0x000) arg 0
+    state   841 (0x349): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Stbl 1005: default method 0 arg 0
+    state  1403 (0x57b): stbl 1001 anim 1001/0   method   421 (0x1a5) arg 16
+    state  1402 (0x57a): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Stbl 1006: default method 0 arg 0
+    state  1403 (0x57b): stbl 1002 anim 1002/0   method   421 (0x1a5) arg 32
+    state  1402 (0x57a): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+  Stbl 1007: default method 0 arg 0
+    state  1403 (0x57b): stbl 1003 anim 1003/0   method   421 (0x1a5) arg 64
+    state  1402 (0x57a): stbl 1002 anim 1002/0   method     0 (0x000) arg 0
+  Stbl 1008: default method 0 arg 0
+    state  1403 (0x57b): stbl 1004 anim 1004/0   method   421 (0x1a5) arg 128
+    state  1402 (0x57a): stbl 1003 anim 1003/0   method     0 (0x000) arg 0
+  Stbl 1009: default method 0 arg 0
+    state  1403 (0x57b): stbl 1000 anim 1000/0   method   421 (0x1a5) arg 8
+    state  1402 (0x57a): stbl 1004 anim 1004/0   method     0 (0x000) arg 0
+  Alst 1000: 5 steps
+     0:    3 ticks x0 frame 0 flags 0x24 advance +1
+     1:    3 ticks x0 frame 1 flags 0x24 advance +1
+     2:    3 ticks x0 frame 2 flags 0x24 advance +1
+     3:    3 ticks x0 frame 3 flags 0x24 advance +1
+     4:    3 ticks x0 frame 4 flags 0x24 advance +1
+  Alst 1001: 5 steps
+     0:    3 ticks x0 frame 0 flags 0x24 advance +1
+     1:    3 ticks x0 frame 1 flags 0x24 advance +1
+     2:    3 ticks x0 frame 2 flags 0x24 advance +1
+     3:    3 ticks x0 frame 3 flags 0x24 advance +1
+     4:    3 ticks x0 frame 4 flags 0x24 advance +1
+  Alst 1002: 5 steps
+     0:    3 ticks x0 frame 0 flags 0x24 advance +1
+     1:    3 ticks x0 frame 1 flags 0x24 advance +1
+     2:    3 ticks x0 frame 2 flags 0x24 advance +1
+     3:    3 ticks x0 frame 3 flags 0x24 advance +1
+     4:    3 ticks x0 frame 4 flags 0x24 advance +1
+  Alst 1003: 5 steps
+     0:    3 ticks x0 frame 0 flags 0x24 advance +1
+     1:    3 ticks x0 frame 1 flags 0x24 advance +1
+     2:    3 ticks x0 frame 2 flags 0x24 advance +1
+     3:    3 ticks x0 frame 3 flags 0x24 advance +1
+     4:    3 ticks x0 frame 4 flags 0x24 advance +1
+  Alst 1004: 5 steps
+     0:    3 ticks x0 frame 0 flags 0x24 advance +1
+     1:    3 ticks x0 frame 1 flags 0x24 advance +1
+     2:    3 ticks x0 frame 2 flags 0x24 advance +1
+     3:    3 ticks x0 frame 3 flags 0x24 advance +1
+     4:    3 ticks x0 frame 4 flags 0x24 advance +1
+
+== Builder 1 Button Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+    state  2002 (0x7d2): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1402 (0x57a): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  1403 (0x57b): stbl 1000 anim 1002/0   method  1330 (0x532) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 3 flags 0x24 advance +0
+  Alst 1002: 6 steps
+     0:   10 ticks x0 frame 0 flags 0x24 advance +1
+     1:   10 ticks x0 frame 1 flags 0x24 advance +1
+     2:   10 ticks x0 frame 2 flags 0x24 advance +1
+     3:   10 ticks x0 frame 3 flags 0x24 advance +1
+     4:   10 ticks x0 frame 2 flags 0x24 advance +1
+     5:   10 ticks x0 frame 1 flags 0x24 advance +1
+
+== Builder 1 Choice Button Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+    state  2106 (0x83a): stbl 1002 anim 1002/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1402 (0x57a): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  1403 (0x57b): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  2106 (0x83a): stbl 1002 anim 1002/0   method     0 (0x000) arg 0
+  Stbl 1002: default method 0 arg 0
+    state  2105 (0x839): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x0 advance +0
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 1 flags 0x0 advance +0
+  Alst 1002: 1 steps
+     0:    5 ticks x0 frame 2 flags 0x0 advance +0
+
+== Builder 1 Control
+  Stbl 1000: default method 107 arg 0
+    state  2101 (0x835): stbl 1001 anim    0/0   method  2001 (0x7d1) arg 0
+    state  2103 (0x837): stbl 1000 anim    0/0   method  2003 (0x7d3) arg 0
+    state  2104 (0x838): stbl 1002 anim 1002/0   method  2005 (0x7d5) arg 0
+    state  2108 (0x83c): stbl 1003 anim    0/0   method  2009 (0x7d9) arg 0
+    state  2091 (0x82b): stbl 1004 anim    0/0   method  1993 (0x7c9) arg 240
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2141 (0x85d): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2141
+    state  2142 (0x85e): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2142
+    state  2143 (0x85f): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2143
+  Stbl 1001: default method 0 arg 0
+    state  2102 (0x836): stbl  999 anim  999/0   method  2002 (0x7d2) arg 0
+    state  2103 (0x837): stbl 1001 anim    0/0   method  2004 (0x7d4) arg 0
+  Stbl 1002: default method 0 arg 0
+    state  2102 (0x836): stbl 1000 anim 1002/0   method  2006 (0x7d6) arg 0
+    state  2103 (0x837): stbl 1002 anim    0/0   method  2007 (0x7d7) arg 0
+    state  2104 (0x838): stbl 1002 anim    0/0   method  2005 (0x7d5) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2141 (0x85d): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2141
+    state  2142 (0x85e): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2142
+    state  2143 (0x85f): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2143
+  Stbl 1003: default method 0 arg 0
+    state  2101 (0x835): stbl 1001 anim    0/0   method  2001 (0x7d1) arg 0
+    state  2103 (0x837): stbl 1003 anim    0/0   method  2008 (0x7d8) arg 0
+    state  2104 (0x838): stbl 1002 anim    0/0   method  2005 (0x7d5) arg 0
+    state  2107 (0x83b): stbl 1000 anim    0/0   method     0 (0x000) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2141 (0x85d): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2141
+    state  2142 (0x85e): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2142
+    state  2143 (0x85f): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2143
+  Stbl 1004: default method 0 arg 0
+    state  2101 (0x835): stbl 1001 anim 1002/0   method  2001 (0x7d1) arg 0
+    state  2103 (0x837): stbl 1004 anim    0/0   method  1991 (0x7c7) arg 0
+    state  2104 (0x838): stbl 1002 anim 1002/0   method  2005 (0x7d5) arg 0
+    state  2092 (0x82c): stbl 1005 anim 1001/0   method  2001 (0x7d1) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2141 (0x85d): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2141
+    state  2142 (0x85e): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2142
+    state  2143 (0x85f): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2143
+  Stbl 1005: default method 0 arg 0
+    state  2101 (0x835): stbl 1001 anim 1002/0   method  2001 (0x7d1) arg 0
+    state  2104 (0x838): stbl 1002 anim 1002/0   method  2005 (0x7d5) arg 0
+    state  2102 (0x836): stbl 1006 anim 1002/0   method     0 (0x000) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2141 (0x85d): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2141
+    state  2142 (0x85e): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2142
+    state  2143 (0x85f): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2143
+  Stbl 1006: default method 0 arg 0
+    state  2101 (0x835): stbl 1001 anim 1000/0   method  2001 (0x7d1) arg 0
+    state  2103 (0x837): stbl 1006 anim    0/0   method  1991 (0x7c7) arg 1
+    state  2104 (0x838): stbl 1002 anim 1002/0   method  2005 (0x7d5) arg 0
+    state  2093 (0x82d): stbl  999 anim  999/0   method     0 (0x000) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2141 (0x85d): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2141
+    state  2142 (0x85e): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2142
+    state  2143 (0x85f): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2143
+  Stbl 1007: default method 107 arg 0
+    state  2101 (0x835): stbl 1001 anim 1002/0   method  2001 (0x7d1) arg 0
+    state  2091 (0x82b): stbl 1004 anim    0/0   method  1993 (0x7c9) arg 240
+    state  2141 (0x85d): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2141
+    state  2142 (0x85e): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2142
+    state  2143 (0x85f): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2143
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +1
+  Alst 1001: 7 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +1
+     1:    5 ticks x0 frame 1 flags 0x24 advance +1
+     2:    5 ticks x0 frame 2 flags 0x24 advance +1
+     3:    5 ticks x0 frame 3 flags 0x24 advance +1
+     4:    5 ticks x0 frame 4 flags 0x24 advance +1
+     5:    5 ticks x0 frame 3 flags 0x24 advance +1
+     6:    5 ticks x0 frame 5 flags 0x24 advance -3
+  Alst 1002: 2 steps
+     0:   10 ticks x0 frame 0 flags 0x24 advance +1
+     1:   10 ticks x0 frame 1 flags 0x24 advance +1
+
+== Builder 2 Button Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+    state  2002 (0x7d2): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1402 (0x57a): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  1403 (0x57b): stbl 1000 anim 1002/0   method  1330 (0x532) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 3 flags 0x24 advance +0
+  Alst 1002: 6 steps
+     0:   10 ticks x0 frame 0 flags 0x24 advance +1
+     1:   10 ticks x0 frame 1 flags 0x24 advance +1
+     2:   10 ticks x0 frame 2 flags 0x24 advance +1
+     3:   10 ticks x0 frame 3 flags 0x24 advance +1
+     4:   10 ticks x0 frame 2 flags 0x24 advance +1
+     5:   10 ticks x0 frame 1 flags 0x24 advance +1
+
+== Builder 2 Choice Button Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+    state  2106 (0x83a): stbl 1002 anim 1002/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1402 (0x57a): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  1403 (0x57b): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  2106 (0x83a): stbl 1002 anim 1002/0   method     0 (0x000) arg 0
+  Stbl 1002: default method 0 arg 0
+    state  2105 (0x839): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x0 advance +0
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 1 flags 0x0 advance +0
+  Alst 1002: 1 steps
+     0:    5 ticks x0 frame 2 flags 0x0 advance +0
+
+== Builder 2 Control
+  Stbl 1000: default method 107 arg 0
+    state  2101 (0x835): stbl 1001 anim    0/0   method  2001 (0x7d1) arg 0
+    state  2103 (0x837): stbl 1000 anim    0/0   method  2003 (0x7d3) arg 0
+    state  2104 (0x838): stbl 1002 anim 1002/0   method  2005 (0x7d5) arg 0
+    state  2108 (0x83c): stbl 1003 anim    0/0   method  2009 (0x7d9) arg 0
+    state  2091 (0x82b): stbl 1004 anim    0/0   method  1993 (0x7c9) arg 240
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2141 (0x85d): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2141
+    state  2142 (0x85e): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2142
+    state  2143 (0x85f): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2143
+  Stbl 1001: default method 0 arg 0
+    state  2102 (0x836): stbl  999 anim  999/0   method  2002 (0x7d2) arg 0
+    state  2103 (0x837): stbl 1001 anim    0/0   method  2004 (0x7d4) arg 0
+  Stbl 1002: default method 0 arg 0
+    state  2102 (0x836): stbl 1000 anim 1002/0   method  2006 (0x7d6) arg 0
+    state  2103 (0x837): stbl 1002 anim    0/0   method  2007 (0x7d7) arg 0
+    state  2104 (0x838): stbl 1002 anim    0/0   method  2005 (0x7d5) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2141 (0x85d): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2141
+    state  2142 (0x85e): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2142
+    state  2143 (0x85f): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2143
+  Stbl 1003: default method 0 arg 0
+    state  2101 (0x835): stbl 1001 anim    0/0   method  2001 (0x7d1) arg 0
+    state  2103 (0x837): stbl 1003 anim    0/0   method  2008 (0x7d8) arg 0
+    state  2104 (0x838): stbl 1002 anim    0/0   method  2005 (0x7d5) arg 0
+    state  2107 (0x83b): stbl 1000 anim    0/0   method     0 (0x000) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2141 (0x85d): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2141
+    state  2142 (0x85e): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2142
+    state  2143 (0x85f): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2143
+  Stbl 1004: default method 0 arg 0
+    state  2101 (0x835): stbl 1001 anim 1002/0   method  2001 (0x7d1) arg 0
+    state  2103 (0x837): stbl 1004 anim    0/0   method  1991 (0x7c7) arg 0
+    state  2104 (0x838): stbl 1002 anim 1002/0   method  2005 (0x7d5) arg 0
+    state  2092 (0x82c): stbl 1005 anim 1001/0   method  2001 (0x7d1) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2141 (0x85d): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2141
+    state  2142 (0x85e): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2142
+    state  2143 (0x85f): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2143
+  Stbl 1005: default method 0 arg 0
+    state  2101 (0x835): stbl 1001 anim 1002/0   method  2001 (0x7d1) arg 0
+    state  2104 (0x838): stbl 1002 anim 1002/0   method  2005 (0x7d5) arg 0
+    state  2102 (0x836): stbl 1006 anim 1002/0   method     0 (0x000) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2141 (0x85d): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2141
+    state  2142 (0x85e): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2142
+    state  2143 (0x85f): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2143
+  Stbl 1006: default method 0 arg 0
+    state  2101 (0x835): stbl 1001 anim 1000/0   method  2001 (0x7d1) arg 0
+    state  2103 (0x837): stbl 1006 anim    0/0   method  1991 (0x7c7) arg 1
+    state  2104 (0x838): stbl 1002 anim 1002/0   method  2005 (0x7d5) arg 0
+    state  2093 (0x82d): stbl  999 anim  999/0   method     0 (0x000) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2141 (0x85d): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2141
+    state  2142 (0x85e): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2142
+    state  2143 (0x85f): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2143
+  Stbl 1007: default method 107 arg 0
+    state  2101 (0x835): stbl 1001 anim 1000/0   method  2001 (0x7d1) arg 0
+    state  2091 (0x82b): stbl 1004 anim    0/0   method  1993 (0x7c9) arg 240
+    state  2141 (0x85d): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2141
+    state  2142 (0x85e): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2142
+    state  2143 (0x85f): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2143
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +1
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +1
+  Alst 1002: 2 steps
+     0:   10 ticks x0 frame 0 flags 0x24 advance +1
+     1:   10 ticks x0 frame 1 flags 0x24 advance +1
+
+== Builder 3 Button Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+    state  2002 (0x7d2): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1402 (0x57a): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  1403 (0x57b): stbl 1000 anim 1002/0   method  1330 (0x532) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 3 flags 0x24 advance +0
+  Alst 1002: 6 steps
+     0:   10 ticks x0 frame 0 flags 0x24 advance +1
+     1:   10 ticks x0 frame 1 flags 0x24 advance +1
+     2:   10 ticks x0 frame 2 flags 0x24 advance +1
+     3:   10 ticks x0 frame 3 flags 0x24 advance +1
+     4:   10 ticks x0 frame 2 flags 0x24 advance +1
+     5:   10 ticks x0 frame 1 flags 0x24 advance +1
+
+== Builder 3 Choice Button Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+    state  2106 (0x83a): stbl 1002 anim 1002/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1402 (0x57a): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  1403 (0x57b): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  2106 (0x83a): stbl 1002 anim 1002/0   method     0 (0x000) arg 0
+  Stbl 1002: default method 0 arg 0
+    state  2105 (0x839): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x0 advance +0
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 1 flags 0x0 advance +0
+  Alst 1002: 1 steps
+     0:    5 ticks x0 frame 2 flags 0x0 advance +0
+
+== Builder 3 Control
+  Stbl 1000: default method 107 arg 0
+    state  2101 (0x835): stbl 1001 anim    0/0   method  2001 (0x7d1) arg 0
+    state  2103 (0x837): stbl 1000 anim    0/0   method  2003 (0x7d3) arg 0
+    state  2104 (0x838): stbl 1002 anim 1002/0   method  2005 (0x7d5) arg 0
+    state  2108 (0x83c): stbl 1003 anim    0/0   method  2009 (0x7d9) arg 0
+    state  2091 (0x82b): stbl 1004 anim    0/0   method  1993 (0x7c9) arg 240
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2141 (0x85d): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2141
+    state  2142 (0x85e): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2142
+    state  2143 (0x85f): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2143
+  Stbl 1001: default method 0 arg 0
+    state  2102 (0x836): stbl  999 anim  999/0   method  2002 (0x7d2) arg 0
+    state  2103 (0x837): stbl 1001 anim    0/0   method  2004 (0x7d4) arg 0
+  Stbl 1002: default method 0 arg 0
+    state  2102 (0x836): stbl 1000 anim 1002/0   method  2006 (0x7d6) arg 0
+    state  2103 (0x837): stbl 1002 anim    0/0   method  2007 (0x7d7) arg 0
+    state  2104 (0x838): stbl 1002 anim    0/0   method  2005 (0x7d5) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2141 (0x85d): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2141
+    state  2142 (0x85e): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2142
+    state  2143 (0x85f): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2143
+  Stbl 1003: default method 0 arg 0
+    state  2101 (0x835): stbl 1001 anim    0/0   method  2001 (0x7d1) arg 0
+    state  2103 (0x837): stbl 1003 anim    0/0   method  2008 (0x7d8) arg 0
+    state  2104 (0x838): stbl 1002 anim    0/0   method  2005 (0x7d5) arg 0
+    state  2107 (0x83b): stbl 1000 anim    0/0   method     0 (0x000) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2141 (0x85d): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2141
+    state  2142 (0x85e): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2142
+    state  2143 (0x85f): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2143
+  Stbl 1004: default method 0 arg 0
+    state  2101 (0x835): stbl 1001 anim 1002/0   method  2001 (0x7d1) arg 0
+    state  2103 (0x837): stbl 1004 anim    0/0   method  1991 (0x7c7) arg 0
+    state  2104 (0x838): stbl 1002 anim 1002/0   method  2005 (0x7d5) arg 0
+    state  2092 (0x82c): stbl 1005 anim 1001/0   method  2001 (0x7d1) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2141 (0x85d): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2141
+    state  2142 (0x85e): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2142
+    state  2143 (0x85f): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2143
+  Stbl 1005: default method 0 arg 0
+    state  2101 (0x835): stbl 1001 anim 1002/0   method  2001 (0x7d1) arg 0
+    state  2104 (0x838): stbl 1002 anim 1002/0   method  2005 (0x7d5) arg 0
+    state  2102 (0x836): stbl 1006 anim 1002/0   method     0 (0x000) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2141 (0x85d): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2141
+    state  2142 (0x85e): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2142
+    state  2143 (0x85f): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2143
+  Stbl 1006: default method 0 arg 0
+    state  2101 (0x835): stbl 1001 anim 1000/0   method  2001 (0x7d1) arg 0
+    state  2103 (0x837): stbl 1006 anim    0/0   method  1991 (0x7c7) arg 1
+    state  2104 (0x838): stbl 1002 anim 1002/0   method  2005 (0x7d5) arg 0
+    state  2093 (0x82d): stbl  999 anim  999/0   method     0 (0x000) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2141 (0x85d): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2141
+    state  2142 (0x85e): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2142
+    state  2143 (0x85f): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2143
+  Stbl 1007: default method 107 arg 0
+    state  2101 (0x835): stbl 1001 anim 1002/0   method  2001 (0x7d1) arg 0
+    state  2091 (0x82b): stbl 1004 anim    0/0   method  1993 (0x7c9) arg 240
+    state  2141 (0x85d): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2141
+    state  2142 (0x85e): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2142
+    state  2143 (0x85f): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2143
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +1
+  Alst 1001: 8 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +1
+     1:    5 ticks x0 frame 1 flags 0x24 advance +1
+     2:    5 ticks x0 frame 2 flags 0x24 advance +1
+     3:    5 ticks x0 frame 3 flags 0x24 advance +1
+     4:    5 ticks x0 frame 4 flags 0x24 advance +1
+     5:    5 ticks x0 frame 5 flags 0x24 advance +1
+     6:    5 ticks x0 frame 6 flags 0x24 advance +1
+     7:    5 ticks x0 frame 7 flags 0x24 advance +1
+  Alst 1002: 1 steps
+     0:   10 ticks x0 frame 0 flags 0x24 advance +1
+
+== Builder 4 Button Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+    state  2002 (0x7d2): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1402 (0x57a): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  1403 (0x57b): stbl 1000 anim 1002/0   method  1330 (0x532) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 3 flags 0x24 advance +0
+  Alst 1002: 6 steps
+     0:   10 ticks x0 frame 0 flags 0x24 advance +1
+     1:   10 ticks x0 frame 1 flags 0x24 advance +1
+     2:   10 ticks x0 frame 2 flags 0x24 advance +1
+     3:   10 ticks x0 frame 3 flags 0x24 advance +1
+     4:   10 ticks x0 frame 2 flags 0x24 advance +1
+     5:   10 ticks x0 frame 1 flags 0x24 advance +1
+
+== Builder 4 Choice Button Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+    state  2106 (0x83a): stbl 1002 anim 1002/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1402 (0x57a): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  1403 (0x57b): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  2106 (0x83a): stbl 1002 anim 1002/0   method     0 (0x000) arg 0
+  Stbl 1002: default method 0 arg 0
+    state  2105 (0x839): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x0 advance +0
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 1 flags 0x0 advance +0
+  Alst 1002: 1 steps
+     0:    5 ticks x0 frame 2 flags 0x0 advance +0
+
+== Builder 4 Control
+  Stbl 1000: default method 107 arg 0
+    state  2101 (0x835): stbl 1001 anim    0/0   method  2001 (0x7d1) arg 0
+    state  2103 (0x837): stbl 1000 anim    0/0   method  2003 (0x7d3) arg 0
+    state  2104 (0x838): stbl 1002 anim 1002/0   method  2005 (0x7d5) arg 0
+    state  2108 (0x83c): stbl 1003 anim    0/0   method  2009 (0x7d9) arg 0
+    state  2091 (0x82b): stbl 1004 anim    0/0   method  1993 (0x7c9) arg 240
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2141 (0x85d): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2141
+    state  2142 (0x85e): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2142
+    state  2143 (0x85f): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2143
+  Stbl 1001: default method 0 arg 0
+    state  2102 (0x836): stbl  999 anim  999/0   method  2002 (0x7d2) arg 0
+    state  2103 (0x837): stbl 1001 anim    0/0   method  2004 (0x7d4) arg 0
+  Stbl 1002: default method 0 arg 0
+    state  2102 (0x836): stbl 1000 anim 1002/0   method  2006 (0x7d6) arg 0
+    state  2103 (0x837): stbl 1002 anim    0/0   method  2007 (0x7d7) arg 0
+    state  2104 (0x838): stbl 1002 anim    0/0   method  2005 (0x7d5) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2141 (0x85d): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2141
+    state  2142 (0x85e): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2142
+    state  2143 (0x85f): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2143
+  Stbl 1003: default method 0 arg 0
+    state  2101 (0x835): stbl 1001 anim    0/0   method  2001 (0x7d1) arg 0
+    state  2103 (0x837): stbl 1003 anim    0/0   method  2008 (0x7d8) arg 0
+    state  2104 (0x838): stbl 1002 anim    0/0   method  2005 (0x7d5) arg 0
+    state  2107 (0x83b): stbl 1000 anim    0/0   method     0 (0x000) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2141 (0x85d): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2141
+    state  2142 (0x85e): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2142
+    state  2143 (0x85f): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2143
+  Stbl 1004: default method 0 arg 0
+    state  2101 (0x835): stbl 1001 anim 1002/0   method  2001 (0x7d1) arg 0
+    state  2103 (0x837): stbl 1004 anim    0/0   method  1991 (0x7c7) arg 0
+    state  2104 (0x838): stbl 1002 anim 1002/0   method  2005 (0x7d5) arg 0
+    state  2092 (0x82c): stbl 1005 anim 1001/0   method  2001 (0x7d1) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2141 (0x85d): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2141
+    state  2142 (0x85e): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2142
+    state  2143 (0x85f): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2143
+  Stbl 1005: default method 0 arg 0
+    state  2101 (0x835): stbl 1001 anim 1002/0   method  2001 (0x7d1) arg 0
+    state  2104 (0x838): stbl 1002 anim 1002/0   method  2005 (0x7d5) arg 0
+    state  2102 (0x836): stbl 1006 anim 1002/0   method     0 (0x000) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2141 (0x85d): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2141
+    state  2142 (0x85e): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2142
+    state  2143 (0x85f): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2143
+  Stbl 1006: default method 0 arg 0
+    state  2101 (0x835): stbl 1001 anim 1000/0   method  2001 (0x7d1) arg 0
+    state  2103 (0x837): stbl 1006 anim    0/0   method  1991 (0x7c7) arg 1
+    state  2104 (0x838): stbl 1002 anim 1002/0   method  2005 (0x7d5) arg 0
+    state  2093 (0x82d): stbl  999 anim  999/0   method     0 (0x000) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2141 (0x85d): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2141
+    state  2142 (0x85e): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2142
+    state  2143 (0x85f): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2143
+  Stbl 1007: default method 107 arg 0
+    state  2101 (0x835): stbl 1001 anim 1000/0   method  2001 (0x7d1) arg 0
+    state  2091 (0x82b): stbl 1004 anim    0/0   method  1993 (0x7c9) arg 240
+    state  2141 (0x85d): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2141
+    state  2142 (0x85e): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2142
+    state  2143 (0x85f): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2143
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +1
+  Alst 1001: 10 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +1
+     1:    5 ticks x0 frame 1 flags 0x24 advance +1
+     2:    5 ticks x0 frame 2 flags 0x24 advance +1
+     3:    5 ticks x0 frame 3 flags 0x24 advance +1
+     4:    5 ticks x0 frame 4 flags 0x24 advance +1
+     5:    5 ticks x0 frame 5 flags 0x24 advance +1
+     6:    5 ticks x0 frame 4 flags 0x24 advance +1
+     7:    5 ticks x0 frame 3 flags 0x24 advance +1
+     8:    5 ticks x0 frame 2 flags 0x24 advance +1
+     9:    5 ticks x0 frame 1 flags 0x24 advance +1 method 501 (0x1f5) arg 0
+  Alst 1002: 1 steps
+     0:   10 ticks x0 frame 0 flags 0x24 advance +1
+
+== Builder 5 Button Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+    state  2002 (0x7d2): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1402 (0x57a): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  1403 (0x57b): stbl 1000 anim 1002/0   method  1330 (0x532) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 3 flags 0x24 advance +0
+  Alst 1002: 6 steps
+     0:   10 ticks x0 frame 0 flags 0x24 advance +1
+     1:   10 ticks x0 frame 1 flags 0x24 advance +1
+     2:   10 ticks x0 frame 2 flags 0x24 advance +1
+     3:   10 ticks x0 frame 3 flags 0x24 advance +1
+     4:   10 ticks x0 frame 2 flags 0x24 advance +1
+     5:   10 ticks x0 frame 1 flags 0x24 advance +1
+
+== Builder 5 Choice Button Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+    state  2106 (0x83a): stbl 1002 anim 1002/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1402 (0x57a): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  1403 (0x57b): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  2106 (0x83a): stbl 1002 anim 1002/0   method     0 (0x000) arg 0
+  Stbl 1002: default method 0 arg 0
+    state  2105 (0x839): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x0 advance +0
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 1 flags 0x0 advance +0
+  Alst 1002: 1 steps
+     0:    5 ticks x0 frame 2 flags 0x0 advance +0
+
+== Builder 5 Control
+  Stbl 1000: default method 107 arg 0
+    state  2101 (0x835): stbl 1001 anim    0/0   method  2001 (0x7d1) arg 0
+    state  2103 (0x837): stbl 1000 anim    0/0   method  2003 (0x7d3) arg 0
+    state  2104 (0x838): stbl 1002 anim 1002/0   method  2005 (0x7d5) arg 0
+    state  2108 (0x83c): stbl 1003 anim    0/0   method  2009 (0x7d9) arg 0
+    state  2091 (0x82b): stbl 1004 anim    0/0   method  1993 (0x7c9) arg 240
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2141 (0x85d): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2141
+    state  2142 (0x85e): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2142
+    state  2143 (0x85f): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2143
+  Stbl 1001: default method 0 arg 0
+    state  2102 (0x836): stbl  999 anim  999/0   method  2002 (0x7d2) arg 0
+    state  2103 (0x837): stbl 1001 anim    0/0   method  2004 (0x7d4) arg 0
+  Stbl 1002: default method 0 arg 0
+    state  2102 (0x836): stbl 1000 anim 1002/0   method  2006 (0x7d6) arg 0
+    state  2103 (0x837): stbl 1002 anim    0/0   method  2007 (0x7d7) arg 0
+    state  2104 (0x838): stbl 1002 anim    0/0   method  2005 (0x7d5) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2141 (0x85d): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2141
+    state  2142 (0x85e): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2142
+    state  2143 (0x85f): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2143
+  Stbl 1003: default method 0 arg 0
+    state  2101 (0x835): stbl 1001 anim    0/0   method  2001 (0x7d1) arg 0
+    state  2103 (0x837): stbl 1003 anim    0/0   method  2008 (0x7d8) arg 0
+    state  2104 (0x838): stbl 1002 anim    0/0   method  2005 (0x7d5) arg 0
+    state  2107 (0x83b): stbl 1000 anim    0/0   method     0 (0x000) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2141 (0x85d): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2141
+    state  2142 (0x85e): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2142
+    state  2143 (0x85f): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2143
+  Stbl 1004: default method 0 arg 0
+    state  2101 (0x835): stbl 1001 anim 1002/0   method  2001 (0x7d1) arg 0
+    state  2103 (0x837): stbl 1004 anim    0/0   method  1991 (0x7c7) arg 0
+    state  2104 (0x838): stbl 1002 anim 1002/0   method  2005 (0x7d5) arg 0
+    state  2092 (0x82c): stbl 1005 anim 1001/0   method  2001 (0x7d1) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2141 (0x85d): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2141
+    state  2142 (0x85e): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2142
+    state  2143 (0x85f): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2143
+  Stbl 1005: default method 0 arg 0
+    state  2101 (0x835): stbl 1001 anim 1002/0   method  2001 (0x7d1) arg 0
+    state  2104 (0x838): stbl 1002 anim 1002/0   method  2005 (0x7d5) arg 0
+    state  2102 (0x836): stbl 1006 anim 1002/0   method     0 (0x000) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2141 (0x85d): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2141
+    state  2142 (0x85e): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2142
+    state  2143 (0x85f): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2143
+  Stbl 1006: default method 0 arg 0
+    state  2101 (0x835): stbl 1001 anim 1000/0   method  2001 (0x7d1) arg 0
+    state  2103 (0x837): stbl 1006 anim    0/0   method  1991 (0x7c7) arg 1
+    state  2104 (0x838): stbl 1002 anim 1002/0   method  2005 (0x7d5) arg 0
+    state  2093 (0x82d): stbl  999 anim  999/0   method     0 (0x000) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2141 (0x85d): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2141
+    state  2142 (0x85e): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2142
+    state  2143 (0x85f): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2143
+  Stbl 1007: default method 107 arg 0
+    state  2101 (0x835): stbl 1001 anim 1000/0   method  2001 (0x7d1) arg 0
+    state  2091 (0x82b): stbl 1004 anim    0/0   method  1993 (0x7c9) arg 240
+    state  2141 (0x85d): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2141
+    state  2142 (0x85e): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2142
+    state  2143 (0x85f): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2143
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +1
+  Alst 1001: 3 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +1
+     1:    5 ticks x0 frame 1 flags 0x24 advance +1
+     2:    5 ticks x0 frame 2 flags 0x24 advance +1
+  Alst 1002: 2 steps
+     0:    2 ticks x0 frame 0 flags 0x24 advance +1
+     1:    2 ticks x0 frame 1 flags 0x24 advance +1
+
+== Bullet Control
+  Stbl 1000: default method 0 arg 0
+    state  1100 (0x44c): stbl    0 anim 1000/0   method     0 (0x000) arg 0
+    state  1101 (0x44d): stbl 1001 anim 1000/0   method   701 (0x2bd) arg 0
+    state  1109 (0x455): stbl 1001 anim 1002/0   method   701 (0x2bd) arg 0
+    state  1110 (0x456): stbl 1001 anim 1006/0   method   701 (0x2bd) arg 0
+    state  1105 (0x451): stbl 1001 anim 1005/0   method   708 (0x2c4) arg 0
+    state  1102 (0x44e): stbl 1002 anim 1002/0   method   702 (0x2be) arg 0
+    state  1103 (0x44f): stbl 1003 anim 1003/0   method   703 (0x2bf) arg 0
+    state  1104 (0x450): stbl 1004 anim 1004/0   method   704 (0x2c0) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1100 (0x44c): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  1103 (0x44f): stbl 1003 anim 1003/0   method   703 (0x2bf) arg 0
+    state  1104 (0x450): stbl 1004 anim 1004/0   method   704 (0x2c0) arg 0
+  Stbl 1002: default method 0 arg 0
+    state  1100 (0x44c): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  1103 (0x44f): stbl 1003 anim 1003/0   method   703 (0x2bf) arg 0
+    state  1104 (0x450): stbl 1004 anim 1004/0   method   704 (0x2c0) arg 0
+  Stbl 1003: default method 0 arg 0
+    state  1100 (0x44c): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Stbl 1004: default method 0 arg 0
+    state  1100 (0x44c): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Alst 1000: 3 steps
+     0:   10 ticks x0 frame 0 flags 0x24 advance +1
+     1:   10 ticks x0 frame 1 flags 0x24 advance +1
+     2:   10 ticks x0 frame 2 flags 0x24 advance +1
+  Alst 1002: 4 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +1
+     1:    5 ticks x0 frame 1 flags 0x24 advance +1
+     2:    5 ticks x0 frame 2 flags 0x24 advance +1
+     3:    5 ticks x0 frame 3 flags 0x24 advance +1
+  Alst 1003: 6 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +1
+     1:    5 ticks x0 frame 1 flags 0x24 advance +1
+     2:    5 ticks x0 frame 2 flags 0x24 advance +1
+     3:    5 ticks x0 frame 3 flags 0x24 advance +1
+     4:    5 ticks x0 frame 4 flags 0x24 advance +1
+     5:    5 ticks x0 frame 5 flags 0x24 advance +0 method 700 (0x2bc) arg 0
+  Alst 1004: 8 steps
+     0:    4 ticks x0 frame 0 flags 0x24 advance +1
+     1:    4 ticks x0 frame 1 flags 0x24 advance +1
+     2:    4 ticks x0 frame 2 flags 0x24 advance +1
+     3:    4 ticks x0 frame 3 flags 0x24 advance +1
+     4:    5 ticks x0 frame 4 flags 0x24 advance +1
+     5:    5 ticks x0 frame 5 flags 0x24 advance +1
+     6:    5 ticks x0 frame 6 flags 0x24 advance +1
+     7:    5 ticks x0 frame 7 flags 0x24 advance +0 method 700 (0x2bc) arg 0
+  Alst 1005: 4 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +1
+     1:    5 ticks x0 frame 1 flags 0x24 advance +1
+     2:    5 ticks x0 frame 2 flags 0x24 advance +1
+     3:    5 ticks x0 frame 3 flags 0x24 advance +1
+  Alst 1006: 3 steps
+     0:   10 ticks x0 frame 0 flags 0x24 advance +1
+     1:   10 ticks x0 frame 1 flags 0x24 advance +1
+     2:   10 ticks x0 frame 2 flags 0x24 advance +1
+
+== Button Door Control
+  Stbl 1000: default method 0 arg 0
+    state  2001 (0x7d1): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  2001 (0x7d1): stbl 1003 anim 1003/0   method     0 (0x000) arg 0
+  Stbl 1002: default method 0 arg 0
+    state  2002 (0x7d2): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Stbl 1003: default method 0 arg 0
+    state  2002 (0x7d2): stbl 1002 anim 1002/0   method     0 (0x000) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +1
+  Alst 1001: 9 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +1
+     1:    5 ticks x0 frame 1 flags 0x24 advance +1
+     2:    5 ticks x0 frame 2 flags 0x24 advance +1
+     3:    5 ticks x0 frame 3 flags 0x24 advance +1
+     4:    5 ticks x0 frame 4 flags 0x24 advance +1
+     5:    5 ticks x0 frame 5 flags 0x24 advance +1
+     6:    5 ticks x0 frame 6 flags 0x24 advance +1
+     7:    5 ticks x0 frame 7 flags 0x24 advance +1
+     8:    5 ticks x0 frame 8 flags 0x24 advance +1 method 101 (0x065) arg 2001
+  Alst 1002: 9 steps
+     0:    5 ticks x0 frame 8 flags 0x24 advance +1
+     1:    5 ticks x0 frame 7 flags 0x24 advance +1
+     2:    5 ticks x0 frame 6 flags 0x24 advance +1
+     3:    5 ticks x0 frame 5 flags 0x24 advance +1
+     4:    5 ticks x0 frame 4 flags 0x24 advance +1
+     5:    5 ticks x0 frame 3 flags 0x24 advance +1
+     6:    5 ticks x0 frame 2 flags 0x24 advance +1
+     7:    5 ticks x0 frame 1 flags 0x24 advance +1
+     8:    5 ticks x0 frame 0 flags 0x24 advance +1 method 101 (0x065) arg 2002
+  Alst 1003: 1 steps
+     0:    5 ticks x0 frame 8 flags 0x24 advance +1
+
+== Cancel Button Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1402 (0x57a): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  1403 (0x57b): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 1 flags 0x24 advance +0
+
+== Chosen Tool Control
+  Stbl 1000: default method 0 arg 0
+    state  1860 (0x744): stbl    0 anim 1000/0   method     0 (0x000) arg 0
+    state  1881 (0x759): stbl    0 anim 1001/0   method     0 (0x000) arg 0
+    state  1882 (0x75a): stbl    0 anim 1002/0   method     0 (0x000) arg 0
+    state  1883 (0x75b): stbl    0 anim 1003/0   method     0 (0x000) arg 0
+    state  1884 (0x75c): stbl    0 anim 1004/0   method     0 (0x000) arg 0
+    state  1885 (0x75d): stbl    0 anim 1005/0   method     0 (0x000) arg 0
+    state  1886 (0x75e): stbl    0 anim 1006/0   method     0 (0x000) arg 0
+    state  1887 (0x75f): stbl    0 anim 1007/0   method     0 (0x000) arg 0
+    state  1888 (0x760): stbl    0 anim 1008/0   method     0 (0x000) arg 0
+    state  1889 (0x761): stbl    0 anim 1009/0   method     0 (0x000) arg 0
+    state  1890 (0x762): stbl    0 anim 1010/0   method     0 (0x000) arg 0
+    state  1891 (0x763): stbl    0 anim 1011/0   method     0 (0x000) arg 0
+    state  1892 (0x764): stbl    0 anim 1012/0   method     0 (0x000) arg 0
+    state  1893 (0x765): stbl    0 anim 1013/0   method     0 (0x000) arg 0
+    state  1894 (0x766): stbl    0 anim 1014/0   method     0 (0x000) arg 0
+    state  1895 (0x767): stbl    0 anim 1015/0   method     0 (0x000) arg 0
+  Alst 1000: 1 steps
+     0:   10 ticks x0 frame 0 flags 0x24 advance +1
+  Alst 1001: 1 steps
+     0:   10 ticks x0 frame 1 flags 0x24 advance +1
+  Alst 1002: 1 steps
+     0:   10 ticks x0 frame 2 flags 0x24 advance +1
+  Alst 1003: 1 steps
+     0:   10 ticks x0 frame 3 flags 0x24 advance +1
+  Alst 1004: 1 steps
+     0:   10 ticks x0 frame 4 flags 0x24 advance +1
+  Alst 1005: 1 steps
+     0:   10 ticks x0 frame 5 flags 0x24 advance +1
+  Alst 1006: 1 steps
+     0:   10 ticks x0 frame 6 flags 0x24 advance +1
+  Alst 1007: 1 steps
+     0:   10 ticks x0 frame 7 flags 0x24 advance +1
+  Alst 1008: 1 steps
+     0:   10 ticks x0 frame 8 flags 0x24 advance +1
+  Alst 1009: 1 steps
+     0:   10 ticks x0 frame 9 flags 0x24 advance +1
+  Alst 1010: 1 steps
+     0:   10 ticks x0 frame 10 flags 0x24 advance +1
+  Alst 1011: 1 steps
+     0:   10 ticks x0 frame 11 flags 0x24 advance +1
+  Alst 1012: 1 steps
+     0:   10 ticks x0 frame 12 flags 0x24 advance +1
+  Alst 1013: 1 steps
+     0:   10 ticks x0 frame 13 flags 0x24 advance +1
+  Alst 1014: 1 steps
+     0:   10 ticks x0 frame 14 flags 0x24 advance +1
+  Alst 1015: 1 steps
+     0:   10 ticks x0 frame 15 flags 0x24 advance +1
+
+== Cursor Control
+  Stbl 1000: default method 0 arg 0
+    state  1859 (0x743): stbl 1001 anim 1000/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1860 (0x744): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Alst 1000: 6 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +1
+     1:    5 ticks x0 frame 1 flags 0x24 advance +1
+     2:    5 ticks x0 frame 2 flags 0x24 advance +1
+     3:    5 ticks x0 frame 3 flags 0x24 advance +1
+     4:    5 ticks x0 frame 4 flags 0x24 advance +1
+     5:    5 ticks x0 frame 5 flags 0x24 advance +1
+
+== Custom Level Button Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1001 anim 1001/-9999 method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1402 (0x57a): stbl 1000 anim 1000/-9999 method     0 (0x000) arg 0
+    state  1403 (0x57b): stbl 1000 anim 1000/-9999 method     0 (0x000) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +1
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 1 flags 0x724 advance +1
+
+== Don't Use Button Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+    state  1404 (0x57c): stbl 1002 anim 1002/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1402 (0x57a): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  1403 (0x57b): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Stbl 1002: default method 0 arg 0
+    state  1405 (0x57d): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 1 flags 0x24 advance +0
+  Alst 1002: 1 steps
+     0:    5 ticks x0 frame 2 flags 0x24 advance +0
+
+== Done Button Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1402 (0x57a): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  1403 (0x57b): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 1 flags 0x24 advance +0
+
+== Empty Button Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+    state  2002 (0x7d2): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1402 (0x57a): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  1403 (0x57b): stbl 1000 anim 1002/0   method  1330 (0x532) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+  Alst 1002: 1 steps
+     0:   10 ticks x0 frame 0 flags 0x24 advance +1
+
+== End Game Button Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1402 (0x57a): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  1403 (0x57b): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 1 flags 0x24 advance +0
+
+== Enemy Count Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1009 anim    0/0   method     0 (0x000) arg 0
+    state   846 (0x34e): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1401 (0x579): stbl 1010 anim    0/0   method     0 (0x000) arg 0
+    state   846 (0x34e): stbl 1002 anim 1002/0   method     0 (0x000) arg 0
+  Stbl 1002: default method 0 arg 0
+    state  1401 (0x579): stbl 1011 anim    0/0   method     0 (0x000) arg 0
+    state   846 (0x34e): stbl 1003 anim 1003/0   method     0 (0x000) arg 0
+  Stbl 1003: default method 0 arg 0
+    state  1401 (0x579): stbl 1012 anim    0/0   method     0 (0x000) arg 0
+    state   846 (0x34e): stbl 1004 anim 1004/0   method     0 (0x000) arg 0
+  Stbl 1004: default method 0 arg 0
+    state  1401 (0x579): stbl 1013 anim    0/0   method     0 (0x000) arg 0
+    state   846 (0x34e): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Stbl 1005: default method 0 arg 0
+    state  1401 (0x579): stbl 1014 anim    0/0   method     0 (0x000) arg 0
+    state   846 (0x34e): stbl 1002 anim 1002/0   method     0 (0x000) arg 0
+  Stbl 1006: default method 0 arg 0
+    state  1401 (0x579): stbl 1015 anim    0/0   method     0 (0x000) arg 0
+    state   846 (0x34e): stbl 1003 anim 1003/0   method     0 (0x000) arg 0
+  Stbl 1007: default method 0 arg 0
+    state  1401 (0x579): stbl 1016 anim    0/0   method     0 (0x000) arg 0
+    state   846 (0x34e): stbl 1004 anim 1004/0   method     0 (0x000) arg 0
+  Stbl 1008: default method 0 arg 0
+    state  1401 (0x579): stbl 1017 anim    0/0   method     0 (0x000) arg 0
+    state   846 (0x34e): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Stbl 1009: default method 0 arg 0
+    state  1403 (0x57b): stbl 1001 anim 1001/0   method   436 (0x1b4) arg 2
+    state  1402 (0x57a): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Stbl 1010: default method 0 arg 0
+    state  1403 (0x57b): stbl 1002 anim 1002/0   method   436 (0x1b4) arg 3
+    state  1402 (0x57a): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+  Stbl 1011: default method 0 arg 0
+    state  1403 (0x57b): stbl 1003 anim 1003/0   method   436 (0x1b4) arg 4
+    state  1402 (0x57a): stbl 1002 anim 1002/0   method     0 (0x000) arg 0
+  Stbl 1012: default method 0 arg 0
+    state  1403 (0x57b): stbl 1004 anim 1004/0   method   436 (0x1b4) arg 5
+    state  1402 (0x57a): stbl 1003 anim 1003/0   method     0 (0x000) arg 0
+  Stbl 1013: default method 0 arg 0
+    state  1403 (0x57b): stbl 1005 anim 1005/0   method   436 (0x1b4) arg 6
+    state  1402 (0x57a): stbl 1004 anim 1004/0   method     0 (0x000) arg 0
+  Stbl 1014: default method 0 arg 0
+    state  1403 (0x57b): stbl 1006 anim 1006/0   method   436 (0x1b4) arg 7
+    state  1402 (0x57a): stbl 1005 anim 1005/0   method     0 (0x000) arg 0
+  Stbl 1015: default method 0 arg 0
+    state  1403 (0x57b): stbl 1007 anim 1007/0   method   436 (0x1b4) arg 8
+    state  1402 (0x57a): stbl 1006 anim 1006/0   method     0 (0x000) arg 0
+  Stbl 1016: default method 0 arg 0
+    state  1403 (0x57b): stbl 1008 anim 1008/0   method   436 (0x1b4) arg 9
+    state  1402 (0x57a): stbl 1007 anim 1007/0   method     0 (0x000) arg 0
+  Stbl 1017: default method 0 arg 0
+    state  1403 (0x57b): stbl 1000 anim 1000/0   method   436 (0x1b4) arg 1
+    state  1402 (0x57a): stbl 1008 anim 1008/0   method     0 (0x000) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 1 flags 0x24 advance +1
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 2 flags 0x24 advance +1
+  Alst 1002: 1 steps
+     0:    5 ticks x0 frame 3 flags 0x24 advance +1
+  Alst 1003: 1 steps
+     0:    5 ticks x0 frame 4 flags 0x24 advance +1
+  Alst 1004: 1 steps
+     0:    5 ticks x0 frame 5 flags 0x24 advance +1
+  Alst 1005: 1 steps
+     0:    5 ticks x0 frame 6 flags 0x24 advance +1
+  Alst 1006: 1 steps
+     0:    5 ticks x0 frame 7 flags 0x24 advance +1
+  Alst 1007: 1 steps
+     0:    5 ticks x0 frame 8 flags 0x24 advance +1
+  Alst 1008: 1 steps
+     0:    5 ticks x0 frame 9 flags 0x24 advance +1
+
+== Enslaver Arm Control
+  Stbl 1000: default method 0 arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +1
+
+== Game Control
+  Stbl 1000: default method 0 arg 0
+    state   801 (0x321): stbl 1005 anim    0/0   method   413 (0x19d) arg 0
+    state   401 (0x191): stbl 1005 anim    0/0   method   413 (0x19d) arg 0
+    state   851 (0x353): stbl 1000 anim    0/0   method   404 (0x194) arg 0
+  Stbl 1001: default method 0 arg 0
+    state   851 (0x353): stbl 1002 anim    0/0   method   403 (0x193) arg 0
+    state   857 (0x359): stbl    0 anim    0/0   method   432 (0x1b0) arg 0
+    state   852 (0x354): stbl 1012 anim    0/0   method   442 (0x1ba) arg 0
+    state   853 (0x355): stbl 1012 anim    0/0   method   442 (0x1ba) arg 0
+    state  1801 (0x709): stbl    0 anim    0/0   method  1301 (0x515) arg 1851
+    state  1802 (0x70a): stbl    0 anim    0/0   method  1301 (0x515) arg 1852
+    state  1803 (0x70b): stbl    0 anim    0/0   method  1301 (0x515) arg 1853
+    state  1804 (0x70c): stbl    0 anim    0/0   method  1301 (0x515) arg 1854
+    state  1805 (0x70d): stbl    0 anim    0/0   method  1301 (0x515) arg 1855
+    state  1806 (0x70e): stbl    0 anim    0/0   method  1301 (0x515) arg 1856
+    state  1812 (0x714): stbl    0 anim    0/0   method  1301 (0x515) arg 1862
+    state  1813 (0x715): stbl    0 anim    0/0   method  1301 (0x515) arg 1863
+    state  1814 (0x716): stbl    0 anim    0/0   method  1301 (0x515) arg 1864
+    state  1815 (0x717): stbl    0 anim    0/0   method  1301 (0x515) arg 1865
+    state  1816 (0x718): stbl    0 anim    0/0   method  1301 (0x515) arg 1866
+    state  1822 (0x71e): stbl    0 anim    0/0   method  1301 (0x515) arg 1872
+    state  1823 (0x71f): stbl    0 anim    0/0   method  1301 (0x515) arg 1873
+    state  1824 (0x720): stbl    0 anim    0/0   method  1301 (0x515) arg 1874
+    state  1825 (0x721): stbl    0 anim    0/0   method  1301 (0x515) arg 1875
+    state  1826 (0x722): stbl    0 anim    0/0   method  1301 (0x515) arg 1876
+    state  1809 (0x711): stbl    0 anim    0/0   method  1301 (0x515) arg 1859
+    state  1851 (0x73b): stbl    0 anim    0/0   method  1311 (0x51f) arg 0
+    state  1852 (0x73c): stbl    0 anim    0/0   method  1312 (0x520) arg 0
+    state  1853 (0x73d): stbl    0 anim    0/0   method  1313 (0x521) arg 0
+    state  1854 (0x73e): stbl    0 anim    0/0   method  1314 (0x522) arg 0
+    state  1855 (0x73f): stbl    0 anim    0/0   method  1315 (0x523) arg 0
+    state  1856 (0x740): stbl    0 anim    0/0   method  1316 (0x524) arg 0
+    state  1862 (0x746): stbl    0 anim    0/0   method  1322 (0x52a) arg 0
+    state  1863 (0x747): stbl    0 anim    0/0   method  1323 (0x52b) arg 0
+    state  1864 (0x748): stbl    0 anim    0/0   method  1324 (0x52c) arg 0
+    state  1865 (0x749): stbl    0 anim    0/0   method  1325 (0x52d) arg 0
+    state  1866 (0x74a): stbl    0 anim    0/0   method  1326 (0x52e) arg 0
+    state  1872 (0x750): stbl    0 anim    0/0   method  1332 (0x534) arg 0
+    state  1873 (0x751): stbl    0 anim    0/0   method  1333 (0x535) arg 0
+    state  1874 (0x752): stbl    0 anim    0/0   method  1334 (0x536) arg 0
+    state  1875 (0x753): stbl    0 anim    0/0   method  1335 (0x537) arg 0
+    state  1876 (0x754): stbl    0 anim    0/0   method  1336 (0x538) arg 0
+    state  1859 (0x743): stbl    0 anim    0/0   method  1302 (0x516) arg 0
+    state  1870 (0x74e): stbl    0 anim    0/0   method  1320 (0x528) arg 0
+    state   854 (0x356): stbl 1006 anim    0/0   method   411 (0x19b) arg 0
+    state  1403 (0x57b): stbl    0 anim    0/0   method  1330 (0x532) arg 0
+    state  1861 (0x745): stbl    0 anim    0/0   method  1319 (0x527) arg 0
+    state  1810 (0x712): stbl    0 anim    0/0   method  1301 (0x515) arg 1861
+  Stbl 1002: default method 0 arg 0
+    state   807 (0x327): stbl 1008 anim    0/0   method   441 (0x1b9) arg 0
+    state   803 (0x323): stbl 1013 anim    0/0   method   444 (0x1bc) arg 0
+    state   806 (0x326): stbl 1014 anim    0/0   method   448 (0x1c0) arg 0
+    state   802 (0x322): stbl 1006 anim    0/0   method   402 (0x192) arg 0
+    state   851 (0x353): stbl 1002 anim    0/0   method   404 (0x194) arg 0
+    state   810 (0x32a): stbl 1003 anim    0/0   method   405 (0x195) arg 0
+    state   811 (0x32b): stbl 1008 anim    0/0   method   406 (0x196) arg 0
+    state   833 (0x341): stbl 1002 anim    0/0   method   453 (0x1c5) arg 0
+    state  2114 (0x842): stbl    0 anim    0/0   method   461 (0x1cd) arg 0
+    state  2115 (0x843): stbl    0 anim    0/0   method   462 (0x1ce) arg 0
+    state  2116 (0x844): stbl    0 anim    0/0   method   463 (0x1cf) arg 0
+    state  2117 (0x845): stbl    0 anim    0/0   method   464 (0x1d0) arg 0
+    state  2118 (0x846): stbl    0 anim    0/0   method   418 (0x1a2) arg 0
+    state   808 (0x328): stbl 1009 anim    0/0   method   408 (0x198) arg 0
+  Stbl 1003: default method 0 arg 0
+    state   809 (0x329): stbl 1002 anim    0/0   method   403 (0x193) arg 0
+    state   851 (0x353): stbl 1006 anim    0/0   method   404 (0x194) arg 0
+  Stbl 1004: default method 0 arg 0
+    state   801 (0x321): stbl 1005 anim    0/0   method   413 (0x19d) arg 0
+    state   851 (0x353): stbl 1002 anim    0/0   method   404 (0x194) arg 0
+  Stbl 1005: default method 0 arg 0
+    state   801 (0x321): stbl 1002 anim    0/0   method   403 (0x193) arg 0
+    state   401 (0x191): stbl 1005 anim    0/0   method   105 (0x069) arg 0
+    state   851 (0x353): stbl 1002 anim    0/0   method   404 (0x194) arg 0
+  Stbl 1006: default method 0 arg 0
+    state   801 (0x321): stbl 1009 anim    0/0   method   408 (0x198) arg 0
+    state   851 (0x353): stbl 1000 anim    0/0   method   404 (0x194) arg 0
+  Stbl 1007: default method 0 arg 0
+    state   851 (0x353): stbl 1002 anim    0/0   method   404 (0x194) arg 0
+    state   813 (0x32d): stbl    0 anim    0/0   method   430 (0x1ae) arg 0
+    state   814 (0x32e): stbl    0 anim    0/0   method   431 (0x1af) arg 0
+    state   809 (0x329): stbl 1009 anim    0/0   method   408 (0x198) arg 0
+  Stbl 1008: default method 0 arg 0
+    state   809 (0x329): stbl 1012 anim    0/0   method   442 (0x1ba) arg 0
+    state   851 (0x353): stbl 1006 anim    0/0   method   404 (0x194) arg 0
+    state   827 (0x33b): stbl    0 anim    0/0   method   438 (0x1b6) arg 0
+    state   828 (0x33c): stbl    0 anim    0/0   method   439 (0x1b7) arg 0
+    state   815 (0x32f): stbl    0 anim    0/0   method   422 (0x1a6) arg 2
+    state   816 (0x330): stbl    0 anim    0/0   method   422 (0x1a6) arg 3
+    state   817 (0x331): stbl    0 anim    0/0   method   422 (0x1a6) arg 1
+    state   818 (0x332): stbl    0 anim    0/0   method   437 (0x1b5) arg 0
+    state   819 (0x333): stbl 1002 anim    0/0   method   403 (0x193) arg 0
+    state   849 (0x351): stbl    0 anim    0/0   method   454 (0x1c6) arg 0
+  Stbl 1009: default method 0 arg 0
+    state   851 (0x353): stbl 1002 anim    0/0   method   404 (0x194) arg 0
+    state   809 (0x329): stbl 1002 anim    0/0   method   403 (0x193) arg 0
+    state   951 (0x3b7): stbl 1007 anim    0/0   method   551 (0x227) arg 1066
+    state   952 (0x3b8): stbl 1007 anim    0/0   method   551 (0x227) arg 1067
+    state   953 (0x3b9): stbl 1011 anim    0/0   method   407 (0x197) arg 0
+    state   954 (0x3ba): stbl 1007 anim    0/0   method   551 (0x227) arg 1068
+  Stbl 1010: default method 0 arg 0
+    state   801 (0x321): stbl 1002 anim    0/0   method   403 (0x193) arg 0
+    state   851 (0x353): stbl 1000 anim    0/0   method   404 (0x194) arg 0
+  Stbl 1011: default method 0 arg 0
+    state   801 (0x321): stbl 1009 anim    0/0   method   408 (0x198) arg 0
+    state   851 (0x353): stbl 1000 anim    0/0   method   404 (0x194) arg 0
+  Stbl 1012: default method 0 arg 0
+    state   809 (0x329): stbl 1001 anim    0/0   method   445 (0x1bd) arg 0
+    state   819 (0x333): stbl 1002 anim    0/0   method   403 (0x193) arg 0
+    state   825 (0x339): stbl    0 anim    0/0   method  1337 (0x539) arg 0
+    state   826 (0x33a): stbl    0 anim    0/0   method  1338 (0x53a) arg 0
+    state   851 (0x353): stbl 1002 anim    0/0   method   404 (0x194) arg 0
+    state  1881 (0x759): stbl    0 anim    0/0   method   443 (0x1bb) arg 1
+    state  1882 (0x75a): stbl    0 anim    0/0   method   443 (0x1bb) arg 2
+    state  1883 (0x75b): stbl    0 anim    0/0   method   443 (0x1bb) arg 3
+    state  1884 (0x75c): stbl    0 anim    0/0   method   443 (0x1bb) arg 4
+    state  1885 (0x75d): stbl    0 anim    0/0   method   443 (0x1bb) arg 5
+    state  1886 (0x75e): stbl    0 anim    0/0   method   443 (0x1bb) arg 6
+    state  1887 (0x75f): stbl    0 anim    0/0   method   443 (0x1bb) arg 7
+    state  1888 (0x760): stbl    0 anim    0/0   method   443 (0x1bb) arg 8
+    state  1889 (0x761): stbl    0 anim    0/0   method   443 (0x1bb) arg 9
+    state  1890 (0x762): stbl    0 anim    0/0   method   443 (0x1bb) arg 10
+    state  1891 (0x763): stbl    0 anim    0/0   method   443 (0x1bb) arg 11
+    state  1892 (0x764): stbl    0 anim    0/0   method   443 (0x1bb) arg 12
+    state  1893 (0x765): stbl    0 anim    0/0   method   443 (0x1bb) arg 13
+    state  1894 (0x766): stbl    0 anim    0/0   method   443 (0x1bb) arg 14
+    state  1895 (0x767): stbl    0 anim    0/0   method   443 (0x1bb) arg 15
+  Stbl 1013: default method 0 arg 0
+    state   809 (0x329): stbl 1001 anim    0/0   method   447 (0x1bf) arg 0
+    state   851 (0x353): stbl 1006 anim    0/0   method   404 (0x194) arg 0
+    state   818 (0x332): stbl    0 anim    0/0   method   437 (0x1b5) arg 0
+    state   820 (0x334): stbl    0 anim    0/0   method   446 (0x1be) arg 0
+    state   819 (0x333): stbl 1002 anim    0/0   method   403 (0x193) arg 0
+    state   849 (0x351): stbl    0 anim    0/0   method   454 (0x1c6) arg 0
+  Stbl 1014: default method 0 arg 0
+    state   809 (0x329): stbl 1012 anim    0/0   method   442 (0x1ba) arg 0
+    state   851 (0x353): stbl 1006 anim    0/0   method   404 (0x194) arg 0
+    state   819 (0x333): stbl 1002 anim    0/0   method   403 (0x193) arg 0
+    state   847 (0x34f): stbl    0 anim    0/0   method   449 (0x1c1) arg 0
+    state   848 (0x350): stbl    0 anim    0/0   method   450 (0x1c2) arg 0
+
+== Gauge Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1001 anim    0/0   method  1331 (0x533) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1403 (0x57b): stbl 1000 anim    0/0   method  1330 (0x532) arg 0
+    state  1401 (0x579): stbl 1001 anim    0/0   method  1331 (0x533) arg 0
+    state  1402 (0x57a): stbl 1001 anim    0/0   method  1331 (0x533) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+
+== Green Dots Control
+  Stbl 1000: default method 0 arg 0
+  Alst 1000: 2 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +1
+     1:    5 ticks x0 frame 1 flags 0x24 advance +1
+
+== Hacker 1 Button Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+    state  2002 (0x7d2): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1402 (0x57a): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  1403 (0x57b): stbl 1000 anim 1002/0   method  1330 (0x532) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 3 flags 0x24 advance +0
+  Alst 1002: 6 steps
+     0:   10 ticks x0 frame 0 flags 0x24 advance +1
+     1:   10 ticks x0 frame 1 flags 0x24 advance +1
+     2:   10 ticks x0 frame 2 flags 0x24 advance +1
+     3:   10 ticks x0 frame 3 flags 0x24 advance +1
+     4:   10 ticks x0 frame 2 flags 0x24 advance +1
+     5:   10 ticks x0 frame 1 flags 0x24 advance +1
+
+== Hacker 1 Choice Button Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+    state  2106 (0x83a): stbl 1002 anim 1002/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1402 (0x57a): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  1403 (0x57b): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  2106 (0x83a): stbl 1002 anim 1002/0   method     0 (0x000) arg 0
+  Stbl 1002: default method 0 arg 0
+    state  2105 (0x839): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x0 advance +0
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 1 flags 0x0 advance +0
+  Alst 1002: 1 steps
+     0:    5 ticks x0 frame 2 flags 0x0 advance +0
+
+== Hacker 1 Control
+  Stbl 1000: default method 107 arg 0
+    state  2101 (0x835): stbl 1001 anim    0/0   method  2001 (0x7d1) arg 0
+    state  2103 (0x837): stbl 1000 anim    0/0   method  2003 (0x7d3) arg 0
+    state  2104 (0x838): stbl 1002 anim    0/0   method  2005 (0x7d5) arg 0
+    state  2105 (0x839): stbl 1008 anim 1003/0   method  2001 (0x7d1) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2161 (0x871): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2161
+    state  2162 (0x872): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2162
+    state  2163 (0x873): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2163
+  Stbl 1001: default method 0 arg 0
+    state  2102 (0x836): stbl  999 anim  999/0   method  2002 (0x7d2) arg 0
+    state  2103 (0x837): stbl 1001 anim    0/0   method  2004 (0x7d4) arg 0
+  Stbl 1002: default method 0 arg 0
+    state  2102 (0x836): stbl 1000 anim    0/0   method  2006 (0x7d6) arg 0
+    state  2103 (0x837): stbl 1002 anim    0/0   method  2007 (0x7d7) arg 0
+    state  2104 (0x838): stbl 1002 anim    0/0   method  2005 (0x7d5) arg 0
+    state  2105 (0x839): stbl 1008 anim 1003/0   method  2001 (0x7d1) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2161 (0x871): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2161
+    state  2162 (0x872): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2162
+    state  2163 (0x873): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2163
+  Stbl 1003: default method 0 arg 0
+    state  2101 (0x835): stbl 1001 anim    0/0   method  2001 (0x7d1) arg 0
+    state  2103 (0x837): stbl 1003 anim    0/0   method  2008 (0x7d8) arg 0
+    state  2104 (0x838): stbl 1002 anim    0/0   method  2005 (0x7d5) arg 0
+    state  2107 (0x83b): stbl 1000 anim    0/0   method     0 (0x000) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2161 (0x871): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2161
+    state  2162 (0x872): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2162
+    state  2163 (0x873): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2163
+  Stbl 1004: default method 0 arg 0
+    state  2101 (0x835): stbl 1001 anim 1000/0   method  2001 (0x7d1) arg 0
+    state  2103 (0x837): stbl 1004 anim    0/0   method  1991 (0x7c7) arg 0
+    state  2104 (0x838): stbl 1002 anim 1000/0   method  2005 (0x7d5) arg 0
+    state  2092 (0x82c): stbl 1005 anim 1001/0   method  2001 (0x7d1) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2161 (0x871): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2161
+    state  2162 (0x872): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2162
+    state  2163 (0x873): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2163
+  Stbl 1005: default method 0 arg 0
+    state  2101 (0x835): stbl 1001 anim 1000/0   method  2001 (0x7d1) arg 0
+    state  2104 (0x838): stbl 1002 anim 1000/0   method  2005 (0x7d5) arg 0
+    state  2102 (0x836): stbl 1006 anim 1000/0   method     0 (0x000) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2161 (0x871): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2161
+    state  2162 (0x872): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2162
+    state  2163 (0x873): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2163
+  Stbl 1006: default method 0 arg 0
+    state  2101 (0x835): stbl 1001 anim 1000/0   method  2001 (0x7d1) arg 0
+    state  2103 (0x837): stbl 1006 anim    0/0   method  1991 (0x7c7) arg 1
+    state  2104 (0x838): stbl 1002 anim 1000/0   method  2005 (0x7d5) arg 0
+    state  2093 (0x82d): stbl  999 anim  999/0   method     0 (0x000) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2161 (0x871): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2161
+    state  2162 (0x872): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2162
+    state  2163 (0x873): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2163
+  Stbl 1007: default method 107 arg 0
+    state  2101 (0x835): stbl 1001 anim 1000/0   method  2001 (0x7d1) arg 0
+    state  2161 (0x871): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2161
+    state  2162 (0x872): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2162
+    state  2163 (0x873): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2163
+  Stbl 1008: default method 0 arg 0
+    state  2106 (0x83a): stbl 1000 anim 1000/0   method  2002 (0x7d2) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2161 (0x871): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2161
+    state  2162 (0x872): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2162
+    state  2163 (0x873): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2163
+    state  2104 (0x838): stbl 1002 anim 1002/0   method  2005 (0x7d5) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 2 flags 0x24 advance +0
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 2 flags 0x24 advance +0
+  Alst 1002: 1 steps
+     0:    5 ticks x0 frame 2 flags 0x24 advance +0
+  Alst 1003: 5 steps
+     0:    5 ticks x0 frame 2 flags 0x24 advance +1
+     1:    5 ticks x0 frame 1 flags 0x24 advance +1
+     2:    5 ticks x0 frame 0 flags 0x24 advance +1 method 2020 (0x7e4) arg 0
+     3:    5 ticks x0 frame 1 flags 0x24 advance +1
+     4:   10 ticks x0 frame 2 flags 0x24 advance +1 method 101 (0x065) arg 2106
+
+== Hacker 2 Button Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+    state  2002 (0x7d2): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1402 (0x57a): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  1403 (0x57b): stbl 1000 anim 1002/0   method  1330 (0x532) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 3 flags 0x24 advance +0
+  Alst 1002: 6 steps
+     0:   10 ticks x0 frame 0 flags 0x24 advance +1
+     1:   10 ticks x0 frame 1 flags 0x24 advance +1
+     2:   10 ticks x0 frame 2 flags 0x24 advance +1
+     3:   10 ticks x0 frame 3 flags 0x24 advance +1
+     4:   10 ticks x0 frame 2 flags 0x24 advance +1
+     5:   10 ticks x0 frame 1 flags 0x24 advance +1
+
+== Hacker 2 Choice Button Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+    state  2106 (0x83a): stbl 1002 anim 1002/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1402 (0x57a): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  1403 (0x57b): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  2106 (0x83a): stbl 1002 anim 1002/0   method     0 (0x000) arg 0
+  Stbl 1002: default method 0 arg 0
+    state  2105 (0x839): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x0 advance +0
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 1 flags 0x0 advance +0
+  Alst 1002: 1 steps
+     0:    5 ticks x0 frame 2 flags 0x0 advance +0
+
+== Hacker 2 Control
+  Stbl 1000: default method 107 arg 0
+    state  2101 (0x835): stbl 1001 anim    0/0   method  2001 (0x7d1) arg 0
+    state  2103 (0x837): stbl 1000 anim    0/0   method  2003 (0x7d3) arg 0
+    state  2104 (0x838): stbl 1002 anim    0/0   method  2005 (0x7d5) arg 0
+    state  2105 (0x839): stbl 1008 anim 1003/0   method  2001 (0x7d1) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2161 (0x871): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2161
+    state  2162 (0x872): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2162
+    state  2163 (0x873): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2163
+  Stbl 1001: default method 0 arg 0
+    state  2102 (0x836): stbl  999 anim  999/0   method  2002 (0x7d2) arg 0
+    state  2103 (0x837): stbl 1001 anim    0/0   method  2004 (0x7d4) arg 0
+  Stbl 1002: default method 0 arg 0
+    state  2102 (0x836): stbl 1000 anim    0/0   method  2006 (0x7d6) arg 0
+    state  2103 (0x837): stbl 1002 anim    0/0   method  2007 (0x7d7) arg 0
+    state  2104 (0x838): stbl 1002 anim    0/0   method  2005 (0x7d5) arg 0
+    state  2105 (0x839): stbl 1008 anim 1003/0   method  2001 (0x7d1) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2161 (0x871): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2161
+    state  2162 (0x872): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2162
+    state  2163 (0x873): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2163
+  Stbl 1003: default method 0 arg 0
+    state  2101 (0x835): stbl 1001 anim    0/0   method  2001 (0x7d1) arg 0
+    state  2103 (0x837): stbl 1003 anim    0/0   method  2008 (0x7d8) arg 0
+    state  2104 (0x838): stbl 1002 anim    0/0   method  2005 (0x7d5) arg 0
+    state  2107 (0x83b): stbl 1000 anim    0/0   method     0 (0x000) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2161 (0x871): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2161
+    state  2162 (0x872): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2162
+    state  2163 (0x873): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2163
+  Stbl 1004: default method 0 arg 0
+    state  2101 (0x835): stbl 1001 anim 1000/0   method  2001 (0x7d1) arg 0
+    state  2103 (0x837): stbl 1004 anim    0/0   method  1991 (0x7c7) arg 0
+    state  2104 (0x838): stbl 1002 anim 1000/0   method  2005 (0x7d5) arg 0
+    state  2092 (0x82c): stbl 1005 anim 1001/0   method  2001 (0x7d1) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2161 (0x871): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2161
+    state  2162 (0x872): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2162
+    state  2163 (0x873): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2163
+  Stbl 1005: default method 0 arg 0
+    state  2101 (0x835): stbl 1001 anim 1000/0   method  2001 (0x7d1) arg 0
+    state  2104 (0x838): stbl 1002 anim 1000/0   method  2005 (0x7d5) arg 0
+    state  2102 (0x836): stbl 1006 anim 1000/0   method     0 (0x000) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2161 (0x871): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2161
+    state  2162 (0x872): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2162
+    state  2163 (0x873): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2163
+  Stbl 1006: default method 0 arg 0
+    state  2101 (0x835): stbl 1001 anim 1000/0   method  2001 (0x7d1) arg 0
+    state  2103 (0x837): stbl 1006 anim    0/0   method  1991 (0x7c7) arg 1
+    state  2104 (0x838): stbl 1002 anim 1000/0   method  2005 (0x7d5) arg 0
+    state  2093 (0x82d): stbl  999 anim  999/0   method     0 (0x000) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2161 (0x871): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2161
+    state  2162 (0x872): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2162
+    state  2163 (0x873): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2163
+  Stbl 1007: default method 107 arg 0
+    state  2101 (0x835): stbl 1001 anim 1000/0   method  2001 (0x7d1) arg 0
+    state  2161 (0x871): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2161
+    state  2162 (0x872): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2162
+    state  2163 (0x873): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2163
+  Stbl 1008: default method 0 arg 0
+    state  2106 (0x83a): stbl 1000 anim 1000/0   method  2002 (0x7d2) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2161 (0x871): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2161
+    state  2162 (0x872): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2162
+    state  2163 (0x873): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2163
+    state  2104 (0x838): stbl 1002 anim 1002/0   method  2005 (0x7d5) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+  Alst 1002: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+  Alst 1003: 2 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +1 method 2020 (0x7e4) arg 0
+     1:    5 ticks x0 frame 0 flags 0x24 advance +1 method 101 (0x065) arg 2106
+
+== Hacker 3 Button Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+    state  2002 (0x7d2): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1402 (0x57a): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  1403 (0x57b): stbl 1000 anim 1002/0   method  1330 (0x532) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 3 flags 0x24 advance +0
+  Alst 1002: 6 steps
+     0:   10 ticks x0 frame 0 flags 0x24 advance +1
+     1:   10 ticks x0 frame 1 flags 0x24 advance +1
+     2:   10 ticks x0 frame 2 flags 0x24 advance +1
+     3:   10 ticks x0 frame 3 flags 0x24 advance +1
+     4:   10 ticks x0 frame 2 flags 0x24 advance +1
+     5:   10 ticks x0 frame 1 flags 0x24 advance +1
+
+== Hacker 3 Choice Button Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+    state  2106 (0x83a): stbl 1002 anim 1002/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1402 (0x57a): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  1403 (0x57b): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  2106 (0x83a): stbl 1002 anim 1002/0   method     0 (0x000) arg 0
+  Stbl 1002: default method 0 arg 0
+    state  2105 (0x839): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x0 advance +0
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 1 flags 0x0 advance +0
+  Alst 1002: 1 steps
+     0:    5 ticks x0 frame 2 flags 0x0 advance +0
+
+== Hacker 3 Control
+  Stbl 1000: default method 107 arg 0
+    state  2101 (0x835): stbl 1001 anim    0/0   method  2001 (0x7d1) arg 0
+    state  2103 (0x837): stbl 1000 anim    0/0   method  2003 (0x7d3) arg 0
+    state  2104 (0x838): stbl 1002 anim    0/0   method  2005 (0x7d5) arg 0
+    state  2105 (0x839): stbl 1008 anim 1003/0   method  2001 (0x7d1) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2161 (0x871): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2161
+    state  2162 (0x872): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2162
+    state  2163 (0x873): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2163
+  Stbl 1001: default method 0 arg 0
+    state  2102 (0x836): stbl  999 anim  999/0   method  2002 (0x7d2) arg 0
+    state  2103 (0x837): stbl 1001 anim    0/0   method  2004 (0x7d4) arg 0
+  Stbl 1002: default method 0 arg 0
+    state  2102 (0x836): stbl 1000 anim    0/0   method  2006 (0x7d6) arg 0
+    state  2103 (0x837): stbl 1002 anim    0/0   method  2007 (0x7d7) arg 0
+    state  2104 (0x838): stbl 1002 anim    0/0   method  2005 (0x7d5) arg 0
+    state  2105 (0x839): stbl 1008 anim 1003/0   method  2001 (0x7d1) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2161 (0x871): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2161
+    state  2162 (0x872): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2162
+    state  2163 (0x873): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2163
+  Stbl 1003: default method 0 arg 0
+    state  2101 (0x835): stbl 1001 anim    0/0   method  2001 (0x7d1) arg 0
+    state  2103 (0x837): stbl 1003 anim    0/0   method  2008 (0x7d8) arg 0
+    state  2104 (0x838): stbl 1002 anim    0/0   method  2005 (0x7d5) arg 0
+    state  2107 (0x83b): stbl 1000 anim    0/0   method     0 (0x000) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2161 (0x871): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2161
+    state  2162 (0x872): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2162
+    state  2163 (0x873): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2163
+  Stbl 1004: default method 0 arg 0
+    state  2101 (0x835): stbl 1001 anim 1000/0   method  2001 (0x7d1) arg 0
+    state  2103 (0x837): stbl 1004 anim    0/0   method  1991 (0x7c7) arg 0
+    state  2104 (0x838): stbl 1002 anim 1000/0   method  2005 (0x7d5) arg 0
+    state  2092 (0x82c): stbl 1005 anim 1001/0   method  2001 (0x7d1) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2161 (0x871): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2161
+    state  2162 (0x872): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2162
+    state  2163 (0x873): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2163
+  Stbl 1005: default method 0 arg 0
+    state  2101 (0x835): stbl 1001 anim 1000/0   method  2001 (0x7d1) arg 0
+    state  2104 (0x838): stbl 1002 anim 1000/0   method  2005 (0x7d5) arg 0
+    state  2102 (0x836): stbl 1006 anim 1000/0   method     0 (0x000) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2161 (0x871): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2161
+    state  2162 (0x872): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2162
+    state  2163 (0x873): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2163
+  Stbl 1006: default method 0 arg 0
+    state  2101 (0x835): stbl 1001 anim 1000/0   method  2001 (0x7d1) arg 0
+    state  2103 (0x837): stbl 1006 anim    0/0   method  1991 (0x7c7) arg 1
+    state  2104 (0x838): stbl 1002 anim 1000/0   method  2005 (0x7d5) arg 0
+    state  2093 (0x82d): stbl  999 anim  999/0   method     0 (0x000) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2161 (0x871): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2161
+    state  2162 (0x872): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2162
+    state  2163 (0x873): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2163
+  Stbl 1007: default method 107 arg 0
+    state  2101 (0x835): stbl 1001 anim 1000/0   method  2001 (0x7d1) arg 0
+    state  2161 (0x871): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2161
+    state  2162 (0x872): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2162
+    state  2163 (0x873): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2163
+  Stbl 1008: default method 0 arg 0
+    state  2106 (0x83a): stbl 1000 anim 1000/0   method  2002 (0x7d2) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2161 (0x871): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2161
+    state  2162 (0x872): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2162
+    state  2163 (0x873): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2163
+    state  2104 (0x838): stbl 1002 anim 1002/0   method  2005 (0x7d5) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+  Alst 1002: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+  Alst 1003: 3 steps
+     0:    7 ticks x0 frame 0 flags 0x24 advance +1 method 106 (0x06a) arg 27006
+     1:    7 ticks x0 frame 1 flags 0x24 advance +1 method 2020 (0x7e4) arg 0
+     2:   10 ticks x0 frame 0 flags 0x24 advance +1 method 101 (0x065) arg 2106
+
+== Hacker 4 Button Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+    state  2002 (0x7d2): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1402 (0x57a): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  1403 (0x57b): stbl 1000 anim 1002/0   method  1330 (0x532) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 3 flags 0x24 advance +0
+  Alst 1002: 6 steps
+     0:   10 ticks x0 frame 0 flags 0x24 advance +1
+     1:   10 ticks x0 frame 1 flags 0x24 advance +1
+     2:   10 ticks x0 frame 2 flags 0x24 advance +1
+     3:   10 ticks x0 frame 3 flags 0x24 advance +1
+     4:   10 ticks x0 frame 2 flags 0x24 advance +1
+     5:   10 ticks x0 frame 1 flags 0x24 advance +1
+
+== Hacker 4 Choice Button Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+    state  2106 (0x83a): stbl 1002 anim 1002/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1402 (0x57a): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  1403 (0x57b): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  2106 (0x83a): stbl 1002 anim 1002/0   method     0 (0x000) arg 0
+  Stbl 1002: default method 0 arg 0
+    state  2105 (0x839): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x0 advance +0
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 1 flags 0x0 advance +0
+  Alst 1002: 1 steps
+     0:    5 ticks x0 frame 2 flags 0x0 advance +0
+
+== Hacker 4 Control
+  Stbl 1000: default method 107 arg 0
+    state  2101 (0x835): stbl 1001 anim    0/0   method  2001 (0x7d1) arg 0
+    state  2103 (0x837): stbl 1000 anim    0/0   method  2003 (0x7d3) arg 0
+    state  2104 (0x838): stbl 1002 anim    0/0   method  2005 (0x7d5) arg 0
+    state  2105 (0x839): stbl 1008 anim 1003/0   method  2001 (0x7d1) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2161 (0x871): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2161
+    state  2162 (0x872): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2162
+    state  2163 (0x873): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2163
+  Stbl 1001: default method 0 arg 0
+    state  2102 (0x836): stbl  999 anim  999/0   method  2002 (0x7d2) arg 0
+    state  2103 (0x837): stbl 1001 anim    0/0   method  2004 (0x7d4) arg 0
+  Stbl 1002: default method 0 arg 0
+    state  2102 (0x836): stbl 1000 anim    0/0   method  2006 (0x7d6) arg 0
+    state  2103 (0x837): stbl 1002 anim    0/0   method  2007 (0x7d7) arg 0
+    state  2104 (0x838): stbl 1002 anim    0/0   method  2005 (0x7d5) arg 0
+    state  2105 (0x839): stbl 1008 anim 1003/0   method  2001 (0x7d1) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2161 (0x871): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2161
+    state  2162 (0x872): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2162
+    state  2163 (0x873): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2163
+  Stbl 1003: default method 0 arg 0
+    state  2101 (0x835): stbl 1001 anim    0/0   method  2001 (0x7d1) arg 0
+    state  2103 (0x837): stbl 1003 anim    0/0   method  2008 (0x7d8) arg 0
+    state  2104 (0x838): stbl 1002 anim    0/0   method  2005 (0x7d5) arg 0
+    state  2107 (0x83b): stbl 1000 anim    0/0   method     0 (0x000) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2161 (0x871): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2161
+    state  2162 (0x872): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2162
+    state  2163 (0x873): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2163
+  Stbl 1004: default method 0 arg 0
+    state  2101 (0x835): stbl 1001 anim 1000/0   method  2001 (0x7d1) arg 0
+    state  2103 (0x837): stbl 1004 anim    0/0   method  1991 (0x7c7) arg 0
+    state  2104 (0x838): stbl 1002 anim 1000/0   method  2005 (0x7d5) arg 0
+    state  2092 (0x82c): stbl 1005 anim 1001/0   method  2001 (0x7d1) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2161 (0x871): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2161
+    state  2162 (0x872): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2162
+    state  2163 (0x873): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2163
+  Stbl 1005: default method 0 arg 0
+    state  2101 (0x835): stbl 1001 anim 1000/0   method  2001 (0x7d1) arg 0
+    state  2104 (0x838): stbl 1002 anim 1000/0   method  2005 (0x7d5) arg 0
+    state  2102 (0x836): stbl 1006 anim 1000/0   method     0 (0x000) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2161 (0x871): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2161
+    state  2162 (0x872): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2162
+    state  2163 (0x873): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2163
+  Stbl 1006: default method 0 arg 0
+    state  2101 (0x835): stbl 1001 anim 1000/0   method  2001 (0x7d1) arg 0
+    state  2103 (0x837): stbl 1006 anim    0/0   method  1991 (0x7c7) arg 1
+    state  2104 (0x838): stbl 1002 anim 1000/0   method  2005 (0x7d5) arg 0
+    state  2093 (0x82d): stbl  999 anim  999/0   method     0 (0x000) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2161 (0x871): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2161
+    state  2162 (0x872): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2162
+    state  2163 (0x873): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2163
+  Stbl 1007: default method 107 arg 0
+    state  2101 (0x835): stbl 1001 anim 1000/0   method  2001 (0x7d1) arg 0
+    state  2161 (0x871): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2161
+    state  2162 (0x872): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2162
+    state  2163 (0x873): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2163
+  Stbl 1008: default method 0 arg 0
+    state  2106 (0x83a): stbl 1000 anim 1000/0   method  2002 (0x7d2) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2161 (0x871): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2161
+    state  2162 (0x872): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2162
+    state  2163 (0x873): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2163
+    state  2104 (0x838): stbl 1002 anim 1002/0   method  2005 (0x7d5) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+  Alst 1002: 2 steps
+     0:    4 ticks x0 frame 0 flags 0x24 advance +1
+     1:    4 ticks x0 frame 1 flags 0x24 advance +1
+  Alst 1003: 3 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +1 method 2020 (0x7e4) arg 0
+     1:    5 ticks x0 frame 1 flags 0x24 advance +1
+     2:    5 ticks x0 frame 0 flags 0x24 advance +1 method 101 (0x065) arg 2106
+
+== Hacker 5 Button Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+    state  2002 (0x7d2): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1402 (0x57a): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  1403 (0x57b): stbl 1000 anim 1002/0   method  1330 (0x532) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 3 flags 0x24 advance +0
+  Alst 1002: 6 steps
+     0:   10 ticks x0 frame 0 flags 0x24 advance +1
+     1:   10 ticks x0 frame 1 flags 0x24 advance +1
+     2:   10 ticks x0 frame 2 flags 0x24 advance +1
+     3:   10 ticks x0 frame 3 flags 0x24 advance +1
+     4:   10 ticks x0 frame 2 flags 0x24 advance +1
+     5:   10 ticks x0 frame 1 flags 0x24 advance +1
+
+== Hacker 5 Choice Button Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+    state  2106 (0x83a): stbl 1002 anim 1002/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1402 (0x57a): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  1403 (0x57b): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  2106 (0x83a): stbl 1002 anim 1002/0   method     0 (0x000) arg 0
+  Stbl 1002: default method 0 arg 0
+    state  2105 (0x839): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x0 advance +0
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 1 flags 0x0 advance +0
+  Alst 1002: 1 steps
+     0:    5 ticks x0 frame 2 flags 0x0 advance +0
+
+== Hacker 5 Control
+  Stbl 1000: default method 107 arg 0
+    state  2101 (0x835): stbl 1001 anim    0/0   method  2001 (0x7d1) arg 0
+    state  2103 (0x837): stbl 1000 anim    0/0   method  2003 (0x7d3) arg 0
+    state  2104 (0x838): stbl 1002 anim    0/0   method  2005 (0x7d5) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2161 (0x871): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2161
+    state  2162 (0x872): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2162
+    state  2163 (0x873): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2163
+  Stbl 1001: default method 0 arg 0
+    state  2102 (0x836): stbl  999 anim  999/0   method  2002 (0x7d2) arg 0
+    state  2103 (0x837): stbl 1001 anim    0/0   method  2004 (0x7d4) arg 0
+  Stbl 1002: default method 0 arg 0
+    state  2102 (0x836): stbl 1000 anim    0/0   method  2006 (0x7d6) arg 0
+    state  2103 (0x837): stbl 1002 anim    0/0   method  2007 (0x7d7) arg 0
+    state  2104 (0x838): stbl 1002 anim    0/0   method  2005 (0x7d5) arg 0
+    state  2105 (0x839): stbl 1008 anim 1003/0   method  2001 (0x7d1) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2161 (0x871): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2161
+    state  2162 (0x872): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2162
+    state  2163 (0x873): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2163
+  Stbl 1003: default method 0 arg 0
+    state  2101 (0x835): stbl 1001 anim    0/0   method  2001 (0x7d1) arg 0
+    state  2103 (0x837): stbl 1003 anim    0/0   method  2008 (0x7d8) arg 0
+    state  2104 (0x838): stbl 1002 anim    0/0   method  2005 (0x7d5) arg 0
+    state  2107 (0x83b): stbl 1000 anim    0/0   method     0 (0x000) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2161 (0x871): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2161
+    state  2162 (0x872): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2162
+    state  2163 (0x873): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2163
+  Stbl 1004: default method 0 arg 0
+    state  2101 (0x835): stbl 1001 anim 1000/0   method  2001 (0x7d1) arg 0
+    state  2103 (0x837): stbl 1004 anim    0/0   method  1991 (0x7c7) arg 0
+    state  2104 (0x838): stbl 1002 anim 1000/0   method  2005 (0x7d5) arg 0
+    state  2092 (0x82c): stbl 1005 anim 1001/0   method  2001 (0x7d1) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2161 (0x871): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2161
+    state  2162 (0x872): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2162
+    state  2163 (0x873): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2163
+  Stbl 1005: default method 0 arg 0
+    state  2101 (0x835): stbl 1001 anim 1000/0   method  2001 (0x7d1) arg 0
+    state  2104 (0x838): stbl 1002 anim 1000/0   method  2005 (0x7d5) arg 0
+    state  2102 (0x836): stbl 1006 anim 1000/0   method     0 (0x000) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2161 (0x871): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2161
+    state  2162 (0x872): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2162
+    state  2163 (0x873): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2163
+  Stbl 1006: default method 0 arg 0
+    state  2101 (0x835): stbl 1001 anim 1000/0   method  2001 (0x7d1) arg 0
+    state  2103 (0x837): stbl 1006 anim    0/0   method  1991 (0x7c7) arg 1
+    state  2104 (0x838): stbl 1002 anim 1000/0   method  2005 (0x7d5) arg 0
+    state  2093 (0x82d): stbl  999 anim  999/0   method     0 (0x000) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2161 (0x871): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2161
+    state  2162 (0x872): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2162
+    state  2163 (0x873): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2163
+  Stbl 1007: default method 107 arg 0
+    state  2101 (0x835): stbl 1001 anim 1000/0   method  2001 (0x7d1) arg 0
+    state  2161 (0x871): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2161
+    state  2162 (0x872): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2162
+    state  2163 (0x873): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2163
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+  Alst 1002: 2 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+     1:    5 ticks x0 frame 0 flags 0x24 advance +0
+
+== Help Button Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1001 anim 1001/-9999 method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1402 (0x57a): stbl 1000 anim 1000/-9999 method     0 (0x000) arg 0
+    state  1403 (0x57b): stbl 1000 anim 1000/-9999 method     0 (0x000) arg 0
+  Alst 1000: 15 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +1
+     1:    5 ticks x0 frame 1 flags 0x24 advance +1
+     2:    5 ticks x0 frame 2 flags 0x24 advance +1
+     3:    5 ticks x0 frame 3 flags 0x24 advance +1
+     4:    5 ticks x0 frame 4 flags 0x24 advance +1
+     5:    5 ticks x0 frame 5 flags 0x24 advance +1
+     6:    5 ticks x0 frame 6 flags 0x24 advance +1
+     7:    5 ticks x0 frame 7 flags 0x24 advance +1
+     8:    5 ticks x0 frame 8 flags 0x24 advance +1
+     9:    5 ticks x0 frame 9 flags 0x24 advance +1
+    10:    5 ticks x0 frame 10 flags 0x24 advance +1
+    11:    5 ticks x0 frame 11 flags 0x24 advance +1
+    12:    5 ticks x0 frame 12 flags 0x24 advance +1
+    13:    5 ticks x0 frame 13 flags 0x24 advance +1
+    14:    5 ticks x0 frame 14 flags 0x24 advance +1
+  Alst 1001: 15 steps
+     0:    5 ticks x0 frame 0 flags 0x724 advance +1
+     1:    5 ticks x0 frame 1 flags 0x724 advance +1
+     2:    5 ticks x0 frame 2 flags 0x724 advance +1
+     3:    5 ticks x0 frame 3 flags 0x724 advance +1
+     4:    5 ticks x0 frame 4 flags 0x724 advance +1
+     5:    5 ticks x0 frame 5 flags 0x724 advance +1
+     6:    5 ticks x0 frame 6 flags 0x724 advance +1
+     7:    5 ticks x0 frame 7 flags 0x724 advance +1
+     8:    5 ticks x0 frame 8 flags 0x724 advance +1
+     9:    5 ticks x0 frame 9 flags 0x724 advance +1
+    10:    5 ticks x0 frame 10 flags 0x724 advance +1
+    11:    5 ticks x0 frame 11 flags 0x724 advance +1
+    12:    5 ticks x0 frame 12 flags 0x724 advance +1
+    13:    5 ticks x0 frame 13 flags 0x724 advance +1
+    14:    5 ticks x0 frame 14 flags 0x724 advance +1
+  Alst 1002: 15 steps
+     0:    5 ticks x0 frame 0 flags 0x224 advance +1
+     1:    5 ticks x0 frame 1 flags 0x224 advance +1
+     2:    5 ticks x0 frame 2 flags 0x224 advance +1
+     3:    5 ticks x0 frame 3 flags 0x224 advance +1
+     4:    5 ticks x0 frame 4 flags 0x224 advance +1
+     5:    5 ticks x0 frame 5 flags 0x224 advance +1
+     6:    5 ticks x0 frame 6 flags 0x224 advance +1
+     7:    5 ticks x0 frame 7 flags 0x224 advance +1
+     8:    5 ticks x0 frame 8 flags 0x224 advance +1
+     9:    5 ticks x0 frame 9 flags 0x224 advance +1
+    10:    5 ticks x0 frame 10 flags 0x224 advance +1
+    11:    5 ticks x0 frame 11 flags 0x224 advance +1
+    12:    5 ticks x0 frame 12 flags 0x224 advance +1
+    13:    5 ticks x0 frame 13 flags 0x224 advance +1
+    14:    5 ticks x0 frame 14 flags 0x224 advance +1
+
+== Help Done Button Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1402 (0x57a): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  1403 (0x57b): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 1 flags 0x24 advance +0
+
+== Help Next Arrow Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+    state  1404 (0x57c): stbl 1002 anim 1002/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1402 (0x57a): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  1403 (0x57b): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Stbl 1002: default method 0 arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 1 flags 0x24 advance +0
+  Alst 1002: 1 steps
+     0:    5 ticks x0 frame 2 flags 0x24 advance +0
+
+== Help Next Button Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+    state  1404 (0x57c): stbl 1002 anim 1002/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1402 (0x57a): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  1403 (0x57b): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Stbl 1002: default method 0 arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 1 flags 0x24 advance +0
+  Alst 1002: 1 steps
+     0:    5 ticks x0 frame 2 flags 0x24 advance +0
+
+== Help Prev Arrow Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+    state  1404 (0x57c): stbl 1002 anim 1002/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1402 (0x57a): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  1403 (0x57b): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Stbl 1002: default method 0 arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 1 flags 0x24 advance +0
+  Alst 1002: 1 steps
+     0:    5 ticks x0 frame 2 flags 0x24 advance +0
+
+== Help Prev Button Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+    state  1404 (0x57c): stbl 1002 anim 1002/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1402 (0x57a): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  1403 (0x57b): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Stbl 1002: default method 0 arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 1 flags 0x24 advance +0
+  Alst 1002: 1 steps
+     0:    5 ticks x0 frame 2 flags 0x24 advance +0
+
+== Less Tokens Button Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1402 (0x57a): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  1403 (0x57b): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 1 flags 0x24 advance +0
+
+== More Tokens Button Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1402 (0x57a): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  1403 (0x57b): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 1 flags 0x24 advance +0
+
+== NetPlay Button Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1001 anim 1001/-9999 method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1402 (0x57a): stbl 1000 anim 1000/-9999 method     0 (0x000) arg 0
+    state  1403 (0x57b): stbl 1000 anim 1000/-9999 method     0 (0x000) arg 0
+  Alst 1000: 22 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +1
+     1:    5 ticks x0 frame 1 flags 0x24 advance +1
+     2:    5 ticks x0 frame 2 flags 0x24 advance +1
+     3:    5 ticks x0 frame 3 flags 0x24 advance +1
+     4:    5 ticks x0 frame 4 flags 0x24 advance +1
+     5:    5 ticks x0 frame 5 flags 0x24 advance +1
+     6:    5 ticks x0 frame 6 flags 0x24 advance +1
+     7:    5 ticks x0 frame 7 flags 0x24 advance +1
+     8:    5 ticks x0 frame 8 flags 0x24 advance +1
+     9:    5 ticks x0 frame 9 flags 0x24 advance +1
+    10:    5 ticks x0 frame 10 flags 0x24 advance +1
+    11:    5 ticks x0 frame 11 flags 0x24 advance +1
+    12:    5 ticks x0 frame 10 flags 0x24 advance +1
+    13:    5 ticks x0 frame 9 flags 0x24 advance +1
+    14:    5 ticks x0 frame 8 flags 0x24 advance +1
+    15:    5 ticks x0 frame 7 flags 0x24 advance +1
+    16:    5 ticks x0 frame 6 flags 0x24 advance +1
+    17:    5 ticks x0 frame 5 flags 0x24 advance +1
+    18:    5 ticks x0 frame 4 flags 0x24 advance +1
+    19:    5 ticks x0 frame 3 flags 0x24 advance +1
+    20:    5 ticks x0 frame 2 flags 0x24 advance +1
+    21:    5 ticks x0 frame 1 flags 0x24 advance +1
+  Alst 1001: 22 steps
+     0:    5 ticks x0 frame 0 flags 0x724 advance +1
+     1:    5 ticks x0 frame 1 flags 0x724 advance +1
+     2:    5 ticks x0 frame 2 flags 0x724 advance +1
+     3:    5 ticks x0 frame 3 flags 0x724 advance +1
+     4:    5 ticks x0 frame 4 flags 0x724 advance +1
+     5:    5 ticks x0 frame 5 flags 0x724 advance +1
+     6:    5 ticks x0 frame 6 flags 0x24 advance +1
+     7:    5 ticks x0 frame 7 flags 0x724 advance +1
+     8:    5 ticks x0 frame 8 flags 0x724 advance +1
+     9:    5 ticks x0 frame 9 flags 0x724 advance +1
+    10:    5 ticks x0 frame 10 flags 0x724 advance +1
+    11:    5 ticks x0 frame 11 flags 0x724 advance +1
+    12:    5 ticks x0 frame 10 flags 0x724 advance +1
+    13:    5 ticks x0 frame 9 flags 0x724 advance +1
+    14:    5 ticks x0 frame 8 flags 0x724 advance +1
+    15:    5 ticks x0 frame 7 flags 0x724 advance +1
+    16:    5 ticks x0 frame 6 flags 0x724 advance +1
+    17:    5 ticks x0 frame 5 flags 0x724 advance +1
+    18:    5 ticks x0 frame 4 flags 0x724 advance +1
+    19:    5 ticks x0 frame 3 flags 0x724 advance +1
+    20:    5 ticks x0 frame 2 flags 0x724 advance +1
+    21:    5 ticks x0 frame 1 flags 0x724 advance +1
+
+== New Game Button Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1001 anim 1001/-9999 method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1402 (0x57a): stbl 1000 anim 1000/-9999 method     0 (0x000) arg 0
+    state  1403 (0x57b): stbl 1000 anim 1000/-9999 method     0 (0x000) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +1
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 1 flags 0x724 advance +1
+
+== Next Level Button Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1402 (0x57a): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  1403 (0x57b): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 1 flags 0x24 advance +0
+
+== Next Texture Button Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1402 (0x57a): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  1403 (0x57b): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+
+== OK Button Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1402 (0x57a): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  1403 (0x57b): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 1 flags 0x24 advance +0
+
+== Options Button Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1001 anim 1001/-9999 method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1402 (0x57a): stbl 1000 anim 1000/-9999 method     0 (0x000) arg 0
+    state  1403 (0x57b): stbl 1000 anim 1000/-9999 method     0 (0x000) arg 0
+  Alst 1000: 10 steps
+     0:   10 ticks x0 frame 0 flags 0x24 advance +1
+     1:   10 ticks x0 frame 1 flags 0x24 advance +1
+     2:   10 ticks x0 frame 2 flags 0x24 advance +1
+     3:   10 ticks x0 frame 3 flags 0x24 advance +1
+     4:   10 ticks x0 frame 4 flags 0x24 advance +1
+     5:   10 ticks x0 frame 5 flags 0x24 advance +1
+     6:   10 ticks x0 frame 6 flags 0x24 advance +1
+     7:   10 ticks x0 frame 7 flags 0x24 advance +1
+     8:   10 ticks x0 frame 8 flags 0x24 advance +1
+     9:   10 ticks x0 frame 9 flags 0x24 advance +1
+  Alst 1001: 10 steps
+     0:   10 ticks x0 frame 0 flags 0x724 advance +1
+     1:   10 ticks x0 frame 1 flags 0x724 advance +1
+     2:   10 ticks x0 frame 2 flags 0x724 advance +1
+     3:   10 ticks x0 frame 3 flags 0x724 advance +1
+     4:   10 ticks x0 frame 4 flags 0x724 advance +1
+     5:   10 ticks x0 frame 5 flags 0x724 advance +1
+     6:   10 ticks x0 frame 6 flags 0x724 advance +1
+     7:   10 ticks x0 frame 7 flags 0x724 advance +1
+     8:   10 ticks x0 frame 8 flags 0x724 advance +1
+     9:   10 ticks x0 frame 9 flags 0x724 advance +1
+
+== Player Color Button Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1001 anim 1000/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1402 (0x57a): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  1403 (0x57b): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0xffff advance +1
+
+== Player Color Robot Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1001 anim 1000/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1402 (0x57a): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  1403 (0x57b): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+
+== Player Name Button Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1001 anim 1001/-9999 method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1402 (0x57a): stbl 1000 anim 1000/-9999 method     0 (0x000) arg 0
+    state  1403 (0x57b): stbl 1000 anim 1000/-9999 method     0 (0x000) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +1
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 1 flags 0x724 advance +1
+
+== Post Button Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+    state  2002 (0x7d2): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1402 (0x57a): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  1403 (0x57b): stbl 1000 anim 1002/0   method  1330 (0x532) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 3 flags 0x24 advance +0
+  Alst 1002: 6 steps
+     0:   10 ticks x0 frame 0 flags 0x24 advance +1
+     1:   10 ticks x0 frame 1 flags 0x24 advance +1
+     2:   10 ticks x0 frame 2 flags 0x24 advance +1
+     3:   10 ticks x0 frame 3 flags 0x24 advance +1
+     4:   10 ticks x0 frame 2 flags 0x24 advance +1
+     5:   10 ticks x0 frame 1 flags 0x24 advance +1
+
+== Power Pole 1 Control
+  Stbl 1000: default method 0 arg 0
+    state  2001 (0x7d1): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  2002 (0x7d2): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  2003 (0x7d3): stbl 1002 anim 1002/0   method     0 (0x000) arg 0
+  Stbl 1002: default method 0 arg 0
+    state  2002 (0x7d2): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  2004 (0x7d4): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+  Alst 1001: 10 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +1
+     1:    5 ticks x0 frame 1 flags 0x24 advance +1
+     2:    5 ticks x0 frame 2 flags 0x24 advance +1
+     3:    5 ticks x0 frame 3 flags 0x24 advance +1
+     4:    5 ticks x0 frame 4 flags 0x24 advance +1
+     5:    5 ticks x0 frame 5 flags 0x24 advance +1
+     6:    5 ticks x0 frame 6 flags 0x24 advance +1
+     7:    5 ticks x0 frame 7 flags 0x24 advance +1
+     8:    5 ticks x0 frame 8 flags 0x24 advance +1
+     9:    5 ticks x0 frame 9 flags 0x24 advance -5
+  Alst 1002: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+
+== Power Pole 10 Control
+  Stbl 1000: default method 0 arg 0
+    state  2001 (0x7d1): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  2002 (0x7d2): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  2003 (0x7d3): stbl 1002 anim 1002/0   method     0 (0x000) arg 0
+  Stbl 1002: default method 0 arg 0
+    state  2002 (0x7d2): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  2004 (0x7d4): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+  Alst 1001: 10 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +1
+     1:    5 ticks x0 frame 1 flags 0x24 advance +1
+     2:    5 ticks x0 frame 2 flags 0x24 advance +1
+     3:    5 ticks x0 frame 3 flags 0x24 advance +1
+     4:    5 ticks x0 frame 4 flags 0x24 advance +1
+     5:    5 ticks x0 frame 5 flags 0x24 advance +1
+     6:    5 ticks x0 frame 6 flags 0x24 advance +1
+     7:    5 ticks x0 frame 7 flags 0x24 advance +1
+     8:    5 ticks x0 frame 8 flags 0x24 advance +1
+     9:    5 ticks x0 frame 9 flags 0x24 advance -5
+  Alst 1002: 1 steps
+     0:    5 ticks x0 frame 9 flags 0x24 advance +0
+
+== Power Pole 2 Control
+  Stbl 1000: default method 0 arg 0
+    state  2001 (0x7d1): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  2002 (0x7d2): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  2003 (0x7d3): stbl 1002 anim 1002/0   method     0 (0x000) arg 0
+  Stbl 1002: default method 0 arg 0
+    state  2002 (0x7d2): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  2004 (0x7d4): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+  Alst 1001: 10 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +1
+     1:    5 ticks x0 frame 1 flags 0x24 advance +1
+     2:    5 ticks x0 frame 2 flags 0x24 advance +1
+     3:    5 ticks x0 frame 3 flags 0x24 advance +1
+     4:    5 ticks x0 frame 4 flags 0x24 advance +1
+     5:    5 ticks x0 frame 5 flags 0x24 advance +1
+     6:    5 ticks x0 frame 6 flags 0x24 advance +1
+     7:    5 ticks x0 frame 7 flags 0x24 advance +1
+     8:    5 ticks x0 frame 8 flags 0x24 advance +1
+     9:    5 ticks x0 frame 9 flags 0x24 advance -5
+  Alst 1002: 1 steps
+     0:    5 ticks x0 frame 1 flags 0x24 advance +0
+
+== Power Pole 3 Control
+  Stbl 1000: default method 0 arg 0
+    state  2001 (0x7d1): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  2002 (0x7d2): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  2003 (0x7d3): stbl 1002 anim 1002/0   method     0 (0x000) arg 0
+  Stbl 1002: default method 0 arg 0
+    state  2002 (0x7d2): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  2004 (0x7d4): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+  Alst 1001: 10 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +1
+     1:    5 ticks x0 frame 1 flags 0x24 advance +1
+     2:    5 ticks x0 frame 2 flags 0x24 advance +1
+     3:    5 ticks x0 frame 3 flags 0x24 advance +1
+     4:    5 ticks x0 frame 4 flags 0x24 advance +1
+     5:    5 ticks x0 frame 5 flags 0x24 advance +1
+     6:    5 ticks x0 frame 6 flags 0x24 advance +1
+     7:    5 ticks x0 frame 7 flags 0x24 advance +1
+     8:    5 ticks x0 frame 8 flags 0x24 advance +1
+     9:    5 ticks x0 frame 9 flags 0x24 advance -5
+  Alst 1002: 1 steps
+     0:    5 ticks x0 frame 2 flags 0x24 advance +0
+
+== Power Pole 4 Control
+  Stbl 1000: default method 0 arg 0
+    state  2001 (0x7d1): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  2002 (0x7d2): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  2003 (0x7d3): stbl 1002 anim 1002/0   method     0 (0x000) arg 0
+  Stbl 1002: default method 0 arg 0
+    state  2002 (0x7d2): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  2004 (0x7d4): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+  Alst 1001: 10 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +1
+     1:    5 ticks x0 frame 1 flags 0x24 advance +1
+     2:    5 ticks x0 frame 2 flags 0x24 advance +1
+     3:    5 ticks x0 frame 3 flags 0x24 advance +1
+     4:    5 ticks x0 frame 4 flags 0x24 advance +1
+     5:    5 ticks x0 frame 5 flags 0x24 advance +1
+     6:    5 ticks x0 frame 6 flags 0x24 advance +1
+     7:    5 ticks x0 frame 7 flags 0x24 advance +1
+     8:    5 ticks x0 frame 8 flags 0x24 advance +1
+     9:    5 ticks x0 frame 9 flags 0x24 advance -5
+  Alst 1002: 1 steps
+     0:    5 ticks x0 frame 3 flags 0x24 advance +0
+
+== Power Pole 5 Control
+  Stbl 1000: default method 0 arg 0
+    state  2001 (0x7d1): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  2002 (0x7d2): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  2003 (0x7d3): stbl 1002 anim 1002/0   method     0 (0x000) arg 0
+  Stbl 1002: default method 0 arg 0
+    state  2002 (0x7d2): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  2004 (0x7d4): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+  Alst 1001: 10 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +1
+     1:    5 ticks x0 frame 1 flags 0x24 advance +1
+     2:    5 ticks x0 frame 2 flags 0x24 advance +1
+     3:    5 ticks x0 frame 3 flags 0x24 advance +1
+     4:    5 ticks x0 frame 4 flags 0x24 advance +1
+     5:    5 ticks x0 frame 5 flags 0x24 advance +1
+     6:    5 ticks x0 frame 6 flags 0x24 advance +1
+     7:    5 ticks x0 frame 7 flags 0x24 advance +1
+     8:    5 ticks x0 frame 8 flags 0x24 advance +1
+     9:    5 ticks x0 frame 9 flags 0x24 advance -5
+  Alst 1002: 1 steps
+     0:    5 ticks x0 frame 4 flags 0x24 advance +0
+
+== Power Pole 6 Control
+  Stbl 1000: default method 0 arg 0
+    state  2001 (0x7d1): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  2002 (0x7d2): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  2003 (0x7d3): stbl 1002 anim 1002/0   method     0 (0x000) arg 0
+  Stbl 1002: default method 0 arg 0
+    state  2002 (0x7d2): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  2004 (0x7d4): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+  Alst 1001: 10 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +1
+     1:    5 ticks x0 frame 1 flags 0x24 advance +1
+     2:    5 ticks x0 frame 2 flags 0x24 advance +1
+     3:    5 ticks x0 frame 3 flags 0x24 advance +1
+     4:    5 ticks x0 frame 4 flags 0x24 advance +1
+     5:    5 ticks x0 frame 5 flags 0x24 advance +1
+     6:    5 ticks x0 frame 6 flags 0x24 advance +1
+     7:    5 ticks x0 frame 7 flags 0x24 advance +1
+     8:    5 ticks x0 frame 8 flags 0x24 advance +1
+     9:    5 ticks x0 frame 9 flags 0x24 advance -5
+  Alst 1002: 1 steps
+     0:    5 ticks x0 frame 5 flags 0x24 advance +0
+
+== Power Pole 7 Control
+  Stbl 1000: default method 0 arg 0
+    state  2001 (0x7d1): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  2002 (0x7d2): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  2003 (0x7d3): stbl 1002 anim 1002/0   method     0 (0x000) arg 0
+  Stbl 1002: default method 0 arg 0
+    state  2002 (0x7d2): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  2004 (0x7d4): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+  Alst 1001: 10 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +1
+     1:    5 ticks x0 frame 1 flags 0x24 advance +1
+     2:    5 ticks x0 frame 2 flags 0x24 advance +1
+     3:    5 ticks x0 frame 3 flags 0x24 advance +1
+     4:    5 ticks x0 frame 4 flags 0x24 advance +1
+     5:    5 ticks x0 frame 5 flags 0x24 advance +1
+     6:    5 ticks x0 frame 6 flags 0x24 advance +1
+     7:    5 ticks x0 frame 7 flags 0x24 advance +1
+     8:    5 ticks x0 frame 8 flags 0x24 advance +1
+     9:    5 ticks x0 frame 9 flags 0x24 advance -5
+  Alst 1002: 1 steps
+     0:    5 ticks x0 frame 6 flags 0x24 advance +0
+
+== Power Pole 8 Control
+  Stbl 1000: default method 0 arg 0
+    state  2001 (0x7d1): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  2002 (0x7d2): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  2003 (0x7d3): stbl 1002 anim 1002/0   method     0 (0x000) arg 0
+  Stbl 1002: default method 0 arg 0
+    state  2002 (0x7d2): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  2004 (0x7d4): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+  Alst 1001: 10 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +1
+     1:    5 ticks x0 frame 1 flags 0x24 advance +1
+     2:    5 ticks x0 frame 2 flags 0x24 advance +1
+     3:    5 ticks x0 frame 3 flags 0x24 advance +1
+     4:    5 ticks x0 frame 4 flags 0x24 advance +1
+     5:    5 ticks x0 frame 5 flags 0x24 advance +1
+     6:    5 ticks x0 frame 6 flags 0x24 advance +1
+     7:    5 ticks x0 frame 7 flags 0x24 advance +1
+     8:    5 ticks x0 frame 8 flags 0x24 advance +1
+     9:    5 ticks x0 frame 9 flags 0x24 advance -5
+  Alst 1002: 1 steps
+     0:    5 ticks x0 frame 7 flags 0x24 advance +0
+
+== Power Pole 9 Control
+  Stbl 1000: default method 0 arg 0
+    state  2001 (0x7d1): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  2002 (0x7d2): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  2003 (0x7d3): stbl 1002 anim 1002/0   method     0 (0x000) arg 0
+  Stbl 1002: default method 0 arg 0
+    state  2002 (0x7d2): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  2004 (0x7d4): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+  Alst 1001: 10 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +1
+     1:    5 ticks x0 frame 1 flags 0x24 advance +1
+     2:    5 ticks x0 frame 2 flags 0x24 advance +1
+     3:    5 ticks x0 frame 3 flags 0x24 advance +1
+     4:    5 ticks x0 frame 4 flags 0x24 advance +1
+     5:    5 ticks x0 frame 5 flags 0x24 advance +1
+     6:    5 ticks x0 frame 6 flags 0x24 advance +1
+     7:    5 ticks x0 frame 7 flags 0x24 advance +1
+     8:    5 ticks x0 frame 8 flags 0x24 advance +1
+     9:    5 ticks x0 frame 9 flags 0x24 advance -5
+  Alst 1002: 1 steps
+     0:    5 ticks x0 frame 8 flags 0x24 advance +0
+
+== Quit Button Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1001 anim 1001/-9999 method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1402 (0x57a): stbl 1000 anim 1000/-9999 method     0 (0x000) arg 0
+    state  1403 (0x57b): stbl 1000 anim 1000/-9999 method     0 (0x000) arg 0
+  Alst 1000: 25 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +1
+     1:    5 ticks x0 frame 1 flags 0x24 advance +1
+     2:    5 ticks x0 frame 2 flags 0x24 advance +1
+     3:    5 ticks x0 frame 3 flags 0x24 advance +1
+     4:    5 ticks x0 frame 4 flags 0x24 advance +1
+     5:    5 ticks x0 frame 5 flags 0x24 advance +1
+     6:    5 ticks x0 frame 6 flags 0x24 advance +1
+     7:    5 ticks x0 frame 7 flags 0x24 advance +1
+     8:    5 ticks x0 frame 8 flags 0x24 advance +1
+     9:    5 ticks x0 frame 9 flags 0x24 advance +1
+    10:    5 ticks x0 frame 10 flags 0x24 advance +1
+    11:    5 ticks x0 frame 11 flags 0x24 advance +1
+    12:    5 ticks x0 frame 12 flags 0x24 advance +1
+    13:    5 ticks x0 frame 12 flags 0x24 advance +1
+    14:    5 ticks x0 frame 11 flags 0x24 advance +1
+    15:    5 ticks x0 frame 10 flags 0x24 advance +1
+    16:    5 ticks x0 frame 9 flags 0x24 advance +1
+    17:    5 ticks x0 frame 8 flags 0x24 advance +1
+    18:    5 ticks x0 frame 7 flags 0x24 advance +1
+    19:    5 ticks x0 frame 6 flags 0x24 advance +1
+    20:    5 ticks x0 frame 5 flags 0x24 advance +1
+    21:    5 ticks x0 frame 4 flags 0x24 advance +1
+    22:    5 ticks x0 frame 3 flags 0x24 advance +1
+    23:    5 ticks x0 frame 2 flags 0x24 advance +1
+    24:    5 ticks x0 frame 1 flags 0x24 advance +1
+  Alst 1001: 25 steps
+     0:    5 ticks x0 frame 0 flags 0x724 advance +1
+     1:    5 ticks x0 frame 1 flags 0x724 advance +1
+     2:    5 ticks x0 frame 2 flags 0x724 advance +1
+     3:    5 ticks x0 frame 3 flags 0x724 advance +1
+     4:    5 ticks x0 frame 4 flags 0x724 advance +1
+     5:    5 ticks x0 frame 5 flags 0x724 advance +1
+     6:    5 ticks x0 frame 6 flags 0x724 advance +1
+     7:    5 ticks x0 frame 7 flags 0x724 advance +1
+     8:    5 ticks x0 frame 8 flags 0x724 advance +1
+     9:    5 ticks x0 frame 9 flags 0x724 advance +1
+    10:    5 ticks x0 frame 10 flags 0x724 advance +1
+    11:    5 ticks x0 frame 11 flags 0x724 advance +1
+    12:    5 ticks x0 frame 12 flags 0x724 advance +1
+    13:    5 ticks x0 frame 12 flags 0x724 advance +1
+    14:    5 ticks x0 frame 11 flags 0x724 advance +1
+    15:    5 ticks x0 frame 10 flags 0x724 advance +1
+    16:    5 ticks x0 frame 9 flags 0x724 advance +1
+    17:    5 ticks x0 frame 8 flags 0x724 advance +1
+    18:    5 ticks x0 frame 7 flags 0x724 advance +1
+    19:    5 ticks x0 frame 6 flags 0x724 advance +1
+    20:    5 ticks x0 frame 5 flags 0x724 advance +1
+    21:    5 ticks x0 frame 4 flags 0x724 advance +1
+    22:    5 ticks x0 frame 3 flags 0x724 advance +1
+    23:    5 ticks x0 frame 2 flags 0x724 advance +1
+    24:    5 ticks x0 frame 1 flags 0x724 advance +1
+
+== Red Ball Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1001 anim    0/0   method  1331 (0x533) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1403 (0x57b): stbl 1000 anim    0/0   method  1330 (0x532) arg 0
+    state  1401 (0x579): stbl 1001 anim    0/0   method  1331 (0x533) arg 0
+    state  1402 (0x57a): stbl 1001 anim    0/0   method  1331 (0x533) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+
+== Red Token Control
+  Stbl 1000: default method 0 arg 0
+    state  2002 (0x7d2): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  2001 (0x7d1): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +1
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +1
+
+== Saved Game Button Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1001 anim 1001/-9999 method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1402 (0x57a): stbl 1000 anim 1000/-9999 method     0 (0x000) arg 0
+    state  1403 (0x57b): stbl 1000 anim 1000/-9999 method     0 (0x000) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +1
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 1 flags 0x724 advance +1
+
+== Saved Game List Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1402 (0x57a): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  1403 (0x57b): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+
+== ScreenSize Button Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1005 anim    0/0   method     0 (0x000) arg 0
+    state   843 (0x34b): stbl 1001 anim 1001/-9999 method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1401 (0x579): stbl 1006 anim    0/0   method     0 (0x000) arg 0
+    state   843 (0x34b): stbl 1002 anim 1002/-9999 method     0 (0x000) arg 0
+  Stbl 1002: default method 0 arg 0
+    state  1401 (0x579): stbl 1010 anim    0/0   method     0 (0x000) arg 0
+    state   843 (0x34b): stbl 1003 anim 1003/-9999 method     0 (0x000) arg 0
+  Stbl 1003: default method 0 arg 0
+    state  1401 (0x579): stbl 1008 anim    0/0   method     0 (0x000) arg 0
+    state   843 (0x34b): stbl 1004 anim 1004/-9999 method     0 (0x000) arg 0
+  Stbl 1004: default method 0 arg 0
+    state  1401 (0x579): stbl 1009 anim    0/0   method     0 (0x000) arg 0
+    state   843 (0x34b): stbl 1000 anim 1000/-9999 method     0 (0x000) arg 0
+  Stbl 1005: default method 0 arg 0
+    state  1403 (0x57b): stbl 1001 anim 1001/-9999 method   423 (0x1a7) arg 5
+    state  1402 (0x57a): stbl 1000 anim 1000/-9999 method     0 (0x000) arg 0
+  Stbl 1006: default method 0 arg 0
+    state  1403 (0x57b): stbl 1002 anim 1002/-9999 method   423 (0x1a7) arg 4
+    state  1402 (0x57a): stbl 1001 anim 1001/-9999 method     0 (0x000) arg 0
+  Stbl 1007: default method 0 arg 0
+    state  1403 (0x57b): stbl 1003 anim 1003/-9999 method   423 (0x1a7) arg 3
+    state  1402 (0x57a): stbl 1002 anim 1002/-9999 method     0 (0x000) arg 0
+  Stbl 1008: default method 0 arg 0
+    state  1401 (0x579): stbl 1004 anim 1004/-9999 method   423 (0x1a7) arg 2
+    state   843 (0x34b): stbl 1003 anim 1003/-9999 method     0 (0x000) arg 0
+  Stbl 1009: default method 0 arg 0
+    state  1403 (0x57b): stbl 1000 anim 1000/-9999 method   423 (0x1a7) arg 6
+    state  1402 (0x57a): stbl 1004 anim 1004/-9999 method     0 (0x000) arg 0
+  Stbl 1010: default method 0 arg 0
+    state  1403 (0x57b): stbl 1000 anim 1000/-9999 method   423 (0x1a7) arg 6
+    state  1402 (0x57a): stbl 1002 anim 1002/-9999 method     0 (0x000) arg 0
+  Alst 1000: 8 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +1
+     1:    5 ticks x0 frame 1 flags 0x24 advance +1
+     2:    5 ticks x0 frame 2 flags 0x24 advance +1
+     3:    5 ticks x0 frame 1 flags 0x24 advance +1
+     4:    5 ticks x0 frame 0 flags 0x24 advance +1
+     5:    5 ticks x0 frame 3 flags 0x24 advance +1
+     6:    5 ticks x0 frame 4 flags 0x24 advance +1
+     7:    5 ticks x0 frame 3 flags 0x24 advance +1
+  Alst 1001: 8 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +1
+     1:    5 ticks x0 frame 1 flags 0x24 advance +1
+     2:    5 ticks x0 frame 2 flags 0x24 advance +1
+     3:    5 ticks x0 frame 1 flags 0x24 advance +1
+     4:    5 ticks x0 frame 0 flags 0x24 advance +1
+     5:    5 ticks x0 frame 3 flags 0x24 advance +1
+     6:    5 ticks x0 frame 4 flags 0x24 advance +1
+     7:    5 ticks x0 frame 3 flags 0x24 advance +1
+  Alst 1002: 8 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +1
+     1:    5 ticks x0 frame 1 flags 0x24 advance +1
+     2:    5 ticks x0 frame 2 flags 0x24 advance +1
+     3:    5 ticks x0 frame 1 flags 0x24 advance +1
+     4:    5 ticks x0 frame 0 flags 0x24 advance +1
+     5:    5 ticks x0 frame 3 flags 0x24 advance +1
+     6:    5 ticks x0 frame 4 flags 0x24 advance +1
+     7:    5 ticks x0 frame 3 flags 0x24 advance +1
+  Alst 1003: 8 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +1
+     1:    5 ticks x0 frame 1 flags 0x24 advance +1
+     2:    5 ticks x0 frame 2 flags 0x24 advance +1
+     3:    5 ticks x0 frame 1 flags 0x24 advance +1
+     4:    5 ticks x0 frame 0 flags 0x24 advance +1
+     5:    5 ticks x0 frame 3 flags 0x24 advance +1
+     6:    5 ticks x0 frame 4 flags 0x24 advance +1
+     7:    5 ticks x0 frame 3 flags 0x24 advance +1
+  Alst 1004: 8 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +1
+     1:    5 ticks x0 frame 1 flags 0x24 advance +1
+     2:    5 ticks x0 frame 2 flags 0x24 advance +1
+     3:    5 ticks x0 frame 1 flags 0x24 advance +1
+     4:    5 ticks x0 frame 0 flags 0x24 advance +1
+     5:    5 ticks x0 frame 3 flags 0x24 advance +1
+     6:    5 ticks x0 frame 4 flags 0x24 advance +1
+     7:    5 ticks x0 frame 3 flags 0x24 advance +1
+
+== Scroll Down Button Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+    state  1404 (0x57c): stbl 1002 anim 1002/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1402 (0x57a): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  1403 (0x57b): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Stbl 1002: default method 0 arg 0
+    state  1405 (0x57d): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 1 flags 0x24 advance +0
+  Alst 1002: 1 steps
+     0:    5 ticks x0 frame 2 flags 0x24 advance +0
+
+== Scroll Up Button Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+    state  1404 (0x57c): stbl 1002 anim 1002/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1402 (0x57a): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  1403 (0x57b): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Stbl 1002: default method 0 arg 0
+    state  1405 (0x57d): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 1 flags 0x24 advance +0
+  Alst 1002: 1 steps
+     0:    5 ticks x0 frame 2 flags 0x24 advance +0
+
+== Security Base Control
+  Stbl 1000: default method 0 arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +1
+
+== Security Eyes Control
+  Stbl 1000: default method 0 arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 1 flags 0x24 advance +1
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +1
+
+== Select Button Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+    state  2002 (0x7d2): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1402 (0x57a): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  1403 (0x57b): stbl 1000 anim 1002/0   method  1330 (0x532) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 3 flags 0x24 advance +0
+  Alst 1002: 4 steps
+     0:   10 ticks x0 frame 0 flags 0x24 advance +1
+     1:   10 ticks x0 frame 1 flags 0x24 advance +1
+     2:   10 ticks x0 frame 2 flags 0x24 advance +1
+     3:   10 ticks x0 frame 3 flags 0x24 advance +1
+
+== Shadow Control
+  Stbl 1000: default method 0 arg 0
+    state  2701 (0xa8d): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  2700 (0xa8c): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Alst 1000: 1 steps
+     0:   15 ticks x0 frame 0 flags 0x24 advance +0
+  Alst 1001: 1 steps
+     0:   15 ticks x0 frame 0 flags 0x24 advance +0
+
+== Sound Button Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1001 anim    0/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1402 (0x57a): stbl 1000 anim    0/0   method     0 (0x000) arg 0
+    state  1403 (0x57b): stbl 1000 anim    0/0   method   428 (0x1ac) arg 0
+  Alst 1000: 4 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +1
+     1:    5 ticks x0 frame 1 flags 0x24 advance +1
+     2:    5 ticks x0 frame 2 flags 0x24 advance +1
+     3:    5 ticks x0 frame 1 flags 0x24 advance +1
+
+== Sound Rings Control
+  Stbl 1000: default method 0 arg 0
+    state   844 (0x34c): stbl 1001 anim 1001/0   method   428 (0x1ac) arg 0
+  Stbl 1001: default method 0 arg 0
+    state   844 (0x34c): stbl 1002 anim 1002/0   method   428 (0x1ac) arg 1
+  Stbl 1002: default method 0 arg 0
+    state   844 (0x34c): stbl 1003 anim 1003/0   method   428 (0x1ac) arg 2
+  Stbl 1003: default method 0 arg 0
+    state   844 (0x34c): stbl 1004 anim 1004/0   method   428 (0x1ac) arg 3
+  Stbl 1004: default method 0 arg 0
+    state   844 (0x34c): stbl 1005 anim 1005/0   method   428 (0x1ac) arg 4
+  Stbl 1005: default method 0 arg 0
+    state   844 (0x34c): stbl 1006 anim 1006/0   method   428 (0x1ac) arg 5
+  Stbl 1006: default method 0 arg 0
+    state   844 (0x34c): stbl 1007 anim 1007/0   method   428 (0x1ac) arg 6
+  Stbl 1007: default method 0 arg 0
+    state   844 (0x34c): stbl 1008 anim 1008/0   method   428 (0x1ac) arg 7
+  Stbl 1008: default method 0 arg 0
+    state   844 (0x34c): stbl 1000 anim 1000/0   method   428 (0x1ac) arg 8
+  Alst 1000: 2 steps
+     0:    5 ticks x0 frame 7 flags 0x24 advance +1
+     1:    5 ticks x0 frame 8 flags 0x24 advance +1
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 1 flags 0x24 advance +1
+  Alst 1002: 2 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +1
+     1:    5 ticks x0 frame 1 flags 0x24 advance +1
+  Alst 1003: 2 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +1
+     1:    5 ticks x0 frame 2 flags 0x24 advance +1
+  Alst 1004: 2 steps
+     0:    5 ticks x0 frame 3 flags 0x24 advance +1
+     1:    5 ticks x0 frame 2 flags 0x24 advance +1
+  Alst 1005: 2 steps
+     0:    5 ticks x0 frame 3 flags 0x24 advance +1
+     1:    5 ticks x0 frame 4 flags 0x24 advance +1
+  Alst 1006: 2 steps
+     0:    5 ticks x0 frame 5 flags 0x24 advance +1
+     1:    5 ticks x0 frame 4 flags 0x24 advance +1
+  Alst 1007: 2 steps
+     0:    5 ticks x0 frame 5 flags 0x24 advance +1
+     1:    5 ticks x0 frame 6 flags 0x24 advance +1
+  Alst 1008: 2 steps
+     0:    5 ticks x0 frame 7 flags 0x24 advance +1
+     1:    5 ticks x0 frame 6 flags 0x24 advance +1
+
+== Spring Ball Controller
+  Stbl 1000: default method 0 arg 0
+  Alst 1000: 6 steps
+     0:    8 ticks x0 frame 0 flags 0x0 advance +1
+     1:    8 ticks x0 frame 1 flags 0x0 advance +1
+     2:    8 ticks x0 frame 2 flags 0x0 advance +1
+     3:    6 ticks x0 frame 3 flags 0x0 advance +1
+     4:    6 ticks x0 frame 2 flags 0x0 advance +1
+     5:    8 ticks x0 frame 1 flags 0x0 advance +1
+
+== Spring Controller
+  Stbl 1000: default method 0 arg 0
+  Alst 1000: 6 steps
+     0:    5 ticks x0 frame 0 flags 0x0 advance +1
+     1:    5 ticks x0 frame 1 flags 0x0 advance +1
+     2:    5 ticks x0 frame 2 flags 0x0 advance +1
+     3:    5 ticks x0 frame 3 flags 0x0 advance +1
+     4:    5 ticks x0 frame 2 flags 0x0 advance +1
+     5:    5 ticks x0 frame 1 flags 0x0 advance +1
+
+== Striker 1 Button Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+    state  2002 (0x7d2): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1402 (0x57a): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  1403 (0x57b): stbl 1000 anim 1002/0   method  1330 (0x532) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 3 flags 0x24 advance +0
+  Alst 1002: 6 steps
+     0:   10 ticks x0 frame 0 flags 0x24 advance +1
+     1:   10 ticks x0 frame 1 flags 0x24 advance +1
+     2:   10 ticks x0 frame 2 flags 0x24 advance +1
+     3:   10 ticks x0 frame 3 flags 0x24 advance +1
+     4:   10 ticks x0 frame 2 flags 0x24 advance +1
+     5:   10 ticks x0 frame 1 flags 0x24 advance +1
+
+== Striker 1 Choice Button Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+    state  2106 (0x83a): stbl 1002 anim 1002/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1402 (0x57a): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  1403 (0x57b): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  2106 (0x83a): stbl 1002 anim 1002/0   method     0 (0x000) arg 0
+  Stbl 1002: default method 0 arg 0
+    state  2105 (0x839): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x0 advance +0
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 1 flags 0x0 advance +0
+  Alst 1002: 1 steps
+     0:    5 ticks x0 frame 2 flags 0x0 advance +0
+
+== Striker 1 Control
+  Stbl 1000: default method 107 arg 0
+    state  2101 (0x835): stbl 1001 anim    0/0   method  2001 (0x7d1) arg 0
+    state  2103 (0x837): stbl 1000 anim    0/0   method  2003 (0x7d3) arg 0
+    state  2104 (0x838): stbl 1002 anim 1002/0   method  2005 (0x7d5) arg 0
+    state  2156 (0x86c): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2156
+    state  2108 (0x83c): stbl 1003 anim    0/0   method  2009 (0x7d9) arg 0
+    state  2091 (0x82b): stbl 1004 anim    0/0   method  1993 (0x7c9) arg 120
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2151 (0x867): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2151
+    state  2152 (0x868): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2152
+    state  2153 (0x869): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2153
+    state  2154 (0x86a): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2154
+  Stbl 1001: default method 0 arg 0
+    state  2102 (0x836): stbl  999 anim  999/0   method  2002 (0x7d2) arg 0
+    state  2103 (0x837): stbl 1001 anim    0/0   method  2004 (0x7d4) arg 0
+  Stbl 1002: default method 0 arg 0
+    state  2102 (0x836): stbl 1000 anim 1002/0   method  2006 (0x7d6) arg 0
+    state  2103 (0x837): stbl 1002 anim    0/0   method  2007 (0x7d7) arg 0
+    state  2104 (0x838): stbl 1002 anim    0/0   method  2005 (0x7d5) arg 0
+    state  2156 (0x86c): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2156
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2151 (0x867): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2151
+    state  2152 (0x868): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2152
+    state  2153 (0x869): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2153
+    state  2154 (0x86a): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2154
+  Stbl 1003: default method 0 arg 0
+    state  2101 (0x835): stbl 1001 anim    0/0   method  2001 (0x7d1) arg 0
+    state  2103 (0x837): stbl 1003 anim    0/0   method  2008 (0x7d8) arg 0
+    state  2104 (0x838): stbl 1002 anim    0/0   method  2005 (0x7d5) arg 0
+    state  2156 (0x86c): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2156
+    state  2107 (0x83b): stbl 1000 anim    0/0   method     0 (0x000) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2151 (0x867): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2151
+    state  2152 (0x868): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2152
+    state  2153 (0x869): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2153
+    state  2154 (0x86a): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2154
+  Stbl 1004: default method 0 arg 0
+    state  2101 (0x835): stbl 1001 anim 1002/0   method  2001 (0x7d1) arg 0
+    state  2103 (0x837): stbl 1004 anim    0/0   method  1991 (0x7c7) arg 0
+    state  2104 (0x838): stbl 1002 anim 1002/0   method  2005 (0x7d5) arg 0
+    state  2156 (0x86c): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2156
+    state  2092 (0x82c): stbl 1005 anim 1001/0   method  2001 (0x7d1) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2151 (0x867): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2151
+    state  2152 (0x868): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2152
+    state  2153 (0x869): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2153
+    state  2154 (0x86a): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2154
+  Stbl 1005: default method 0 arg 0
+    state  2101 (0x835): stbl 1001 anim 1002/0   method  2001 (0x7d1) arg 0
+    state  2104 (0x838): stbl 1002 anim 1002/0   method  2005 (0x7d5) arg 0
+    state  2156 (0x86c): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2156
+    state  2102 (0x836): stbl 1006 anim 1002/0   method     0 (0x000) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2151 (0x867): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2151
+    state  2152 (0x868): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2152
+    state  2153 (0x869): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2153
+    state  2154 (0x86a): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2154
+  Stbl 1006: default method 0 arg 0
+    state  2101 (0x835): stbl 1001 anim 1000/0   method  2001 (0x7d1) arg 0
+    state  2103 (0x837): stbl 1006 anim    0/0   method  1991 (0x7c7) arg 1
+    state  2104 (0x838): stbl 1002 anim 1002/0   method  2005 (0x7d5) arg 0
+    state  2156 (0x86c): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2156
+    state  2093 (0x82d): stbl  999 anim  999/0   method     0 (0x000) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2151 (0x867): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2151
+    state  2152 (0x868): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2152
+    state  2153 (0x869): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2153
+    state  2154 (0x86a): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2154
+  Stbl 1007: default method 107 arg 0
+    state  2101 (0x835): stbl 1001 anim 1002/0   method  2001 (0x7d1) arg 0
+    state  2091 (0x82b): stbl 1004 anim    0/0   method  1993 (0x7c9) arg 240
+    state  2151 (0x867): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2151
+    state  2156 (0x86c): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2156
+    state  2152 (0x868): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2152
+    state  2153 (0x869): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2153
+    state  2154 (0x86a): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2154
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+  Alst 1001: 6 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +1
+     1:    5 ticks x0 frame 1 flags 0x24 advance +1
+     2:    5 ticks x0 frame 2 flags 0x24 advance +1
+     3:    5 ticks x0 frame 3 flags 0x24 advance +1
+     4:    5 ticks x0 frame 4 flags 0x24 advance +1
+     5:    5 ticks x0 frame 5 flags 0x24 advance -2
+  Alst 1002: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+
+== Striker 1 Missile Control
+  Stbl 1000: default method 0 arg 0
+  Alst 1000: 4 steps
+     0:   15 ticks x0 frame 0 flags 0x24 advance +1
+     1:   15 ticks x0 frame 1 flags 0x24 advance +1
+     2:   15 ticks x0 frame 2 flags 0x24 advance +1
+     3:   15 ticks x0 frame 3 flags 0x24 advance +1
+
+== Striker 2 Button Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+    state  2002 (0x7d2): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1402 (0x57a): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  1403 (0x57b): stbl 1000 anim 1002/0   method  1330 (0x532) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 3 flags 0x24 advance +0
+  Alst 1002: 6 steps
+     0:   10 ticks x0 frame 0 flags 0x24 advance +1
+     1:   10 ticks x0 frame 1 flags 0x24 advance +1
+     2:   10 ticks x0 frame 2 flags 0x24 advance +1
+     3:   10 ticks x0 frame 3 flags 0x24 advance +1
+     4:   10 ticks x0 frame 2 flags 0x24 advance +1
+     5:   10 ticks x0 frame 1 flags 0x24 advance +1
+
+== Striker 2 Choice Button Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+    state  2106 (0x83a): stbl 1002 anim 1002/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1402 (0x57a): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  1403 (0x57b): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  2106 (0x83a): stbl 1002 anim 1002/0   method     0 (0x000) arg 0
+  Stbl 1002: default method 0 arg 0
+    state  2105 (0x839): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x0 advance +0
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 1 flags 0x0 advance +0
+  Alst 1002: 1 steps
+     0:    5 ticks x0 frame 2 flags 0x0 advance +0
+
+== Striker 2 Control
+  Stbl 1000: default method 107 arg 0
+    state  2101 (0x835): stbl 1001 anim    0/0   method  2001 (0x7d1) arg 0
+    state  2103 (0x837): stbl 1000 anim    0/0   method  2003 (0x7d3) arg 0
+    state  2104 (0x838): stbl 1002 anim 1002/0   method  2005 (0x7d5) arg 0
+    state  2156 (0x86c): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2156
+    state  2108 (0x83c): stbl 1003 anim    0/0   method  2009 (0x7d9) arg 0
+    state  2091 (0x82b): stbl 1004 anim    0/0   method  1993 (0x7c9) arg 120
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2151 (0x867): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2151
+    state  2152 (0x868): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2152
+    state  2153 (0x869): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2153
+    state  2154 (0x86a): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2154
+  Stbl 1001: default method 0 arg 0
+    state  2102 (0x836): stbl  999 anim  999/0   method  2002 (0x7d2) arg 0
+    state  2103 (0x837): stbl 1001 anim    0/0   method  2004 (0x7d4) arg 0
+  Stbl 1002: default method 0 arg 0
+    state  2102 (0x836): stbl 1000 anim 1002/0   method  2006 (0x7d6) arg 0
+    state  2103 (0x837): stbl 1002 anim    0/0   method  2007 (0x7d7) arg 0
+    state  2104 (0x838): stbl 1002 anim    0/0   method  2005 (0x7d5) arg 0
+    state  2156 (0x86c): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2156
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2151 (0x867): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2151
+    state  2152 (0x868): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2152
+    state  2153 (0x869): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2153
+    state  2154 (0x86a): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2154
+  Stbl 1003: default method 0 arg 0
+    state  2101 (0x835): stbl 1001 anim    0/0   method  2001 (0x7d1) arg 0
+    state  2103 (0x837): stbl 1003 anim    0/0   method  2008 (0x7d8) arg 0
+    state  2104 (0x838): stbl 1002 anim    0/0   method  2005 (0x7d5) arg 0
+    state  2156 (0x86c): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2156
+    state  2107 (0x83b): stbl 1000 anim    0/0   method     0 (0x000) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2151 (0x867): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2151
+    state  2152 (0x868): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2152
+    state  2153 (0x869): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2153
+    state  2154 (0x86a): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2154
+  Stbl 1004: default method 0 arg 0
+    state  2101 (0x835): stbl 1001 anim 1002/0   method  2001 (0x7d1) arg 0
+    state  2103 (0x837): stbl 1004 anim    0/0   method  1991 (0x7c7) arg 0
+    state  2104 (0x838): stbl 1002 anim 1002/0   method  2005 (0x7d5) arg 0
+    state  2156 (0x86c): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2156
+    state  2092 (0x82c): stbl 1005 anim 1001/0   method  2001 (0x7d1) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2151 (0x867): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2151
+    state  2152 (0x868): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2152
+    state  2153 (0x869): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2153
+    state  2154 (0x86a): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2154
+  Stbl 1005: default method 0 arg 0
+    state  2101 (0x835): stbl 1001 anim 1002/0   method  2001 (0x7d1) arg 0
+    state  2104 (0x838): stbl 1002 anim 1002/0   method  2005 (0x7d5) arg 0
+    state  2102 (0x836): stbl 1006 anim 1002/0   method     0 (0x000) arg 0
+    state  2156 (0x86c): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2156
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2151 (0x867): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2151
+    state  2152 (0x868): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2152
+    state  2153 (0x869): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2153
+    state  2154 (0x86a): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2154
+  Stbl 1006: default method 0 arg 0
+    state  2101 (0x835): stbl 1001 anim 1000/0   method  2001 (0x7d1) arg 0
+    state  2103 (0x837): stbl 1006 anim    0/0   method  1991 (0x7c7) arg 1
+    state  2104 (0x838): stbl 1002 anim 1002/0   method  2005 (0x7d5) arg 0
+    state  2156 (0x86c): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2156
+    state  2093 (0x82d): stbl  999 anim  999/0   method     0 (0x000) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2151 (0x867): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2151
+    state  2152 (0x868): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2152
+    state  2153 (0x869): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2153
+    state  2154 (0x86a): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2154
+  Stbl 1007: default method 107 arg 0
+    state  2101 (0x835): stbl 1001 anim 1002/0   method  2001 (0x7d1) arg 0
+    state  2091 (0x82b): stbl 1004 anim    0/0   method  1993 (0x7c9) arg 240
+    state  2151 (0x867): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2151
+    state  2156 (0x86c): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2156
+    state  2152 (0x868): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2152
+    state  2153 (0x869): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2153
+    state  2154 (0x86a): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2154
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +1
+  Alst 1001: 2 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +1
+     1:    5 ticks x0 frame 1 flags 0x24 advance +1
+  Alst 1002: 2 steps
+     0:   10 ticks x0 frame 0 flags 0x24 advance +1
+     1:   10 ticks x0 frame 1 flags 0x24 advance +1
+
+== Striker 3 Button Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+    state  2002 (0x7d2): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1402 (0x57a): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  1403 (0x57b): stbl 1000 anim 1002/0   method  1330 (0x532) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 3 flags 0x24 advance +0
+  Alst 1002: 6 steps
+     0:   10 ticks x0 frame 0 flags 0x24 advance +1
+     1:   10 ticks x0 frame 1 flags 0x24 advance +1
+     2:   10 ticks x0 frame 2 flags 0x24 advance +1
+     3:   10 ticks x0 frame 3 flags 0x24 advance +1
+     4:   10 ticks x0 frame 2 flags 0x24 advance +1
+     5:   10 ticks x0 frame 1 flags 0x24 advance +1
+
+== Striker 3 Choice Button Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+    state  2106 (0x83a): stbl 1002 anim 1002/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1402 (0x57a): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  1403 (0x57b): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  2106 (0x83a): stbl 1002 anim 1002/0   method     0 (0x000) arg 0
+  Stbl 1002: default method 0 arg 0
+    state  2105 (0x839): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x0 advance +0
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 1 flags 0x0 advance +0
+  Alst 1002: 1 steps
+     0:    5 ticks x0 frame 2 flags 0x0 advance +0
+
+== Striker 3 Control
+  Stbl 1000: default method 107 arg 0
+    state  2101 (0x835): stbl 1001 anim    0/0   method  2001 (0x7d1) arg 0
+    state  2103 (0x837): stbl 1000 anim    0/0   method  2003 (0x7d3) arg 0
+    state  2104 (0x838): stbl 1002 anim 1002/0   method  2005 (0x7d5) arg 0
+    state  2156 (0x86c): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2156
+    state  2108 (0x83c): stbl 1003 anim    0/0   method  2009 (0x7d9) arg 0
+    state  2091 (0x82b): stbl 1004 anim    0/0   method  1993 (0x7c9) arg 120
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2151 (0x867): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2151
+    state  2152 (0x868): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2152
+    state  2153 (0x869): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2153
+    state  2154 (0x86a): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2154
+  Stbl 1001: default method 0 arg 0
+    state  2102 (0x836): stbl  999 anim  999/0   method  2002 (0x7d2) arg 0
+    state  2103 (0x837): stbl 1001 anim    0/0   method  2004 (0x7d4) arg 0
+  Stbl 1002: default method 0 arg 0
+    state  2102 (0x836): stbl 1000 anim 1002/0   method  2006 (0x7d6) arg 0
+    state  2103 (0x837): stbl 1002 anim    0/0   method  2007 (0x7d7) arg 0
+    state  2104 (0x838): stbl 1002 anim    0/0   method  2005 (0x7d5) arg 0
+    state  2156 (0x86c): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2156
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2151 (0x867): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2151
+    state  2152 (0x868): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2152
+    state  2153 (0x869): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2153
+    state  2154 (0x86a): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2154
+  Stbl 1003: default method 0 arg 0
+    state  2101 (0x835): stbl 1001 anim    0/0   method  2001 (0x7d1) arg 0
+    state  2103 (0x837): stbl 1003 anim    0/0   method  2008 (0x7d8) arg 0
+    state  2104 (0x838): stbl 1002 anim    0/0   method  2005 (0x7d5) arg 0
+    state  2156 (0x86c): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2156
+    state  2107 (0x83b): stbl 1000 anim    0/0   method     0 (0x000) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2151 (0x867): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2151
+    state  2152 (0x868): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2152
+    state  2153 (0x869): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2153
+    state  2154 (0x86a): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2154
+  Stbl 1004: default method 0 arg 0
+    state  2101 (0x835): stbl 1001 anim 1002/0   method  2001 (0x7d1) arg 0
+    state  2103 (0x837): stbl 1004 anim    0/0   method  1991 (0x7c7) arg 0
+    state  2104 (0x838): stbl 1002 anim 1002/0   method  2005 (0x7d5) arg 0
+    state  2156 (0x86c): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2156
+    state  2092 (0x82c): stbl 1005 anim 1001/0   method  2001 (0x7d1) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2151 (0x867): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2151
+    state  2152 (0x868): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2152
+    state  2153 (0x869): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2153
+    state  2154 (0x86a): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2154
+  Stbl 1005: default method 0 arg 0
+    state  2101 (0x835): stbl 1001 anim 1002/0   method  2001 (0x7d1) arg 0
+    state  2104 (0x838): stbl 1002 anim 1002/0   method  2005 (0x7d5) arg 0
+    state  2102 (0x836): stbl 1006 anim 1002/0   method     0 (0x000) arg 0
+    state  2156 (0x86c): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2156
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2151 (0x867): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2151
+    state  2152 (0x868): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2152
+    state  2153 (0x869): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2153
+    state  2154 (0x86a): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2154
+  Stbl 1006: default method 0 arg 0
+    state  2101 (0x835): stbl 1001 anim 1000/0   method  2001 (0x7d1) arg 0
+    state  2103 (0x837): stbl 1006 anim    0/0   method  1991 (0x7c7) arg 1
+    state  2104 (0x838): stbl 1002 anim 1002/0   method  2005 (0x7d5) arg 0
+    state  2156 (0x86c): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2156
+    state  2093 (0x82d): stbl  999 anim  999/0   method     0 (0x000) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2151 (0x867): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2151
+    state  2152 (0x868): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2152
+    state  2153 (0x869): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2153
+    state  2154 (0x86a): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2154
+  Stbl 1007: default method 107 arg 0
+    state  2101 (0x835): stbl 1001 anim 1002/0   method  2001 (0x7d1) arg 0
+    state  2091 (0x82b): stbl 1004 anim    0/0   method  1993 (0x7c9) arg 240
+    state  2151 (0x867): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2151
+    state  2156 (0x86c): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2156
+    state  2152 (0x868): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2152
+    state  2153 (0x869): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2153
+    state  2154 (0x86a): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2154
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+  Alst 1001: 8 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +1
+     1:    5 ticks x0 frame 1 flags 0x24 advance +1
+     2:    5 ticks x0 frame 2 flags 0x24 advance +1
+     3:    5 ticks x0 frame 3 flags 0x24 advance +1
+     4:    5 ticks x0 frame 4 flags 0x24 advance +1
+     5:    5 ticks x0 frame 5 flags 0x24 advance +1
+     6:    5 ticks x0 frame 6 flags 0x24 advance +1
+     7:    5 ticks x0 frame 7 flags 0x24 advance +1
+  Alst 1002: 1 steps
+     0:   10 ticks x0 frame 0 flags 0x24 advance +0
+
+== Striker 4 Button Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+    state  2002 (0x7d2): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1402 (0x57a): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  1403 (0x57b): stbl 1000 anim 1002/0   method  1330 (0x532) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 3 flags 0x24 advance +0
+  Alst 1002: 6 steps
+     0:   10 ticks x0 frame 0 flags 0x24 advance +1
+     1:   10 ticks x0 frame 1 flags 0x24 advance +1
+     2:   10 ticks x0 frame 2 flags 0x24 advance +1
+     3:   10 ticks x0 frame 3 flags 0x24 advance +1
+     4:   10 ticks x0 frame 2 flags 0x24 advance +1
+     5:   10 ticks x0 frame 1 flags 0x24 advance +1
+
+== Striker 4 Choice Button Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+    state  2106 (0x83a): stbl 1002 anim 1002/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1402 (0x57a): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  1403 (0x57b): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  2106 (0x83a): stbl 1002 anim 1002/0   method     0 (0x000) arg 0
+  Stbl 1002: default method 0 arg 0
+    state  2105 (0x839): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x0 advance +0
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 1 flags 0x0 advance +0
+  Alst 1002: 1 steps
+     0:    5 ticks x0 frame 2 flags 0x0 advance +0
+
+== Striker 4 Control
+  Stbl 1000: default method 107 arg 0
+    state  2101 (0x835): stbl 1001 anim    0/0   method  2001 (0x7d1) arg 0
+    state  2103 (0x837): stbl 1000 anim    0/0   method  2003 (0x7d3) arg 0
+    state  2104 (0x838): stbl 1002 anim 1002/0   method  2005 (0x7d5) arg 0
+    state  2156 (0x86c): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2156
+    state  2108 (0x83c): stbl 1003 anim    0/0   method  2009 (0x7d9) arg 0
+    state  2091 (0x82b): stbl 1004 anim    0/0   method  1993 (0x7c9) arg 120
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2151 (0x867): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2151
+    state  2152 (0x868): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2152
+    state  2153 (0x869): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2153
+    state  2154 (0x86a): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2154
+  Stbl 1001: default method 0 arg 0
+    state  2102 (0x836): stbl  999 anim  999/0   method  2002 (0x7d2) arg 0
+    state  2103 (0x837): stbl 1001 anim    0/0   method  2004 (0x7d4) arg 0
+  Stbl 1002: default method 0 arg 0
+    state  2102 (0x836): stbl 1000 anim 1002/0   method  2006 (0x7d6) arg 0
+    state  2103 (0x837): stbl 1002 anim    0/0   method  2007 (0x7d7) arg 0
+    state  2104 (0x838): stbl 1002 anim    0/0   method  2005 (0x7d5) arg 0
+    state  2156 (0x86c): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2156
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2151 (0x867): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2151
+    state  2152 (0x868): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2152
+    state  2153 (0x869): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2153
+    state  2154 (0x86a): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2154
+  Stbl 1003: default method 0 arg 0
+    state  2101 (0x835): stbl 1001 anim    0/0   method  2001 (0x7d1) arg 0
+    state  2103 (0x837): stbl 1003 anim    0/0   method  2008 (0x7d8) arg 0
+    state  2104 (0x838): stbl 1002 anim    0/0   method  2005 (0x7d5) arg 0
+    state  2156 (0x86c): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2156
+    state  2107 (0x83b): stbl 1000 anim    0/0   method     0 (0x000) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2151 (0x867): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2151
+    state  2152 (0x868): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2152
+    state  2153 (0x869): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2153
+    state  2154 (0x86a): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2154
+  Stbl 1004: default method 0 arg 0
+    state  2101 (0x835): stbl 1001 anim 1002/0   method  2001 (0x7d1) arg 0
+    state  2103 (0x837): stbl 1004 anim    0/0   method  1991 (0x7c7) arg 0
+    state  2104 (0x838): stbl 1002 anim 1002/0   method  2005 (0x7d5) arg 0
+    state  2156 (0x86c): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2156
+    state  2092 (0x82c): stbl 1005 anim 1001/0   method  2001 (0x7d1) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2151 (0x867): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2151
+    state  2152 (0x868): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2152
+    state  2153 (0x869): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2153
+    state  2154 (0x86a): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2154
+  Stbl 1005: default method 0 arg 0
+    state  2101 (0x835): stbl 1001 anim 1002/0   method  2001 (0x7d1) arg 0
+    state  2104 (0x838): stbl 1002 anim 1002/0   method  2005 (0x7d5) arg 0
+    state  2102 (0x836): stbl 1006 anim 1002/0   method     0 (0x000) arg 0
+    state  2156 (0x86c): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2156
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2151 (0x867): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2151
+    state  2152 (0x868): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2152
+    state  2153 (0x869): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2153
+    state  2154 (0x86a): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2154
+  Stbl 1006: default method 0 arg 0
+    state  2101 (0x835): stbl 1001 anim 1000/0   method  2001 (0x7d1) arg 0
+    state  2103 (0x837): stbl 1006 anim    0/0   method  1991 (0x7c7) arg 1
+    state  2104 (0x838): stbl 1002 anim 1002/0   method  2005 (0x7d5) arg 0
+    state  2156 (0x86c): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2156
+    state  2093 (0x82d): stbl  999 anim  999/0   method     0 (0x000) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2151 (0x867): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2151
+    state  2152 (0x868): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2152
+    state  2153 (0x869): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2153
+    state  2154 (0x86a): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2154
+  Stbl 1007: default method 107 arg 0
+    state  2101 (0x835): stbl 1001 anim 1002/0   method  2001 (0x7d1) arg 0
+    state  2091 (0x82b): stbl 1004 anim    0/0   method  1993 (0x7c9) arg 240
+    state  2151 (0x867): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2151
+    state  2156 (0x86c): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2156
+    state  2152 (0x868): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2152
+    state  2153 (0x869): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2153
+    state  2154 (0x86a): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2154
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+  Alst 1001: 8 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +1
+     1:    5 ticks x0 frame 1 flags 0x24 advance +1
+     2:    5 ticks x0 frame 2 flags 0x24 advance +1
+     3:    5 ticks x0 frame 3 flags 0x24 advance +1
+     4:    5 ticks x0 frame 4 flags 0x24 advance +1
+     5:    5 ticks x0 frame 3 flags 0x24 advance +1
+     6:    5 ticks x0 frame 2 flags 0x24 advance +1
+     7:    5 ticks x0 frame 1 flags 0x24 advance +1
+  Alst 1002: 1 steps
+     0:   10 ticks x0 frame 0 flags 0x24 advance +0
+
+== Striker 5 Choice Button Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+    state  2106 (0x83a): stbl 1002 anim 1002/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1402 (0x57a): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  1403 (0x57b): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  2106 (0x83a): stbl 1002 anim 1002/0   method     0 (0x000) arg 0
+  Stbl 1002: default method 0 arg 0
+    state  2105 (0x839): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x0 advance +0
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 1 flags 0x0 advance +0
+  Alst 1002: 1 steps
+     0:    5 ticks x0 frame 2 flags 0x0 advance +0
+
+== Striker 7 Button Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+    state  2002 (0x7d2): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1402 (0x57a): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  1403 (0x57b): stbl 1000 anim 1002/0   method  1330 (0x532) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 3 flags 0x24 advance +0
+  Alst 1002: 6 steps
+     0:   10 ticks x0 frame 0 flags 0x24 advance +1
+     1:   10 ticks x0 frame 1 flags 0x24 advance +1
+     2:   10 ticks x0 frame 2 flags 0x24 advance +1
+     3:   10 ticks x0 frame 3 flags 0x24 advance +1
+     4:   10 ticks x0 frame 2 flags 0x24 advance +1
+     5:   10 ticks x0 frame 1 flags 0x24 advance +1
+
+== Striker 7 Control
+  Stbl 1000: default method 107 arg 0
+    state  2101 (0x835): stbl 1001 anim    0/0   method  2001 (0x7d1) arg 0
+    state  2103 (0x837): stbl 1000 anim    0/0   method  2003 (0x7d3) arg 0
+    state  2104 (0x838): stbl 1002 anim 1002/0   method  2005 (0x7d5) arg 0
+    state  2108 (0x83c): stbl 1003 anim    0/0   method  2009 (0x7d9) arg 0
+    state  2156 (0x86c): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2156
+    state  2091 (0x82b): stbl 1004 anim    0/0   method  1993 (0x7c9) arg 120
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2151 (0x867): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2151
+    state  2152 (0x868): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2152
+    state  2153 (0x869): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2153
+    state  2154 (0x86a): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2154
+  Stbl 1001: default method 0 arg 0
+    state  2102 (0x836): stbl  999 anim  999/0   method  2002 (0x7d2) arg 0
+    state  2103 (0x837): stbl 1001 anim    0/0   method  2004 (0x7d4) arg 0
+  Stbl 1002: default method 0 arg 0
+    state  2102 (0x836): stbl 1000 anim 1002/0   method  2006 (0x7d6) arg 0
+    state  2103 (0x837): stbl 1002 anim    0/0   method  2007 (0x7d7) arg 0
+    state  2104 (0x838): stbl 1002 anim    0/0   method  2005 (0x7d5) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2156 (0x86c): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2156
+    state  2151 (0x867): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2151
+    state  2152 (0x868): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2152
+    state  2153 (0x869): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2153
+    state  2154 (0x86a): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2154
+  Stbl 1003: default method 0 arg 0
+    state  2101 (0x835): stbl 1001 anim    0/0   method  2001 (0x7d1) arg 0
+    state  2103 (0x837): stbl 1003 anim    0/0   method  2008 (0x7d8) arg 0
+    state  2104 (0x838): stbl 1002 anim    0/0   method  2005 (0x7d5) arg 0
+    state  2107 (0x83b): stbl 1000 anim    0/0   method     0 (0x000) arg 0
+    state  2156 (0x86c): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2156
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2151 (0x867): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2151
+    state  2152 (0x868): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2152
+    state  2153 (0x869): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2153
+    state  2154 (0x86a): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2154
+  Stbl 1004: default method 0 arg 0
+    state  2101 (0x835): stbl 1001 anim 1002/0   method  2001 (0x7d1) arg 0
+    state  2103 (0x837): stbl 1004 anim    0/0   method  1991 (0x7c7) arg 0
+    state  2104 (0x838): stbl 1002 anim 1002/0   method  2005 (0x7d5) arg 0
+    state  2092 (0x82c): stbl 1005 anim 1001/0   method  2001 (0x7d1) arg 0
+    state  2156 (0x86c): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2156
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2151 (0x867): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2151
+    state  2152 (0x868): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2152
+    state  2153 (0x869): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2153
+    state  2154 (0x86a): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2154
+  Stbl 1005: default method 0 arg 0
+    state  2101 (0x835): stbl 1001 anim 1002/0   method  2001 (0x7d1) arg 0
+    state  2104 (0x838): stbl 1002 anim 1002/0   method  2005 (0x7d5) arg 0
+    state  2102 (0x836): stbl 1006 anim 1002/0   method     0 (0x000) arg 0
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2156 (0x86c): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2156
+    state  2151 (0x867): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2151
+    state  2152 (0x868): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2152
+    state  2153 (0x869): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2153
+    state  2154 (0x86a): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2154
+  Stbl 1006: default method 0 arg 0
+    state  2101 (0x835): stbl 1001 anim 1000/0   method  2001 (0x7d1) arg 0
+    state  2103 (0x837): stbl 1006 anim    0/0   method  1991 (0x7c7) arg 1
+    state  2104 (0x838): stbl 1002 anim 1002/0   method  2005 (0x7d5) arg 0
+    state  2093 (0x82d): stbl  999 anim  999/0   method     0 (0x000) arg 0
+    state  2156 (0x86c): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2156
+    state  2131 (0x853): stbl 1007 anim 1000/0   method     0 (0x000) arg 0
+    state  2151 (0x867): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2151
+    state  2152 (0x868): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2152
+    state  2153 (0x869): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2153
+    state  2154 (0x86a): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2154
+  Stbl 1007: default method 107 arg 0
+    state  2101 (0x835): stbl 1001 anim 1002/0   method  2001 (0x7d1) arg 0
+    state  2091 (0x82b): stbl 1004 anim    0/0   method  1993 (0x7c9) arg 240
+    state  2151 (0x867): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2151
+    state  2152 (0x868): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2152
+    state  2153 (0x869): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2153
+    state  2154 (0x86a): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2154
+    state  2156 (0x86c): stbl 1000 anim 1002/0   method  2021 (0x7e5) arg 2156
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +1
+  Alst 1002: 1 steps
+     0:   10 ticks x0 frame 0 flags 0x24 advance +0
+
+== Token Control
+  Stbl 1000: default method 0 arg 0
+    state  2001 (0x7d1): stbl 1001 anim 1001/0   method   701 (0x2bd) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  2002 (0x7d2): stbl 1000 anim 1000/0   method   702 (0x2be) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +1
+  Alst 1001: 1 steps
+     0:   10 ticks x0 frame 0 flags 0x24 advance +1
+
+== Tool Display Icon Control
+  Stbl 1000: default method 0 arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +1
+
+== Trail Control
+  Stbl 1000: default method 0 arg 0
+    state  1700 (0x6a4): stbl 1001 anim    0/0   method     0 (0x000) arg 0
+    state  1702 (0x6a6): stbl 1002 anim    0/0   method     0 (0x000) arg 0
+    state  1703 (0x6a7): stbl 1005 anim    0/0   method     0 (0x000) arg 0
+    state  1704 (0x6a8): stbl 1007 anim    0/0   method     0 (0x000) arg 0
+    state  1705 (0x6a9): stbl 1008 anim    0/0   method     0 (0x000) arg 0
+    state  1706 (0x6aa): stbl 1009 anim    0/0   method     0 (0x000) arg 0
+    state  1707 (0x6ab): stbl 1010 anim    0/0   method     0 (0x000) arg 0
+    state  1708 (0x6ac): stbl 1011 anim    0/0   method     0 (0x000) arg 0
+    state  1709 (0x6ad): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  1710 (0x6ae): stbl 1003 anim 1003/0   method     0 (0x000) arg 0
+    state  1711 (0x6af): stbl 1004 anim 1004/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1701 (0x6a5): stbl 1000 anim 1001/0   method     0 (0x000) arg 0
+    state  1709 (0x6ad): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Stbl 1002: default method 0 arg 0
+    state  1701 (0x6a5): stbl 1000 anim 1002/0   method     0 (0x000) arg 0
+    state  1709 (0x6ad): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Stbl 1003: default method 0 arg 0
+    state  1701 (0x6a5): stbl 1000 anim 1003/0   method     0 (0x000) arg 0
+    state  1709 (0x6ad): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Stbl 1004: default method 0 arg 0
+    state  1701 (0x6a5): stbl 1000 anim 1004/0   method     0 (0x000) arg 0
+    state  1709 (0x6ad): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Stbl 1005: default method 0 arg 0
+    state  1701 (0x6a5): stbl 1006 anim 1005/0   method     0 (0x000) arg 0
+    state  1709 (0x6ad): stbl 1000 anim 1000/0   method   700 (0x2bc) arg 0
+  Stbl 1006: default method 0 arg 0
+    state  1709 (0x6ad): stbl 1000 anim 1000/0   method   700 (0x2bc) arg 0
+  Stbl 1007: default method 0 arg 0
+    state  1701 (0x6a5): stbl 1006 anim 1006/0   method     0 (0x000) arg 0
+    state  1709 (0x6ad): stbl 1000 anim 1000/0   method   700 (0x2bc) arg 0
+  Stbl 1008: default method 0 arg 0
+    state  1701 (0x6a5): stbl 1006 anim 1007/0   method     0 (0x000) arg 0
+    state  1709 (0x6ad): stbl 1000 anim 1000/0   method   700 (0x2bc) arg 0
+  Stbl 1009: default method 0 arg 0
+    state  1701 (0x6a5): stbl 1006 anim 1008/0   method     0 (0x000) arg 0
+    state  1709 (0x6ad): stbl 1000 anim 1000/0   method   700 (0x2bc) arg 0
+  Stbl 1010: default method 0 arg 0
+    state  1701 (0x6a5): stbl 1006 anim 1009/0   method     0 (0x000) arg 0
+    state  1709 (0x6ad): stbl 1000 anim 1000/0   method   700 (0x2bc) arg 0
+  Stbl 1011: default method 0 arg 0
+    state  1701 (0x6a5): stbl 1006 anim 1010/0   method     0 (0x000) arg 0
+    state  1709 (0x6ad): stbl 1000 anim 1000/0   method   700 (0x2bc) arg 0
+  Alst 1000: 1 steps
+     0:    2 ticks x0 frame 0 flags 0xffff advance +0
+  Alst 1001: 8 steps
+     0:    4 ticks x0 frame 0 flags 0x24 advance +1
+     1:    4 ticks x0 frame 1 flags 0x24 advance +1
+     2:    4 ticks x0 frame 2 flags 0x24 advance +1
+     3:    4 ticks x0 frame 3 flags 0x24 advance +1
+     4:    5 ticks x0 frame 4 flags 0x24 advance +1
+     5:    5 ticks x0 frame 5 flags 0x24 advance +1
+     6:    5 ticks x0 frame 6 flags 0x24 advance +1
+     7:    5 ticks x0 frame 7 flags 0x24 advance +0 method 700 (0x2bc) arg 0
+  Alst 1002: 6 steps
+     0:    5 ticks x0 frame 0 flags 0xffff advance +1
+     1:    5 ticks x0 frame 1 flags 0xffff advance +1
+     2:    5 ticks x0 frame 2 flags 0xffff advance +1
+     3:    5 ticks x0 frame 3 flags 0xffff advance +1
+     4:    5 ticks x0 frame 4 flags 0xffff advance +1
+     5:    5 ticks x0 frame 5 flags 0xffff goto list 1000 idx 0 method 700 (0x2bc) arg 0
+  Alst 1003: 7 steps
+     0:    2 ticks x0 frame 7 flags 0x24 advance +1
+     1:    2 ticks x0 frame 6 flags 0x24 advance +1
+     2:    2 ticks x0 frame 5 flags 0x24 advance +1
+     3:    2 ticks x0 frame 4 flags 0x24 advance +1
+     4:    2 ticks x0 frame 3 flags 0x24 advance +1
+     5:    2 ticks x0 frame 2 flags 0x24 advance +1
+     6:    2 ticks x0 frame 1 flags 0x24 advance +1
+  Alst 1004: 9 steps
+     0:    6 ticks x0 frame 0 flags 0x24 advance +1
+     1:    6 ticks x0 frame 1 flags 0x24 advance +1
+     2:    6 ticks x0 frame 2 flags 0x24 advance +1
+     3:    6 ticks x0 frame 3 flags 0x24 advance +1
+     4:    6 ticks x0 frame 4 flags 0x24 advance +1
+     5:    6 ticks x0 frame 5 flags 0x24 advance +1
+     6:    6 ticks x0 frame 6 flags 0x24 advance +1
+     7:    6 ticks x0 frame 7 flags 0x24 advance +1
+     8:    5 ticks x0 frame 7 flags 0x24 goto list 1000 idx 0 method 700 (0x2bc) arg 0
+  Alst 1005: 4 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +1
+     1:    5 ticks x0 frame 1 flags 0x24 advance +1
+     2:    5 ticks x0 frame 2 flags 0x24 advance +1
+     3:    5 ticks x0 frame 3 flags 0x24 advance +1
+  Alst 1006: 4 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +1
+     1:    5 ticks x0 frame 1 flags 0x24 advance +1
+     2:    5 ticks x0 frame 2 flags 0x24 advance +1
+     3:    5 ticks x0 frame 3 flags 0x24 advance +1
+  Alst 1007: 4 steps
+     0:    5 ticks x0 frame 0 flags 0xffff advance +1
+     1:    5 ticks x0 frame 1 flags 0xffff advance +1
+     2:    5 ticks x0 frame 2 flags 0xffff advance +1
+     3:    5 ticks x0 frame 3 flags 0xffff advance +1
+  Alst 1008: 4 steps
+     0:    5 ticks x0 frame 0 flags 0xffff advance +1
+     1:    5 ticks x0 frame 1 flags 0xffff advance +1
+     2:    5 ticks x0 frame 2 flags 0xffff advance +1
+     3:    5 ticks x0 frame 3 flags 0xffff advance +1
+  Alst 1009: 4 steps
+     0:    5 ticks x0 frame 0 flags 0xffff advance +1
+     1:    5 ticks x0 frame 1 flags 0xffff advance +1
+     2:    5 ticks x0 frame 2 flags 0xffff advance +1
+     3:    5 ticks x0 frame 3 flags 0xffff advance +1
+  Alst 1010: 4 steps
+     0:    5 ticks x0 frame 0 flags 0xffff advance +1
+     1:    5 ticks x0 frame 1 flags 0xffff advance +1
+     2:    5 ticks x0 frame 2 flags 0xffff advance +1
+     3:    5 ticks x0 frame 3 flags 0xffff advance +1
+
+== Try Again Button Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1402 (0x57a): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  1403 (0x57b): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 1 flags 0x24 advance +0
+
+== Use Button Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+    state  1404 (0x57c): stbl 1002 anim 1002/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1402 (0x57a): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  1403 (0x57b): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Stbl 1002: default method 0 arg 0
+    state  1405 (0x57d): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 1 flags 0x24 advance +0
+  Alst 1002: 1 steps
+     0:    5 ticks x0 frame 2 flags 0x24 advance +0
+
+== WhatFirst Button Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1402 (0x57a): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  1403 (0x57b): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Alst 1000: 1 steps
+     0:   10 ticks x0 frame 0 flags 0x24 advance +1
+  Alst 1001: 1 steps
+     0:   10 ticks x0 frame 0 flags 0x724 advance +1
+
+== WhatPackets Button Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1402 (0x57a): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  1403 (0x57b): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Alst 1000: 1 steps
+     0:   10 ticks x0 frame 0 flags 0x24 advance +1
+  Alst 1001: 1 steps
+     0:   10 ticks x0 frame 1 flags 0x24 advance +1
+
+== WhoseIdea Button Control
+  Stbl 1000: default method 0 arg 0
+    state  1401 (0x579): stbl 1001 anim 1001/0   method     0 (0x000) arg 0
+  Stbl 1001: default method 0 arg 0
+    state  1402 (0x57a): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+    state  1403 (0x57b): stbl 1000 anim 1000/0   method     0 (0x000) arg 0
+  Alst 1000: 1 steps
+     0:    5 ticks x0 frame 0 flags 0x24 advance +0
+  Alst 1001: 1 steps
+     0:    5 ticks x0 frame 1 flags 0x24 advance +0
+
