@@ -403,10 +403,16 @@ class Session:
         self.frame += 1
         rec = {"frame": self.frame, "tick": self.tick, "guest_ticks": ticks,
                "dt": None if self.frame_ticks is None else ticks - self.frame_ticks,
-               "icount": self.icount(), "pc": regs["pc"], "lr": regs["lr"], "r3": regs["r3"]}
+               "icount": self.icount(), "pc": regs["pc"], "lr": regs["lr"], "r3": regs["r3"], "r4": regs["r4"]}
         self.frame_ticks = ticks
-        regions = {name: self.gdb.read(region_addr(r["addr"], regs), int(str(r["size"]), 0)).hex()
-                   for name, r in self.regions.items()}
+        regions = {}
+        for name, r in self.regions.items():
+            # A register-relative region may point nowhere at some hooks (r3 is a time
+            # at ChangeTime but an object at Camera_Thing); record those as null.
+            try:
+                regions[name] = self.gdb.read(region_addr(r["addr"], regs), int(str(r["size"]), 0)).hex()
+            except RuntimeError:
+                regions[name] = None
         if regions:
             rec["regions"] = regions
         self.frame_log.write(json.dumps(rec, separators=(",", ":")) + "\n")

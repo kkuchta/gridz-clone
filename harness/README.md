@@ -4,7 +4,7 @@ This harness runs the original Gridz 1.5.1 under Mac OS 9.2.2 on QEMU's emulated
 
 Gridz 1.5.1 is a PowerPC Carbon app: a PEF binary that imports only CarbonLib. Mini vMac and Basilisk II emulate 68k Macs and can't run it, so the harness uses QEMU.
 
-A first capture is committed in [`captures/new-game-1/`](captures/new-game-1/): it launches Gridz, starts a new game, and plays four minutes of level 1 with no player input.
+Two captures are committed. [`captures/new-game-1/`](captures/new-game-1/) launches Gridz, starts a new game, and plays four minutes of level 1 with no player input. [`captures/camera-1/`](captures/camera-1/) repeats that game, logging the camera and the Things it wakes each frame.
 
 ## What it uses and what you need
 
@@ -113,6 +113,9 @@ Addresses are offsets into PEF section 0 (code), as the decompile gives them (Gh
 | `Area::MakeAreas` | `code+0x887e0` | `worldPerTile` when the collision grid is built. |
 | `InitNewBoard` → `SetMapSize` call | `code+0x814a4` | |
 | `InitNewBoard` → `SetWorldPerTile(6.0)` call | `code+0x81518` | |
+| `Thing::Camera_Thing(camera, T)` | `code+0x1720` | Runs once per Thing inside the camera's box each frame. With `examples/gridz_camera_regions.json`, logs the camera object (position `+0x64`, box `+0xa0`–`+0xdc`) and the woken Thing's position. |
+
+`examples/gridz_time_regions.json` also logs `soundSystem` (`r2+0x5354`, the global at `0x100b7724`). Gridz draws extra random numbers for robot voice lines only when it is non-null.
 
 **Finding the code base.** The code base is a virtual address, and it changes if the snapshot is re-made. Run `play --dump-ram`, then `locate --ram out/<name>/ram.bin "<Gridz™ data fork>"` to find the code's physical address. With Gridz running, translate a sampled `NIP` from the QEMU monitor (`info registers`, then `gva2gpa <NIP>`): when the physical result falls inside the code, code base = NIP − (physical − physical base). For the committed snapshot, the physical base is `0xaa7fc40` and the virtual base is `0x3e2cdc40`.
 
@@ -122,4 +125,4 @@ A breakpoint costs a few round trips per hit. Hook code that runs about once per
 
 At `--icount-shift 5` the guest runs about 31 million instructions per second. Gridz then gets about 9 frames per second: in-game dt is mostly 6 or 7 ticks. A 1998 G3 Mac was several times faster, so it probably ran mostly 1–2 tick frames. `--icount-shift` (set at `prepare`) changes the emulated speed. The clone should take its `now` sequence from the capture either way.
 
-The emulated machine has no sound device. Whether Gridz sees a sound system, which affects its `GetRandom(10)` calls for robot sounds, hasn't been checked.
+The emulated machine has no audio device, but Gridz still creates its sound system object (`0x100b7724` is non-null), so the robot voice-line random draws happen. Where Gridz keeps its own sound on/off setting hasn't been found. QEMU's `mac99` offers no audio device Mac OS 9 has a driver for. The Mac's own sound chip exists only in the unmerged "screamer" QEMU fork, and `usb-audio` is untested.
