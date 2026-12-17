@@ -4,7 +4,7 @@ This harness runs the original Gridz 1.5.1 under Mac OS 9.2.2 on QEMU's emulated
 
 Gridz 1.5.1 is a PowerPC Carbon app: a PEF binary that imports only CarbonLib. Mini vMac and Basilisk II emulate 68k Macs and can't run it, so the harness uses QEMU.
 
-Three captures are committed. [`captures/new-game-1/`](captures/new-game-1/) launches Gridz, starts a new game, and plays four minutes of level 1 with no player input. [`captures/camera-1/`](captures/camera-1/) repeats that game, logging the camera and the Things it wakes each frame. [`input-captures/play-1/`](input-captures/play-1/) is played by hand: it buys builders, plants posts, captures tiles, steers robots, and pans the camera, and it keeps the title and loading screens. Captures with player input live in `input-captures/` so that `ci.sh`, which checks every directory in `captures/`, skips them until the clone replays player input.
+Three captures are committed. [`captures/new-game-1/`](captures/new-game-1/) launches Gridz, starts a new game, and plays four minutes of level 1 with no player input. [`captures/camera-1/`](captures/camera-1/) repeats that game, logging the camera and the Things it wakes each frame. [`captures/play-1/`](captures/play-1/) is played by hand: it buys builders, plants posts, captures tiles, steers robots, and pans the camera, and it keeps the title and loading screens. `ci.sh` skips it until the clone replays player input.
 
 ## What it uses and what you need
 
