@@ -165,6 +165,7 @@ The emulator harness measured the same box (`harness/captures/camera-1/camera.js
 
 - The camera wakes Things during the collision pass, after the update pass, so a Thing entering the box runs from the next frame on.
 - The countdown is in updates, not ticks: `UpdateThing` decrements it once per frame even when `dt` is 0.
+- The harness's `enslaver-1` capture shows this. The camera last woke the arm at the end of the 17513 frame. The arm's `PrivateChange` then ran on exactly 10 more frames (17556 to 17815) and stopped. The camera came back at 18987 and woke the arm in that frame's collision pass. The arm next ran at 19002, the frame after. The countdown is the short at `+0x14`, outside the `+0x24`–`+0x2b` flag bytes, so `+0x26` reads 1 on every call while it runs down. Meanwhile the Enslaver robot, which always updates, kept calling `StartWhip`.
 - The camera still takes part in collision testing every frame, so a clone must keep it in the changed list in the right slot. The heading also feeds robot turns (`DoTurnToDirection` in [robots.md](robots.md)).
 
 ## Robot contacts push or block
