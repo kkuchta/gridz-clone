@@ -45,10 +45,10 @@ function project(cam, x, y, z, cy = CY) {
   return [CX + (F * r) / d, cy + (F * (cam.pos[1] - y)) / d, d];
 }
 
-// FastBoard::IsLocationVisible, which PieceSprite::AddToScene asks before drawing a robot, post or
-// home tower: the point must be ahead of the camera by less than 6 tiles (36 units), and its
+// FastBoard::IsLocationVisible, which PieceSprite::AddToScene asks before drawing a robot, post,
+// token or home tower (play-1 10470 and 16440 hide the tokens that fail it): the point must be ahead of the camera by less than 6 tiles (36 units), and its
 // side offset in tiles, times 128 in 16.16 fixed point, plus 8 must stay under the clipping
-// table's 378 (17.34 units). Tokens and the cursor are plain Sprite_gdcs and skip it.
+// table's 378 (17.34 units). The cursor is a plain Sprite_gdc and skips it.
 function locationVisible(cam, x, z) {
   const fz = cam.pos[2] - z;
   if (fz < 0 || Math.floor((fz / 6) * 128) >= 768) return false;
@@ -129,7 +129,7 @@ function drawSprites(ctx, game, art, ui, cam) {
     }
   }
   for (const t of game.world.each()) {
-    if (t.token) add(t.pos, art.token.frames[0], art.token, 0, {}, false);
+    if (t.token) add(t.pos, art.token.frames[0], art.token, 0);
     else if (t.type === T.HOME) {
       if (!eyesStart.has(game)) eyesStart.set(game, game.lastTime - (game.frame <= 1 ? game.dt : 0));
       const spin = (EYES_SPIN * ((game.lastTime - eyesStart.get(game)) >>> 0)) % 360;
@@ -207,8 +207,10 @@ function stepper(game, key, start) {
   if (due) a.next = game.lastTime + 5;
   return { a, due };
 }
+// The cursor and Green Dots are made at level setup, so their first 5-tick step is already due on
+// the level's first pass, whose dt covers the load: they show frame 1 there (play-1 9649).
 function cycle(game, key, n) {
-  const { a, due } = stepper(game, key, { i: 0 });
+  const { a, due } = stepper(game, key, { i: 1 % n });
   if (due) a.i = (a.i + 1) % n;
   return a.i;
 }
@@ -316,12 +318,16 @@ const ballScale = type => (type === 0x27 ? 0.9 : type ? [0.7, 0.6, 0.55][Math.fl
 const ballPicture = (art, type) => (type === 0x27 ? art.posts[lookOf(1).pole]?.frames : robotLists(art, type)?.[1000]?.sheet.frames);
 function drawBall(ctx, game, art) {
   let b = balls.get(game);
-  if (!b) balls.set(game, b = { tool: game.tool, scale: 1, inside: null, pending: null, k: 0, target: 0, frame: 0, up: false, pass: game.frame });
+  if (!b) balls.set(game, b = { tool: game.tool, next: game.tool, scale: 1, inside: null, pending: null, k: 0, target: 0, frame: 0, up: false, pass: game.frame });
   if (b.pass !== game.frame) {
     b.pass = game.frame;
-    if (game.tool !== b.tool) {
-      b.tool = game.tool;
-      const next = toolType(game.tool) ?? null;
+    // The pass that changes the tool calls SetGuages after the ball has drawn (scanner-1), so the
+    // ball reacts to the tool as the previous pass left it.
+    const tool = b.next;
+    b.next = game.tool;
+    if (tool !== b.tool) {
+      b.tool = tool;
+      const next = toolType(tool) ?? null;
       b.scale = ballScale(next);
       if (next !== b.inside) { b.target = 0; b.pending = next; }
     }
