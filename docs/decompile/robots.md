@@ -213,7 +213,7 @@ after the scan: if no current target && pick: SetTarget(pick)
 
 `IsDirectionClear(dist, angle)` @ `0x100667d0` rotates `(0, 0, −dist)` by `(rotX, AddAngle(rotY, angle), rotZ)`, adds it to the position, and returns false if x < 0 or z < 0. Otherwise it looks up the owner of the tile at that point: 0xfe is blocked, the robot's owner or 0 is clear, and any other player is blocked. With no Thing it returns true.
 
-`IsDirectionSafe(dist, angle)` @ `0x10067c70` returns `dist <= repel[sector(angle)]`.
+`IsDirectionSafe(dist, angle)` @ `0x10067c70` returns `dist <= repel[sector]`. Unlike `IsDirectionClear`, its **angle is a world angle**, measured from world north (angle 0), not from the robot's heading. It computes `sector = trunc(AddAngle(AddAngle(angle, −rotY), 15) / 30)` (the two `AddAngle` calls at `0x10067cb0` and `0x10067cc0`; 15.0 is the table float at `0x100a4488`). So it subtracts the heading to find the robot-relative sector. The hacker scan and the hacker's `DoNormalMove` pass a world bearing from `AngleToTarget`, which fits.
 
 `IsForwardClear(dist)` @ `0x10066520` returns `IsDirectionClear(dist, 0)`. When that fails, it also sets the turn hint `+0xcc`: 1 if −30° is clear and +30° is not, 0 if the reverse is true, and otherwise the same test at −60° and +60°. If both or neither are clear there, the hint is unchanged.
 
@@ -252,7 +252,7 @@ return found
 
 In Stbl 1003 each tick runs method 0x7d8:
 
-- `DoForward` @ `0x10068250`: with `d = CMD(-0.2)`, if `IsForwardClear(-d)` and `IsDirectionSafe(-d, 0)`, it moves by `d`. Otherwise `c4 = cc ? 1.5 : -1.5` and `cd = 0`.
+- `DoForward` @ `0x10068250`: with `d = CMD(-0.2)`, if `IsForwardClear(-d)` and `IsDirectionSafe(-d, 0)`, it moves by `d`. The 0 is the world angle 0.0 (`lfs f2, 4(r31)` at `0x1006829c`), so the safety test checks the sector facing world north, which is straight ahead only when `rotY` is 0. Otherwise `c4 = cc ? 1.5 : -1.5` and `cd = 0`.
 - `DoForwardTurn` @ `0x10068000`: with `t = f32(c4·dt)` and `d = CMD(-0.2)`, if the direction `t` is clear and safe at `-d`, it runs `RotateByY(t)` and then `MoveByZ(d)`. Otherwise `c4 = -c4` and `cd = 1`.
 - `DoBackwardTurn` @ `0x10068130`: with `t = f32(c4·dt)` and `d = CMD(+0xce)` (back speed 0.1; 0.2 for Builder3), if 180° is clear and safe at `d`, it runs `MoveByZ(d)` and then `RotateByY(t)`. Otherwise `c4 = -c4` and `cd = 0`.
 
@@ -281,15 +281,27 @@ else:               Turn(-dir);     d = CMD(0.1);   if IsDirectionClear(d, 180):
 - if `stopDist < 0`, or the target is farther than `stopDist`, it moves `CMD(-0.2)` when `IsForwardClear` allows;
 - otherwise it stops and returns true.
 
-`HomeIn(thing, stopDist)` @ `0x10065460` first runs `CheckTarget` and homes on the target's position.
+`HomeIn(thing, stopDist)` @ `0x10065460` first runs `CheckTarget` (at `0x1006548c`) and then homes on the target's position. Every caller, the `DoNormalMove` of attackers (`0x10071244`, `0x10071264`), Striker4 (`0x1006d524`, `0x1006d54c`), Enslaver (`0x1006c734`, `0x1006c760`), and breakers (`0x100721dc`, `0x1007221c`), already ran `CheckTarget` earlier in the same pass. **So while a robot chases a target, the lock counts down by `dt` twice per update**, and a 300-tick lock runs out after 150 ticks of chasing. Breakers reset the lock to 300 between the two checks, so theirs never runs out while they home in.
 
 **Targets.** `SetTarget(t)` @ `0x10067b90` locks a new target for 300 ticks (`+0xae`). `CheckTarget` @ `0x100678e0` drops the target when it is invalid or now has the same owner. Each check subtracts `dt` from the lock, and when the lock runs out it drops the target and blacklists it (`+0xb0`, lock = −120). Re-offering the blacklisted target adds `dt` to the lock until it passes 0, which clears the blacklist. `FollowController::PossibleTarget` @ `0x10076bc0` keeps the nearest candidate.
 
-**Pushes.** `StartPush(speed, angle)` @ `0x10067770` sets `+0x156 = 1`, speed `+0x14a`, angle `+0x14e`, deceleration `+0x152 = 0.1·mass`, and adds a weight-50 obstacle at `angle + 180`, distance 0.5. Each frame, `ApplyPush` @ `0x10067540`:
+**Pushes.** `StartPush(speed, angle)` @ `0x10067770` sets `+0x156 = 1`, speed `+0x14a`, angle `+0x14e`, deceleration `+0x152 = 0.1·mass`, and adds a weight-50 obstacle at `angle + 180`, distance 0.5. Each frame, `ApplyPush` @ `0x10067540` does this, with the constants from the robot table at `0x100a4438` (`+4` = 0.0, `+0x14` = 0.5):
 
-- computes `s = speed·dt + 0.5·decel·dt²`;
-- if `s > 0`: moves to `x − trunc(s·FastSin(angle))`, `z − trunc(s·FastCos(angle))` when the current tile is unowned or the robot's own, and otherwise zeroes `speed`;
-- sets `speed -= decel·dt`, and once it drops to 0 or below, sets it to 0 and ends the push.
+```text
+if !pushing(+0x156): return
+s = fmadds(speed, dt, 0.5 · decel · dt²)            // float32
+if s > 0.0:
+    p  = position
+    p.x = p.x − float(trunc(s · FastSin(angle)))
+    p.z = p.z − float(trunc(s · FastCos(angle)))
+    owner = GetTileOwner(World2Tile(p))            // the PUSHED position (0x10067684, 0x1006769c)
+    if owner == robot's owner || owner == 0: MoveTo(p)
+    else: speed = 0.0                              // the push hits an enemy or off-map tile
+speed = speed − decel · dt                         // fnmsubs
+if speed <= 0.0: speed = 0.0; pushing = 0
+```
+
+A push that would end on an enemy tile (or 0xfe, off the map) does not move the robot. It zeroes the speed, and the subtraction below then ends the push in the same call. Ghidra's output builds the position but runs `World2Tile` on the unmoved one; the disassembly checks the pushed one.
 
 Note the integer truncation. `Robot_Robot` collisions call `StartPush` ([collisions.md](collisions.md)).
 
