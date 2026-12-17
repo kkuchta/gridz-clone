@@ -44,6 +44,7 @@ import { AIController, ROBOT_COMMANDS } from './ai.js';
 import { levelSettings } from './levels.js';
 import { TRAIL_SCRIPT, POST_SCRIPTS, TOKEN_SCRIPT } from './scripts.js';
 import { makeBulletPool } from './bullets.js';
+import { RobotOptions } from './robot-options.js';
 import { energyTick, fmadds } from '../../../re/reference/gridz.mjs';
 import {
   T, GAME, STATE, SND, START_ENERGY, ENERGY_ACCUM_RATE, ENERGY_MAX,
@@ -238,6 +239,7 @@ export class Game {
     // starts it at the player screen's token count (MakeTokenButtons adds 0 when it is empty).
     this.tokenBank = tokens.slice();
     this.robotChoices = robotChoices.slice(); // +0xa9c, the palette's six robot slots
+    this.options = null;        // the robot options screen while it is up
     this.lastTime = lastTime;   // global 0x100b8a60, kept across levels
     this.dt = dt;               // global 0x100b8a5c
     this.frame = 0;
@@ -270,9 +272,36 @@ export class Game {
   // advanced the saved level (SavedGameFile::NextLevel) and offers Next Level (state 0x354);
   // after a loss it offers Try Again (0x355) on the same level. A later level's bullet seeds
   // depend on the heap the earlier levels left, so a replay supplies them.
+  // Both buttons run method 0x1ba: AnotherLevel, then CheckRobotOptions @ 0x1003eea0, which with
+  // fewer than 5 banked tokens resets the robot choices to builder, striker and hacker I and
+  // starts the level, and otherwise shows the robot options screen (robot-options.js) first.
   nextLevel(bulletSeeds) {
     // AnotherLevel @ 0x10040290 ends the campaign after the last record; stay on it.
-    this.loadLevel(Math.min(this.level + (this.result?.winner === 1 ? 1 : 0), this.levels.length - 1), bulletSeeds);
+    const level = Math.min(this.level + (this.result?.winner === 1 ? 1 : 0), this.levels.length - 1);
+    if ((this.tokenBank[0] ?? 0) < 5) {
+      this.robotChoices = DEFAULT_ROBOT_CHOICES.slice();
+      this.loadLevel(level, bulletSeeds);
+      return;
+    }
+    this.options = new RobotOptions(this.tokenBank[0], this.robotChoices, level, bulletSeeds);
+    this.initSoundSet(1003); // ShowRobotOptions: the Robot Choices sound set
+  }
+
+  // A pass on the robot options screen: the clock runs, and only its buttons take clicks. OK
+  // (method 0x1bd) keeps the choices and loads the level; Cancel goes back to the title (the
+  // main menu, 0x193, is not ported).
+  optionsPass(input) {
+    const o = this.options;
+    o.step(this, input);
+    if (o.done === 'ok') {
+      this.options = null;
+      this.robotChoices = o.choices;
+      this.initSoundSet(1000); // StartGame
+      this.loadLevel(o.level, o.bulletSeeds);
+    } else if (o.done === 'cancel') {
+      this.options = null;
+      this.emit('quit', {});
+    }
   }
 
   // PowerGridGame::PopulateLevel1 @ 0x1002c420, in order. Steps 4-6 consume random numbers.
@@ -457,6 +486,7 @@ export class Game {
     if (now === undefined) now = (this.lastTime + (input.dt ?? 0)) >>> 0;
     if (this.lastTime !== 0) this.dt = (now - this.lastTime) >>> 0;
     this.lastTime = now >>> 0;
+    if (this.options) { this.optionsPass(input); return; }
 
     // The palette buttons were made before the level's Things, so they update first.
     for (const b of this.palette) b.change(this);

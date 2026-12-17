@@ -11,6 +11,7 @@ import { T, isRobot } from './engine/constants.js';
 import { ArmController } from './engine/robots.js';
 import { toolType, TOOL_SELECT } from './engine/ui.js';
 import { world2Tile } from './engine/board.js';
+import { MOVIE_AT, USE_AT, UNUSE_AT, OK_AT, CANCEL_AT, SLOT_AT } from './engine/robot-options.js';
 
 export const W = 640, H = 460;
 const VIEW_Y = 134, CX = 320, CY = 133, F = 192;
@@ -830,4 +831,41 @@ export function renderTitle(ctx, title, seq) {
       ctx.fillStyle = '#00ff00'; ctx.fillText(text, x, y);
     }
   }
+}
+
+// The robot options screen (robot-options.js) over its background, in the order ShowRobotOptions
+// makes its Things: the abaci (tokens, then AbacusTop at (565, 88) and the remaining budget in
+// yellow at (598, 354), centred), the chosen slots, the choice buttons with their names, Use and
+// Don't Use, the help line (mode 0x20 at (0x4a, 0x66)), the robot's movie, OK and Cancel. A
+// button shows frame 1 while pressed and the disabled ones frame 2.
+export function renderOptions(ctx, game, art, oart) {
+  const o = game.options, down = o.pressed;
+  const frame = (frames, enabled, pressed) => frames[!enabled ? 2 : pressed ? 1 : 0];
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(oart.bg, 0, 0);
+  for (const [ab, lit, dim] of [[o.red, oart.red, oart.redDim], [o.blue, oart.blue, oart.blueDim]]) {
+    for (const t of [...ab.down, ...ab.up, ...(ab.moving ? [ab.moving] : [])]) {
+      const img = t.dim ? dim : lit;
+      ctx.drawImage(img, ab.x - (img.width >> 1), Math.round(t.y) - img.height);
+    }
+  }
+  ctx.drawImage(oart.top, 565, 88);
+  textLine(ctx, art, `${o.remaining}`, 598, 354, 0x11, YELLOW);
+  o.slots.forEach((id, k) => ctx.drawImage(oart.icons[id ? id - 0x758 : 0], ...SLOT_AT(k)));
+  for (const b of o.buttons) {
+    const i = b.id - 0x759;
+    ctx.drawImage(frame(oart.choices[i], b.enabled, down?.id === b.id), b.at[0], b.at[1]);
+    textLine(ctx, art, oart.names[i], b.at[0] + 25, b.at[1] + 45, 0x11, YELLOW);
+  }
+  ctx.drawImage(frame(oart.use, o.canUse, down?.name === 'use'), ...USE_AT);
+  ctx.drawImage(frame(oart.unuse, o.canUnuse, down?.name === 'unuse'), ...UNUSE_AT);
+  textLine(ctx, art, oart.help, 0x4a, 0x66, 0x20, YELLOW);
+  // TestMovie plays the selected robot's movie (12 frames a second) in the 160 x 120 box.
+  const movie = oart.movies[o.selected - 1];
+  if (movie) {
+    const n = movie.height / 120, k = Math.floor(((game.lastTime - o.selectedAt) >>> 0) / 5) % n;
+    ctx.drawImage(movie, 0, k * 120, 160, 120, MOVIE_AT[0], MOVIE_AT[1], 160, 120);
+  }
+  ctx.drawImage(oart.ok[down?.name === 'ok' ? 1 : 0], ...OK_AT);
+  ctx.drawImage(oart.cancel[down?.name === 'cancel' ? 1 : 0], ...CANCEL_AT);
 }

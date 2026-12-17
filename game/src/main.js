@@ -6,9 +6,9 @@ import { Game, KEY } from './engine/game.js';
 import { Recorder, runReplay } from './engine/replay.js';
 import { Rng } from './engine/rng.js';
 import { GAME } from './engine/constants.js';
-import { loadArt, loadLoadingPicture, loadTitleArt, robotLists } from './assets.js';
+import { loadArt, loadLoadingPicture, loadOptionsArt, loadTitleArt, robotLists } from './assets.js';
 import { Sound, loadSoundSets, SET, SOUND } from './sound.js';
-import { render, renderLoading, renderTitle, summaryButtons, TitleSequence, W, H } from './render.js';
+import { render, renderLoading, renderOptions, renderTitle, summaryButtons, TitleSequence, W, H } from './render.js';
 
 const $ = s => document.querySelector(s);
 /** @type {HTMLCanvasElement} */
@@ -61,8 +61,14 @@ const MENU_BAR = 20;
 const held = new Set();
 let capsLock = false;
 
+function toTitle() { game = null; titleSeq = new TitleSequence(); titleT0 = performance.now(); titleLast = 0; }
+/** @type {object | Promise<void> | null} */
+let optionsArt = null;
+
 function start(level) {
-  const header = { seed: 1, sound: sound.enabled, level, gameType: Number(params.get('type') ?? GAME.BASE), aiType: 2 };
+  // ?tokens=N is the player screen's starting token count (↑ and ↓ there, 0 to 180).
+  const tokens = [Math.max(0, Math.min(180, Math.trunc(Number(params.get('tokens') ?? 0)) || 0))];
+  const header = { seed: 1, sound: sound.enabled, level, gameType: Number(params.get('type') ?? GAME.BASE), aiType: 2, tokens };
   game = new Game({ levels, ...header });
   recorder = new Recorder(header);
   sound.useSet(SET.MAIN); // StartGame
@@ -119,6 +125,7 @@ function frame() {
         // inScene is false for a StartSoundEffectIfInScene whose Thing the camera has not woken.
         if (e.type === 'sound' && e.inScene !== false) sound.play(e.id);
         else if (e.type === 'soundSet') sound.useSet(e.id);
+        else if (e.type === 'quit') toTitle();
       }
       game.events.length = 0;
     }
@@ -128,7 +135,12 @@ function frame() {
     ui.down = replaying ? !!replaying.frames[replaying.i - 1]?.down : down;
     // Until a level's first pass the original still shows the loading picture (level18-1 9690).
     if (game.frame === 0) renderLoading(ctx, loadingPicture);
-    else render(ctx, game, art, ui);
+    else if (game.options) {
+      // The robot options screen's art loads the first time it shows.
+      optionsArt ??= loadOptionsArt().then(a => { optionsArt = a; });
+      if (optionsArt instanceof Promise) renderLoading(ctx, loadingPicture);
+      else renderOptions(ctx, game, art, optionsArt);
+    } else render(ctx, game, art, ui);
     $('#tick').textContent = `frame ${game.frame} · tick ${game.lastTime} · dt ${game.dt} · draws ${game.rng.draws}`;
   }
   requestAnimationFrame(frame);
@@ -155,9 +167,9 @@ canvas.addEventListener('mousedown', e => {
   const [sx, sy] = canvasPoint(e);
   // The summary's signs (Game Control 0x353 done, 0x354 next level, 0x355 try again): done goes
   // back to the title, try again replays the level and next level starts the one after.
-  if (game.result && e.button === 0) {
+  if (game.result && !game.options && e.button === 0) {
     const b = summaryButtons(game, art).find(b => sx >= b.left && sx < b.left + b.img.width && sy >= b.top && sy < b.top + b.img.height);
-    if (b?.name === 'done') { game = null; titleSeq = new TitleSequence(); titleT0 = performance.now(); titleLast = 0; }
+    if (b?.name === 'done') toTitle();
     else if (b) nextLevel = true;
     if (b) return;
   }

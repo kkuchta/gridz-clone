@@ -351,3 +351,37 @@ test('an enslaver whip converts an enemy robot only on swing frame 7, with one G
   assert.equal(g.players[0].robots[0x28], 1);
   assert.equal(g.players[1].robots[0x28], 0);
 });
+
+// The robot options screen (ShowRobotOptions): banked tokens are a budget for robot choices.
+test('robot options spend the token budget on palette choices and keep the bank', () => {
+  const g = new Game({ levels, level: 0, sound: false, tokens: [25] });
+  g.step({ dt: 1 });
+  g.result = { winner: 1 };
+  g.step({ dt: 1, nextLevel: {} });
+  assert.ok(g.options, 'a bank of 5 or more shows the screen');
+  // Window points, top-left: builders at h 0x20, hackers at 200; levels at v 0xb7 + 0x35 k.
+  const press = (h, v) => { g.step({ dt: 1, click: [h + 5, v + 5 + 20], down: true }); g.step({ dt: 1 }); };
+  const USE = [0x8c, 0x68], UNUSE = [0x5c, 0x68], OK = [0x166 + 0x28, 0x17f];
+  press(0x20, 0xec); press(...USE);   // builder II, 5 tokens
+  press(200, 0x121); press(...USE);   // hacker III, 10 tokens: 10 left
+  press(200, 0x156);                  // hacker IV costs 20: disabled, so hacker III stays selected
+  press(...USE);                      // already chosen: nothing
+  press(0x20, 0xec); press(...UNUSE); // builder II back out: 15 left
+  assert.equal(g.options.remaining, 15);
+  press(...OK);
+  assert.equal(g.options, null);
+  assert.equal(g.level, 1);
+  assert.deepEqual(g.robotChoices, [0x28, 0x2d, 0x32, 0, 0x34, 0]);
+  assert.deepEqual(g.tokenBank, [25]);
+  assert.equal(g.human.tokens, 25);
+});
+
+test('a bank under 5 tokens skips the screen and resets the choices', () => {
+  const g = new Game({ levels, level: 0, sound: false, tokens: [4], robotChoices: [0x29, 0x2e, 0x33, 0, 0, 0] });
+  g.step({ dt: 1 });
+  g.result = { winner: 1 };
+  g.step({ dt: 1, nextLevel: {} });
+  assert.equal(g.options, null);
+  assert.equal(g.level, 1);
+  assert.deepEqual(g.robotChoices, [0x28, 0x2d, 0x32, 0, 0, 0]);
+});

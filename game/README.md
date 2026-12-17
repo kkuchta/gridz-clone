@@ -14,12 +14,14 @@ node game/tools/replay.mjs run.json [--full] [--out frames.jsonl]
 
 `?level=N` starts campaign level N, and `?type=2|3|4` picks the percent, timed, or flag game. Clicks work as in the original. A palette button (or keys 1–9) picks its tool once you can afford it. A click in the view fires the tool at the 3D cursor, the ground point under the mouse. The post plants on the nearest corner for 1 energy. A robot tool buys that robot when the cursor is on your own tile, plants a free post on an unowned one, and goes back to the post once you can no longer afford it. To steer a robot, keep the button down after buying it, or pick Select and press on one of your robots, then drag the way it should go and let go: the longer the drag, the longer it keeps that heading. Holding still on a robot opens its command menu. A Select drag from empty ground draws the selection rectangle. The arrow keys slide your piece, and the camera above it, across the board, twice as fast with Shift and again with Caps Lock; it never turns.
 
+Tokens on the board count for whoever owns the tile under them, while the camera can see them. The console shows yours as carried + captured. When you win a level, each player banks its total for the next one. A new game starts your bank at `?tokens=N` (0 to 180, the player screen's count). When the next level starts with 5 or more banked tokens, the robot options screen comes first: pick a robot on the left, Use puts it in the first free slot of the six at the top, and Don't Use takes it out. Robot levels I to V cost 0, 5, 10, 20, and 40 tokens of a budget equal to the bank. Choosing doesn't spend the bank. The abacus on the right counts the budget left. OK starts the level with those robots on the console, and Cancel goes back to the title. Its robot movies are strips that `sh game/tools/extract-movies.sh` makes from the original QuickTime files.
+
 ## Replays
 
 The game has no fixed tick. Each pass of the loop advances the world by the ticks since the last pass, so a replay records one input per pass:
 
 ```json
-{ "header": { "seed": 1, "sound": true, "level": 0, "gameType": 1, "aiType": 2 },
+{ "header": { "seed": 1, "sound": true, "level": 0, "gameType": 1, "aiType": 2, "tokens": [0] },
   "frames": [ { "now": 1234, "keys": [126], "mouse": [320, 345], "click": [320, 345] } ] }
 ```
 

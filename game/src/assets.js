@@ -251,3 +251,29 @@ export function robotLists(art, type) {
   if (!have) art.robots[type] = robotArt(type).then(l => { art.robots[type] = l; });
   return null;
 }
+
+// The robot options screen (ShowRobotOptions): its background, the 15 choice buttons (frames up,
+// down, disabled), the chosen slots' big icons (frame 0 empty, then one per robot), Use and Don't
+// Use (up, down, disabled), OK and Cancel (up, down), the abacus's top and tokens, the robots'
+// names (STR# 1016) and help line (STR# 1019, line 6), and each robot's movie as a strip of
+// 160 x 120 frames (game/tools/extract-movies.sh).
+const CHOICE_ART = ['BuilderChoice1', 'BuilderChoice2', 'BuilderChoice3', 'BuilderChoice4', 'BuilderChoice5',
+  'StrikerChoice1', 'StrikerChoice2', 'StrikerChoice3', 'StrikerChoice4', 'StrikerChoice7',
+  'HackerChoice1', 'HackerChoice2', 'HackerChoice3', 'HackerChoice4', 'HackerChoice5'];
+const STR = '../original/resources/Gridz f/GridzTM/STR_';
+export async function loadOptionsArt() {
+  const strings = name => fetch(enc(`${STR}/${name}.json`)).then(r => r.json()).then(s => s.decoded);
+  const [bg, choices, icons, use, unuse, ok, cancel, top, red, redDim, blue, blueDim, names, help, movies] = await Promise.all([
+    image(`${QUILT}/Robot Options Background.PICR/PICT/1000.png`, false),
+    Promise.all(CHOICE_ART.map(n => group(`${n}.PICR`, 3))),
+    group('BigPaletteIcons.PICR', 17),
+    group('UseButton.PICR', 3), group('DontUseButton.PICR', 3),
+    group('OKButton.PICR', 2), group('CancelButton.PICR', 2),
+    image(`${QUILT}/AbacusTop.PICR/PICT/1000.png`),
+    image(`${QUILT}/RedToken.PICR/PICT/1000.png`), image(`${QUILT}/DimmedRedToken.PICR/PICT/1000.png`),
+    image(`${QUILT}/BlueToken.PICR/PICT/1000.png`), image(`${QUILT}/DimmedBlueToken.PICR/PICT/1000.png`),
+    strings('1016 Robot Names'), strings('1019 Default Help Line Strings'),
+    Promise.all(CHOICE_ART.map((_, i) => image(`assets/movies/${i + 1}.png`, false))),
+  ]);
+  return { bg, choices, icons, use, unuse, ok, cancel, top, red, redDim, blue, blueDim, names, help: help[5], movies };
+}

@@ -18,9 +18,10 @@
 // - The sound and music-mode prefs only set check marks on menu 132, which 1.5.1 does not ship.
 import { ROOT, enc, limited } from './assets.js';
 
-export const SET = { MAIN: 1000, TITLE: 1001 };
+export const SET = { MAIN: 1000, TITLE: 1001, ROBOT_CHOICES: 1003 };
 export const SOUND = { ROAR: 30000 };
-const SET_FILES = { [SET.MAIN]: '1000 Main Sound IDs.json', [SET.TITLE]: '1001 Title Screen Sound IDs.json' };
+const SET_FILES = { [SET.MAIN]: '1000 Main Sound IDs.json', [SET.TITLE]: '1001 Title Screen Sound IDs.json',
+  [SET.ROBOT_CHOICES]: '1003 Robot Choices Sound IDs.json' };
 const CHANNELS = 12;
 
 // Reads the Slst sound sets. The −2 background marker and the −1 end mark are not sounds.
