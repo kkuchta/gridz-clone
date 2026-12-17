@@ -1,20 +1,23 @@
 // Loads the extracted art and sounds from original/. Palette index 0 (white) is the sprite
 // background, which the original draws as transparent, so pure white is keyed out here.
-import { LOOKS } from './engine/constants.js';
+import { ROBOT_SCRIPTS } from './engine/scripts.js';
 
 const ROOT = '../original/resources/Gridz f/GridzTM Data';
 const QUILT = `${ROOT}/GridzTM Bits/quilt`;
+const COMMON = `${ROOT}/Graphics/Common`;
 const enc = p => p.split('/').map(encodeURIComponent).join('/');
+const json = async path => (await (await fetch(enc(path))).json()).decoded;
 
+/** @returns {Promise<HTMLCanvasElement>} */
 async function image(path, key = true) {
   const img = new Image();
   img.src = enc(path);
   await img.decode();
-  if (!key) return img;
   const c = document.createElement('canvas');
   c.width = img.width; c.height = img.height;
   const x = c.getContext('2d');
   x.drawImage(img, 0, 0);
+  if (!key) return c;
   const d = x.getImageData(0, 0, c.width, c.height);
   for (let i = 0; i < d.data.length; i += 4) {
     if (d.data[i] === 255 && d.data[i + 1] === 255 && d.data[i + 2] === 255) d.data[i + 3] = 0;
@@ -23,58 +26,134 @@ async function image(path, key = true) {
   return c;
 }
 
-async function frames(group, count, first = 1000) {
+// A Quilt PICR group: one PICT holding several frames (1000.fNN.png), or one PICT per frame.
+async function group(name, count, key = true) {
+  const frms = await json(`${QUILT}/${name}/frms/1000.json`);
+  if (frms.length > 1) return Promise.all(frms.map((_, i) => image(`${QUILT}/${name}/PICT/1000.f${String(i).padStart(2, '0')}.png`, key)));
   const out = [];
-  for (let i = 0; i < count; i++) out.push(image(`${QUILT}/${group}/PICT/${first + i}.png`));
+  for (let i = 0; i < count; i++) out.push(image(`${QUILT}/${name}/PICT/${1000 + i}.png`, key));
   return Promise.all(out);
 }
 
-// Sprite groups per robot type. Each sheet starts with a full turn of headings.
-const ROBOT_ART = {
-  0x28: ['Builder1.PICR', 24], 0x29: ['Builder2.PICR', 13], 0x2a: ['Builder3.PICR', 13],
-  0x2b: ['Builder4.PICR', 13], 0x2c: ['Builder5.PICR', 13],
-  0x2d: ['Striker1.PICR', 13], 0x2e: ['Striker2.PICR', 13], 0x2f: ['Striker3.PICR', 24],
-  0x30: ['Striker4.PICR', 13], 0x31: ['Striker7.PICR', 24],
-  0x32: ['Hacker1.PICR', 13], 0x33: ['Hacker2.PICR', 13], 0x34: ['Hacker3.PICR', 13],
-  0x35: ['Hacker4.PICR', 13], 0x36: ['Hacker5.PICR', 13],
-  0x37: ['SecurityTowerBase.PICR', 1],
-};
+// A robot sheet. Its #Img header starts [stored headings, headings per turn, ?, animation frames];
+// frames go animation-major, and a sheet that stores 13 of 24 (or 7 of 12) headings mirrors the
+// rest. Heading 0 faces the camera.
+async function sheet(name) {
+  const [stored, turn, , anims] = await json(`${QUILT}/${name}/_Img/1000.json`);
+  return { stored, turn, frames: await group(name, stored * anims) };
+}
+
+// Player looks, from STR# 2000 (six strings per look: tile control, tile, bar, hook, post control,
+// colour number). The human takes look 0 and each computer player the next one.
+/** @type {[string, number, string][]} */
+const LOOK_TABLE = [
+  ['red', 2, '#ff0000'], ['light green', 5, '#99ff00'], ['light purple', 4, '#cc66ff'],
+  ['orange', 3, '#ff9900'], ['dark blue', 10, '#0033ff'], ['hot pink', 7, '#ff3399'],
+  ['yellow', 1, '#ffff00'], ['dark purple', 8, '#9900cc'], ['light blue', 6, '#33ccff'],
+  ['dark green', 9, '#009900'],
+];
+export const LOOKS = LOOK_TABLE.map(([name, pole, color]) => ({ name, pole, color, rgb: [1, 3, 5].map(i => parseInt(color.slice(i, i + 2), 16)) }));
+export const lookOf = owner => LOOKS[(owner - 1) % LOOKS.length];
+export const playerColor = owner => lookOf(owner).color;
+
+// Tile texture names, STR# 1900, handed out in player order from the first.
+const TEXTURES = ['rain', 'Lightning Tile', 'straight', 'Tile 4', 'Tile 5', 'cerial', 'Tile 7', 'Tile 8', 'Tile 9', 'circles', 'heavy'];
+const IN_COMMON = new Set(['rain', 'straight', 'cerial', 'circles', 'heavy']);
+
+// The art is drawn in reds, and the original recolours it per player (transfer mode
+// colour | 0x24). Inferred: the red part of each pixel moves to the player's colour.
+export function tint(src, rgb) {
+  if (rgb[0] === 255 && rgb[1] === 0 && rgb[2] === 0) return src;
+  const c = document.createElement('canvas');
+  c.width = src.width; c.height = src.height;
+  const x = c.getContext('2d');
+  x.drawImage(src, 0, 0);
+  const d = x.getImageData(0, 0, c.width, c.height), p = d.data;
+  for (let i = 0; i < p.length; i += 4) {
+    const base = Math.max(p[i + 1], p[i + 2]), red = p[i] - base;
+    if (red < 24) continue;
+    for (let k = 0; k < 3; k++) p[i + k] = Math.min(255, base + (red * rgb[k]) / 255);
+  }
+  x.putImageData(d, 0, 0);
+  return c;
+}
+const tintCache = new WeakMap();
+export function tinted(src, owner) {
+  if (!src) return src;
+  let m = tintCache.get(src);
+  if (!m) tintCache.set(src, (m = new Map()));
+  const look = lookOf(owner);
+  if (!m.has(look)) m.set(look, tint(src, look.rgb));
+  return m.get(look);
+}
+
+const pixels = c => new Uint32Array(c.getContext('2d').getImageData(0, 0, c.width, c.height).data.buffer);
+
+// Robot types 0x28-0x36 run "<Class> <n> Control"; each animation list names its sheet (ANAM)
+// and the sheet frame of each step.
+const CLASS = ['Builder 1', 'Builder 2', 'Builder 3', 'Builder 4', 'Builder 5', 'Striker 1', 'Striker 2',
+  'Striker 3', 'Striker 4', 'Striker 7', 'Hacker 1', 'Hacker 2', 'Hacker 3', 'Hacker 4', 'Hacker 5'];
+
+async function robotArt(type) {
+  const control = `${QUILT}/${CLASS[type - 0x28]} Control`;
+  const lists = {}, sheets = {};
+  await Promise.all(Object.keys(ROBOT_SCRIPTS[type - 0x28].alst).map(async id => {
+    const [words, anam] = await Promise.all([json(`${control}/Alst/${id}.json`), json(`${control}/ANAM/${id}.json`)]);
+    const frames = [];
+    for (let k = 0; k < words[3]; k++) frames.push(words[4 + 11 * k + 3]);
+    sheets[anam] ??= sheet(anam);
+    lists[id] = { frames, sheet: anam };
+  }));
+  for (const n in sheets) sheets[n] = await sheets[n];
+  for (const id in lists) lists[id].sheet = sheets[lists[id].sheet];
+  return lists;
+}
 
 export async function loadArt() {
-  const art = { robots: {}, posts: [], tiles: [] };
+  const art = { robots: {}, posts: [], textures: [], buttons: {} };
   const jobs = [];
-  // Robot sheets load on first use (robotFrames); the board needs only these up front.
-  for (let look = 1; look <= 10; look++) {
-    jobs.push(Promise.all([0, 9].map(k => image(`${QUILT}/Power Pole ${look}.PICR/PICT/${1000 + k}.png`)))
-      .then(([planted, active]) => { art.posts[look] = { planted, active }; }));
+  const put = (p, f) => jobs.push(p.then(f));
+  put(image(`${QUILT}/Console.PICR/PICT/1000.png`, false), c => { art.console = c; });
+  put(image(`${QUILT}/Board.Map/TILE/1000.png`, false), c => { art.board = pixels(c); });
+  TEXTURES.forEach((n, i) => put(image(IN_COMMON.has(n) ? `${COMMON}/${n}/PICT/1000 ${n}.png` : `${QUILT}/${n}/PICT/1000.png`, false),
+    c => { art.textures[i] = c; }));
+  for (let pole = 1; pole <= 10; pole++) {
+    put(Promise.all([0, 9].map(k => image(`${QUILT}/Power Pole ${pole}.PICR/PICT/${1000 + k}.png`))),
+      ([planted, active]) => { art.posts[pole] = { planted, active }; });
   }
-  jobs.push(frames('Damaged Posts.PICR', 1).then(f => { art.damaged = f[0]; }));
-  jobs.push(frames('Token.PICR', 1).then(f => { art.token = f[0]; }));
-  for (let t = 0; t < 7; t++) jobs.push(image(`${QUILT}/Board.Map/TILE/${1000 + t}.png`, false).then(i => { art.tiles[t] = i; }));
-  jobs.push(robotFrames(art, 0x37));
+  put(group('Damaged Posts.PICR', 1), f => { art.damaged = f[0]; });
+  put(group('Token.PICR', 1), f => { art.token = f[0]; });
+  put(sheet('SecurityTowerBase.PICR'), s => { art.towerBase = s; });
+  put(sheet('SecurityTowerEyes.PICR'), s => { art.towerEyes = s; });
+  put(group('RedBall.PICR', 7), f => { art.ball = f[0]; });
+  put(group('TinyMonacoNumbers.PICR', 10, false), f => { art.digits = f; });
+  art.bars = {}; art.hooks = {};
+  for (const look of LOOKS) {
+    put(image(`${QUILT}/bar, ${look.name}.PICR/PICT/1000.png`), c => { art.bars[look.name] = c; });
+    put(image(`${QUILT}/hook, ${look.name}.PICR/PICT/1000.png`), c => { art.hooks[look.name] = c; });
+  }
+  const BUTTONS = { select: 'SelectionButton', 0x27: 'PostButton' };
+  for (const [i, c] of CLASS.entries()) BUTTONS[0x28 + i] = c.replace(' ', '') + 'Button';
+  for (const [tool, name] of Object.entries(BUTTONS)) {
+    put(group(`${name}.PICR`, 1).catch(() => null), f => { art.buttons[tool] = f?.[0]; });
+  }
   await Promise.all(jobs);
   return art;
 }
 
-// Returns the heading frames for a robot type, or null while they are still loading.
-export function robotFrames(art, type) {
-  const have = art.robots[type];
-  if (Array.isArray(have)) return have;
-  if (!have) {
-    const [group, n] = ROBOT_ART[type];
-    art.robots[type] = frames(group, n).then(f => { art.robots[type] = f; });
-    return art.robots[type];
-  }
-  return null;
+// The tile texture of each player's owned tiles, as pixels: texture n for player n, in the player's colour.
+export function playerTexture(art, owner) {
+  art.ownedTex ??= [];
+  return (art.ownedTex[owner] ??= pixels(tinted(art.textures[(owner - 1) % art.textures.length], owner)));
 }
 
-// Player colours, in look order (the \"bar, <colour>\" art).
-export const LOOK_COLORS = {
-  'light purple': '#b58cff', orange: '#ff8c1a', 'dark blue': '#2a3cff', 'hot pink': '#ff3cb4',
-  yellow: '#ffe01a', 'dark purple': '#7a1fb0', 'light blue': '#5ad2ff', 'dark green': '#1f8a3a',
-  red: '#e0231f', 'light green': '#7cff5a',
-};
-export const playerColor = n => LOOK_COLORS[LOOKS[(n - 1) % LOOKS.length]];
+// Returns a robot type's animation lists, or null while they are still loading.
+export function robotLists(art, type) {
+  const have = art.robots[type];
+  if (have && !(have instanceof Promise)) return have;
+  if (!have) art.robots[type] = robotArt(type).then(l => { art.robots[type] = l; });
+  return null;
+}
 
 // Sound playback. The ids are snd resource ids; sounds.json maps them to the extracted WAVs.
 export class Audio {

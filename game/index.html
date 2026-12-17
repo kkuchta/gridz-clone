@@ -4,34 +4,23 @@
 <meta charset="utf-8">
 <title>Gridz</title>
 <style>
-  body { margin: 0; background: #111; color: #ddd; font: 13px/1.4 Geneva, Verdana, sans-serif; display: flex; gap: 16px; padding: 16px; }
-  #board { width: 640px; height: 640px; image-rendering: pixelated; border: 2px solid #335; cursor: crosshair; }
-  aside { width: 260px; display: flex; flex-direction: column; gap: 10px; }
-  h1 { margin: 0; font-size: 22px; letter-spacing: 4px; color: #7cf; }
-  #tools { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
-  button { background: #223; color: #ddd; border: 1px solid #446; padding: 4px; cursor: pointer; }
-  button.on { background: #36a; border-color: #8af; }
-  table { width: 100%; border-collapse: collapse; } td { padding: 1px 4px; }
-  #message { min-height: 20px; color: #ff8; font-weight: bold; }
-  #tick { color: #888; font-size: 11px; }
-  .row { display: flex; gap: 4px; flex-wrap: wrap; }
+  body { margin: 0; background: #000; color: #ccc; font: 12px/1.4 Geneva, Verdana, sans-serif; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px; }
+  #board { width: 1280px; max-width: calc(100vw - 24px); aspect-ratio: 640 / 460; image-rendering: pixelated; cursor: crosshair; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  button { background: #223; color: #ddd; border: 1px solid #446; padding: 3px 8px; cursor: pointer; }
+  #message { min-height: 18px; color: #ff0; font-weight: bold; }
+  #tick, p { color: #777; font-size: 11px; margin: 0; }
 </style>
 </head>
 <body>
 <canvas id="board"></canvas>
-<aside>
-  <h1>GRIDZ</h1>
-  <div>Level <span id="level"></span></div>
-  <div id="tools"></div>
-  <table><tr><th></th><th>Energy</th><th>Tiles</th><th>%</th><th></th></tr><tbody id="players"></tbody></table>
-  <div id="message"></div>
-  <div class="row"><button id="restart">Restart</button><button id="next">Next level</button>
-    <label><input type="checkbox" id="sound" checked> Sound</label></div>
-  <div class="row"><button id="save">Save replay</button><button id="verify">Verify replay</button>
-    <label>Load <input type="file" id="load" accept=".json"></label></div>
-  <div id="tick"></div>
-  <p style="color:#888">Click an empty corner to plant a post. Click your tiles to build the chosen robot. Click one of your robots, then right-click to steer it. Up and Down move the camera, A and D slide it, Left and Right turn it. P pauses.</p>
-</aside>
+<div id="message"></div>
+<div class="row"><button id="restart">Restart</button><button id="next">Next level</button>
+  <label><input type="checkbox" id="sound" checked> Sound</label>
+  <button id="save">Save replay</button><button id="verify">Verify replay</button>
+  <label>Load <input type="file" id="load" accept=".json"></label></div>
+<p>Pick a tool on the console, or press 1–5. With the post, click a tile corner. With a robot, click one of your tiles. Click one of your robots, then right-click to steer it. Left and Right turn the camera, Up and Down move it, A and D slide it. P pauses.</p>
+<div id="tick"></div>
 <script type="module" src="src/main.js"></script>
 </body>
 </html>

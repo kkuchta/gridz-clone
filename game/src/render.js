@@ -1,99 +1,232 @@
-// Draws a Game onto a canvas. Reads game state only; never writes it.
-// Top-down view: the original's 3D camera is replaced by a flat map, rotated by the camera heading.
-import { playerColor, robotFrames } from './assets.js';
-import { T, isRobot } from './engine/constants.js';
+// Draws a Game the way Gridz 1.5.1 does, into its 640×460 window. Reads game state only.
+//
+// The 3D view is a level pinhole camera that only turns about y (SpriteCamera::
+// PrivateBuildCurrentViewMatrix builds a pure y rotation). Its projection was fitted to the
+// original's screenshots and checked against UIGroundLocation's click inversion: a point at
+// depth d and height h below the camera lands F·h/d below row CY, and F·r/d right of CX. The
+// view starts at row 134 under the Console art (PGScene::SetViewOffset). Heading 0 looks down
+// −z, and heading 90 down −x, the same convention robots use.
+import { lookOf, playerColor, playerTexture, robotLists, tinted } from './assets.js';
+import { T, getRobotCost, isRobot } from './engine/constants.js';
 
-export const VIEW = 640;
+export const W = 640, H = 460;
+const VIEW_Y = 134, CX = 320, CY = 133, F = 192;
+// FastBoard draws a window of the board: up to 378/128 tiles to either side of the camera
+// (BuildRectangleOffsets) and about 42.5 units ahead (fitted to the screenshots).
+// IsLocationVisible hides Things outside it.
+const SIDE = (378 / 128) * 6, FAR = 42.5;
+// Sprites are drawn at their art's size at these depths, measured on the screenshots.
+const POST_DEPTH = 9, ROBOT_DEPTH = 5, TOWER_DEPTH = 6.5, TOKEN_DEPTH = 4;
+const BLACK = 0xff000000;
 
-export function render(ctx, game, art, ui) {
+export function cameraPose(game) {
+  const pos = game.camPos ?? game.camera.pos, a = (game.cam * Math.PI) / 180;
+  return { pos, fx: -Math.sin(a), fz: -Math.cos(a), rx: Math.cos(a), rz: -Math.sin(a) };
+}
+
+// World point to screen: [x, y, depth], or null behind the camera.
+function project(cam, x, y, z) {
+  const dx = x - cam.pos[0], dz = z - cam.pos[2];
+  const d = dx * cam.fx + dz * cam.fz, r = dx * cam.rx + dz * cam.rz;
+  if (d < 0.5 || d > FAR || Math.abs(r) > SIDE) return null;
+  return [CX + (F * r) / d, CY + (F * (cam.pos[1] - y)) / d, d];
+}
+
+// Screen point in the 3D view to the ground point under it, or null above the horizon.
+export function screenToWorld(game, sx, sy) {
+  const cam = cameraPose(game), h = cam.pos[1], dy = sy - CY;
+  if (sy < VIEW_Y || dy <= 0 || h <= 0) return null;
+  const d = (h * F) / dy, r = ((sx - CX) * d) / F;
+  return [cam.pos[0] + cam.fx * d + cam.rx * r, 0, cam.pos[2] + cam.fz * d + cam.rz * r];
+}
+
+// Ground: every row of the view lies at one depth, so it is texture-mapped row by row, like the
+// original's FastBoard. Unowned tiles use the board texture, owned ones their player's texture.
+function drawGround(ctx, game, art, cam, buf) {
+  const b = game.board, N = b.N, out = buf.u32, w = W, rows = H - VIEW_Y, h = cam.pos[1];
+  const tex = [art.board];
+  for (const p of game.players) tex[p.owner] = playerTexture(art, p.owner);
+  const wallColor = [];
+  for (const p of game.players) {
+    const [r, g, bl] = lookOf(p.owner).rgb;
+    wallColor[p.owner] = (0xff000000 | (bl << 16) | (g << 8) | r) >>> 0;
+  }
+  const WALL = 0.035;
+  for (let row = 0; row < rows; row++) {
+    const dy = VIEW_Y + row - CY;
+    let o = row * w;
+    if (dy <= 0 || h <= 0) { out.fill(BLACK, o, o + w); continue; }
+    const d = (h * F) / dy, k = d / F;
+    let X = (cam.pos[0] + cam.fx * d + cam.rx * k * -CX) / 6, Z = (cam.pos[2] + cam.fz * d + cam.rz * k * -CX) / 6;
+    const sx = (cam.rx * k) / 6, sz = (cam.rz * k) / 6;
+    const reach = d <= FAR ? (F * SIDE) / d : -1; // columns inside the drawn window
+    for (let x = 0; x < w; x++, o++, X += sx, Z += sz) {
+      const tx = Math.floor(X), tz = Math.floor(Z);
+      if (tx < 0 || tz < 0 || tx >= N || tz >= N || Math.abs(x - CX) > reach) { out[o] = BLACK; continue; }
+      const fx = X - tx, fz = Z - tz;
+      let cell = -1;
+      if (fz < WALL) cell = b.idx(2 * tx + 1, 2 * tz);
+      else if (fz > 1 - WALL) cell = b.idx(2 * tx + 1, 2 * tz + 2);
+      else if (fx < WALL) cell = b.idx(2 * tx, 2 * tz + 1);
+      else if (fx > 1 - WALL) cell = b.idx(2 * tx + 2, 2 * tz + 1);
+      if (cell >= 0 && b.flags[cell] & 1 && wallColor[b.owner[cell]]) { out[o] = wallColor[b.owner[cell]]; continue; }
+      const owner = b.owner[b.tileIdx(tx, tz)];
+      const t = (owner && owner !== 0xfe && tex[owner]) || art.board;
+      out[o] = t[((fz * 128) | 0) * 128 + ((fx * 128) | 0)];
+    }
+  }
+  ctx.putImageData(buf.data, 0, VIEW_Y);
+}
+
+// Robot art: the animation list's current step picks the sheet frame, and the heading relative
+// to the camera picks the view (0 faces the camera).
+function robotImage(sheet, frame, heading, cam) {
+  let k = 0, flip = false;
+  if (sheet.turn > 1) {
+    const rel = ((((heading - cam + 180) % 360) + 360) % 360);
+    k = Math.round(rel / (360 / sheet.turn)) % sheet.turn;
+    if (sheet.stored < sheet.turn && k > sheet.turn / 2) { k = sheet.turn - k; flip = true; }
+  }
+  return { img: sheet.frames[frame * sheet.stored + k] ?? sheet.frames[k], flip };
+}
+
+function drawSprites(ctx, game, art, ui, cam) {
+  const list = [];
+  const add = (pos, img, depth, owner, extra = {}) => {
+    const p = project(cam, pos[0], pos[1], pos[2]);
+    if (p && img) list.push({ p, img, depth, owner, ...extra });
+  };
   const b = game.board, N = b.N;
-  const px = VIEW / (N * 6);              // pixels per world unit
-  ctx.save();
-  ctx.fillStyle = '#000';
-  ctx.fillRect(0, 0, VIEW, VIEW);
-  ctx.translate(VIEW / 2, VIEW / 2);
-  ctx.rotate((-game.cam * Math.PI) / 180);
-  ctx.translate(-VIEW / 2, -VIEW / 2);
-  ctx.scale(px, px);
-
-  // Tiles: unowned tiles use the player's chosen texture; owned ones are tinted.
-  const tile = art.tiles[ui.texture ?? 0];
-  for (let ty = 0; ty < N; ty++) {
-    for (let tx = 0; tx < N; tx++) {
-      ctx.drawImage(tile, tx * 6, ty * 6, 6, 6);
-      const o = b.getTileOwner(tx, ty);
-      if (o && o !== 0xfe) {
-        ctx.globalAlpha = b.isHomeTile(tx, ty) ? 0.85 : 0.55;
-        ctx.fillStyle = playerColor(o);
-        ctx.fillRect(tx * 6, ty * 6, 6, 6);
-        ctx.globalAlpha = 1;
-      }
-    }
-  }
-
-  // Walls.
-  ctx.lineWidth = 0.6;
-  ctx.lineCap = 'round';
-  for (let cy = 0; cy < b.stride; cy++) {
-    for (let cx = 0; cx < b.stride; cx++) {
-      if ((cx + cy) % 2 !== 1) continue;
-      const i = b.idx(cx, cy);
-      if (!(b.flags[i] & 1)) continue;
-      ctx.strokeStyle = playerColor(b.owner[i]);
-      ctx.beginPath();
-      if (cx % 2 === 1) { ctx.moveTo((cx - 1) * 3, cy * 3); ctx.lineTo((cx + 1) * 3, cy * 3); }
-      else { ctx.moveTo(cx * 3, (cy - 1) * 3); ctx.lineTo(cx * 3, (cy + 1) * 3); }
-      ctx.stroke();
-    }
-  }
-
-  // Tokens, posts, robots, in that order.
-  const things = [...game.world.each()];
-  for (const t of things) if (t.token) sprite(ctx, art.token, t.pos, 4, game.cam);
   for (let py = 0; py <= N; py++) {
-    for (let x = 0; x <= N; x++) {
-      const i = b.postIdx(x, py), f = b.flags[i];
+    for (let px = 0; px <= N; px++) {
+      const i = b.postIdx(px, py), f = b.flags[i];
       if (!f) continue;
-      const look = ((b.owner[i] - 1) % 10) + 1;
-      const frames = art.posts[look];
-      const img = f & 4 ? art.damaged : f & 1 ? frames.active : frames.planted;
-      sprite(ctx, img, [x * 6, 0, py * 6], f & 1 ? 3.2 : 2.4, game.cam);
+      const poles = art.posts[lookOf(b.owner[i]).pole];
+      add([px * 6, 0, py * 6], f & 4 ? art.damaged : f & 1 ? poles.active : poles.planted, POST_DEPTH, b.owner[i]);
     }
   }
-  for (const t of things) {
-    if (!isRobot(t.type)) continue;
-    const frames = robotFrames(art, t.type);
-    const n = Array.isArray(frames) ? frames.length : 1;
-    const k = Math.round(((((t.rot[1] - game.cam) % 360) + 360) % 360) / (360 / n)) % n;
-    const size = t.type === T.HOME ? 4.5 : 5;
-    ctx.fillStyle = playerColor(t.owner);
-    ctx.globalAlpha = 0.6;
-    ctx.beginPath(); ctx.ellipse(t.pos[0], t.pos[2], 1.6, 1.6, 0, 0, Math.PI * 2); ctx.fill();
-    if (Array.isArray(frames)) sprite(ctx, frames[k], t.pos, size, game.cam);
-    if (ui.selected === t.id) {
-      ctx.strokeStyle = '#fff'; ctx.lineWidth = 0.3;
-      ctx.beginPath(); ctx.arc(t.pos[0], t.pos[2], 2.6, 0, Math.PI * 2); ctx.stroke();
+  for (const t of game.world.each()) {
+    if (t.token) add(t.pos, art.token, TOKEN_DEPTH, 0);
+    else if (t.type === T.HOME) {
+      const base = robotImage(art.towerBase, 0, t.rot[1], game.cam), eyes = robotImage(art.towerEyes, 0, t.rot[1], game.cam);
+      add(t.pos, base.img, TOWER_DEPTH, t.owner, { flip: base.flip, top: eyes });
+    } else if (isRobot(t.type)) {
+      const lists = robotLists(art, t.type), c = t.controller;
+      if (!lists) continue;
+      const anim = lists[c?.alst] ?? lists[1000];
+      const { img, flip } = robotImage(anim.sheet, anim.frames[c?.idx] ?? 0, t.rot[1], game.cam);
+      add(t.pos, img, ROBOT_DEPTH, t.owner, { flip, selected: ui.selected === t.id });
     }
   }
-  ctx.restore();
-}
-
-// Draws an upright sprite centred on a world point, counter-rotated against the camera.
-function sprite(ctx, img, pos, size, cam) {
-  if (!img) return;
-  const s = size / Math.max(img.width, img.height);
+  list.sort((a, b) => b.p[2] - a.p[2]);
   ctx.save();
-  ctx.translate(pos[0], pos[2]);
-  ctx.rotate((cam * Math.PI) / 180);
-  ctx.drawImage(img, (-img.width * s) / 2, (-img.height * s) / 2, img.width * s, img.height * s);
+  ctx.beginPath(); ctx.rect(0, VIEW_Y, W, H - VIEW_Y); ctx.clip();
+  for (const s of list) {
+    const [x, y, d] = s.p, k = s.depth / d;
+    if (s.selected) {
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.ellipse(x, y, (F * 1.6) / d, (F * 0.5) / d, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+    const top = blit(ctx, s.owner ? tinted(s.img, s.owner) : s.img, x, y, k, s.flip);
+    if (s.top) blit(ctx, tinted(s.top.img, s.owner), x, top + s.top.img.height * k * 0.55, k, s.top.flip);
+  }
   ctx.restore();
 }
 
-// Screen point to world point (inverse of the transform above).
-export function screenToWorld(game, x, y) {
-  const N = game.board.N, px = VIEW / (N * 6);
-  const a = (game.cam * Math.PI) / 180;
-  const dx = x - VIEW / 2, dy = y - VIEW / 2;
-  const rx = dx * Math.cos(a) - dy * Math.sin(a), ry = dx * Math.sin(a) + dy * Math.cos(a);
-  return [(rx + VIEW / 2) / px, 0, (ry + VIEW / 2) / px];
+// Draws an image scaled by k with its bottom centre at (x, y); returns its top row.
+function blit(ctx, img, x, y, k, flip) {
+  const w = img.width * k, h = img.height * k;
+  if (flip) {
+    ctx.save(); ctx.translate(x, 0); ctx.scale(-1, 1);
+    ctx.drawImage(img, -w / 2, y - h, w, h);
+    ctx.restore();
+  } else ctx.drawImage(img, x - w / 2, y - h, w, h);
+  return y - h;
+}
+
+// The Console art covers the window above the view; its black below row 134 is see-through.
+function consoleOverlay(art) {
+  if (art.consoleOverlay) return art.consoleOverlay;
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const x = c.getContext('2d');
+  x.drawImage(art.console, 0, 0);
+  const d = x.getImageData(0, VIEW_Y, W, H - VIEW_Y), p = d.data;
+  for (let i = 0; i < p.length; i += 4) if (p[i] + p[i + 1] + p[i + 2] < 24) p[i + 3] = 0;
+  x.putImageData(d, 0, VIEW_Y);
+  return (art.consoleOverlay = c);
+}
+
+// Tool palette on the console's lower pipe (MakePalette): Select, Post, then the level's robot of
+// each class, 32 pixels apart from x 82. A robot's button opens once its owner can afford it.
+const PALETTE_X = 82, PALETTE_Y = 137;
+export function paletteTools(game) {
+  const tools = ['select', 0x27];
+  for (let c = 0; c < 3; c++) {
+    const level = game.settings.robotLevels[c];
+    if (level > 0) tools.push(0x28 + 5 * c + level - 1);
+  }
+  return tools;
+}
+const toolOpen = (game, tool) => typeof tool !== 'number' || tool === 0x27 || game.human.energy >= getRobotCost(tool);
+export function paletteHit(game, sx, sy) {
+  if (sy < PALETTE_Y || sy >= PALETTE_Y + 32) return undefined;
+  const tool = paletteTools(game)[Math.floor((sx - PALETTE_X) / 32)];
+  return sx >= PALETTE_X && tool !== undefined && toolOpen(game, tool) ? tool : undefined;
+}
+
+function drawHud(ctx, game, art, ui) {
+  ctx.drawImage(consoleOverlay(art), 0, 0);
+  // Palette and the dotted highlight round the chosen tool.
+  paletteTools(game).forEach((tool, i) => {
+    const x = PALETTE_X + 32 * i;
+    if (toolOpen(game, tool) && art.buttons[tool]) ctx.drawImage(art.buttons[tool], x, PALETTE_Y);
+    if (tool === ui.tool) {
+      ctx.save(); ctx.strokeStyle = '#00ff00'; ctx.setLineDash([1, 1]);
+      ctx.strokeRect(x + 0.5, PALETTE_Y + 0.5, 31, 31); ctx.restore();
+    }
+  });
+  // Radar (Board::DrawMap): one cell per tile in the owner's colour.
+  const b = game.board, N = b.N, cell = Math.floor(128 / N);
+  for (let tz = 0; tz < N; tz++) {
+    for (let tx = 0; tx < N; tx++) {
+      const o = b.getTileOwner(tx, tz);
+      if (!o || o === 0xfe) continue;
+      ctx.fillStyle = playerColor(o);
+      ctx.fillRect(288 + tx * cell, 5 + tz * cell, cell, cell);
+    }
+  }
+  // One gauge per player (ComputeBarLocation): the bar hangs from row 36 by the percent owned,
+  // with the energy below it in Tiny Monaco digits.
+  const n = game.players.length, step = Math.floor(114 / n);
+  for (const p of game.players) {
+    const x = 0xb9 - (step >> 1) - 16 + 7 - (p.owner - 1) * step;
+    const bottom = 36 + Math.round((89 * Math.max(0, Math.min(100, p.pct))) / 100);
+    const bar = art.bars[lookOf(p.owner).name];
+    ctx.save(); ctx.beginPath(); ctx.rect(x, 8, 8, bottom - 8); ctx.clip();
+    ctx.drawImage(bar, x, bottom - bar.height);
+    ctx.restore();
+    if (!p.inGame) continue;
+    String(Math.min(p.energy, 99999)).split('').forEach((ch, i) => ctx.drawImage(art.digits[+ch], x, bottom + 3 + 6 * i));
+  }
+  ctx.drawImage(tinted(art.ball, 1), 524, 19);
+  ctx.font = 'bold 10px Geneva, Verdana, sans-serif';
+  ctx.fillStyle = '#ffff00';
+  ctx.fillText(`Level ${game.level + 1}`, 37, 188);
+}
+
+const buffers = new WeakMap();
+export function render(ctx, game, art, ui) {
+  if (!buffers.has(ctx)) {
+    const data = ctx.createImageData(W, H - VIEW_Y);
+    buffers.set(ctx, { data, u32: new Uint32Array(data.data.buffer) });
+  }
+  const buf = buffers.get(ctx);
+  ctx.imageSmoothingEnabled = false;
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, W, H);
+  const cam = cameraPose(game);
+  drawGround(ctx, game, art, cam, buf);
+  drawSprites(ctx, game, art, ui, cam);
+  drawHud(ctx, game, art, ui);
 }

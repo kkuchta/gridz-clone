@@ -12,7 +12,7 @@ node --test game/test            # engine tests
 node game/tools/replay.mjs run.json [--full] [--out frames.jsonl]
 ```
 
-`?level=N` starts campaign level N, and `?type=2|3|4` picks the percent, timed, or flag game. Click an empty post corner to plant a post. Click one of your own tiles to buy the chosen robot there. To steer a robot, click it, then right-click where it should go. Up and Down move the camera, A and D slide it, and Left and Right turn it.
+`?level=N` starts campaign level N, and `?type=2|3|4` picks the percent, timed, or flag game. Pick a tool on the console's palette (or press 1–5). With the post, click an empty post corner to plant a post; with a robot, click one of your own tiles to buy it there. To steer a robot, click it, then right-click where it should go. Hold Up and Down to move the camera, A and D to slide it, and Left and Right to turn it.
 
 ## Replays
 
@@ -61,4 +61,8 @@ Provisional, each marked in the code:
 - the level-specific robot subclasses (whip, flail, pulses, cannon, hover, back-off), which run their base class;
 - the trail puff that Builder 4's boredom script spawns, which takes a Thing slot;
 - the flag game, and the timed game's starting time;
-- rendering, which is a flat top-down map rather than the original's 3D camera.
+- rendering details: the robot sprites' size relative to posts, where the home robot's head sits on its tower, the per-player recolouring of the red art, walls drawn as lines on the ground, and the human taking look 0 (red) with each computer player taking the next look.
+
+## Drawing
+
+`src/render.js` draws the 640×460 game window the way the original does. The 3D view is a level camera that only turns about y, with a 192-pixel focal length and its centre at (320, 133). It starts under the Console art at row 134. The ground is texture-mapped row by row, like the original's FastBoard. Only a window of the board is drawn, 17.7 units to either side of the camera and 42.5 units ahead, and Things outside that window are hidden. Unowned tiles use the board texture. Owned tiles use their player's texture from STR# 1900, in the player's colour. Robots draw the sheet frame that their animation list's current step names, at the view that matches their heading relative to the camera. The console shows the tool palette, a radar map, and one gauge per player, with the percent owned as the bar and the energy as the number. A robot's palette button opens once you can afford it. The camera starts where the original's does, 11 units up and 12 units behind your home tile, facing heading 0.
