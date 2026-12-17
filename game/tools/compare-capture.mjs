@@ -378,5 +378,9 @@ if (saveAt >= 0) {
     menuDraws: SETUP_BEFORE, ...(energyPoke ? { p2Energy: parseInt(energyPoke.bytes, 16) } : {}),
     ...(typePokes.length ? { robotTypes: Object.fromEntries(typePokes.map(p => [p.hit, parseInt(p.bytes, 16)])) } : {}) };
   const out = game.map(f => ({ now: f.now, ...f.input, tick: f.cam?.tick }));
-  writeFileSync(args[saveAt + 1], JSON.stringify({ header, frames: out }));
+  // passes.jsonl says which pass each screenshot shows: the view's and the radar's, the only two
+  // copies to the window, can come from different passes. shots maps a screenshot's tick to them.
+  const shots = existsSync(dir + 'passes.jsonl') ? Object.fromEntries(readFileSync(dir + 'passes.jsonl', 'utf8').trim().split('\n')
+    .map(l => JSON.parse(l)).map(r => [r.tick, [154, 25].map(top => r.blits.find(b => b.rect[0] === top)?.pass.tick ?? null)])) : undefined;
+  writeFileSync(args[saveAt + 1], JSON.stringify({ header, frames: out, shots }));
 }

@@ -643,24 +643,18 @@ function drawBall(ctx, game, art) {
   if (!b) balls.set(game.board, b = { tool: game.tool, next: game.tool, scale: 1, inside: null, pending: null, k: 0, target: 0, frame: 0, up: false, pass: game.frame });
   if (b.pass !== game.frame) {
     b.pass = game.frame;
-    // A palette click picks its tool in Game::Update, after the ball has drawn (scanner-1), so the
-    // ball reacts to it a pass later. CheckPaletteButtons runs before the ball draws, so when it
-    // clicks Post itself because the tool's button closed, the ball reacts in the same pass
-    // (bullet-seeds-1 12162: RedBall frames 5, 4, 3, 2 at 12178-12205). A click is a tool change
-    // in the pass that released a button pressed on an earlier one. Both SetGuages calls can land
-    // before one draw, in order: level21-1's press on a closed button at 11259 picks a robot tool,
-    // and the next pass's CheckPaletteButtons puts Post back, so the ball opens on the post.
-    const react = tool => {
-      if (tool === b.tool) return;
+    // SetGuages runs after the ball has drawn (scanner-1), so the ball reacts to the tool as the
+    // previous pass left it, one change per pass: level21-1's press on a closed button at 11259
+    // and CheckPaletteButtons putting Post back the next pass both reach it, so it opens on the
+    // post. bullet-seeds-1's passes 12170-12205 show RedBall frames 5 down to 1 (passes.jsonl).
+    const tool = b.next;
+    b.next = game.tool;
+    if (tool !== b.tool) {
       b.tool = tool;
       const next = toolType(tool) ?? null;
       b.scale = ballScale(next);
       if (next !== b.inside) { b.target = 0; b.pending = next; }
-    };
-    if (b.deferred !== undefined) { react(b.deferred); b.deferred = undefined; }
-    const clicked = game.tool !== b.next && b.wasPressed && !game.pressed;
-    if (clicked) b.deferred = game.tool; else react(game.tool);
-    b.next = game.tool; b.wasPressed = !!game.pressed;
+    }
     b.k += Math.sign(b.target - b.k);
     if (b.k === 0 && b.target === 0 && b.pending) {
       b.inside = b.pending; b.pending = null; b.frame = 0; b.up = false; b.target = BALL_OPEN;

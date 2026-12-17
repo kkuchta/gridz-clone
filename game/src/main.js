@@ -212,6 +212,8 @@ $('#verify').onclick = () => {
 // ?replay=<url>&tick=<T> loads a replay saved by compare-capture --save-replay, runs the passes
 // the capture made whose drawing had finished by its tick T (the next pass had begun), and holds
 // that frame, to set beside frames/<T>.png.
+// The radar's window rect (25, 288, 153, 416), in the canvas, which starts below the menu bar.
+const RADAR = [288, 5, 128, 128];
 async function showCaptureTick(url, tick) {
   const rep = await (await fetch(url)).json(), h = rep.header;
   const rng = new Rng(h.seed);
@@ -229,14 +231,21 @@ async function showCaptureTick(url, tick) {
     game.playerMakeRobot = (type, ...rest) => buy(h.robotTypes[++n] ?? type, ...rest);
   }
   // Render every pass, as the live loop does: the palette doors and Green Dots step once per draw.
+  // With the capture's passes.jsonl (rep.shots), render through the pass whose view the screenshot
+  // shows, and put back the radar of the pass that last copied it, which can be one earlier.
+  // Without it, show each pass until the next one starts.
+  const [viewPass, radarPass] = rep.shots?.[tick] ?? [];
+  let radar = null;
   for (const [i, f] of rep.frames.entries()) {
-    if (!(rep.frames[i + 1]?.tick <= tick)) break;
+    if (viewPass !== undefined ? f.tick > viewPass : !(rep.frames[i + 1]?.tick <= tick)) break;
     game.step(f);
     game.events.length = 0;
     ui.selected = engineSelection();
     ui.down = !!f.down;
     render(ctx, game, art, ui);
+    if (f.tick === radarPass) radar = ctx.getImageData(...RADAR);
   }
+  if (radar && radarPass !== viewPass) ctx.putImageData(radar, RADAR[0], RADAR[1]);
   paused = true;
   $('#message').textContent = `Capture tick ${tick}`;
 }
