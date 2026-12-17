@@ -1,15 +1,23 @@
-// Things and the per-frame update. Thing::UpdateThings @ 0x10001250 visits the global Thing
-// collection in insertion order, skipping removed slots, and runs each Thing's controller.
+// Things, the global Thing list, the area grid, and the per-frame update.
+// See docs/decompile/collisions.md for slot order, boxes, and the grid.
 import { integrate } from '../../../re/reference/gridz.mjs';
 
 const f32 = Math.fround;
 
+// Collision boxes (lo, hi) per class, from the constructors listed in collisions.md.
+export const BOX = {
+  thing: [[-0.75, -0.75, -0.75], [0.75, 0.75, 0.75]],
+  piece: [[-1, -0.1, -1], [1, 3.5, 1]],          // robots, posts
+  sensor: [[-20, -5, -20], [20, 5, 20]],
+};
+
 export class Thing {
-  constructor(type, owner, pos) {
-    this.id = -1;              // set by World.add; GDCObject id
+  constructor(type, owner, pos, box = BOX.thing) {
+    this.id = -1;              // GDCObject id; -1 once deleted
     this.type = type;
     this.owner = owner;        // PieceSprite +0x134
-    this.pos = pos.map(f32);   // +0x08 (x, y, z); forward is -z
+    this.priority = 0;         // +0x12, picks the slot range (priority * 256)
+    this.pos = pos.map(f32);
     this.prior = this.pos.slice();
     this.vel = [0, 0, 0];      // +0x44
     this.accel = [0, 0, 0];    // +0x2c
@@ -20,11 +28,20 @@ export class Thing {
     this.rotates = false;      // controller +0x13
     this.controller = null;
     this.alive = true;
+    this.lo = box[0]; this.hi = box[1];
+    this.min = [0, 0, 0]; this.max = [0, 0, 0];
+    this.cell = -1;
     this.armor = 0; this.maxArmor = 0; this.weapons = 0; this.gears = 0;
   }
 
-  // Thing::MoveBy(dt) @ 0x10000780 through the checked integrate() from re/reference.
-  moveBy(dt) {
+  // Thing::BuildCollisionBox @ 0x100015b0: axis-aligned, no rotation. Moves the Thing between
+  // area cells (Area::ChangeAreas) when its type is 0x10 or above.
+  buildBox(world) {
+    for (let i = 0; i < 3; i++) { this.min[i] = f32(this.pos[i] + this.lo[i]); this.max[i] = f32(this.pos[i] + this.hi[i]); }
+    world.grid?.change(this);
+  }
+
+  moveBy(dt) { // Thing::MoveBy(dt) @ 0x10000780, through the checked integrate()
     const d = integrate(this.accel, this.vel, dt);
     for (let i = 0; i < 3; i++) this.pos[i] = f32(this.pos[i] + d[i]);
   }
@@ -42,29 +59,48 @@ export class Thing {
     } else if (this.armor > this.maxArmor) this.armor = this.maxArmor;
     return false;
   }
+}
 
-  // PostSprite::SetPostActive @ 0x1008b880: active posts have twice the armor.
-  setPostActive(on) {
-    if (on) { this.maxArmor = (this.maxArmor << 1) << 16 >> 16; this.armor = this.maxArmor; }
-    else { this.maxArmor = Math.trunc(this.maxArmor / 2); this.armor = this.maxArmor; }
-    this.postActive = on;
+// Area grid (Area::MakeAreas @ 0x100887e0): n x n cells, each an ordered list of Things.
+export class AreaGrid {
+  constructor(n, cellW) { this.n = n; this.cellW = f32(cellW); this.cells = Array.from({ length: n * n }, () => []); }
+  cellOf(x, z) {
+    const c = v => Math.min(Math.max(Math.trunc(f32(v / this.cellW)), 0), this.n - 1);
+    return [c(x), c(z)];
+  }
+  // Area::ChangeAreas @ 0x10088b70
+  change(t) {
+    if (t.type < 0x10) { this.remove(t); return; }
+    const [cx, cz] = this.cellOf(t.pos[0], t.pos[2]);
+    const k = cx + this.n * cz;
+    if (t.cell === -1) { if (t.pos[0] !== 0 || t.pos[2] !== 0) { this.cells[k].push(t); t.cell = k; } }
+    else if (t.cell !== k) { this.remove(t); this.cells[k].push(t); t.cell = k; }
+  }
+  remove(t) {
+    if (t.cell === -1) return;
+    const list = this.cells[t.cell], i = list.indexOf(t);
+    if (i >= 0) list.splice(i, 1);
+    t.cell = -1;
   }
 }
 
-// The global Thing collection. Removing a Thing leaves its slot empty, and a new Thing takes the
-// first empty slot (often one a destroyed robot left), so update order is slot order, not
-// creation order (docs/decompile/collisions.md).
+// The global Thing list: an OrderedCollection of slots. A new Thing takes the first free slot at
+// or above priority * 256, which is often one a destroyed Thing freed (OrderedCollection::Add).
 export class World {
-  constructor() { this.things = []; this.nextId = 0; }
+  constructor() { this.things = []; this.nextId = 0; this.grid = null; }
   add(thing) {
     thing.id = this.nextId++;
-    const free = this.things.indexOf(null);
-    if (free >= 0) this.things[free] = thing; else this.things.push(thing);
+    let i = thing.priority * 256;
+    while (i < this.things.length && this.things[i]) i++;
+    while (this.things.length < i) this.things.push(null);
+    this.things[i] = thing;
     return thing;
   }
   remove(thing) {
     if (!thing.alive) return;
     thing.alive = false;
+    thing.id = -1;
+    this.grid?.remove(thing);
     const i = this.things.indexOf(thing);
     if (i >= 0) this.things[i] = null;
   }
@@ -72,7 +108,7 @@ export class World {
 }
 
 // Controller::Change @ 0x1005d690: privateChange, then (if the Thing survived) the animation
-// script step and the motion integration with the shared frame delta.
+// script step and the motion integration with the shared frame delta. Returns "changed".
 export class Controller {
   privateChange(_thing, _game) { return false; }
   checkNextStep(_thing, _game) {} // Alst/Stbl scripts: not decoded yet (open item 4)
@@ -84,5 +120,17 @@ export class Controller {
     if (thing.moves) thing.moveBy(game.dt);
     if (thing.rotates) thing.rotateBy(game.dt);
     return changed;
+  }
+}
+
+// A sensor follows the Thing it was attached to (AttachSensorToRobot, CreateOtherPlayer) and
+// reports every robot its box overlaps to that Thing's controller (SensorSprite::Sensor_Sprite).
+// Inferred: the sensor is type 0x19, sits on its target, and counts as changed every frame.
+export class SensorController extends Controller {
+  constructor(target) { super(); this.target = target; }
+  privateChange(sensor, game) {
+    if (!this.target.alive) { game.world.remove(sensor); return false; }
+    sensor.pos = this.target.pos.slice();
+    return true;
   }
 }

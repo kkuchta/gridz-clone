@@ -1,17 +1,19 @@
 // PowerGridGame: level setup and the per-frame simulation step. Rendering never writes here.
 //
 // A replay is a session header plus one record per pass of the original event loop:
-//   header: { seed, sound, level, gameType, aiType, timedTicks }
+//   header: { seed, sound, level, gameType, aiType, timedTicks, gridWpt }
 //   frame:  { now, cam?, keys?, cmds? }
 // `now` is TickCount() for the pass. The controller clock (Controller::ChangeTime @ 0x1005d7d0)
 // sets dt = now - lastTime, except on the first pass, where lastTime is 0 and dt keeps its
 // previous value, which starts at 0. A frame may give `dt` instead of `now` for synthetic runs.
 // `sound` and `cam` are simulation inputs: guide sounds draw random numbers only with sound on,
-// and bored robots turn relative to the camera's heading (docs/decompile/robots.md).
+// and bored robots turn relative to the camera's heading (docs/decompile/robots.md). `gridWpt`
+// is the world-per-tile value left from before the board (25 on the first board of a session,
+// 6 after), which sizes the collision area grid and so the order pairs are tested in.
 import { Rng } from './rng.js';
 import { Board, tileCenter2World, world2Tile } from './board.js';
-import { World, Thing, Controller } from './thing.js';
-import { Robot, controllerFor } from './robots.js';
+import { World, Thing, Controller, AreaGrid, SensorController, BOX } from './thing.js';
+import { Robot, controllerFor, angleToTarget, addAngle, distance } from './robots.js';
 import { AIController } from './ai.js';
 import { levelSettings } from './levels.js';
 import { energyTick } from '../../../re/reference/gridz.mjs';
@@ -30,6 +32,15 @@ class Player extends Thing {
     this.hasLost = false;        // +0x190
     this.home = null;            // home tile [tx, ty]
     this.pct = 0;                // UIPGController +0xa6
+    this.robots = new Int16Array(0x38); // +0x110 + 2*type (AddRobot / RemoveRobot)
+    this.activePosts = 0;        // +0x182
+    this.inactivePosts = 0;      // +0x180
+  }
+  restoreEnergy(n) { this.energy += n; } // @ 0x1008cf80
+  // GetClassCount @ 0x1008ceb0: level-weighted count of builders (0), strikers (1) or hackers (2).
+  classCount(c) {
+    const b = 0x28 + 5 * c, r = this.robots;
+    return (r[b] + r[b + 1] * 2 + r[b + 2] * 3 + r[b + 3] * 4 + r[b + 4] * 5) << 16 >> 16;
   }
   // PlayerPieceSprite::TakeEnergy @ 0x1008c500
   takeEnergy(n, force) {
@@ -52,15 +63,26 @@ class HumanController extends Controller {
 
 class Post extends Thing {
   constructor(px, py, owner) {
-    super(T.POST, owner, [px * 6, 0, py * 6]);
+    super(T.POST, owner, [px * 6, 0, py * 6], BOX.piece);
     this.armor = this.maxArmor = 1; // armor doubles on activation; base value not read yet
     this.postActive = false;
+  }
+  // PostSprite::SetPostActive @ 0x1008b880: active posts have twice the armor, and the owner's
+  // post counts move from inactive to active.
+  setPostActive(on, game) {
+    const pl = game.players[this.owner - 1];
+    if (pl) { if (on) { pl.activePosts++; pl.inactivePosts--; } else { pl.inactivePosts++; pl.activePosts--; } }
+    if (on) this.maxArmor = (this.maxArmor << 1) << 16 >> 16;
+    else this.maxArmor = this.maxArmor >> 1;
+    this.armor = this.maxArmor;
+    this.postActive = on;
   }
 }
 
 export class Game {
   constructor({ levels, level = 0, seed = 1, sound = true, gameType = GAME.BASE, aiType = 2,
-    timedTicks = 18000, rng = null, lastTime = 0, dt = 0 } = {}) {
+    timedTicks = 18000, gridWpt = 25, rng = null, lastTime = 0, dt = 0 } = {}) {
+    this.gridWpt = gridWpt;
     this.rng = rng ?? new Rng(seed);
     this.soundOn = sound;
     this.gameType = gameType;
@@ -84,6 +106,9 @@ export class Game {
   populate() {
     const s = this.settings, size = s.boardSize;
     this.world = new World();
+    // Board::InitNewBoard: n = size/4 cells per side, sized with the previous world-per-tile.
+    const cells = Math.trunc(size / 4);
+    this.world.grid = new AreaGrid(cells, Math.fround(Math.fround(size * this.gridWpt) / cells));
     this.board = new Board(size, this);
     this.players = [];
     const n = Math.min(s.players, 10);
@@ -93,7 +118,9 @@ export class Game {
     const p1 = this.addPlayer(1, new HumanController());
     // CreateOtherPlayer(p, aiType) for p = 2..n.
     for (let p = 2; p <= n; p++) {
-      this.addPlayer(p, new AIController(this.aiType, this.rng, s));
+      const pl = this.addPlayer(p, new AIController(this.aiType, this.rng, s));
+      pl.controller.setTileLocation(pl.home);
+      this.attachSensor(pl);
     }
     // For each player: CreateHomeTile, then MakeRobot(0x37) at the home tile centre.
     for (const pl of this.players) {
@@ -113,6 +140,7 @@ export class Game {
     pl.home = home;
     pl.controller = controller;
     this.world.add(pl);
+    pl.buildBox(this.world);
     this.players.push(pl);
     return pl;
   }
@@ -128,27 +156,54 @@ export class Game {
       }
       const tok = this.world.add(new Thing(0x9f, 0, tileCenter2World(tx, ty)));
       tok.token = true;
+      tok.buildBox(this.world);
       this.board.addToken(tx, ty, tok);
     }
   }
 
   // MakeRobot @ 0x10030040: every robot but the home robot draws GetRandom(360) for its heading.
+  // Robots other than the home robot get a sensor (AttachSensorToRobot).
   makeRobot(type, owner, pos) {
     const r = new Robot(type, owner, pos);
     r.controller = controllerFor(type, r);
     this.world.add(r);
-    if (type !== T.HOME) r.rot[1] = Math.fround(this.rng.getRandom(360, 'MakeRobot heading'));
+    r.controller.resetLimits?.(r, this);
+    r.buildBox(this.world);
+    if (type !== T.HOME) {
+      r.rot[1] = Math.fround(this.rng.getRandom(360, 'MakeRobot heading'));
+      this.attachSensor(r);
+    }
+    const pl = this.players[owner - 1];
+    if (pl) pl.robots[type]++; // AddRobotToPlayer
     return r;
+  }
+
+  attachSensor(target) {
+    const s = new Thing(T.SENSOR2, target.owner, target.pos, BOX.sensor);
+    s.priority = 1;
+    s.controller = new SensorController(target);
+    this.world.add(s);
+    s.buildBox(this.world);
+    return s;
   }
 
   // ---- hooks the Board calls ----
   makePost(px, py, owner, timed) {
     const post = this.world.add(new Post(px, py, owner));
     post.timed = timed;
-    this.players[owner - 1]?.controller && (post.look = owner);
+    post.buildBox(this.world);
+    const pl = this.players[owner - 1];
+    if (pl) pl.inactivePosts++; // PostSprite::SetOwner
     return post;
   }
-  removeThing(t, effect) { this.world.remove(t); if (effect) this.emit('effect', { kind: effect, pos: t.pos }); }
+  removeThing(t, effect) {
+    if (!t.alive) return;
+    const pl = this.players[t.owner - 1];
+    if (pl && t.type === T.POST) { if (t.postActive) pl.activePosts--; else pl.inactivePosts--; }
+    if (pl && isRobot(t.type)) pl.robots[t.type]--; // RemoveRobotFromPlayer
+    this.world.remove(t);
+    if (effect) this.emit('effect', { kind: effect, pos: t.pos });
+  }
   sound(id, thing) { this.emit('sound', { id, pos: thing?.pos ?? null }); }
   addEnergy(p, n) { this.players[p - 1]?.addEnergyUnits(n * ENERGY_ACCUM_RATE); } // PowerGridGame::AddEnergy
   takeEnergy(p, n, force) { return this.players[p - 1]?.takeEnergy(n, force) ?? false; }
@@ -172,15 +227,16 @@ export class Game {
     if (this.lastTime !== 0) this.dt = (now - this.lastTime) >>> 0;
     this.lastTime = now >>> 0;
 
-    // Thing::UpdateThings: slot order, empty slots skipped. Inferred: a Thing created during the
-    // pass is updated this pass only if it lands in a slot after the current one.
-    const list = this.world.things;
+    // Thing::UpdateThings: slot order, empty slots skipped. A Thing created during the pass is
+    // updated this pass only if it lands in a slot after the current one. Things whose controller
+    // reports a change rebuild their box and join the changed list (Thing::UpdateThing).
+    const list = this.world.things, changed = [];
     for (let i = 0; i < list.length; i++) {
       const t = list[i];
       if (!t || !t.alive || !t.controller) continue;
-      t.controller.change(t, this);
+      if (t.controller.change(t, this) && t.alive) { t.buildBox(this.world); changed.push(t); }
     }
-    this.checkForCollisions();
+    this.checkForCollisions(changed);
     this.board.tallyOwnedTiles(); // DrawMap during the scene build
     if (this.gameType === GAME.TIMED && !this.result) this.timer = Math.max(0, this.timer - this.dt);
     this.checkGameOver();
@@ -223,41 +279,116 @@ export class Game {
     if (r && r.owner === 1) r.controller.guide?.(r, this, angle, ticks);
   }
 
-  // ---- collisions ----
-  // Thing::CheckForCollisions runs once per frame after every Thing has moved. The collision
-  // manager's pair order and box sizes are not mapped yet (gridz-reference.md, open item 2), so
-  // pairs here run in collection order with a provisional radius. Handlers are transcribed.
-  checkForCollisions() {
-    const things = this.world.things.filter(t => t && t.alive);
-    const robots = things.filter(t => isRobot(t.type));
-    const posts = things.filter(t => t.type === T.POST);
-    for (const r of robots) {
-      if (!r.alive) continue;
-      if (isBuilder(r.type)) {
-        for (const p of posts) if (p.alive && near(r, p, 1.5)) this.workerPost(r, p);
+  // ---- collisions (docs/decompile/collisions.md) ----
+  // Thing::CheckForCollisions @ 0x10000f60: each changed Thing tests the Things in the 3 x 3 area
+  // cells around it (sensors test the whole list in slot order), with table[type(A)][type(B)].
+  checkForCollisions(changed) {
+    const grid = this.world.grid;
+    for (const A of changed) {
+      if (A.id === -1) continue;
+      if (A.type === 0x0f || A.type === 0x12 || A.type === T.SENSOR2) {
+        for (const B of this.world.things.slice()) if (B) this.testPair(A, B);
+        grid.remove(A);
+        continue;
       }
-      for (const o of robots) {
-        if (o === r || !o.alive || !r.alive) continue;
-        if (near(r, o, SENSOR_RANGE)) r.controller.possibleTarget?.(r, o, this);
-      }
-    }
-    // Striker against robot (Striker_Robot @ 0x10030d00, Striker_Striker @ 0x10034a20).
-    for (const a of robots) {
-      if (!a.alive || !isStriker(a.type)) continue;
-      for (const b of robots) {
-        if (b === a || !b.alive || !a.alive || b.owner === a.owner || !near(a, b, 2)) continue;
-        if (isStriker(b.type)) { if (this.strike(a, b) | this.strike(b, a)) continue; }
-        else this.strike(a, b);
+      const [ax, az] = A.cell >= 0 ? [A.cell % grid.n, Math.floor(A.cell / grid.n)] : grid.cellOf(A.pos[0], A.pos[2]);
+      for (let x = Math.max(ax - 1, 0); x <= Math.min(ax + 1, grid.n - 1); x++) {
+        for (let z = Math.max(az - 1, 0); z <= Math.min(az + 1, grid.n - 1); z++) {
+          for (const B of grid.cells[x + grid.n * z].slice()) this.testPair(A, B);
+        }
       }
     }
   }
 
+  // Thing::CheckThingForCollision @ 0x10001100: inclusive box overlap on all three axes.
+  testPair(A, B) {
+    if (A === B || A.id === -1 || B.id === -1) return;
+    const h = this.handler(A.type, B.type);
+    if (!h) return;
+    for (let i = 0; i < 3; i++) if (!(A.min[i] <= B.max[i] && B.min[i] <= A.max[i])) return;
+    h.call(this, A, B);
+  }
+
+  // SetupCollider @ 0x1002e4e0 and AddRobotCollisions @ 0x1003a0f0. Walls are not Things, the
+  // whip, bullets, cursor and flail ball are not in the game yet, so their rows are left out.
+  handler(a, b) {
+    const robot = t => t >= 0x28 && t <= 0x36;
+    if (isBuilder(a) && b === T.POST) return this.workerPost;
+    if ((a === T.SENSOR || a === T.SENSOR2) && robot(b)) return this.sensorSprite;
+    if (!robot(a) || !robot(b) || b < a) return null;
+    const same = a === b;
+    const striker12 = t => t === 0x2d || t === 0x2e;
+    if (isBuilder(a)) {
+      if (same) return sameType(this.robotRobot);
+      if (striker12(b)) return (A, B) => this.strikerRobot(B, A);
+      if (b === 0x2f) return (A, B) => this.robotBoomer(A, B);
+      return this.robotRobot;
+    }
+    if (striker12(a)) {
+      if (same) return sameType(this.strikerStriker);
+      if (striker12(b)) return this.strikerStriker;
+      if (b === 0x2f) return this.strikerBoomer;
+      return this.strikerRobot;
+    }
+    if (a === 0x2f) return same ? this.boomerBoomer : (A, B) => this.robotBoomer(B, A);
+    return same ? sameType(this.robotRobot) : this.robotRobot;
+  }
+
+  // SensorSprite::Sensor_Sprite @ 0x1008f4f0: report the robot to the sensor's target.
+  sensorSprite(sensor, robot) {
+    const t = sensor.controller.target;
+    if (t && t.alive && t !== robot && t.controller) t.controller.possibleTarget?.(t, robot, this);
+  }
+
+  // PieceSprite::ComputeLastVelocity @ 0x1008a740
+  lastVelocity(t) {
+    const v = this.dt === 0 ? 0 : Math.fround(distance(t.prior, t.pos) / Math.fround(this.dt));
+    return [v, angleToTarget(t.prior, t.pos)];
+  }
+
+  // PieceSprite::Robot_Robot @ 0x10089390: whoever drove into the other pushes it; otherwise the
+  // two block each other through their motion limits.
+  robotRobot(A, B) {
+    const [vB, dirB] = this.lastVelocity(B), [vA, dirA] = this.lastVelocity(A);
+    const toA = angleToTarget(B.pos, A.pos);
+    let pushed = false;
+    let r = addAngle(toA, -dirB);
+    if (r <= 45 || r >= 315) { A.controller.startPush(A, Math.fround(Math.fround(vB * B.mass) * Math.fround(0.3)), dirB); pushed = true; }
+    r = addAngle(addAngle(toA, 180), -dirA);
+    if (!(45 < r && r < 315)) { B.controller.startPush(B, Math.fround(Math.fround(vA * A.mass) * Math.fround(0.3)), dirA); pushed = true; }
+    if (pushed) return;
+    if (A.pos[0] <= B.pos[0]) { A.limMax[0] = B.min[0]; B.limMin[0] = A.max[0]; }
+    else { B.limMax[0] = A.min[0]; A.limMin[0] = B.max[0]; }
+    if (A.pos[2] <= B.pos[2]) { A.limMax[1] = B.min[2]; B.limMin[1] = A.max[2]; }
+    else { B.limMax[1] = A.min[2]; A.limMin[1] = B.max[2]; }
+  }
+
+  // Striker_Robot @ 0x10030d00
+  strikerRobot(S, R) {
+    if (S.owner === R.owner) { this.robotRobot(S, R); return; }
+    this.strike(S, R);
+  }
+  // Striker_Striker @ 0x10034a20: A hits B, then B hits A.
+  strikerStriker(A, B) {
+    if (A.owner === B.owner) { this.robotRobot(A, B); return; }
+    this.strike(A, B);
+    this.strike(B, A);
+  }
+  robotBoomer(R, B) { if (R.owner !== B.owner) B.controller.doBoom = true; this.robotRobot(R, B); }
+  strikerBoomer(S, B) { if (S.owner !== B.owner) B.controller.doBoom = true; this.strikerRobot(S, B); }
+  // Boomer_Boomer @ 0x1008acb0 runs only from one side (a heap address compare); ids stand in.
+  boomerBoomer(A, B) {
+    if (!(B.id < A.id)) return;
+    if (A.owner !== B.owner) { A.controller.doBoom = true; B.controller.doBoom = true; }
+    this.robotRobot(A, B);
+  }
+
   strike(a, b) {
-    if (!a.alive || !b.alive || !a.controller.canAttack?.(a)) return false;
+    if (a.id === -1 || b.id === -1 || !a.controller.canAttack?.(a)) return false;
     if (b.applyDamage(-a.weapons)) {
       this.emit('effect', { kind: 'explode', pos: b.pos });
-      this.sound(isBuilder(b.type) ? SND.BUILDER_DEATH : isHacker(b.type) ? SND.HACKER_DEATH : SND.BUILDER_DEATH, b);
-      this.world.remove(b);
+      this.sound(isHacker(b.type) ? SND.HACKER_DEATH : SND.BUILDER_DEATH, b);
+      this.removeThing(b);
       return true;
     }
     return false;
@@ -267,10 +398,23 @@ export class Game {
   workerPost(robot, post) {
     if (robot.owner !== post.owner) return;
     post.applyDamage(robot.weapons);
+    this.postAffected(post.owner, post, robot);
     const [px, py] = world2Tile(post.pos);
     const ok = this.board.activatePost(px, py, robot.owner);
     this.board.repairPost(px, py);
     if (ok) this.sound(robot.owner === 1 ? SND.ACTIVATE_POST : SND.ENEMY_ACTIVATE_POST, robot);
+  }
+
+  // PostAffected @ 0x10035e60: below difficulty 3 an AI owner hears about the actor three times.
+  postAffected(owner, post, actor) {
+    if (this.aiType === 3 || owner <= 1) return;
+    const c = this.players[owner - 1]?.controller;
+    for (let k = 0; k < 3; k++) c?.possibleTarget?.(this.players[owner - 1], actor, this);
+  }
+  // PostAffected2 @ 0x10045370: difficulty 3 owners get PostAttacked instead.
+  postAffected2(owner, post, actorType) {
+    if (this.aiType !== 3 || owner <= 1) return;
+    this.players[owner - 1]?.controller?.postAttacked?.(actorType, post.pos);
   }
 
   postStateChanged(post, state) { if (state === 0x7d1) this.emit('effect', { kind: 'activate', pos: post.pos }); }
@@ -318,7 +462,7 @@ export class Game {
   playerHasLost(p) {
     if (p.hasLost) return;
     this.board.removePlayer(p.owner);
-    for (const t of this.world.each()) if (isRobot(t.type) && t.owner === p.owner) this.world.remove(t);
+    for (const t of this.world.each()) if (isRobot(t.type) && t.owner === p.owner) this.removeThing(t);
     p.hasLost = true;
   }
 
@@ -339,12 +483,8 @@ export class Game {
   }
 }
 
-// Provisional sensor reach until the collision boxes are mapped.
-const SENSOR_RANGE = 12;
-function near(a, b, r) {
-  const dx = a.pos[0] - b.pos[0], dz = a.pos[2] - b.pos[2];
-  return dx * dx + dz * dz <= r * r;
-}
+// The SameType handlers run their inner handler only when objectID(A) < objectID(B).
+function sameType(h) { return function (A, B) { if (A.id < B.id) h.call(this, A, B); }; }
 
 // FNV-1a over owner and flag bytes, enough to spot the first frame where boards diverge.
 function boardHash(b) {

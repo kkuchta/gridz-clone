@@ -45,14 +45,14 @@ Transcribed from the decompile (`docs/decompile/`):
 - planting, activation, walls, the flood-fill capture, and wall and post destruction;
 - energy income and unit costs;
 - the percent, timed, and elimination win checks;
-- the robot steering core from `robots.md`.
+- the robot steering core, `LimitMotion`, `IsPinned`, and pushes from `robots.md`;
+- collisions from `collisions.md`: box sizes, the area grid, slot order, the handler table, and the AI sensors;
+- the computer players from `ai-players.md`: difficulty 1 (`AIPGController3`), the difficulty 2 needs and state machine (`AIPGController4`), and the difficulty 3 event queue (`AIPGController5`), including the original's bugs.
 
 Provisional, each marked in the code:
-- collision pair order and box sizes, which are unmapped, so contacts use distance checks;
-- `LimitMotion` and `IsPinned`;
-- pushes;
+- the camera, cursor, pulse ring, flail ball, and cursor shadow collision handlers, which are not documented yet;
+- `AIPGController5::CheckAggression`, which follows the decompiler output and has not been checked against the disassembly;
 - the level-specific robot subclasses, which run their base class;
 - the Control File animation scripts, except the hacker's hack cycle;
-- the AIPGController4/5 decision logic (`AIController.decide`), which is a hook still to be ported from `ai-players.md`;
 - the flag game, and the timed game's starting time;
 - rendering, which is a flat top-down map rather than the original's 3D camera.

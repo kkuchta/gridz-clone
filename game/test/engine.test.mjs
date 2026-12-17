@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { parseLevels, LEVELS_PATH } from '../src/engine/levels.js';
 import { Game } from '../src/engine/game.js';
 import { runReplay } from '../src/engine/replay.js';
+import { Rng } from '../src/engine/rng.js';
 
 const levels = parseLevels(readFileSync(LEVELS_PATH));
 
@@ -70,4 +71,27 @@ test('a new Thing takes the slot of a destroyed one, so it updates in that posit
   const c = g.makeRobot(0x2d, 1, [39, 0, 39]);
   assert.equal(g.world.things.indexOf(c), slot);
   assert.ok(g.world.things.indexOf(c) < g.world.things.indexOf(b));
+});
+
+test('computer players draw random numbers at setup only from difficulty 2 up', () => {
+  const draws = aiType => {
+    const g = new Game({ levels, level: 4, aiType, rng: Object.assign(new Rng(1), { trace: [] }) });
+    return g.rng.trace.map(([site]) => site).filter(s => /AIPG4 ct|SetMoveTime|SetRobotLevels/.test(s));
+  };
+  assert.deepEqual(draws(1), []);
+  const two = draws(2);
+  // Each AI draws in the constructor first (21, 360, 16), then SetMoveTime, then SetRobotLevels.
+  assert.deepEqual(two.slice(0, 3), ['AIPG4 ct moveTime', 'AIPG4 ct searchDir', 'AIPG4 ct searchStep']);
+  assert.equal(two.at(-1), 'SetRobotLevels');
+  assert.deepEqual(draws(3), two);
+});
+
+test('an AI sees an enemy hacker through its sensor and raises its striker bonus', () => {
+  const g = new Game({ levels, level: 4, aiType: 2 });
+  const ai = g.players[1];
+  g.makeRobot(0x32, 1, ai.pos.slice());
+  assert.equal(ai.controller.underHackerAttack, false);
+  g.step({ now: 10 }); g.step({ now: 11 });
+  assert.equal(ai.controller.underHackerAttack, true);
+  assert.equal(ai.controller.waitEnergyTimer, 1);
 });

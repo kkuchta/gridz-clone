@@ -73,6 +73,25 @@ export class Board {
   }
   getToken(tx, ty) { const i = this.tileIdx(tx, ty); return this.token[i] ? this.thing[i] : null; } // @ 0x10082ef0
 
+  // FindNearestActiveTile @ 0x10081b30: nearest tile with flags exactly 1 within `radius` tiles
+  // of loc (squared tile distance under 500, x outer, first strictly nearer wins). With `mine`
+  // set the tile must be p's, otherwise it must not be. Moves loc to its centre.
+  findNearestActiveTile(loc, p, radius, mine) {
+    const [lx, lz] = world2Tile(loc);
+    const x0 = Math.max(lx - radius, 0), x1 = Math.min(lx + radius, this.N - 1);
+    const z0 = Math.max(lz - radius, 0), z1 = Math.min(lz + radius, this.N - 1);
+    let best = 500, found = false;
+    for (let x = x0; x <= x1; x++) {
+      for (let z = z0; z <= z1; z++) {
+        const i = this.tileIdx(x, z);
+        if (this.flags[i] !== 1 || (this.owner[i] === (p & 0xff)) !== !!mine) continue;
+        const d = (lx - x) * (lx - x) + (lz - z) * (lz - z);
+        if (d < best) { const c = tileCenter2World(x, z); loc[0] = c[0]; loc[1] = c[1]; loc[2] = c[2]; found = true; best = d; }
+      }
+    }
+    return found;
+  }
+
   damagePost(px, py) { this.flags[this.postIdx(px, py)] |= 4; } // @ 0x10083340
   repairPost(px, py) { this.flags[this.postIdx(px, py)] &= 0xfb; } // @ 0x100835a0
 

@@ -1,12 +1,11 @@
-// Robot controllers, transcribed from docs/decompile/robots.md.
+// Robot controllers, transcribed from docs/decompile/robots.md and collisions.md.
 //
 // Exact as documented: the frame step, the state tables, obstacle sectors, FindClearDirection,
 // DoRandomMove, the forward/turn/backward moves, HomeIn, TurnToBestDirection, both board scans,
-// targets, boredom (which turns relative to the camera heading), guiding, and hacking.
-// Provisional, marked where they occur: sensor reach (collision boxes are unmapped), LimitMotion
-// and IsPinned (tile limits are unmapped), pushes, and the level-specific subclasses (Builder3-5,
-// Striker4, Boomer, Enslaver, Hacker2, Hacker5), which run their base class here.
-import { Thing, Controller } from './thing.js';
+// targets, boredom (which turns relative to the camera heading), guiding, hacking, pushes, and
+// motion limits. Not yet ported: the level-specific subclasses (Builder3-5, Striker4, Boomer,
+// Enslaver, Hacker2, Hacker5), which run their base class here.
+import { Thing, Controller, BOX } from './thing.js';
 import { fmadds } from '../../../re/reference/gridz.mjs';
 import { world2Tile } from './board.js';
 import { T, SND, isBuilder, isStriker, isHacker, isRobot, robotLevel } from './constants.js';
@@ -23,8 +22,8 @@ export function addAngle(a, b) {
   if (s >= 360) return fmadds(-360, Math.trunc(f32(s / 360)), s); // fnmsubs
   return s;
 }
-const fastSin = a => f32(Math.sin(f32(a * DEG)));
-const fastCos = a => f32(Math.cos(f32(a * DEG)));
+export const fastSin = a => f32(Math.sin(f32(a * DEG))); // FastSinDegrees @ 0x10014320
+export const fastCos = a => f32(Math.cos(f32(a * DEG)));
 
 // AngleToTarget @ 0x10013d00
 export function angleToTarget(from, to) {
@@ -33,7 +32,12 @@ export function angleToTarget(from, to) {
   const a = f32(f32(Math.atan(f32(dx / dz))) * f32(57.2958));
   return addAngle(dz > 0 ? f32(a + 180) : a, 0);
 }
-const distance = (a, b) => f32(Math.hypot(f32(b[0] - a[0]), f32(b[2] - a[2])));
+// GetDistanceTo @ 0x10013bb0: single-precision squares and sums, double sqrt.
+export function distance(a, b) {
+  const dx = f32(b[0] - a[0]), dy = f32(b[1] - a[1]), dz = f32(b[2] - a[2]);
+  const s = dy === 0 ? f32(f32(dx * dx) + f32(dz * dz)) : f32(f32(dx * dx) + f32(dy * dy)) + f32(dz * dz);
+  return f32(Math.sqrt(s));
+}
 const wrap180 = r => (r >= 180 ? f32(r - 360) : r);
 
 // SetRobotStats @ 0x1003b540
@@ -48,8 +52,10 @@ export function robotStats(type) {
 
 export class Robot extends Thing {
   constructor(type, owner, pos) {
-    super(type, owner, pos);
+    super(type, owner, pos, BOX.piece);
     const s = robotStats(type);
+    this.mass = 1;                 // +0xe4, never changed
+    this.limMin = [0, 0]; this.limMax = [0, 0]; // Sprite_gdc limits (x, z), set by resetLimits
     this.gears = s.gears; this.weapons = s.weapons; this.armor = s.armor; this.maxArmor = s.armor;
   }
 }
@@ -82,6 +88,7 @@ export class WorkerController extends Controller {
     this.priority = this.defaultPriority();
     this.saved = robot ? robot.pos.slice() : [0, 0, 0]; // +0x15c
     this.guideSound = 0;                   // +0x16a
+    this.pushing = false; this.pushSpeed = 0; this.pushAngle = 0; this.pushDecel = 0; // +0x156..
     if (robot?.type === 0x2b) this.c8 = f32(0.035);
     if (robot?.type === 0x2c) this.c8 = f32(0.05);
   }
@@ -90,13 +97,14 @@ export class WorkerController extends Controller {
   // ---- frame step: RobotWorkerController::PrivateChange @ 0x10065230 ----
   privateChange(r, g) {
     if (g.dt === 0) return false;
-    if (!this.checkTileOwner(r, g)) {
+    if (!(!this.pushing && this.checkTileOwner(r, g))) {
       this.preScan(r, g);
       this.scanBoard(r, g);
       this.tAvoid = (this.tAvoid - g.dt) << 16 >> 16;
       if (this.tAvoid < 1) { this.tAvoid = 0; this.checkState(r, g, 0x83b); }
       this.checkState(r, g, 0x837);
       if (r.alive) {
+        this.applyPush(r, g);
         this.tStop = (this.tStop - g.dt) | 0;
         if (this.tStop < 1) { this.tStop = 0; this.checkState(r, g, 0x836); }
         this.tBored = (this.tBored - g.dt) | 0;
@@ -105,7 +113,7 @@ export class WorkerController extends Controller {
       }
     }
     this.clearObstacles();
-    return true;
+    return r.alive; // a destroyed robot is not added to the changed list
   }
   preScan() {}
 
@@ -120,15 +128,59 @@ export class WorkerController extends Controller {
     return false;
   }
 
-  // Provisional LimitMotion: stay on the map, and step back off tiles another player owns.
+  // PieceSprite::ResetLimits @ 0x100898d0: the world limits.
+  resetLimits(r, g) { const m = f32(g.board.N * WPT); r.limMin = [0, 0]; r.limMax = [m, m]; }
+
+  // LimitMotion @ 0x10065530 with AdjustLimitsForCurrentTile @ 0x1008a8f0 (collisions.md).
   limitMotion(r, g) {
-    const max = g.board.N * WPT;
-    r.pos[0] = Math.min(Math.max(r.pos[0], 0), f32(max - 0.01));
-    r.pos[2] = Math.min(Math.max(r.pos[2], 0), f32(max - 0.01));
-    const o = g.board.getTileOwnerAt(r.pos);
-    if (o !== 0 && o !== r.owner) r.pos = r.prior.slice();
+    const b = g.board, [tx, tz] = world2Tile(r.pos);
+    if (b.getTileOwner(tx, tz) === r.owner) {
+      const blocks = (x, z) => { const o = b.getTileOwner(x, z); return o !== r.owner && o !== 0; };
+      const c0x = f32(tx * WPT), c0z = f32(tz * WPT), c1x = f32((tx + 1) * WPT), c1z = f32((tz + 1) * WPT);
+      if (blocks(tx, tz - 1)) r.limMin[1] = Math.max(r.limMin[1], c0z);
+      if (blocks(tx, tz + 1)) r.limMax[1] = Math.min(r.limMax[1], c1z);
+      if (blocks(tx - 1, tz)) r.limMin[0] = Math.max(r.limMin[0], c0x);
+      if (blocks(tx + 1, tz)) r.limMax[0] = Math.min(r.limMax[0], c1x);
+    }
+    const lo = r.limMin, hi = r.limMax;
+    this.resetLimits(r, g);
+    const p = r.pos.slice();
+    if (r.min[0] < lo[0]) p[0] = f32(p[0] + f32(lo[0] - r.min[0]));
+    if (r.max[0] > hi[0]) p[0] = f32(p[0] - f32(r.max[0] - hi[0]));
+    if (r.min[2] < lo[1]) p[2] = f32(p[2] + f32(lo[1] - r.min[2]));
+    if (r.max[2] > hi[1]) p[2] = f32(p[2] - f32(r.max[2] - hi[1]));
+    const o = b.getTileOwnerAt(p);
+    if (o === 0 || o === r.owner) r.pos = p;
+    r.buildBox(g.world);
   }
-  isPinned() { return false; } // needs the tile limits (AdjustLimitsForCurrentTile)
+
+  // IsPinned @ 0x100656f0: both limit extents under 2.0. A pinned robot's limits are reset.
+  isPinned(r, g) {
+    if (f32(r.limMax[0] - r.limMin[0]) < 2 && f32(r.limMax[1] - r.limMin[1]) < 2) { this.resetLimits(r, g); return true; }
+    return false;
+  }
+
+  // StartPush @ 0x10067770
+  startPush(r, speed, angle) {
+    this.pushing = true; this.pushSpeed = f32(speed); this.pushAngle = f32(angle);
+    this.pushDecel = f32(0.1 * r.mass);
+    this.addObstacle(r, 0.5, addAngle(angle, 180), 50);
+  }
+  // ApplyPush @ 0x10067540: integer-truncated steps, then deceleration.
+  applyPush(r, g) {
+    if (!this.pushing) return;
+    const t = f32(g.dt);
+    const s = f32(this.pushSpeed * t + f32(f32(0.5 * this.pushDecel) * f32(g.dt * g.dt)));
+    if (s > 0) {
+      const o = g.board.getTileOwnerAt(r.pos);
+      if (o === r.owner || o === 0) {
+        r.pos[0] = f32(r.pos[0] - Math.trunc(s * fastSin(this.pushAngle)));
+        r.pos[2] = f32(r.pos[2] - Math.trunc(s * fastCos(this.pushAngle)));
+      } else this.pushSpeed = 0;
+    }
+    this.pushSpeed = f32(-f32(this.pushDecel * t - this.pushSpeed));
+    if (this.pushSpeed <= 0) { this.pushSpeed = 0; this.pushing = false; }
+  }
 
   // ---- state tables (control_scripts.txt), shared layout ----
   checkState(r, g, id) {
@@ -537,13 +589,15 @@ export class BreakerController extends WorkerController {
     const post = this.target;
     if (!post) { this.checkState(r, g, 0x83a); return; }
     const destroyed = post.applyDamage(-r.weapons);
+    g.postAffected(post.owner, post, r);
+    g.postAffected2(post.owner, post, r.type);
     const [px, py] = world2Tile(post.pos);
     if (!destroyed) g.board.damagePost(px, py);
     else {
       g.board.destroyPost(px, py, true);
       this.target = null;
       this.checkState(r, g, 0x83a);
-      g.players[r.owner - 1]?.controller.postSpotAvailable?.(px, py);
+      if (r.owner > 1) g.players[r.owner - 1]?.controller.postSpotAvailable?.(px, py);
     }
     g.sound(post.owner === 1 ? SND.ENEMY_HACKER_ATTACK : SND.HACKER_ATTACK, r);
   }
