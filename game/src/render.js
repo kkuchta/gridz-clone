@@ -404,7 +404,10 @@ function textLine(ctx, art, text, x, y, mode, color, font = 'geneva9b') {
   };
   const w = Math.trunc((size * (text.length + 1) * 2) / 3), h = size + Math.trunc((size + 1) / 2);
   const left = x - ((mode & 0xf) === 1 ? w >> 1 : 0), top = y - [0, h >> 1, h][mode >> 4];
-  const width = [...text].reduce((n, ch) => n + advance(ch), 0);
+  // StringWidth adds up the drawn advances, except at 12 points, where it measures the smoothed
+  // outline font (MacWindow::DrawString turns smoothing off only to draw); those widths come
+  // from the harness's log.
+  const width = art.glyphs.widths[font]?.[text] ?? [...text].reduce((n, ch) => n + advance(ch), 0);
   const pen = left + (mode === 0x11 ? (w >> 1) - (width >> 1) : 0), base = top + h - (size >> 1);
   ctx.save();
   ctx.beginPath(); ctx.rect(left, top, w, h); ctx.clip();

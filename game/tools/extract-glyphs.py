@@ -24,10 +24,12 @@ YELLOW, RED = (248, 248, 0), (248, 0, 0)
 # Font, capture, colour, string, pen x (or ('centre', x) for mode 0x11), baseline row: QuickDraw's, the row under
 # the ink of letters without descenders, on the screen with its menu bar. The summary's are
 # ShowGameSummery's y (view) + 134 (view top) + 20 (menu bar) + 3 (TextBackground::SetText puts the
-# baseline at an 18-row offscreen's row 12, the offscreen centred on the point).
+# baseline at an 18-row offscreen's row 12, the offscreen centred on the point). The red messages
+# are centred: their pen is 320 − ⌊width/2⌋ + ⌊width/2⌋ − ⌊StringWidth/2⌋ with the widths text.jsonl
+# logs (offscreen 536 and StringWidth 475 for the win, 256 and 230 for the loss).
 LINES = [
-    ('geneva12b', CAP('hacker-1', 13200), RED, 'This grid has been cleared. All enemy domains have been destroyed.', ('centre', 320), 0x4b + 157),
-    ('geneva12b', CAP('enslaver-2', 15330), RED, 'Your domain has been destroyed.', ('centre', 320), 0x4b + 157),
+    ('geneva12b', CAP('hacker-1', 13200), RED, 'This grid has been cleared. All enemy domains have been destroyed.', 320 - (475 >> 1), 0x4b + 157),
+    ('geneva12b', CAP('enslaver-2', 15330), RED, 'Your domain has been destroyed.', 320 - (230 >> 1), 0x4b + 157),
     ('geneva12b', CAP('hacker-1', 13200), YELLOW, 'Tokens Collected:', 220, 0x73 + 157),
     ('geneva12b', CAP('hacker-1', 13200), YELLOW, 'Total Tokens:', 220, 0x9b + 157),
     ('geneva12b', CAP('hacker-1', 13200), YELLOW, 'Percent of Gridz Owned:', 220, 0xc3 + 157),
@@ -43,13 +45,28 @@ LINES = [
     # The help line's first text and the token count on a level's first pass (play-1 9649).
     ('geneva9b', os.path.join(ROOT, 'harness/captures/play-1/frames-level-start/009649.png'), YELLOW, 'None', 50, 170),
     ('geneva9b', os.path.join(ROOT, 'harness/captures/play-1/frames-level-start/009649.png'), YELLOW, '0', ('centre', 36), 177),
+    # digits-1 pokes the numbers so that every digit shows. Its "12345 + 67890" loses the 1 off the
+    # window's left edge.
+    ('geneva9b', CAP('digits-1', 9690), YELLOW, 'Level 1234567890', 0x26, 134 + 0x2c + 10 + 20),
+    ('geneva9b', CAP('digits-1', 9690), YELLOW, '1234567890', ('centre', 36), 177),
+    ('geneva9b', CAP('digits-1', 12150), YELLOW, '2345 + 67890', ('centre', 36), 177),
+    ('monaco12b', CAP('digits-1', 13200), YELLOW, '1234567890  (1029384756', 420, 0x73 + 157),
+    ('monaco12b', CAP('digits-1', 13200), YELLOW, '1234567890', 420, 0x9b + 157),
+    ('monaco12b', CAP('digits-1', 13200), YELLOW, '98765', 420, 0xc3 + 157),
 ]
+# StringWidth results the harness logged (text.jsonl). Geneva is font 3, and style 1 is bold. At 9
+# points StringWidth is the sum of the drawn advances, so each width is one more equation, even
+# for strings no screenshot shows. At 12 points it is not: MacWindow::DrawString turns
+# anti-aliased text off around DrawString but StringWidth leaves it on, so StringWidth measures the
+# smoothed outline font while the bitmap draws (475 for the win message, whose advances add up to
+# 486). Those widths are kept as they are, for centring.
+TEXT_LOGS = [os.path.join(ROOT, 'harness', 'captures', c, 'text.jsonl') for c in ('hacker-1', 'enslaver-2', 'digits-1')]
+WIDTH_FONTS = {(3, 9, 1): 'geneva9b', (3, 12, 1): 'geneva12b'}
+SMOOTHED = {'geneva12b'}
 ABOVE, BELOW = 12, 4  # rows kept above and below the baseline
-# Constraints the lines alone cannot give. Monaco is monospaced, and in these Mac fonts every
-# digit has the same advance so that numbers line up (an assumption until a capture shows all
-# ten digits with a glyph after each).
+# A constraint the lines alone cannot give: Monaco is monospaced, so its space, seen only between
+# glyphs, has the digits' advance.
 MONOSPACED = {'monaco12b'}
-DIGITS_SHARE = {'geneva9b', 'geneva12b', 'monaco12b'}
 
 
 def runs(mask):
@@ -85,12 +102,22 @@ def main():
             equations[font].append((dict(coef), found[k + 1][0] - found[k][0]))
         if isinstance(pen, int): equations[font].append(({('lb', text[idx[0]]): 1}, found[0][0] - pen))
         else: equations[font + ':centred'].append((text, found[0][0], pen[1]))
+    string_widths = defaultdict(dict)
+    for log in TEXT_LOGS:
+        for line in open(log):
+            r = json.loads(line)
+            font = WIDTH_FONTS.get((r.get('font'), r.get('size'), r.get('style')))
+            if r.get('hook') != 'StringWidth' or not font or not r['text']: continue
+            if font in SMOOTHED: string_widths[font][r['text']] = r['width']; continue
+            coef = defaultdict(int)
+            for c in r['text']: coef['adv', c] += 1
+            equations[font].append((dict(coef), r['width']))
 
     fonts = {}
     for font in sorted({f for f, _ in occurrences}):
         eqs = equations[font]
         chars = sorted({c for f, c in occurrences if f == font})
-        same = chars + [' '] if font in MONOSPACED else [c for c in chars if c.isdigit()] if font in DIGITS_SHARE else []
+        same = chars + [' '] if font in MONOSPACED else []
         eqs += [({('adv', c): 1, ('adv', same[0]): -1}, 0) for c in same[1:]]
         ink = {c: occurrences[font, c][0].shape[1] for c in chars}
         # Exact elimination over fractions, the space's advance first and bearings last. Whatever
@@ -145,9 +172,10 @@ def main():
             off = ink - glyphs[text[0]]['lb'] - (centre - (sum(glyphs[c]['adv'] for c in text) >> 1))
             if off: print(f'{font} {text[:24]!r}...: {off} right of where centre - StringWidth/2 puts it')
         fonts[font] = glyphs
+    fonts['widths'] = string_widths
     with open(os.path.join(ROOT, 'game', 'src', 'glyphs.json'), 'w') as f:
         json.dump(fonts, f, indent=1)
-    for font, g in fonts.items(): print(font, ''.join(sorted(g)))
+    for font, g in fonts.items(): print(font, ''.join(sorted(g)) if font != 'widths' else g)
 
 
 main()
