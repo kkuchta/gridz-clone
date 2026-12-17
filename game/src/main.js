@@ -6,7 +6,8 @@ import { Game, KEY } from './engine/game.js';
 import { Recorder, runReplay } from './engine/replay.js';
 import { GAME, isRobot } from './engine/constants.js';
 import { toolType } from './engine/ui.js';
-import { loadArt, loadLoadingPicture, loadTitleArt, Audio } from './assets.js';
+import { loadArt, loadLoadingPicture, loadTitleArt } from './assets.js';
+import { Sound, loadSoundSets, SET, SOUND } from './sound.js';
 import { render, renderLoading, renderTitle, screenToWorld, TitleSequence, W, H } from './render.js';
 
 const $ = s => document.querySelector(s);
@@ -18,14 +19,17 @@ canvas.width = W; canvas.height = H;
 // the URL picks a level. A click or a key skips the title.
 renderLoading(ctx, await loadLoadingPicture());
 const levels = parseLevels(new Uint8Array(await (await fetch('../' + encodeURI(LEVELS_PATH))).arrayBuffer()));
-const [art, manifest, title] = await Promise.all([loadArt(), fetch('src/sounds.json').then(r => r.json()), loadTitleArt()]);
-const audio = new Audio(manifest);
+const [art, manifest, soundSets, title] = await Promise.all([loadArt(), fetch('src/sounds.json').then(r => r.json()), loadSoundSets(), loadTitleArt()]);
+const sound = new Sound(manifest, soundSets);
 const params = new URLSearchParams(location.search);
 // The title runs on the same 60 Hz tick clock as the game: each animation frame advances it by
 // the ticks since the last one.
 let titleSeq = params.has('level') ? null : new TitleSequence(), titleT0 = performance.now(), titleLast = 0;
 const firstLevel = Number(params.get('level') ?? 1) - 1;
 function endTitle() { titleSeq = null; start(firstLevel); }
+// The Presents screen before the title loads the title sound set and roars (PowerGridGame::DoMethod
+// 0x19d). A browser lets it sound only if the page may already play audio.
+if (titleSeq) { sound.useSet(SET.TITLE); sound.play(SOUND.ROAR); }
 
 /** @type {{ tool: number | string, selected: number | null, mouse: number[] | null }} */
 const ui = { tool: 0x27, selected: null, mouse: null };
@@ -38,9 +42,10 @@ const held = new Set();
 let capsLock = false;
 
 function start(level) {
-  const header = { seed: 1, sound: audio.enabled, level, gameType: Number(params.get('type') ?? GAME.BASE), aiType: 2 };
+  const header = { seed: 1, sound: sound.enabled, level, gameType: Number(params.get('type') ?? GAME.BASE), aiType: 2 };
   game = new Game({ levels, ...header });
   recorder = new Recorder(header);
+  sound.useSet(SET.MAIN); // StartGame
   t0 = performance.now();
   replaying = null;
   ui.selected = null;
@@ -87,7 +92,8 @@ function frame() {
     if (input) {
       game.step(input);
       for (const e of game.events) {
-        if (e.type === 'sound') audio.play(e.id);
+        // inScene is false for a StartSoundEffectIfInScene whose Thing the camera has not woken.
+        if (e.type === 'sound' && e.inScene !== false) sound.play(e.id);
         if (e.type === 'gameover') $('#message').textContent = e.winner === 1 ? 'You win!' : `Player ${e.winner} wins`;
       }
       game.events.length = 0;
@@ -117,7 +123,7 @@ addEventListener('mouseup', () => { down = false; });
 // tile). With the Select tool, a click on one of your robots selects it, and a right-click then
 // steers it toward that point for two seconds (not yet the original's drag steering).
 canvas.addEventListener('mousedown', e => {
-  audio.unlock();
+  sound.unlock();
   if (titleSeq) { endTitle(); return; }
   if (replaying || !game) return;
   const [sx, sy] = canvasPoint(e);
@@ -146,6 +152,7 @@ canvas.addEventListener('mousemove', e => {
 canvas.addEventListener('mouseleave', () => { ui.mouse = null; });
 
 addEventListener('keydown', e => {
+  sound.unlock();
   if (titleSeq) { endTitle(); return; }
   capsLock = e.getModifierState('CapsLock');
   if (e.key in KEY_CODES) { held.add(e.key); e.preventDefault(); }
@@ -156,7 +163,7 @@ addEventListener('blur', () => held.clear());
 
 $('#next').onclick = () => game && start(Math.min(game.level + 1, levels.length - 1));
 $('#restart').onclick = () => game && start(game.level);
-$('#sound').onchange = e => { audio.enabled = /** @type {HTMLInputElement} */ (e.target).checked; start(game.level); };
+$('#sound').onchange = e => { sound.enabled = /** @type {HTMLInputElement} */ (e.target).checked; start(game.level); };
 $('#save').onclick = () => {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(recorder)], { type: 'application/json' }));

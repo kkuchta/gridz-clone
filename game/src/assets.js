@@ -1,11 +1,11 @@
-// Loads the extracted art and sounds from original/. Palette index 0 (white) is the sprite
+// Loads the extracted art from original/. Palette index 0 (white) is the sprite
 // background, which the original draws as transparent, so pure white is keyed out here.
 import { ROBOT_SCRIPTS } from './engine/scripts.js';
 
-const ROOT = '../original/resources/Gridz f/GridzTM Data';
+export const ROOT = '../original/resources/Gridz f/GridzTM Data';
 const QUILT = `${ROOT}/GridzTM Bits/quilt`;
 const COMMON = `${ROOT}/Graphics/Common`;
-const enc = p => p.split('/').map(encodeURIComponent).join('/');
+export const enc = p => p.split('/').map(encodeURIComponent).join('/');
 const json = async path => (await (await fetch(enc(path))).json()).decoded;
 
 /** @returns {Promise<HTMLCanvasElement>} */
@@ -193,31 +193,4 @@ export function robotLists(art, type) {
   if (have && !(have instanceof Promise)) return have;
   if (!have) art.robots[type] = robotArt(type).then(l => { art.robots[type] = l; });
   return null;
-}
-
-// Sound playback. The ids are snd resource ids; sounds.json maps them to the extracted WAVs.
-export class Audio {
-  constructor(manifest) {
-    this.manifest = manifest;
-    this.ctx = null;
-    this.buffers = new Map();
-    this.enabled = true;
-  }
-  unlock() { if (!this.ctx) this.ctx = new AudioContext(); }
-  async buffer(id) {
-    if (this.buffers.has(id)) return this.buffers.get(id);
-    const name = this.manifest[id];
-    if (!name) return null;
-    const p = fetch(enc(`${ROOT}/Sound/snd/${name}`)).then(r => r.arrayBuffer()).then(b => this.ctx.decodeAudioData(b));
-    this.buffers.set(id, p);
-    return p;
-  }
-  async play(id, volume = 0.6) {
-    if (!this.enabled || !this.ctx) return;
-    const buf = await this.buffer(id);
-    if (!buf) return;
-    const src = this.ctx.createBufferSource(), gain = this.ctx.createGain();
-    gain.gain.value = volume;
-    src.buffer = buf; src.connect(gain).connect(this.ctx.destination); src.start();
-  }
 }
