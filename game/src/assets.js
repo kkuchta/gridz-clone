@@ -186,6 +186,7 @@ export async function loadArt() {
   put(group('MapLocation.PICR', 1), f => { art.mapLocation = f[0]; });
   put(sheet('PieceSelector.PICR'), s => { art.selector = s; });
   put(sheet('Pulse.PICR'), s => { art.pulse = s; }); // MakeWhipPulse's whip pieces
+  put(sheet('RectSelection.PICR'), s => { art.rectMark = s; }); // the selection rectangle's markers
   put(controlArt('Trail Control', Object.keys(TRAIL_SCRIPT.alst)), l => { art.trails = l; }); // sparks, fire, debris
   // Bullet Control's lists, less 1005 (EyeBall.PICR, the missile, which nothing fires offline and
   // whose art was not extracted).

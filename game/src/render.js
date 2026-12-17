@@ -185,6 +185,10 @@ function drawSprites(ctx, game, art, ui, cam) {
     const slot = slots.get(t);
     if (whip.has(t)) add(slot, t.pos, art.pulse.frames[0], art.pulse, t.owner, { center: true });
     else if (t.token) add(slot, t.pos, art.token.frames[0], art.token, 0);
+    // The Select tool's rectangle: MakeRectSegments' 12 Sprite_gdc markers showing
+    // RectSelection.PICR centred on their points, in the scene whenever ShowSelectionRect shows
+    // them (hacker-1 12900's yellow balls).
+    else if (t.rectPart && t.type === 0x11) { if (t.visible) add(slot, t.pos, art.rectMark.frames[0], art.rectMark, 0, { center: true }, false); }
     // A trail (TrailSprite: sparks, fire, puffs, thrown parts and debris) is a pooled Sprite_gdc
     // centred on its point (mode 0x11), showing the art and frame of Trail Control's current
     // animation step; Alst 1000, a spark's one waiting pass, is Blank.PICR. It skips
