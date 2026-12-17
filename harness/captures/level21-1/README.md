@@ -8,6 +8,7 @@ The inputs are ⌘O, New Game, and OK as in `play-1`, plus a click on the toolba
 
 ## Files
 
+- `clicks.jsonl`: the click path in `play-1`'s format, from a replay with `examples/gridz_click_regions.json` and the same hooks: one `ChangeTime` record per pass (`gameMouse`, `gameClickFlags`, `gameLastClick`, `gameTool`, `gameDragFlag`, `cursorPos`, and the rest), plus every `DoClick`, `CursorMoveBy`, `PlayerMakeRobot`, `PlantPost`, `Board::PlantPost`, `Controller::CheckState`, `StartDrag`, `EndDrag`, `GuideRobot`, and `HandleISpEvent` hit, in instruction-count order. The replay applies the recording's pokes, if any, and matched its Random results and screens.
 - `robots.jsonl`: every `MakeRobot` call: tick, `type`, and `player` (1 = you).
 - `camera.jsonl`, `hooks.jsonl`, `state.jsonl`, `inputs.json`, `inputs_applied.jsonl`, `run.json`, `qemu_args.json`: as in the other captures. Each ChangeTime record carries its instruction count (`icount`), so every `Random()` result in `hooks.jsonl` can be placed in its frame exactly.
 - `frames/`: 10500 (the board), 10830, 13200, 15840 (the first hacker), 18000, 18270 (strikers), 20010, 22920.

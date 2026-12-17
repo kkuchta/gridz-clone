@@ -15,6 +15,7 @@ Level 18 is record 17 of the level table: a 32-tile board, six computer players,
 
 ## Files
 
+- `clicks.jsonl`: the click path in `play-1`'s format, from a replay with `examples/gridz_click_regions.json` and the same hooks: one `ChangeTime` record per pass (`gameMouse`, `gameClickFlags`, `gameLastClick`, `gameTool`, `gameDragFlag`, `cursorPos`, and the rest), plus every `DoClick`, `CursorMoveBy`, `PlayerMakeRobot`, `PlantPost`, `Board::PlantPost`, `Controller::CheckState`, `StartDrag`, `EndDrag`, `GuideRobot`, and `HandleISpEvent` hit, in instruction-count order. The replay applies the recording's pokes, if any, and matched its Random results and screens.
 - `camera.jsonl`: one record per ChangeTime, in `camera-1`'s format, with `sound` as in `play-1`. Each ChangeTime record carries its instruction count (`icount`), so every `Random()` result in `hooks.jsonl` can be placed in its frame exactly.
 - `robots.jsonl`: every `PowerGridGame::MakeRobot` call (code+0x30040), from a replay with that hook: tick, `type` (r4), and `player` (r5, 1 = you).
 - `hooks.jsonl`: 5,419 `Random()` results, plus the poke.
