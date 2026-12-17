@@ -278,7 +278,7 @@ Striker damage happens in the `Striker_Robot` collision (gridz-reference.md, Col
 The striker subclasses add one weapon each:
 
 - **Striker4** (`0x1006d270`) counts `+0x19a` down. When it expires, if `w[0] > minW + 5` and `attract[0] <= 18` it fires `FireObject(0, 3, -0.2)` (`FireCannon`) and resets the timer to 120; otherwise it leaves the timer at 0.
-- **Enslaver** (`0x1006c8d0`) counts `+0x19e` down. When it expires, if `w[0] > 0` and `attract[0] <= 9` it starts the whip (`ArmController::StartWhip`) and resets the timer to 60.
+- **Enslaver** (`0x1006c8d0`) counts `+0x19e` down. When it expires, if `w[0] > 0` and `attract[0] <= 9` it starts the whip (`ArmController::StartWhip`) and resets the timer to 60. The whip's swing is described below.
 - **Boomer** (`0x1006cdb0`) runs the attacker move, then counts `+0x196` down. When it expires, if it has 5 or more targets collected, or `DoBoom` was flagged, it plays a spark and sound, fires a part at each collected target (`ShootAtPiece`, speed 1.0), and resets the timer to 120. Its `PrivateChange` clears the target collection every frame, and `PossibleTarget` adds every enemy it touches.
 
 ### Hackers home in on enemy posts and hack them
@@ -324,20 +324,72 @@ return found
 The hacker subclasses change movement and add a weapon:
 
 - **Hacker2** (`0x10072d20`): method 0x7d2 (after each hack) sets `+0x178 = 20`. While that timer runs, `DoNormalMove` backs away by `CMD(0.2)` when 180° is clear.
-- **Hacker5** (`0x10073050`) spins its blades and flail every frame and carries a type-0x24 flail ball that inherits its owner and weapons. After the ball's type changes it waits 45 ticks and turns it back into 0x24. `CheckFlight` raises the robot 0.02·dt per frame without a target and lowers it 0.02·dt with one, clamped to [0, 5].
+- **Hacker5** (`0x10073050`) homes to 3.0 instead of 2.5 and carries a flail ball, a `PieceSprite` of type 0x24. Its `PrivateChange` runs, in this order:
+  1. If it has a Thing: `blades = AddAngle(blades, 30)` and `flail = AddAngle(flail, 15)` on the `FlailPieceSprite` (`+0x14e`, `+0x152`, both starting at 0). **These are per frame, not per tick**, so the flail sweeps faster at higher frame rates, even on frames with `dt == 0`.
+  2. The worker `PrivateChange`.
+  3. If the ball exists: `ball.MoveTo(robot)`, `ball.RotateToY(AddAngle(360, -flail))`, `ball.MoveBy(0, 1, 2.5)` in the ball's own rotated frame (the same transform as `MoveByZ`), and rebuild its box. Then the ball takes the robot's owner and weapons.
+  4. Ball type: while the timer `+0x17e` is −1, a ball whose type is not 0x24 starts a 45-tick timer. Each frame after that subtracts `dt`, and when it reaches 0 or below the ball becomes 0x24 again and the timer returns to −1. `FlailBall_Post` sets the type to 0 on each hit ([collisions.md](collisions.md)).
+
+  `DoNormalMove` runs the breaker's move, then `CheckFlight`: height changes by +0.02·dt without a target and −0.02·dt with one, clamped to [0, 5].
 
 ### Builder variants
+
+Builder3, 4, and 5 also override `TurnToBestDirection` (slot 0x74), but no builder path calls that slot; only hackers, Striker4, and the Enslaver do. Those overrides, and Builder3's `ReverseToBestDirection` and `ForwardToBestDirection` behind them, are dead code. Only their `FindClearDirection` overrides and Builder3's method 0x7d8 matter.
 
 - **Builder3** (reverses) keeps a mode `+0x172`, which starts forward, and a 60-tick timer `+0x174`. Its `FindClearDirection` runs `FindClearForwardDirection` in forward mode and `FindClearBackwardDirection` in reverse mode, and switches mode when the search fails and the timer has run out. It returns the inner search's result.
   - **Forward** searches sectors 0-3 and 9-11, like `FindClearDirection`.
   - **Backward** searches sectors 3-9, starting at 90°, with no fallback. At exactly 180° it calls `DoBackward` with `c4 = 0`; below 180° it uses `c4 = (dir-180)·c8` with `cc = 1`, and above 180° `c4 = (dir-180)·0.25·c8` with `cc = 0`.
   - **Both** send 0x83c and set `tAvoid = 21 + GetRandom(20)`. Method 0x7d8 then picks the backward functions in reverse mode.
-  - `ReverseToBestDirection` and `ForwardToBestDirection` (`0x10068770`, `0x10068aa0`) are not transcribed; the base builder path does not call slot 0x74 (inferred).
+  - `DoBackward` @ `0x10069490`: with `d = CMD(0.2)`, if 180° is clear and safe at `d` it moves by `d`; otherwise `c4 = cc ? 1.5 : -1.5` (table `+0x28`/`+0x2c`) and `cd = 0`.
 - **Builder4** (pulses) calls `CheckFiring` before each `FindClearDirection`:
   - **Between bursts:** it counts `+0x174` down. When it expires, if `w[0] > 0` and `attract[0] <= wpt` it fires a bullet at speed 1.0, sets the burst counter `+0x172` to 2, and resets the timer to 60.
   - **During a burst:** each call fires one bullet and decrements the counter.
   - Every bullet is retyped 0x22, a pulse ring, which collides with posts rather than robots.
 - **Builder5** (hovers) calls `CheckFlight(found)` after each `FindClearDirection`. Height changes by −0.05·dt if a direction was found or the attraction ahead is nearer than the repulsion, +0.05·dt if both are equal (nothing seen), and +0.1·dt otherwise. It is clamped to [0, 5].
+
+## The Enslaver's whip is a nine-segment chain
+
+`MakeRobot` gives the Enslaver an `ArmController` (`0x1007aa10`) that follows the robot and owns nine `PieceSprite` segments (`MakeWhipPulse`). Only the last one, at `+0xc6`, collides: its box is replaced by `SetBLLnFUROffsets((2, 3, 2), (2, 3, 2))`, a box from (−2, −3, −2) to (2, 3, 2), and it is set to always rebuild. `ArmController::PrivateChange` @ `0x1007ab80`, each frame the arm updates:
+
+```text
+FollowController::PrivateChange()                 // follow the enslaver
+if the enslaver is gone: delete the whip and the arm; return
+if the enslaver's owner changed: give all segments the new owner
+if whipping (+0xdc):
+    timer(+0xe0) -= dt
+    if timer < 1:
+        timer = 8; frame(+0xde) += 1
+        if frame > 13: frame = 0; whipping = 0
+        if the enslaver is still valid:
+            if frame == 6: sound 0x697c
+            tip.type = (frame == 7) ? 0x23 : 0               // 0x23 is the whip; only frame 7 can convert robots
+show or hide the whip with the enslaver
+a = AddAngle(enslaver.rotY, 180); s = FastSin(a); c = FastCos(a)
+for i in 0..8: d = (F[frame][i].h - F[frame][0].h) / 50
+               segment[i].MoveTo(x + d·s, (y - (F[frame][i].v - F[frame][0].v) / 50) + 5, z + d·c)
+tip.BuildCollisionBox()
+```
+
+`StartWhip` sets `whipping = 1` and `timer = 0`, so the first frame advances at once. A swing runs frames 1 to 13, 8 ticks each, and only frame 7 is dangerous, for 8 ticks. `F` is the table at `0x100b41b8`, 14 frames of nine `(h, v)` shorts:
+
+| Frame | Points 0-8 |
+| --- | --- |
+| 0 | (−37,−63) (−68,−89) (−121,−103) (−164,−63) (−159,−12) (−132,28) (−113,73) (−137,112) (−172,145) |
+| 1 | (−9,−63) (−5,−94) (−28,−121) (−73,−118) (−114,−84) (−131,−48) (−122,4) (−105,46) (−119,92) |
+| 2 | (23,−68) (28,−97) (17,−126) (−28,−133) (−77,−117) (−101,−88) (−109,−40) (−96,−6) (−96,40) |
+| 3 | (64,−44) (72,−66) (71,−88) (54,−110) (21,−127) (−22,−130) (−67,−121) (−91,−107) (−116,−88) |
+| 4 | (69,23) (84,3) (91,−25) (90,−52) (83,−72) (66,−96) (39,−115) (12,−129) (−21,−133) |
+| 5 | (36,59) (52,49) (67,38) (81,16) (87,−7) (92,−39) (83,−69) (69,−87) (52,−105) |
+| 6 | (0,77) (25,77) (54,71) (74,54) (92,39) (113,17) (135,−3) (163,−15) (190,−19) |
+| 7 | (−3,76) (30,72) (55,64) (80,73) (101,83) (121,91) (147,96) (174,96) (195,88) |
+| 8 | (−8,54) (15,49) (34,56) (55,70) (74,79) (94,86) (112,90) (133,92) (154,91) |
+| 9 | (−47,45) (−43,24) (−20,25) (−3,36) (18,50) (34,65) (54,75) (74,84) (94,86) |
+| 10 | (−76,23) (−82,−11) (−68,−40) (−45,−29) (−28,−10) (−18,13) (3,37) (24,56) (46,69) |
+| 11 | (−60,37) (−80,29) (−107,31) (−124,7) (−106,−16) (−73,−19) (−40,−7) (−14,23) (11,45) |
+| 12 | (−30,57) (−47,63) (−66,71) (−90,82) (−116,80) (−136,65) (−139,34) (−127,9) (−108,−10) |
+| 13 | (−59,−10) (−79,−25) (−100,−8) (−76,33) (−62,77) (−72,109) (−102,133) (−132,143) (−173,145) |
+
+On frame 7 the tip sits (195 − (−3)) / 50 = 3.96 units out along the enslaver's back-facing direction `rotY + 180`, at height `y + 5 − 0.24`. The arm is a separate Thing, so the camera wake-up rule in [collisions.md](collisions.md) applies to it too.
 
 ## Bullets damage enemy robots
 
@@ -361,5 +413,4 @@ The hacker subclasses change movement and add a weapon:
 ## Open items
 
 - What sends 0x835 (Stbl 1001, the spin state).
-- `ReverseToBestDirection` and `ForwardToBestDirection` for Builder3, and `ArmController`'s whip timing.
 - `FastSinDegrees` and `FastCosDegrees`, which pushes use: lookup tables, not libm.
