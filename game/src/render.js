@@ -597,8 +597,8 @@ function textLine(ctx, art, text, x, y, mode, color, font = 'geneva9b') {
 // draws RedBallBase, then the picture's frame scaled by SetInsideScale (the latest tool's: 0.9
 // for the post, 0.7 builders, 0.6 strikers, 0.55 hackers, from PTR_DAT_100ab1c4 + 0x94..0xa0;
 // see ballScale) and centred
-// in the ball's middle 64 × 64 (InsetRect by w/8 + w/16), clipped to it, then the ball frame,
-// whose middle is clear. DrawInsideRobot steps the picture's frame every pass once a picture is in, shut or
+// on the ball's middle 64 × 64 (InsetRect by w/8 + w/16), trimmed as ballAxis says, then the
+// ball frame, whose middle is clear. DrawInsideRobot steps the picture's frame every pass once a picture is in, shut or
 // not, from 0 up to its last and back (scanner-1, pass by pass). A robot's picture is its control's sheet (MakeObjectTemplates); the post's is player
 // 1's power pole (+0xa52).
 const BALL_X = 524, BALL_Y = 19, BALL_OPEN = 6, BALL_INSET = 18, BALL_SIDE = 64;
@@ -607,6 +607,32 @@ const balls = new WeakMap();
 // builder left inside after a purchase reverts the tool to Post draws at the post's 0.9
 // (play-1 13290 and 14490). Select's is 1.0, as is the ball's own default.
 const ballScale = type => (type === 0x27 ? 0.9 : type ? [0.7, 0.6, 0.55][Math.floor((type - 0x28) / 5)] : 1);
+// DrawInsideRobot sizes the picture's (trimmed) frame along each axis in whole pixels:
+// s = trunc(f32(n · scale)), centred on 50 in the ball's 100 × 100 offscreen. A frame scaled past
+// the 64-pixel inset loses t = (s − 64) >> 1 pixels from each side, s − 2t remain, and the
+// source loses trunc(f32(t / scale)) pixels a side; so a drawn frame can end at 83. Returns
+// [dst offset, dst size, src offset, src size]; fits every draw in scanner-1's and
+// bullet-seeds-1's scanner-inside.jsonl.
+const f32 = Math.fround;
+function ballAxis(n, scale) {
+  const k = f32(scale), s = Math.trunc(f32(n * k)), t = s > BALL_SIDE ? (s - BALL_SIDE) >> 1 : 0;
+  const st = t ? Math.trunc(f32(t / k)) : 0, d = s - 2 * t;
+  return [BALL_INSET + (BALL_SIDE >> 1) - (d >> 1), d, st, n - 2 * st];
+}
+const ballCrops = new WeakMap();
+function ballCrop(img, x, y, w, h) {
+  if (!x && !y && w === img.width && h === img.height) return img;
+  let m = ballCrops.get(img);
+  if (!m) ballCrops.set(img, (m = new Map()));
+  const key = `${x},${y},${w},${h}`;
+  if (!m.has(key)) {
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    c.getContext('2d').drawImage(img, -x, -y);
+    m.set(key, c);
+  }
+  return m.get(key);
+}
 const ballPicture = (art, type) => (type === 0x27 ? art.posts[lookOf(1).pole]?.frames : robotLists(art, type)?.[1000]?.sheet.frames);
 function drawBall(ctx, game, art) {
   let b = balls.get(game.board);
@@ -638,11 +664,8 @@ function drawBall(ctx, game, art) {
     const frames = b.inside && ballPicture(art, b.inside);
     const img = frames?.[Math.min(b.frame, frames.length - 1)];
     if (img) {
-      const x = BALL_X + BALL_INSET, y = BALL_Y + BALL_INSET;
-      ctx.save(); ctx.beginPath(); ctx.rect(x, y, BALL_SIDE, BALL_SIDE); ctx.clip();
-      const k = b.scale, w = Math.round(img.width * k), h = Math.round(img.height * k);
-      ctx.drawImage(img, x + ((BALL_SIDE - w) >> 1), y + ((BALL_SIDE - h) >> 1), w, h);
-      ctx.restore();
+      const [x, w, sx, sw] = ballAxis(img.width, b.scale), [y, h, sy, sh] = ballAxis(img.height, b.scale);
+      ctx.drawImage(shrunk(ballCrop(img, sx, sy, sw, sh), w, h, h), BALL_X + x, BALL_Y + y);
     }
   }
   ctx.drawImage(tinted(art.ball[b.k], 1), BALL_X, BALL_Y);
