@@ -161,11 +161,19 @@ cursor.MoveBy(dx, dy, dz) in the cursor's own frame  // r7 = 0: ComputeRelativeV
 
 Each line rounds to float32 after every operation. The `FastCosDegrees` and `FastSinDegrees` of the camera's y rotation are computed but not used. With the play-1 constants this simplifies to dz = −192·camY / (v + 1) and dx = camY·(h − regH) / (v + 1), but a clone should keep the float32 order above. `+0xb4`, `+0xb8`, and `+0xbc` keep dx, dy, and dz.
 
-**The view's screen offset is not settled.** `PGScene::SetViewOffset(0, 0x86, 4)` @ `0x10006b30` puts the view rect's top at 20 + 134 = 154 and its left at 0, if the window sits at the origin. The grid lines in play-1's frame 10680 fit that rendering (z = 42 at about y 388, z = 36 at about y 294). But play-1's two plant clicks don't fit it:
-- At (512, 385), view top 154 gives corner (8, 6), but the post appears at corner (8, 7).
-- At (432, 293), view top 154 gives corner (7, 5), which should have planted, but nothing appeared.
+**The view's screen offset is 154 down, 0 across.** `PGScene::SetViewOffset(0, 0x86, 4)` @ `0x10006b30` puts the view rect's top at 20 + 134 = 154 and its left at 0, and regH is 320. With these values the formula reproduces 328 of the 329 cursor positions logged in play-1's `clicks.jsonl` bit for bit.
 
-Both outcomes match if v = mouseV − 151 and h − regH = mouseH − 319. The first click then lands on (48.03, 42.01), so corner (8, 7). The second lands on the home post (7, 6), so it fails. Both clicks are within a pixel of a tile edge, so a hook should confirm this. At `0x10073eb8` (the `MoveBy` call, `code+0x73eb8`), log `r26+0xdc` and `r26+0xde` (v and h), and f1, f2, and f3 (dx, dy, dz).
+### Clicks use the cursor from the start of the frame
+
+The cursor's update in frame N uses two inputs as they stood when the frame began: the mouse in `Game+0x30` (sampled at the end of the previous `Update`) and the camera. In play-1's pan, the camera is at x 37.8 when frame 594 starts and 36.6 when frame 595 starts, but the cursor logged at frame 595 is at 37.8 + dx. That cursor position is visible from frame N + 1 on.
+
+A click that acts in frame N uses the cursor **as it was when frame N began**. That is the position computed in frame N − 1, not the one frame N computes. This covers `PlantPost`, `PlayerMakeRobot`, `CheckCursorIcon`, and the visibility flag `+0xe9`. In play-1, the click at (512, 385) acts in frame 553 at tick 10461:
+- the cursor at the start of frame 553 is (48.29, 43.18), which is corner (8, 7), where the post appears;
+- the cursor at the start of frame 554 is (48.10, 41.90), which would be corner (8, 6).
+
+`World2Tile` truncates (`fctiwz`), so rounding doesn't explain the (8, 7) post. For a clone, the rule is: compute the cursor once per frame from the start-of-frame mouse and camera, and have that frame's click act on the previous value.
+
+**The code doesn't show how the old value survives.** As far as I can read it, the tool fires after `SpriteGame::PrivateUpdate` has run `UpdateThings` (`0x1002f4e4`, then `CheckState(+0x2f8)` at `0x1002f5a4`). `UpdateThing` is the only caller of `Controller::Change`, `UpdateThings` is called once per frame, and nothing after the tool check moves the cursor. `CheckCursorIcon` and `CheckGuages` only read it, and no collision handler moves it back. The old value at the plant comes from the post's position in the screenshot, not from a direct read. A hook on `Board::PlantPost` (`code+0x7eac0`, r4 = px, r5 = py) that also logs `cursorPos` would confirm which value is used.
 
 ## A board click acts in the first frame after the OS hands it over
 
