@@ -1,0 +1,249 @@
+{
+ "dt": {
+  "addr": "r2+0x668c",
+  "size": 4,
+  "at": [
+   "code+0x5d7d0"
+  ]
+ },
+ "lastTime": {
+  "addr": "r2+0x6690",
+  "size": 4,
+  "at": [
+   "code+0x5d7d0"
+  ]
+ },
+ "worldPerTile": {
+  "addr": "r2+0x537c",
+  "size": 4,
+  "at": [
+   "code+0x5d7d0"
+  ]
+ },
+ "r4pos": {
+  "addr": "r4+0x64",
+  "size": 12,
+  "at": [
+   "code+0x1720"
+  ]
+ },
+ "soundSystem": {
+  "addr": "r2+0x5354",
+  "size": 4,
+  "at": [
+   "code+0x5d7d0"
+  ]
+ },
+ "r4flags": {
+  "addr": "r4+0x24",
+  "size": 8,
+  "at": [
+   "code+0x1720"
+  ]
+ },
+ "soundMode": {
+  "addr": "r2+0x52e8",
+  "deref": [
+   "0x4e",
+   "0",
+   "0x230"
+  ],
+  "size": 2,
+  "at": [
+   "code+0x5d7d0"
+  ]
+ },
+ "effectVolume": {
+  "addr": "r2+0x52e8",
+  "deref": [
+   "0x4e",
+   "0",
+   "0x252"
+  ],
+  "size": 1,
+  "at": [
+   "code+0x5d7d0"
+  ]
+ },
+ "soundSystemBytes12": {
+  "addr": "r2+0x5354",
+  "deref": [
+   "0x12"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x5d7d0"
+  ]
+ },
+ "camera": {
+  "addr": "r3+0x64",
+  "size": "0x78",
+  "at": [
+   "code+0x1720"
+  ]
+ },
+ "f1": {
+  "fpr": 1,
+  "at": [
+   "code+0x73eb8"
+  ]
+ },
+ "gameMouse": {
+  "addr": "r2+0x5350",
+  "deref": [
+   "0x30"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x5d7d0",
+   "code+0x73eb8"
+  ]
+ },
+ "gameClickFlags": {
+  "addr": "r2+0x5350",
+  "deref": [
+   "0x0c"
+  ],
+  "size": 2,
+  "at": [
+   "code+0x5d7d0"
+  ]
+ },
+ "gameLastClick": {
+  "addr": "r2+0x5350",
+  "deref": [
+   "0x22"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x5d7d0"
+  ]
+ },
+ "gameClickedButton": {
+  "addr": "r2+0x5350",
+  "deref": [
+   "0x26"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x5d7d0"
+  ]
+ },
+ "gameTrackFlag": {
+  "addr": "r2+0x5350",
+  "deref": [
+   "0x3e"
+  ],
+  "size": 1,
+  "at": [
+   "code+0x5d7d0"
+  ]
+ },
+ "gameTool": {
+  "addr": "r2+0x5350",
+  "deref": [
+   "0x2f8"
+  ],
+  "size": 2,
+  "at": [
+   "code+0x5d7d0"
+  ]
+ },
+ "gameDragFlag": {
+  "addr": "r2+0x5350",
+  "deref": [
+   "0x368"
+  ],
+  "size": 1,
+  "at": [
+   "code+0x5d7d0"
+  ]
+ },
+ "cursorPos": {
+  "addr": "r2+0x5350",
+  "deref": [
+   "0x260",
+   "0x64"
+  ],
+  "size": 12,
+  "at": [
+   "code+0x5d7d0",
+   "code+0x73eb8"
+  ]
+ },
+ "windowOrigin": {
+  "addr": "r2+0x6730",
+  "size": 4,
+  "at": [
+   "code+0x5d7d0"
+  ]
+ },
+ "viewFloats": {
+  "addr": "r2+0x5388",
+  "size": 16,
+  "at": [
+   "code+0x5d7d0"
+  ]
+ },
+ "f2": {
+  "fpr": 2,
+  "at": [
+   "code+0x73eb8"
+  ]
+ },
+ "f3": {
+  "fpr": 3,
+  "at": [
+   "code+0x73eb8"
+  ]
+ },
+ "cursorV": {
+  "addr": "r26+0xdc",
+  "size": 2,
+  "at": [
+   "code+0x73eb8"
+  ]
+ },
+ "cursorH": {
+  "addr": "r26+0xde",
+  "size": 2,
+  "at": [
+   "code+0x73eb8"
+  ]
+ },
+ "bulletType": {
+  "addr": "r4+0x10",
+  "size": 2,
+  "at": [
+   "code+0x6a170"
+  ]
+ },
+ "bulletPos": {
+  "addr": "r4+0x64",
+  "size": 12,
+  "at": [
+   "code+0x6a170"
+  ]
+ },
+ "bulletThing": {
+  "addr": "r4+0xf0",
+  "size": "0x30",
+  "at": [
+   "code+0x6a170"
+  ]
+ },
+ "bulletCtl": {
+  "addr": "r3+0x30",
+  "size": "0x4a",
+  "at": [
+   "code+0x6a170"
+  ]
+ },
+ "bulletInScene": {
+  "addr": "r4+0x24",
+  "size": 8,
+  "at": [
+   "code+0x6a170"
+  ]
+ }
+}

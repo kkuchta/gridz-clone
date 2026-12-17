@@ -512,10 +512,10 @@ class Session:
         name, entry = pending
         r3 = regs["r3"]
         rec = {"hook": name, "frame": self.frame, "tick": self.tick, "icount": self.icount(),
-               "r3": r3, "short": (r3 & 0xFFFF) - 0x10000 if r3 & 0x8000 else r3 & 0xFFFF}
+               "r3": r3, "short": (r3 & 0xFFFF) - 0x10000 if r3 & 0x8000 else r3 & 0xFFFF,
+               "entry_r3": entry["r3"], "entry_lr": entry["lr"]}
         regions = self.read_regions(entry, entry["pc"], True)
         if regions:
-            rec["entry_r3"] = entry["r3"]
             rec["regions"] = regions
         self.hook_log.write(json.dumps(rec, separators=(",", ":")) + "\n")
         self.hook_log.flush()
@@ -567,6 +567,19 @@ class Session:
                 self.tick += 1
                 return ticks
 
+    def sample(self, secs):
+        """Runs the guest freely for secs without the Ticks watchpoint, interrupts it, and
+        returns its registers. Ticks that pass meanwhile aren't counted."""
+        self.gdb.cmd(f"z2,{TICKS_ADDR:x},4")
+        self.gdb._send("c")
+        time.sleep(secs)
+        self.gdb.sock.sendall(b"\x03")
+        self.gdb._recv_packet()
+        regs = self.gdb.regs()
+        self.gdb.cmd(f"Z2,{TICKS_ADDR:x},4")
+        self.last_ticks = int.from_bytes(self.low(TICKS_ADDR, 4), "big")
+        return regs
+
     def icount(self):
         try:
             return self.qmp.cmd("query-replay").get("icount")
@@ -587,7 +600,8 @@ class Session:
         regions = {}
         for name, r in self.regions.items():
             # Register-relative regions (r2+...) only mean something at a hook stop inside the app.
-            if "addr" in r and not str(r["addr"]).startswith("r"):
+            # Regions with "at" belong to their hooks only.
+            if "addr" in r and "at" not in r and not str(r["addr"]).startswith("r"):
                 regions[name] = self.gdb.read(int(str(r["addr"]), 0), int(str(r["size"]), 0)).hex()
         if regions:
             rec["regions"] = regions
@@ -792,6 +806,10 @@ def cmd_live(a):
       {"cmd": "event", "type": ...}     an input-script event, applied at the next tick
       {"cmd": "shot", "path": p}        screenshot now
       {"cmd": "state"}                  tick, guest ticks, and cursor position
+      {"cmd": "hmp", "line": l}         run a QEMU monitor command, such as "gva2gpa 0x..."
+      {"cmd": "read", "addr": a, "size": n}  read guest virtual memory (hex)
+      {"cmd": "sample", "ms": n}        let the guest run freely for n ms, stop it, and return its registers;
+                                        the tick count doesn't advance, so later ticks no longer match a replay
       {"cmd": "stop"}                   finish the recording
     The events are written to inputs.json with their ticks, so `play` can re-run the script.
     The replay log reproduces the session exactly.
@@ -816,6 +834,12 @@ def cmd_live(a):
                     req["tick"] = sess.tick + 1
                     events.append(req)
                     by_tick.setdefault(req["tick"], []).append(req)
+                elif cmd == "hmp":
+                    reply["out"] = sess.qmp.hmp(req["line"])
+                elif cmd == "read":
+                    reply["hex"] = sess.gdb.read(int(str(req["addr"]), 0), int(str(req["size"]), 0)).hex()
+                elif cmd == "sample":
+                    reply["regs"] = sess.sample(float(req.get("ms", 10)) / 1000)
                 elif cmd == "shot":
                     sess.qmp.cmd("screendump", filename=os.path.abspath(req["path"]), format="png")
                 elif cmd != "state" and cmd != "stop":

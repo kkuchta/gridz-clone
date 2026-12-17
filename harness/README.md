@@ -68,6 +68,9 @@ python3 harness/gridz_harness.py compare game1 game1-replay
 | `{"cmd": "event", ...}` | Queues an input event (the fields of an input script event, without `tick`) for the next tick. |
 | `{"cmd": "shot", "path": P}` | Saves the current screen to P. |
 | `{"cmd": "state"}` | Returns the tick and cursor without running. |
+| `{"cmd": "read", "addr": A, "size": N}` | Returns N bytes of guest virtual memory at A, in hex. |
+| `{"cmd": "hmp", "line": L}` | Runs a QEMU monitor command, such as `gva2gpa 0x...`. |
+| `{"cmd": "sample", "ms": N}` | Lets the guest run freely for N ms, stops it, and returns its registers, to find the app's TOC (r2) or a code address. The ticks that pass aren't counted, so a replay of the session no longer lines up after it. |
 | `{"cmd": "stop"}` | Writes `inputs.json` with each event's tick, finishes the recording, and exits. |
 
 Run `live` as a supervised service, because the session lives as long as the process. `replay` and `compare` work on a live recording as on any other.
@@ -118,7 +121,7 @@ An input script is JSON with `ticks` (how many to capture) and `events`. Each ev
 - `frames/NNNNNN.png`: the screen at each captured tick.
 - `state.jsonl`: one record per captured tick, with `tick`, `guest_ticks`, `icount`, `mouse`, `button_down`, raw `lowmem`, `regs`, absolute `regions`, and `screen_sha1`.
 - `frames.jsonl`: one record per `--frame-pc` hit, with `frame`, `tick`, `pc`, `lr` (return address), `r3`, and `regions`. Its `dt` field is the change in Ticks between hook hits, not the game's dt.
-- `hooks.jsonl`: one record per `--ret-hook` call, with the result in `r3` and as a signed 16-bit `short`. Regions marked `ret` add `entry_r3` and `regions`.
+- `hooks.jsonl`: one record per `--ret-hook` call, with the result in `r3` and as a signed 16-bit `short`, plus `entry_r3` and `entry_lr` (r3 and the return address at entry). Regions marked `ret` add `regions`.
 - `inputs_applied.jsonl`: the input sent on each tick, with its instruction count.
 - `replay.bin`: QEMU's replay log. `qemu_args.json` holds the exact command line, and `run.json` holds the settings.
 
