@@ -130,6 +130,40 @@ else per axis i:
 
 `re/reference/gridz.mjs` exports `integrate()` and a correctly rounded `fmadds()`. Random float32 tests match exact rounding in 20,000 of 20,000 cases, while plain `Math.fround(a*b+c)` gets 54 wrong.
 
+### Moves in a Thing's own frame
+
+`Thing::MoveBy(x, y, z, flag)` @ `0x10000460` adds a vector to the position `+0x64..6c` with three `fadds`. **The flag is in `r7`, and Ghidra hides it.** With flag 1 the vector is in world axes. With any other value, `ComputeRelativeVector` @ `0x100019f0` first rotates it by the Thing's rotation `+0x70` (rx), `+0x74` (ry), `+0x78` (rz). `ImpetusBy` and `ImpetusTo` take the same flag. `MoveByZ(d, flag)` @ `0x10002cf0` is `MoveBy(0, 0, d, flag)`.
+
+These callers pass flag 1 (world axes): the inner moves of `MoveBy(dt)` above, `ApplyGravity`, `GuideRobot`, the `ImpetusTo` in `HomeIn`, `FloatController`, `BounceController`, `EndlessBounce`, `CheckAutoScroll`, the `TrailSprite` effects (`Fire`, `FloatUp`, `ThrowSpark`, `ThrowPart`, `Spark`), and bullet method 0x2c4. Every other caller passes 0, including all 17 `MoveByZ` calls in robot and AI movement.
+
+`BuildRotationMatrix` @ `0x10008510` takes a = −rx, b = −ry, c = −rz and computes `ca, sa = FastCos(a), FastSin(a)` and the same for b and c. `FastSinDegrees` and `FastCosDegrees` (`0x10014320`, `0x10014380`) call libm `sin` and `cos` on `f32(deg · f32(π/180))` and round the result to float32. The matrix is stored by rows; `fma` below is one fused `fmadds` rounding:
+
+```text
+m0 = cb·cc                     m1 = cb·sc                       m2 = sb
+m4 = fma(sa, sb·cc, ca·sc)     m5 = fma(ca, cc, −(sb·(sa·sc)))   m6 = −(sa·cb)
+m8 = −fma(ca, sb·cc, −(sa·sc)) m9 = fma(sb, ca·sc, sa·cc)        m10 = ca·cb
+m3 = m7 = m11 = m12 = m13 = m14 = 0, m15 = 1
+```
+
+`m5` comes from `fmsubs(ca, cc, sb·(sa·sc))` and `m8` from `fnmsubs(ca, sb·cc, sa·sc)`. Each product in the formulas rounds to float32 before it enters the fused step. `RwTransformPoint` @ `0x10008150` then computes, with v = (x, y, z):
+
+```text
+x' = fma(z, m8, fma(y, m4, x·m0)) + m12
+y' = fma(z, m9, fma(y, m5, x·m1)) + m13
+z' = fma(z, m10, fma(y, m6, x·m2)) + m14
+w  = x·m3 + y·m7 + z·m11 + m15 (in double); if w != 0, divide x', y', z' by w
+```
+
+With this matrix w is exactly 1, so the division changes nothing. **When rx and rz are 0**, as for every robot and AI piece, the move reduces to the following, with s = FastSin(ry) and c = FastCos(ry):
+
+```text
+x' = fma(z, s, f32(x·c))
+y' = y
+z' = fma(z, c, f32(−x·s))
+```
+
+So `MoveByZ(d)` adds `f32(d·s)` to x and `f32(d·c)` to z.
+
 ### Float precision
 
 The code uses PowerPC single-precision instructions (`fadds`, `fmuls`, `fmadds`, `fsubs`), so every intermediate result rounds to float32. In JS, wrap every float operation in `Math.fround`, and use `fmadds()` wherever the disassembly shows `fmadds`/`fmsubs`. Integer-to-float conversion uses the `0x43300000_00000000` magic double, unsigned for `UInt32` and with `^0x80000000` for signed values. Both give exact results for ticks.
@@ -409,7 +443,7 @@ The result is stored as `+0xa5c = 1` and winner `+0xa5e` (1-based), then state 0
 
 These are not mapped yet. Each one names where to start.
 
-1. Robot and AI leftovers, listed at the end of [robots.md](robots.md) and [ai-players.md](ai-players.md): who calls `StartPush`, Builder3's best-direction functions, the whip timing, `FastSin`/`FastCos`, and the default AI difficulty.
+1. AI leftovers, listed at the end of [ai-players.md](ai-players.md).
 2. The camera's position and rotation each frame. Robot turns read the camera's heading, and its box wakes Things without the always-update flag ([collisions.md](collisions.md)). Robots themselves always update.
 3. The robot level shuffle's use in robot purchase: settled for AIPG4 in [ai-players.md](ai-players.md), "What gates higher-level robots".
 4. The state and animation scripts of non-robot controllers in `re/decomp/control_scripts.txt` (game, posts, UI), mapped to their `DoMethod` handlers.

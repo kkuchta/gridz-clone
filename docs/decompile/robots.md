@@ -343,9 +343,9 @@ Striker damage happens in the `Striker_Robot` collision (gridz-reference.md, Col
 
 The striker subclasses add one weapon each:
 
-- **Striker4** (`0x1006d270`) counts `+0x19a` down. When it expires, if `w[0] > minW + 5` and `attract[0] <= 18` it fires `FireObject(0, 3, -0.2)` (`FireCannon`) and resets the timer to 120; otherwise it leaves the timer at 0.
+- **Striker4** (`0x1006d270`) counts `+0x19a` down. When it expires, if `w[0] > minW + 5` and `attract[0] <= +0x192` (3·wpt = 18) it calls `FireCannon` @ `0x1006d6c0`; otherwise it leaves the timer at 0. `FireCannon` calls `FireObject(thing, 0, 3, −0.2, state 0x456)` (Ghidra drops the state argument), resets the timer to 120, and plays sound 0x698b. Its chase distance `+0x196` is 1.5·wpt = 9. Both are set in the constructor from the table at `0x100a45a8` times wpt. Online it also calls `SendFireCannon`.
 - **Enslaver** (`0x1006c8d0`) counts `+0x19e` down. When it expires, if `w[0] > 0` and `attract[0] <= 9` it starts the whip (`ArmController::StartWhip`) and resets the timer to 60. The whip's swing is described below.
-- **Boomer** (`0x1006cdb0`) runs the attacker move, then counts `+0x196` down. When it expires, if it has 5 or more targets collected, or `DoBoom` was flagged, it plays a spark and sound, fires a part at each collected target (`ShootAtPiece`, speed 1.0), and resets the timer to 120. Its `PrivateChange` clears the target collection every frame, and `PossibleTarget` adds every enemy it touches.
+- **Boomer** (`0x1006cdb0`) runs the attacker move, then counts `+0x196` down. When it expires, if its target collection (`+0x192`) holds 5 or more entries, or `DoBoom` set the flag `+0x19a`, it plays sound 0x698c, calls `TrailSprite::Spark`, calls `ShootAtPiece` for each entry in order, and resets the timer to 120. Otherwise it sets the timer to 0, so it checks again every frame. **It clears the boom flag every frame**, whether or not the timer expired. Its `PrivateChange` clears the collection every frame. `PossibleTarget` (`0x1006ccd0`) runs the attacker's `PossibleTarget`, then adds every enemy Thing it is given. **`Collection_gdc::Add` keeps duplicates**, so the count is of contacts since the last clear, not of distinct enemies, and an enemy added twice is shot twice. `ShootAtPiece(target, boomer)` @ `0x1006ced0` calls `FirePartInDirection(boomer, 1.0, AngleToTarget(boomer, target))` and returns 0, so the loop never stops early.
 
 ### Hackers home in on enemy posts and hack them
 
@@ -463,7 +463,14 @@ On frame 7 the tip sits (195 − (−3)) / 50 = 3.96 units out along the enslave
 
 ### Firing takes a pooled bullet and lifts it by the speed
 
-`BulletSprite::FireBullet` @ `0x1008e2c0` takes the last bullet on the free list (`r2+0x6710`) and sets its `+0x14 = 10`, `+0x114 = 0`, and `+0x132 = 0`. It copies the shooter's position, then calls `MoveBy(0, speed, 0)` in the bullet's own frame, so the speed argument becomes a y offset. It copies the shooter's `+0x44..4c`, `+0x70..78`, and `+0xfe..106`, stores the shooter at `+0x134` and its id at `+0x138`, sets `+0x26 = 1`, and sends state 0x44d. Builder4 (`CheckFiring` @ `0x100697d0`) fires with speed 1.0 in bursts of 2, rearms its timer to 60, and plays sound 0x698a.
+`BulletSprite::FireBullet` @ `0x1008e2c0` takes the last bullet on the free list (`r2+0x6710`) and calls `UseThing(1)` on it. It sets the bullet's `+0x14 = 10`, `+0x114 = 0`, and `+0x132 = 0`. It copies the shooter's position, then calls `MoveBy(0, speed, 0)` in the bullet's own frame, so the speed argument becomes a y offset. The bullet still has its rotation from its last use at that point, but a pure y offset ignores yaw, so the bullet rises by exactly `speed` while its x and z rotations are 0 (see gridz-reference.md, Moves in a Thing's own frame). It then copies the shooter's `+0x44..4c`, `+0x70..78`, and `+0xfe..106`, stores the shooter at `+0x134` and its id at `+0x138`, sets `+0x26 = 1`, and sends state 0x44d. Builder4 (`CheckFiring` @ `0x100697d0`) fires with speed 1.0 in bursts of 2, rearms its timer to 60, and plays sound 0x698a.
+
+The two other fire functions take a bullet from the same list in the same way and set the same fields, shooter, and id:
+
+- `FireObject(shooter, x, y, z, state)` @ `0x1008ee20` copies the shooter's position, velocity, rotation, and `+0xfe..106` **first**, then calls `MoveBy(x, y, z)` in the bullet's frame, which is now the shooter's frame. Then it sends `state`. Striker4 uses it with (0, 3, −0.2) and state 0x456.
+- `FirePartInDirection(shooter, speed, angle)` @ `0x1008ec60` copies the shooter's position, calls `MoveBy(0, speed, 0)` in the bullet's stale frame like `FireBullet`, copies the shooter's velocity, rotation, and `+0xfe..106`, then sets the bullet's rotY (`+0x74`) to `angle` and sends state 0x455. The Boomer uses it.
+
+`BulletController::RecycleBullet` @ `0x1006a870` clears the controller's `+0x13`, calls the bullet's slot 0x84, sets its type to 0x10, sends state 0x44c, and calls `UseThing(0)`.
 
 ### Each frame counts the distance timer down
 
@@ -504,7 +511,3 @@ The constants come from the table at `0x100a4518`: 0.0, 0.01, 0.2, −0.6, −0.
 | `Whip_Piece` collision | `GetRandom(10)` | player 1's whip converts an enemy robot (offline) |
 
 **Sound settings can change the random stream.** If the sound system object (`0x100b7724`) is absent, the guide-sound draws do not happen. The emulator harness found it present from the first frame under Mac OS 9.2.2, even with no audio device, so the draws happen. `PlayGuideEndSound` also checks `IsSoundFinished`, but that is always true: with the sound system's `+0x12` and `+0x14` flags both set (the harness reads 1 and 1), it calls `IsThisSoundFXFinished` @ `0x10012750`, which is `li r3, 1; blr`. So the end sound draws `GetRandom(10)` whenever the start sound stored a voice id (`+0x16a != 0`), and the draws do not depend on real playback timing. The harness read the prefs as sound on (`+0x230` = 1), music mode 2, effect volume 4. Bullet scatter uses per-bullet seeds and leaves the global stream alone. No other robot or weapon class calls the RNG.
-
-## Open items
-
-- `FastSinDegrees` and `FastCosDegrees`, which pushes use: lookup tables, not libm.

@@ -969,4 +969,4 @@ Notes:
   - `GetPostOwner` 0x10082d80, `OwnedTileAdjacent` 0x100812e0, `OwnedPostAdjacent` 0x10082810;
   - `IsPostOnMap` 0x10083610, `GetTileOwner` 0x10080fc0;
   - `FindNearestActiveTile` 0x10081b30, `FindNearestActiveWall` 0x10080ce0, `PlantPost` 0x1007eac0;
-  - `GetDistanceTo` 0x10013bb0, `AngleToTarget` 0x10013d00, `Thing::RotateToY` 0x10002cc0, `Thing::MoveByZ` 0x10002cf0.
+  - `GetDistanceTo` 0x10013bb0, `AngleToTarget` 0x10013d00, `Thing::RotateToY` 0x10002cc0. (`Thing::MoveByZ` 0x10002cf0 is `MoveBy(0, 0, d)` in the piece's frame; gridz-reference.md, Moves in a Thing's own frame.)
