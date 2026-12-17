@@ -1,0 +1,6 @@
+{
+ "ticks": 3600,
+ "events": [
+  {"tick": 5, "type": "key", "key": "meta_l-o", "hold_ms": 50}
+ ]
+}

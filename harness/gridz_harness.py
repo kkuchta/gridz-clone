@@ -151,6 +151,14 @@ class GDB:
         self._send(data)
         return self._recv_packet()
 
+    def read_phys(self, addr, size):
+        """Reads guest physical memory, whatever the CPU's current mapping is."""
+        self.cmd("Qqemu.PhyMemMode:1")
+        try:
+            return self.read(addr, size)
+        finally:
+            self.cmd("Qqemu.PhyMemMode:0")
+
     def read(self, addr, size):
         out = b""
         while size:
@@ -265,6 +273,9 @@ def cmd_prepare(a):
         "rtc_base": a.rtc_base,
         "extra_disks": [gridz_img],
         "snapshot": "start",
+        # Mac OS 9 maps logical page 0 (low memory) to physical 0x4000, but the CPU is often
+        # stopped in nanokernel or interrupt context where logical 0 is unmapped or elsewhere.
+        "lowmem_phys": int(a.lowmem_phys, 0),
     }
     # The machine image is a qcow2 overlay; the user's disk is never written.
     machine = os.path.join(WORK, "machine.qcow2")
@@ -279,13 +290,52 @@ def cmd_prepare(a):
     proc = start_qemu(m, WORK, rr=None, display=a.display)
     qmp = QMP(os.path.join(WORK, "qmp.sock"), proc=proc)
     qmp.cmd("cont")
+    # QEMU's QMP socket takes one client at a time; disconnect so other tools can drive the VM.
+    qmp.f.close()
+    qmp.sock.close()
     print(f"QEMU is running ({a.display}). Boot Mac OS, install/launch Gridz from the 'Gridz 1.5' disk,")
     print("and stop at the screen where recordings should start. Then press Enter here.")
     input()
+    qmp = QMP(os.path.join(WORK, "qmp.sock"), proc=proc)
     qmp.cmd("stop")
     print(qmp.hmp("savevm start") or "Saved snapshot 'start'.")
     qmp.cmd("quit")
     proc.wait()
+    settle_snapshot(m)
+
+
+def settle_snapshot(m, limit=20000):
+    """Re-saves snapshot "start" once guest USB input works when loaded the harness's way.
+
+    After loading a snapshot taken from a free-running VM, Mac OS 9 ignores USB
+    input for about 5000 ticks. A snapshot saved after input recovers takes input
+    from its first tick. A ten-pixel mouse probe detects recovery; the probe is
+    undone before saving.
+    """
+    run_dir = fresh_run_dir("settle")
+    shutil.copy(os.path.join(WORK, "machine.qcow2"), os.path.join(run_dir, "machine.qcow2"))
+    proc, sess = open_session(m, run_dir, None, {}, False)
+    try:
+        for delta in (1, -1):
+            sess.step()
+            start = sess.mouse()
+            sess.send(f"mouse_move {10 * delta} 0", {"type": "settle"})
+            while sess.mouse() == start:
+                if sess.tick > limit:
+                    sys.exit("guest input never recovered after loadvm")
+                sess.step()
+                if sess.tick % 1000 == 0:
+                    print(f"tick {sess.tick}: waiting for guest input", flush=True)
+        print(f"Guest input works after {sess.tick} ticks; saving snapshot 'start' from here.")
+        sess.gdb.cmd(f"z2,{TICKS_ADDR:x},4")
+        sess.gdb.cmd("D")
+        sess.qmp.cmd("stop")
+        reply = sess.qmp.hmp("savevm start")
+        if reply.strip():
+            raise RuntimeError(reply)
+    finally:
+        stop_qemu(proc, sess)
+    shutil.move(os.path.join(run_dir, "machine.qcow2"), os.path.join(WORK, "machine.qcow2"))
 
 
 # ------------------------------------------------------------- tick engine
@@ -328,11 +378,14 @@ def region_addr(expr, regs):
 
 
 class Session:
-    def __init__(self, run_dir, qmp, gdb, regions, capture_screens=True, frame_pcs=(), ret_hooks=None):
+    def __init__(self, run_dir, qmp, gdb, regions, capture_screens=True, frame_pcs=(), ret_hooks=None,
+                 lowmem_phys=None):
         self.run_dir, self.qmp, self.gdb = run_dir, qmp, gdb
+        self.lowmem_phys = lowmem_phys
         self.frame_pcs = set(frame_pcs)
         self.ret_hooks = ret_hooks or {}  # function entry -> name; logs r3 when the call returns
         self.pending = {}  # return address -> hook name
+        self.last_hit = None  # registers at the previous breakpoint stop
         self.hook_log = open(os.path.join(run_dir, "hooks.jsonl"), "w")
         self.regions = regions
         self.capture_screens = capture_screens
@@ -346,11 +399,11 @@ class Session:
         self.frame_ticks = None
 
     def log_frame(self, regs):
-        ticks = int.from_bytes(self.gdb.read(TICKS_ADDR, 4), "big")
+        ticks = int.from_bytes(self.low(TICKS_ADDR, 4), "big")
         self.frame += 1
         rec = {"frame": self.frame, "tick": self.tick, "guest_ticks": ticks,
                "dt": None if self.frame_ticks is None else ticks - self.frame_ticks,
-               "icount": self.icount(), "pc": regs["pc"], "r3": regs["r3"]}
+               "icount": self.icount(), "pc": regs["pc"], "lr": regs["lr"], "r3": regs["r3"]}
         self.frame_ticks = ticks
         regions = {name: self.gdb.read(region_addr(r["addr"], regs), int(str(r["size"]), 0)).hex()
                    for name, r in self.regions.items()}
@@ -358,6 +411,12 @@ class Session:
             rec["regions"] = regions
         self.frame_log.write(json.dumps(rec, separators=(",", ":")) + "\n")
         self.frame_log.flush()
+
+    def low(self, addr, size):
+        """Reads Mac OS low memory (logical address addr)."""
+        if self.lowmem_phys is None:
+            return self.gdb.read(addr, size)
+        return self.gdb.read_phys(self.lowmem_phys + addr, size)
 
     def log_hook(self, name, regs):
         r3 = regs["r3"]
@@ -383,8 +442,11 @@ class Session:
                 if pc in self.pending:
                     self.log_hook(self.pending.pop(pc), regs)
                     self.gdb.cmd(f"z0,{pc:x},4")
-                if pc in self.frame_pcs:
+                # Stepping over a breakpoint can be cut short by an interrupt, and the
+                # guest then re-executes the instruction with identical registers.
+                if pc in self.frame_pcs and regs != self.last_hit:
                     self.log_frame(regs)
+                self.last_hit = regs
                 if pc in self.ret_hooks and regs["lr"] not in self.pending:
                     # Break once at the caller's return address to read the result in r3.
                     self.pending[regs["lr"]] = self.ret_hooks[pc]
@@ -398,7 +460,7 @@ class Session:
                 self.gdb.cmd(f"Z0,{pc:x},4")
                 if "watch:" not in reply:
                     continue
-            ticks = int.from_bytes(self.gdb.read(TICKS_ADDR, 4), "big")
+            ticks = int.from_bytes(self.low(TICKS_ADDR, 4), "big")
             if ticks != self.last_ticks:
                 self.last_ticks = ticks
                 self.tick += 1
@@ -411,7 +473,7 @@ class Session:
             return None
 
     def capture(self):
-        lm = {k: self.gdb.read(addr, n).hex() for k, (addr, n) in LOWMEM.items()}
+        lm = {k: self.low(addr, n).hex() for k, (addr, n) in LOWMEM.items()}
         rec = {
             "tick": self.tick,
             "guest_ticks": self.last_ticks,
@@ -423,7 +485,9 @@ class Session:
         }
         regions = {}
         for name, r in self.regions.items():
-            regions[name] = self.gdb.read(region_addr(r["addr"], rec["regs"]), int(str(r["size"]), 0)).hex()
+            # Register-relative regions (r2+...) only mean something at a hook stop inside the app.
+            if not str(r["addr"]).startswith("r"):
+                regions[name] = self.gdb.read(int(str(r["addr"]), 0), int(str(r["size"]), 0)).hex()
         if regions:
             rec["regions"] = regions
         if self.capture_screens:
@@ -435,7 +499,7 @@ class Session:
         return rec
 
     def mouse(self):
-        lm = self.gdb.read(LOWMEM["MTemp"][0], 4)
+        lm = self.low(LOWMEM["MTemp"][0], 4)
         return point(lm.hex())
 
     def send(self, hmp_line, note):
@@ -536,7 +600,7 @@ def open_session(m, run_dir, rr, regions, screens, frame_pcs=(), ret_hooks=None)
     except Exception:
         proc.kill()
         raise
-    return proc, Session(run_dir, qmp, gdb, regions, screens, frame_pcs, ret_hooks)
+    return proc, Session(run_dir, qmp, gdb, regions, screens, frame_pcs, ret_hooks, m.get("lowmem_phys"))
 
 
 def stop_qemu(proc, sess):
@@ -581,6 +645,8 @@ def cmd_play(a):
         run_ticks(sess, n, by_tick, a.every)
         # Record one tick past the last capture: replay exits when its log runs out.
         sess.step()
+        if a.dump_ram:
+            sess.qmp.cmd("pmemsave", val=0, size=m["ram_mb"] << 20, filename=os.path.join(run_dir, "ram.bin"))
     finally:
         stop_qemu(proc, sess)
     os.unlink(os.path.join(run_dir, "machine.qcow2"))
@@ -618,20 +684,25 @@ def cmd_locate(a):
         sys.exit(f"{a.pef} is not a PowerPC PEF data fork")
     off, raw = int.from_bytes(pef[60:64], "big"), int.from_bytes(pef[56:60], "big")
     code = pef[off:off + raw]
-    run_dir = fresh_run_dir("locate")
-    shutil.copy(os.path.join(WORK, "machine.qcow2"), os.path.join(run_dir, "machine.qcow2"))
-    proc = start_qemu(m, run_dir)
-    qmp = QMP(os.path.join(run_dir, "qmp.sock"), proc=proc)
-    try:
-        qmp.hmp(f"loadvm {m['snapshot']}")
-        dump = os.path.join(run_dir, "ram.bin")
-        qmp.cmd("pmemsave", val=0, size=m["ram_mb"] << 20, filename=dump)
-        with open(dump, "rb") as f:
+    if a.ram:
+        with open(a.ram, "rb") as f:
             ram = f.read()
-        os.unlink(dump)
-    finally:
-        qmp.cmd("quit")
-        proc.wait()
+    else:
+        run_dir = fresh_run_dir("locate")
+        shutil.copy(os.path.join(WORK, "machine.qcow2"), os.path.join(run_dir, "machine.qcow2"))
+        proc = start_qemu(m, run_dir)
+        qmp = QMP(os.path.join(run_dir, "qmp.sock"), proc=proc)
+        try:
+            qmp.hmp(f"loadvm {m['snapshot']}")
+            dump = os.path.join(run_dir, "ram.bin")
+            qmp.cmd("pmemsave", val=0, size=m["ram_mb"] << 20, filename=dump)
+            with open(dump, "rb") as f:
+                ram = f.read()
+            os.unlink(dump)
+        finally:
+            qmp.cmd("quit")
+            proc.wait()
+        os.unlink(os.path.join(run_dir, "machine.qcow2"))
     # Relocated words differ, so match a run of the section's first bytes.
     probe = code[:64]
     hits = []
@@ -643,8 +714,7 @@ def cmd_locate(a):
         same = sum(1 for k in range(0, min(raw, len(ram) - h), 4) if ram[h + k:h + k + 4] == code[k:k + 4])
         print(f"code section at {h:#x} ({100 * same // (raw // 4)}% of words match the file)")
     if not hits:
-        print("code section not found: is Gridz running in the 'start' snapshot?")
-    os.unlink(os.path.join(run_dir, "machine.qcow2"))
+        print("code section not found: is Gridz running at that point?")
 
 
 def cmd_compare(a):
@@ -671,8 +741,13 @@ def cmd_compare(a):
         path = os.path.join(HERE, "out", name, log)
         if not os.path.exists(path):
             return [], last
+        # Compare what the game saw. The harness's own bookkeeping can differ between
+        # record and replay: the instruction count read at a breakpoint lags by part of
+        # a translation block, and a hit on a tick boundary can land on either tick.
+        keep = ("frame", "pc", "lr", "r3", "short", "hook", "regions")
         with open(path) as f:
-            return [l for l in f if json.loads(l)["tick"] < last], last
+            recs = [json.loads(l) for l in f]
+        return [{k: r[k] for k in keep if k in r} for r in recs if r["tick"] < last], last
     for log in ("frames.jsonl", "hooks.jsonl"):
         if records(a.a, log) != records(a.b, log):
             print(f"{log} differs")
@@ -692,6 +767,7 @@ def main():
     pp.add_argument("--resolution", default="640x480x32")
     pp.add_argument("--icount-shift", type=int, default=5, help="virtual ns per instruction = 2^shift")
     pp.add_argument("--rtc-base", default="1998-01-01T12:00:00")
+    pp.add_argument("--lowmem-phys", default="0x4000", help="physical address of Mac OS low memory")
     pp.add_argument("--display", default="vnc=:1", help="QEMU -display value, e.g. vnc=:1 or gtk")
     pp.add_argument("--reset", action="store_true", help="discard work/machine.qcow2 and start over")
     pp.set_defaults(func=cmd_prepare)
@@ -708,6 +784,7 @@ def main():
                     "per game frame; each hit logs the frame, its tick delta, and r3 to frames.jsonl")
     pl.add_argument("--ret-hook", action="append", metavar="NAME=ADDR", help="function entry (0x... or "
                     "code+0x...); each call logs its result (r3 at return) to hooks.jsonl, e.g. Random=code+0xa2c88")
+    pl.add_argument("--dump-ram", action="store_true", help="save guest RAM to ram.bin at the end (for `locate --ram`)")
     pl.add_argument("--no-snapshot", action="store_true", help="cold boot instead of loading 'start'")
     pl.set_defaults(func=cmd_play)
 
@@ -716,7 +793,11 @@ def main():
     rp.add_argument("--name", required=True)
     rp.set_defaults(func=cmd_replay)
 
+    st = sub.add_parser("settle", help="re-save snapshot 'start' once guest input works (prepare runs this)")
+    st.set_defaults(func=lambda a: settle_snapshot(load_machine()))
+
     lc = sub.add_parser("locate", help="find the app's PEF code section in guest RAM at the 'start' snapshot")
+    lc.add_argument("--ram", help="a RAM dump from `play --dump-ram` instead of the 'start' snapshot")
     lc.add_argument("pef", help="the app's data fork (PEF), e.g. Gridz\u2122 extracted from the CD image")
     lc.set_defaults(func=cmd_locate)
 

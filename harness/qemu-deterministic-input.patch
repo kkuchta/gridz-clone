@@ -1,6 +1,6 @@
 diff -ru a/accel/tcg/icount-common.c b/accel/tcg/icount-common.c
---- a/accel/tcg/icount-common.c	2026-12-16 22:54:01.559377975 +0000
-+++ b/accel/tcg/icount-common.c	2026-12-16 22:54:01.563378009 +0000
+--- a/accel/tcg/icount-common.c	2026-12-16 23:51:46.062814165 +0000
++++ b/accel/tcg/icount-common.c	2026-12-16 23:51:46.394816975 +0000
 @@ -394,6 +394,13 @@
  void icount_account_warp_timer(void)
  {
@@ -15,9 +15,32 @@ diff -ru a/accel/tcg/icount-common.c b/accel/tcg/icount-common.c
          return;
      }
  
+diff -ru a/replay/replay-internal.c b/replay/replay-internal.c
+--- a/replay/replay-internal.c	2026-12-16 23:51:51.270858255 +0000
++++ b/replay/replay-internal.c	2026-12-16 23:51:51.514860321 +0000
+@@ -243,7 +243,18 @@
+ 
+ void replay_advance_current_icount(uint64_t current_icount)
+ {
+-    int diff = (int)(current_icount - replay_state.current_icount);
++    int diff;
++
++    /*
++     * A snapshot saved outside record/replay leaves the replay counter at 0,
++     * so after loadvm the first difference overflows an int. Record and replay
++     * both load the same snapshot, so both adopt its count here. Gridz harness change.
++     */
++    if (replay_state.current_icount == 0) {
++        replay_state.current_icount = current_icount;
++        return;
++    }
++    diff = (int)(current_icount - replay_state.current_icount);
+ 
+     /* Time can only go forward */
+     assert(diff >= 0);
 diff -ru a/ui/input.c b/ui/input.c
---- a/ui/input.c	2026-12-16 22:54:01.559377975 +0000
-+++ b/ui/input.c	2026-12-16 22:54:01.563378009 +0000
+--- a/ui/input.c	2026-12-16 23:51:40.722768956 +0000
++++ b/ui/input.c	2026-12-16 23:51:41.098772139 +0000
 @@ -142,7 +142,7 @@
          }
      }
