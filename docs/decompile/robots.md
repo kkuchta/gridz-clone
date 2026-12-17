@@ -84,6 +84,49 @@ Each robot class has a "Control" script (`re/decomp/control_scripts.txt`). State
 
 In every table, command states (0x85d-0x85f, 0x867-0x86c, 0x871-0x873) return to Stbl 1000 and run method 0x7e5 with the command id. Entering Stbl 1003 runs method 0x7d9, and entering 1004 runs 0x7c9 with argument 240 (builders, and Stbl 1007 for strikers) or 120 (Stbl 1000 for strikers). The default method 107 saves the current state; "saved Stbl" (999) restores it.
 
+### How scripts run
+
+Each robot type loads its script by name from `STR#` 1014 "Piece Control Files" (`PowerGridGame::MakeObjectTemplates` @ `0x10038b80`): types 0x28-0x36 are entries 2-16, so striker level 5 (0x31) uses **"Striker 7 Control"** (inferred from the name order; there is no "Striker 5 Control").
+
+`Controller::CheckState(id)` @ `0x1005e8c0` (a negative `id` is made positive):
+
+- **Found in the current Stbl:** if the record's anim list is nonzero, switch to it (999 = the saved list and index) at the record's index, then `GetStepInfo` and `nextStepTime = now + step.duration`. No step method fires here. Then, if the record's Stbl is nonzero, switch to it (999 = saved). Then dispatch the record's method, if nonzero.
+- **Not found:** dispatch the Stbl's **default method**. For Stbl 1000 and 1007 that is 107 (`Controller::DoMethod` 0x6b: save the current Stbl and anim list for later 999s). Every other Stbl's default is 0, so unknown states are ignored there.
+
+So in Stbl 1000 the per-frame `0x83b` (sent while `tAvoid < 1`, which stays at 0) and `0x836` (sent while `tStop < 1`) both fall through to "save state" every frame. In the stunned, guided, bored, and hacking tables, `0x837` is ignored where it is not listed, which is what freezes movement there.
+
+`Controller::CheckNextStep` @ `0x1005dee0` runs once per `Change`, right after `PrivateChange`:
+
+```text
+if no anim list or now(lastTime) < nextStepTime: return       // network play also clamps a deadline >600 ahead
+m = current step's method, arg
+repeat -= 1
+if repeat < 1: advance (index += step.advance, or jump to step.jumpList at step.advance); GetStepInfo
+nextStepTime = now + (new current step).duration               // from now, not from the old deadline
+if m: DoMethod(m, arg)
+```
+
+**A step's method fires when that step ends**, and at most one step ends per frame. Because each deadline restarts from the frame that crossed the previous one, a script slips by up to a frame per step on uneven tick deltas.
+
+### Robot scripts differ in only three ways
+
+A mechanical comparison of all 15 robot scripts (`re/decomp/control_scripts.txt`) finds every builder, striker, and hacker table identical to its family's level 1, except:
+
+1. **Hacker 5 has no Stbl 1008 and no `0x839` entry.** Its `DoNormalMove` still sends `0x839` when it reaches a post, but that falls through to "save state", so **Hacker 5 never runs the hacking cycle or `DoHitPost`**. It damages posts only with its flail ball, while it sits at the post (`HomeIn` keeps returning true).
+2. **The hacking animation (Alst 1003) differs per level**, which sets the time from arrival to damage. With `T` the frame that sent `0x839`:
+
+   | Hacker | Steps (ticks) | `DoHitPost` (0x7e4) | `CheckState(0x83a)`, back to Stbl 1000 |
+   | --- | --- | --- | --- |
+   | 1 | 5, 5, 5, 5, 10 | end of step 3, ≥ T+15 | end of step 5, ≥ T+30 |
+   | 2 | 5, 5 | end of step 1, ≥ T+5 | end of step 2, ≥ T+10 |
+   | 3 | 7, 7, 10 (step 1 plays sound 27006) | end of step 2, ≥ T+14 | end of step 3, ≥ T+24 |
+   | 4 | 5, 5, 5 | end of step 1, ≥ T+5 | end of step 3, ≥ T+15 |
+
+   Each "≥" is a lower bound: every step starts on the frame the previous one ended. Entering Stbl 1008 also runs method 0x7d1, so `tStop = 120` and the hacker stops. On `0x83a` the hacker runs method 0x7d2, which starts Hacker2 and Hacker4's 20-tick back-off. A hacker whose target is lost or unsafe sends `0x83a` itself from `DoNormalMove`.
+3. Cosmetic only: builders 2, 4, and 5 show anim 1000 instead of 1002 when stunned from Stbl 1007, the stun and boredom animations differ in length, and Builder 4's boredom animation (Alst 1001, 10 × 5 ticks) ends with method 0x1f5, a trail puff. That puff draws no random numbers but takes a Thing slot ([collisions.md](collisions.md)).
+
+Striker 1-4 and "Striker 7" share one table, including the 0x86a and 0x86b priorities. Boredom (Stbl 1004) runs method 0x7c9 with 240 ticks for builders and hackers, and with 120 ticks for strikers entering it from Stbl 1000.
+
 `RobotWorkerController::DoMethod` @ `0x100657d0`:
 
 | Method | Action |
