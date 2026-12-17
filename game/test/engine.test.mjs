@@ -197,6 +197,20 @@ test('an active post loops Power Pole frames 0-9 then 4-9, one step per awake pa
   assert.equal(post.frame(3), 0);
 });
 
+test('the coil gauges show your robots of the tool\'s class against the all-player average', () => {
+  const g = new Game({ levels, level: 0, aiType: 1 });
+  assert.deepEqual(g.gauges, [1, 1, 1, 1, 1]); // as built, before the first pass
+  g.players[0].robots[0x28] = 2; // two builder 1s against none: 2 - trunc(2/2) = 1
+  g.players[1].robots[0x29] = 3; // three enemy builder 2s: 0 - trunc(3/2) = -1
+  g.players[0].robots[0x2d] = 4; // strikers do not count with a builder tool
+  g.tool = 0x73c;
+  g.step({ now: 100 });
+  assert.deepEqual(g.gauges, [0.51, 0.49, 0.5, 0.5, 0.5].map(Math.fround));
+  g.tool = 0x73b; // the post tool counts nothing
+  g.step({ now: 105 });
+  assert.deepEqual(g.gauges, [0.5, 0.5, 0.5, 0.5, 0.5]);
+});
+
 test('computer players draw random numbers at setup only from difficulty 2 up', () => {
   const draws = aiType => {
     const g = new Game({ levels, level: 4, aiType, rng: Object.assign(new Rng(1), { trace: [] }) });

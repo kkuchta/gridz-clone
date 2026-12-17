@@ -232,6 +232,7 @@ export class Game {
     this.warning = false;       // +0x369
     this.timer = this.gameType === GAME.TIMED ? this.timedTicks : 0; // GetGameTimer; start value not read yet
     this.state = STATE.PLAYING;
+    this.gauges = [1, 1, 1, 1, 1]; // the Console coil's five AnimGauge ratios (+0x156), 1.0 when built
     this.bulletSeeds = bulletSeeds; // the pool's 50 starting seeds, when a capture gives them
     this.populate();
   }
@@ -449,6 +450,7 @@ export class Game {
     this.checkPaletteButtons();
     if (this.gameType === GAME.TIMED && !this.result) this.timer = Math.max(0, this.timer - this.dt);
     this.checkGameOver();
+    this.checkGauges();
     // Game::Update: a pressed button acts once StillDown is false on a later pass.
     if (this.pressed && this.pressedFrame < this.frame && !input.down) {
       const b = this.pressed;
@@ -914,6 +916,24 @@ export class Game {
     }
   }
 
+  // CheckGuages @ 0x1003b2c0, after CheckGameOver in PrivateUpdate: with a robot tool, the coil's
+  // gauge k shows RelativeRobotCount(1, level k of the tool's class) as f32(count + 50) / 100;
+  // with the post or select tool every count is 0, so each gauge is 0.5.
+  checkGauges() {
+    const type = toolType(this.tool), base = type && type !== 0x27 ? 0x28 + 5 * Math.floor((type - 0x28) / 5) : 0;
+    for (let k = 0; k < 5; k++) {
+      const c = base ? this.relativeRobotCount(1, base + k) : 0;
+      this.gauges[k] = f32(f32(c + 50) / f32(100));
+    }
+  }
+  // RelativeRobotCount @ 0x100372f0: player p's robots of a type, less the all-player average
+  // (short division, toward zero), over the level's player count.
+  relativeRobotCount(p, type) {
+    let mine = 0, sum = 0;
+    for (const pl of this.players) { const n = pl.robots[type]; if (pl.owner === p) mine = n; sum += n; }
+    return (mine - Math.trunc(sum / this.players.length)) << 16 >> 16;
+  }
+
   // PGSoundSystem::InitSoundSet @ 0x10012bb0: an Slst whose list starts with −2 (1001 Title,
   // 1003 Robot Choices, 1004 Background Only) picks its background sound with GetRandom(6),
   // one of 29001-29006. With sound off there is no sound system to draw.
@@ -951,6 +971,7 @@ export class Game {
       camera: { x: this.camera.pos[0], y: this.camera.pos[1], z: this.camera.pos[2], rotY: this.camera.rot[1] },
       board: boardHash(this.board),
       tool: this.tool,
+      gauges: this.gauges.slice(),
       cursor: this.cursor.pos.slice(),
       result: this.result,
     };
