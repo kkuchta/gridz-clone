@@ -1,0 +1,101 @@
+{
+ "machine": {
+  "os_disk": "/home/user/workspace/repo/harness/work/os9/macos922.qcow2",
+  "via": "pmu",
+  "ram_mb": 256,
+  "resolution": "640x480x32",
+  "icount_shift": 5,
+  "rtc_base": "1998-01-01T12:00:00",
+  "extra_disks": [
+   "/home/user/workspace/repo/harness/work/gridz15.img"
+  ],
+  "snapshot": "start",
+  "lowmem_phys": 16384
+ },
+ "ticks": 19582,
+ "capture_every": 30,
+ "regions": {
+  "dt": {
+   "addr": "r2+0x668c",
+   "size": 4
+  },
+  "lastTime": {
+   "addr": "r2+0x6690",
+   "size": 4
+  },
+  "worldPerTile": {
+   "addr": "r2+0x537c",
+   "size": 4
+  },
+  "r4pos": {
+   "addr": "r4+0x64",
+   "size": 12
+  },
+  "soundSystem": {
+   "addr": "r2+0x5354",
+   "size": 4
+  },
+  "r4flags": {
+   "addr": "r4+0x24",
+   "size": 8
+  },
+  "soundMode": {
+   "addr": "r2+0x52e8",
+   "deref": [
+    "0x4e",
+    "0",
+    "0x230"
+   ],
+   "size": 2
+  },
+  "effectVolume": {
+   "addr": "r2+0x52e8",
+   "deref": [
+    "0x4e",
+    "0",
+    "0x252"
+   ],
+   "size": 1
+  },
+  "soundSystemBytes12": {
+   "addr": "r2+0x5354",
+   "deref": [
+    "0x12"
+   ],
+   "size": 4
+  },
+  "camera": {
+   "addr": "r3+0x64",
+   "size": "0x78"
+  }
+ },
+ "code_base": "0x3e2cdc40",
+ "frame_pcs": [
+  1043510288,
+  1043133280,
+  1043630016,
+  1043572208,
+  1043341104,
+  1043324032,
+  1043335776,
+  1043298416
+ ],
+ "pokes": [
+  {
+   "pc": 1043424320,
+   "hit": 1,
+   "addr": "r3+0x15c",
+   "bytes": "0011"
+  },
+  {
+   "pc": 1043335776,
+   "hit": 1,
+   "addr": "r4",
+   "bytes": "00000031"
+  }
+ ],
+ "ret_hooks": {
+  "1043794120": "Random"
+ },
+ "rr": "record"
+}

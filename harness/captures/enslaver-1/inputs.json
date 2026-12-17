@@ -1,0 +1,166 @@
+{
+ "ticks": 19582,
+ "events": [
+  {
+   "type": "key",
+   "key": "meta_l-o",
+   "hold_ms": 50,
+   "tick": 5
+  },
+  {
+   "type": "mouse_to",
+   "x": 345,
+   "y": 180,
+   "max_step": 8,
+   "tick": 2391
+  },
+  {
+   "type": "button",
+   "down": true,
+   "tick": 2443
+  },
+  {
+   "type": "button",
+   "down": false,
+   "tick": 2446
+  },
+  {
+   "type": "mouse_to",
+   "x": 555,
+   "y": 432,
+   "max_step": 8,
+   "tick": 4749
+  },
+  {
+   "type": "button",
+   "down": true,
+   "tick": 4813
+  },
+  {
+   "type": "button",
+   "down": false,
+   "tick": 4816
+  },
+  {
+   "type": "mouse_to",
+   "x": 193,
+   "y": 172,
+   "max_step": 8,
+   "tick": 13019
+  },
+  {
+   "type": "button",
+   "down": true,
+   "tick": 13087
+  },
+  {
+   "type": "button",
+   "down": false,
+   "tick": 13093
+  },
+  {
+   "type": "mouse_to",
+   "x": 320,
+   "y": 345,
+   "max_step": 8,
+   "tick": 13296
+  },
+  {
+   "type": "button",
+   "down": true,
+   "tick": 13342
+  },
+  {
+   "type": "button",
+   "down": false,
+   "tick": 13348
+  },
+  {
+   "type": "mouse_to",
+   "x": 96,
+   "y": 172,
+   "max_step": 8,
+   "tick": 13651
+  },
+  {
+   "type": "button",
+   "down": true,
+   "tick": 13709
+  },
+  {
+   "type": "button",
+   "down": false,
+   "tick": 13715
+  },
+  {
+   "type": "mouse_to",
+   "x": 455,
+   "y": 320,
+   "max_step": 8,
+   "tick": 13868
+  },
+  {
+   "type": "button",
+   "down": true,
+   "tick": 13930
+  },
+  {
+   "type": "mouse_to",
+   "x": 30,
+   "y": 290,
+   "max_step": 8,
+   "tick": 14081
+  },
+  {
+   "type": "button",
+   "down": false,
+   "tick": 14325
+  },
+  {
+   "type": "key",
+   "key": "up",
+   "hold_ms": 20000,
+   "tick": 14526
+  },
+  {
+   "type": "key",
+   "key": "up",
+   "hold_ms": 20000,
+   "tick": 16032
+  },
+  {
+   "type": "mouse_to",
+   "x": 300,
+   "y": 40,
+   "max_step": 8,
+   "tick": 17338
+  },
+  {
+   "type": "button",
+   "down": true,
+   "tick": 17404
+  },
+  {
+   "type": "button",
+   "down": false,
+   "tick": 17444
+  },
+  {
+   "type": "mouse_to",
+   "x": 405,
+   "y": 120,
+   "max_step": 8,
+   "tick": 18847
+  },
+  {
+   "type": "button",
+   "down": true,
+   "tick": 18879
+  },
+  {
+   "type": "button",
+   "down": false,
+   "tick": 18919
+  }
+ ]
+}

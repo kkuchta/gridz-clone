@@ -1,0 +1,31 @@
+# Capture: an Enslaver on level 18, and its whip outside the camera's box
+
+**This capture changes the game with two pokes.** `--poke code+0x48800:r3+0x15c=0011` starts the new game on level 18. `--poke code+0x32e20:r4=00000031` makes the first robot you buy an Enslaver (type 0x31) instead of a level-1 striker (0x2d), still at the striker's price of 40 energy. Ordinary play on this level never produced an Enslaver (see `level18-1`), so this was the way to get one. `replay` repeats both pokes at the same instructions.
+
+Other options: `--every 30 --code-base 0x3e2cdc40`; frame hooks on ChangeTime (code+0x5d7d0), Camera_Thing (code+0x1720), `ArmController::PrivateChange` (code+0x7ab80), `EnslaverRobotController::StartWhip` (code+0x6c9b0), `Whip_Piece` (code+0x342f0), `MakeRobot` (code+0x30040), `PlayerMakeRobot` (code+0x32e20), and `DoClick` (code+0x29c30); `--ret-hook Random=code+0xa2c88`; and `--regions examples/gridz_camera_regions.json`. It runs 19,583 ticks.
+
+| Input tick | Action | What Gridz did |
+|---|---|---|
+| 5, 2443, 4813 | ⌘O, New Game, OK. | The level poke runs at 4838. |
+| 13087, 13342 | Saw (193, 172), then the home square (320, 345). | `DoClick` at 13110 and 13354; `PlayerMakeRobot` at 13375 creates type 0x31 for player 1. |
+| 13709 | Select tool (96, 172). | `DoClick` at 13727. |
+| 13930–14325 | Holds the button on the Enslaver at (455, 320) and drags to (30, 290). | `DoClick` at 13957. The Enslaver goes its own way, chasing robots. |
+| 14526, 16032 | Holds ↑ for 20 seconds, twice. | The camera pans from z 195 to about 135. |
+| 17404 | Clicks the radar at (298, 39), its top-left corner. | `DoClick` at 17513. At the next frame (17553) the camera jumps to (15, 11, 19.8), far from the Enslaver. |
+| 18879 | Clicks the radar at (405, 120), near the Enslaver. | `DoClick` at 18885. The camera jumps to (177, 11, 141) by tick 18987. |
+
+## Files
+
+- `events.jsonl`: every hit of the non-camera hooks above, in order. `ArmController::PrivateChange` records carry the arm Thing's position (`armPos`) and its bytes `+0x24`–`+0x2b` (`armFlags`); `MakeRobot` records carry `type` and `player`; `DoClick` records carry the click point.
+- `camera.jsonl`: one record per ChangeTime, in `camera-1`'s format, with `sound`.
+- `hooks.jsonl`: `Random()` results and both pokes. `state.jsonl`, `inputs.json`, `inputs_applied.jsonl`, `run.json`, `qemu_args.json`: as in the other captures.
+- `frames/`: 12600 (before the purchase), 13020 (saw available), 13380 (the Enslaver appears), 13650 and 14520 (whipping), 15720 (camera panning), 17550 and 17850 (camera on the far corner), 18990 (camera back), 19560.
+
+## What it shows
+
+- **The Enslaver whips and converts.** `StartWhip` runs 21 times between 13379 and 18998, and the whip tip hits a robot once (`Whip_Piece` at 14817).
+- **The arm stops updating outside the camera's box, but 10 frames late.** `ArmController::PrivateChange` runs every frame from 13404 while the camera's box holds the arm. The arm Thing is last woken by the camera at 17513. After the camera jumps away (box x −85 to 115, arm at x ≈ 192), the controller still runs at the next 10 frames (17556 to 17815), and the arm keeps moving: x goes 192.38, 192.27, …, 193.68. Then it stops, and nothing calls it again until the camera returns: the next call is at 19002.
+- **The robot itself keeps going while its arm is frozen.** `StartWhip` still runs at 17870, 18780, 18855, and 18998.
+- **The arm's flags don't explain the 10 frames.** At every call `armFlags` reads `01 00 01 00 00 01 00 00`: `+0x26` (woken) is 1 and `+0x28` (always update) is 0, the same before and after the camera leaves.
+
+`replay` of this recording, pokes included, reproduces every screen, state, Random result, and poke: `compare` reports identical.
