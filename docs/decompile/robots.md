@@ -173,7 +173,16 @@ if weight < 0: repel[sector]   (+0xea, f32) = min(repel, dist)
 else:          attract[sector] (+0x11a, f32) = min(attract, dist)
 ```
 
-`AddAngle(a, b)` @ `0x10013990` wraps `f32(a+b)` into [0, 360). Below 0 it computes `fmadds(360, 1 - trunc(s/360), s)`; at 360 and above it computes `fnmsubs(360, trunc(s/360), s)`. **Both are fused multiply-adds** and must be emulated as such. `AngleToTarget` @ `0x10013d00` returns `AddAngle(atan(dx/dz)·57.2958, 0)` plus 180 when `dz > 0`; when `dz == 0` it returns 0 if `dx > 0`, else 180.
+`AddAngle(a, b)` @ `0x10013990` wraps `f32(a+b)` into [0, 360). Below 0 it computes `fmadds(360, 1 - trunc(s/360), s)`; at 360 and above it computes `fnmsubs(360, trunc(s/360), s)`. **Both are fused multiply-adds** and must be emulated as such. `AngleToTarget(from, to)` @ `0x10013d00` takes d = to − from per axis in float32. When `dz == 0` it returns 0 if `dx > 0`, else 180. Otherwise it computes `a = AddAngle(f32(f32(atan(f32(dx/dz))) · 57.2958), 0)`, and when `dz > 0` it returns `AddAngle(a, 180)`. **Both wraps happen**: a negative angle first becomes `f32(360 + a)` and only then gets 180 added and wrapped back, so it loses low bits that `f32(a + 180)` would keep.
+
+`GetDistanceTo(a, b)` @ `0x10013bb0` (and `Thing::GetDistanceTo`, which passes the Thing's position) takes d = b − a per axis in float32, then:
+
+```text
+if dy == 0: return sqrt(fma(dx, dx, f32(dz·dz)))
+else:       return sqrt(fma(dx, dx, f32(dy·dy)) + f32(dz·dz))   // this + is fadd, in double: no float32 rounding before sqrt
+```
+
+`fma` is one `fmadds` rounding. The result is a double, and every caller rounds it to float32 (`frsp`).
 
 **Sensor contacts** reach `PossibleTarget` (slot 0x28), which for every robot calls `AddObstacleThing(other)`. The weight depends on the robot's class and on the other robot:
 
