@@ -437,7 +437,8 @@ if whipping (+0xdc):
         if frame > 13: frame = 0; whipping = 0
         if the enslaver is still valid:
             if frame == 6: sound 0x697c
-            tip.type = (frame == 7) ? 0x23 : 0               // 0x23 is the whip; only frame 7 can convert robots
+            if frame == 7: tip.type = 0x23; Spark(tip)       // 0x23 is the whip; only frame 7 can convert robots
+            else: tip.type = 0                               // Spark draws GetRandom(6) x3 (see the RNG list)
 show or hide the whip with the enslaver
 a = AddAngle(enslaver.rotY, 180); s = FastSin(a); c = FastCos(a)
 for i in 0..8: d = (F[frame][i].h - F[frame][0].h) / 50
@@ -518,5 +519,22 @@ The constants come from the table at `0x100a4518`: 0.0, 0.01, 0.2, −0.6, −0.
 | `DoRandomMove` | toolbox `Random()` | each time `tRand` expires |
 | `PlayGuideStartSound`, `PlayGuideEndSound` | `GetRandom(10)` | called only from `UIPGSelector::StartDrag` / `EndDrag` (the player starting and ending a drag on a builder, striker, or hacker), and only when the sound system exists (`0x100b7724 != 0`) |
 | `Whip_Piece` collision | `GetRandom(10)` | player 1's whip converts an enemy robot (offline) |
+| `TrailSprite::Fire` @ `0x100875b0` | `GetRandom(6)` ×3 | a robot on an enemy tile (`CheckTileOwner`, robot and tower), and each post of a losing player (`Board::RemovePlayer`) |
+| `TrailSprite::Spark` @ `0x10088460` | `GetRandom(6)` ×3 | Boomer boom, whip frame 7, `Board::DestroyPost`, `ExplodePiece` |
+| `TrailSprite::ThrowSpark(Thing)` @ `0x10087cf0` | `GetRandom(6)` ×3, then `GetRandom(41)` ×2 | `ExplodePiece` |
+| `TrailSprite::ThrowPart` @ `0x10087fb0` | `GetRandom(6)` ×3, `GetRandom(16)`, `GetRandom(41)`, `GetRandom(21)`, `GetRandom(41)`, `GetRandom(6)` | `ExplodePiece` |
 
-**Sound settings can change the random stream.** If the sound system object (`0x100b7724`) is absent, the guide-sound draws do not happen. The emulator harness found it present from the first frame under Mac OS 9.2.2, even with no audio device, so the draws happen. `PlayGuideEndSound` also checks `IsSoundFinished`, but that is always true: with the sound system's `+0x12` and `+0x14` flags both set (the harness reads 1 and 1), it calls `IsThisSoundFXFinished` @ `0x10012750`, which is `li r3, 1; blr`. So the end sound draws `GetRandom(10)` whenever the start sound stored a voice id (`+0x16a != 0`), and the draws do not depend on real playback timing. The harness read the prefs as sound on (`+0x230` = 1), music mode 2, effect volume 4. Bullet scatter uses per-bullet seeds and leaves the global stream alone. No other robot or weapon class calls the RNG.
+### Trail effects draw from the global stream
+
+`PieceSprite::ExplodePiece` @ `0x1008a5e0` (slot 0x90) runs `Spark`, `ThrowSpark` three times, then `ThrowPart` three times, so **every explosion draws 42 values**. A destroyed robot explodes in the strike, bullet, and flail paths. The draws in each effect come in this order:
+
+- **Scatter (all four):** `rx, ry, rz = GetRandom(6)` ×3. The trail follows the Thing at offset `(f32(0.1·rx), fmadds(0.1, ry, 2.0), f32(0.1·rz))`, starting at position + offset (three `fadds`).
+- **Fire and Spark:** `ImpetusTo(0, 0, 0)` (world), ticks 0, no gravity, then state 0x6a4. Spark also sets transfer mode 0x24.
+- **ThrowSpark:** ticks 16, no gravity, then `a, b = GetRandom(41)` ×2 and `ImpetusTo(0.0025·(a−20), 0, 0.0025·(b−20))` (world), state 0x6a6.
+- **ThrowPart:** ticks `4 + GetRandom(16)`, gravity on, then `a = GetRandom(41)`, `b = GetRandom(21)`, `d = GetRandom(41)`, `ImpetusTo(0.003·(a−20), 0.003·(b+30), 0.003·(d−20))` (world), then state `0x6a7 + GetRandom(6)`.
+
+The constants come from the table at `0x100a49d8`. `FloatUp` and `ThrowSpark(RwV3d)` @ `0x100882c0` (used by `RequestPost` and `Board::SuckEnergyFromPosts`) do not draw.
+
+**An empty pool skips the effect and its draws.** Each effect takes the last trail from the pool collection (`0x100b8ac4`) and does nothing at all when the collection is empty. `PopulateLevel1` calls `BuildTrails(0x40)` @ `0x1002a290`, which builds one trail and then 64 more, so the pool holds **65 trails**. `PrivateClearGame` disposes it. A trail goes back to the pool when its script ends (`TrailController::DoMethod` 700). So when more than 65 trails are alive at once, later effects draw nothing.
+
+**Sound settings can change the random stream.** If the sound system object (`0x100b7724`) is absent, the guide-sound draws do not happen. The emulator harness found it present from the first frame under Mac OS 9.2.2, even with no audio device, so the draws happen. `PlayGuideEndSound` also checks `IsSoundFinished`, but that is always true: with the sound system's `+0x12` and `+0x14` flags both set (the harness reads 1 and 1), it calls `IsThisSoundFXFinished` @ `0x10012750`, which is `li r3, 1; blr`. So the end sound draws `GetRandom(10)` whenever the start sound stored a voice id (`+0x16a != 0`), and the draws do not depend on real playback timing. The harness read the prefs as sound on (`+0x230` = 1), music mode 2, effect volume 4. Bullet scatter uses per-bullet seeds and leaves the global stream alone. No other robot or weapon code calls the RNG.
