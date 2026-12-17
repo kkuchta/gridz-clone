@@ -172,6 +172,18 @@ if (cam.length) {
 // energy (+0x14e) as the first game pass begins.
 const energyPoke = (run.pokes ?? []).find(p => p.pc === Number(CODE + 0x613c0n) && p.addr === 'r4+0x14e');
 if (energyPoke) g.players[1].energy = parseInt(energyPoke.bytes, 16);
+// Type pokes at PlayerMakeRobot's entry (code+0x32e20, r4) change the robot the nth purchase makes;
+// the price stays the chosen tool's.
+const typePokes = (run.pokes ?? []).filter(p => p.pc === Number(CODE + 0x32e20n) && p.addr === 'r4');
+if (typePokes.length) {
+  const buy = g.playerMakeRobot.bind(g);
+  let hit = 0;
+  g.playerMakeRobot = (type, cost, pos, visible) => {
+    const poke = typePokes.find(p => p.hit === hit + 1);
+    hit++;
+    return buy(poke ? parseInt(poke.bytes, 16) : type, cost, pos, visible);
+  };
+}
 let firstCam = null, firstUi = null, firstPlant = null;
 const ourPlants = [];
 const boardPlant = g.board.plantPost.bind(g.board);
@@ -213,11 +225,17 @@ for (let i = 0; i < game.length && i < maxFrames; i++) {
     const bought = new Set(g.events.filter(e => e.type === 'built' && e.frame === g.frame).map(e => e.id));
     const cp = f.cam.camera.pos, inBox = p => Math.abs(p[0] - cp[0]) <= 100 && Math.abs(p[2] - (cp[2] - 50)) <= 100;
     const ours = [...g.world.each()].filter(t => !bought.has(t.id) && inBox(t.pos) && isRobot(t.type) && t.type !== 0x37).map(r => [r.pos[0], r.pos[2]]);
+    // Hacker5 and the Enslaver bring ground-level parts the engine does not model as Things yet
+    // (Hacker5's second part, the whip), so with them around each engine robot only has to sit on
+    // a ground Thing the capture logs.
+    const loose = [...g.world.each()].some(t => t.type === 0x31 || t.type === 0x36);
     const near = (list, mine) => {
+      if (loose) return Math.max(0, ...mine.map(([a, c]) => Math.min(Infinity, ...theirGround.map(([x, z]) => Math.hypot(a - x, c - z)))));
       let e = list.length === mine.length ? 0 : Infinity;
       for (const [x, z] of list) e = Math.max(e, Math.min(Infinity, ...mine.map(([a, c]) => Math.hypot(a - x, c - z))));
       return e;
     };
+    const theirGround = f.cam.woken.filter(w => w[2] === 0).map(w => [w[1], w[3]]);
     // A piece and its sensor share a position, so compare unique positions, and check only that
     // each engine AI piece sits where some capture piece does (the capture has extra movers).
     const uniq = l => [...new Map(l.map(p => [p.join(','), p])).values()];

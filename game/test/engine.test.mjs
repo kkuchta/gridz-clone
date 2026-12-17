@@ -172,3 +172,24 @@ test('a hacker 2 is not stopped by a hack step, and backs away for 20 ticks afte
   assert.ok(h.pos[2] > z0);
   assert.equal(c.backOff, 18);
 });
+
+test('an enslaver whip converts an enemy robot only on swing frame 7, with one GetRandom(10)', () => {
+  const g = new Game({ levels, level: 0 });
+  g.step({ now: 100 });
+  const e = g.makeRobot(0x31, 1, [21, 0, 21]), arm = e.controller.arm;
+  // Frame 7's tip lies 3.96 behind the arm, which hangs 2.65 to the Enslaver's left and 1 back.
+  const spot = [Math.fround(21 - 2.65), 0, Math.fround(21 - 1 - 3.96)];
+  const b = g.makeRobot(0x28, 2, spot.slice());
+  arm.startWhip();
+  let now = 100, frameAtConversion = null;
+  for (let i = 0; i < 40 && frameAtConversion === null; i++) {
+    e.pos = [21, 0, 21]; e.rot[1] = 0; b.pos = spot.slice();
+    e.controller.whipTimer = 1000; // no second swing
+    g.rng.trace = [];
+    g.step({ now: now += 2 });
+    if (b.owner === 1) frameAtConversion = [arm.frame, g.rng.trace.filter(t => t[0] === 'Whip_Piece').length];
+  }
+  assert.deepEqual(frameAtConversion, [7, 1]);
+  assert.equal(g.players[0].robots[0x28], 1);
+  assert.equal(g.players[1].robots[0x28], 0);
+});

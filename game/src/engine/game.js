@@ -265,6 +265,7 @@ export class Game {
     if (type !== T.HOME) {
       const k = f32(f32(4.5) * (robotLevel(type) + 1));
       this.attachSensor(r, [[-k, -2, -k], [k, 2, k]]);
+      r.controller.attachArm?.(r, this); // the Enslaver's arm and whip
       r.rot[1] = Math.fround(this.rng.getRandom(360, 'MakeRobot heading'));
     }
     // The shared tail at 0x10030960 sets the always-update flag on every robot, so robots run
@@ -515,11 +516,12 @@ export class Game {
   }
 
   // SetupCollider @ 0x1002e4e0 and AddRobotCollisions @ 0x1003a0f0. Walls are not Things, the
-  // whip, bullets, cursor and flail ball are not in the game yet, so their rows are left out.
+  // bullets are not in the game yet, so their rows are left out.
   handler(a, b) {
     const robot = t => t >= 0x28 && t <= 0x36;
     if (a === 0x0f) return b >= 1 && b <= 127 ? this.cameraThing : null;
     if (a === T.PULSE_RING && b === T.POST) return this.pulseRingPost;
+    if (a === T.WHIP && robot(b)) return this.whipPiece;
     if (a === T.FLAIL_BALL && b === T.POST) return this.flailBallPost;
     if (isBuilder(a) && b === T.POST) return this.workerPost;
     if ((a === T.SENSOR || a === T.SENSOR2) && robot(b)) return this.sensorSprite;
@@ -540,6 +542,25 @@ export class Game {
     }
     if (a === 0x2f) return same ? this.boomerBoomer : (A, B) => this.robotBoomer(B, A);
     return same ? sameType(this.robotRobot) : this.robotRobot;
+  }
+
+  // PowerGridGame::Whip_Piece @ 0x100342f0, offline: the whip converts an enemy robot
+  // (PieceSprite::SetOwner moves it between the players' robot counts). Player 1's whip then
+  // draws GetRandom(10) and makes a sound on 0 to 2, whatever the sound setting.
+  whipPiece(whip, robot) {
+    if (whip.owner === robot.owner) return;
+    this.players[robot.owner - 1] && this.players[robot.owner - 1].robots[robot.type]--;
+    robot.owner = whip.owner;
+    this.players[robot.owner - 1] && this.players[robot.owner - 1].robots[robot.type]++;
+    if (whip.owner === 1 && this.rng.getRandom(10, 'Whip_Piece') < 3) this.soundIfInScene(0x697d, robot);
+  }
+
+  // TrailSprite::Spark @ 0x10088460 takes a trail from the pool and scatters it with three
+  // GetRandom(6) draws. The trail itself is cosmetic and not modelled; the pool is assumed to
+  // have a free trail.
+  spark(t) {
+    for (let i = 0; i < 3; i++) this.rng.getRandom(6, 'Spark');
+    this.emit('effect', { kind: 'spark', pos: t.pos.slice() });
   }
 
   // Thing::Camera_Thing @ 0x10001720: wake the Thing for its next 10 updates.

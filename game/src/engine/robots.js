@@ -304,6 +304,29 @@ export class WorkerController extends Controller {
   rotateByY(r, t) { r.rot[1] = addAngle(r.rot[1], t); }
   turn(r, dir) { this.rotateByY(r, f32(f32(10 * r.gears) * dir)); } // ignores dt
 
+  // TurnToBestDirection @ 0x10067220 (slot 0x74): hackers, Striker4 and the Enslaver call it.
+  turnToBestDirection(r, g) { // @ 0x10067220
+    const ok = i => this.w[i] >= this.minW;
+    let ahead = false;
+    if (ok(0) && this.attract[0] < this.repel[0]) ahead = this.attract[0] <= PROBE || this.isForwardClear(r, g, PROBE);
+    let found = false, best = 0, a = 30, dir = 0;
+    for (let i = 1; i <= 6 && !found; i++) {
+      const j = 12 - i;
+      if (ok(i) && this.attract[i] <= this.repel[i]) { found = this.attract[i] <= PROBE || this.isDirectionClear(r, g, PROBE, a); dir = a; best = i; }
+      if (ok(j) && this.attract[j] <= this.repel[j] && (!found || this.w[i] < this.w[j])) {
+        found = this.attract[j] <= PROBE || this.isDirectionClear(r, g, PROBE, -a); dir = -a; best = j;
+      }
+      if (!found) a = addAngle(a, 30);
+    }
+    if (ahead && this.attract[0] <= this.attract[best]) { found = true; dir = 0; }
+    if (found) {
+      const turn = f32(dir * 0.25), d = this.cmd(r, g, -0.2);
+      if (this.isDirectionClear(r, g, -d, turn)) { this.rotateByY(r, turn); this.moveByZ(r, d); }
+      else { this.cc = turn <= 0 ? 1 : 0; this.cd = 0; this.checkState(r, g, 0x83c); }
+    }
+    return found;
+  }
+
   doNormalMove(r, g) { // @ 0x10065a30
     if (!this.isPinned(r, g)) {
       if (!this.findClearDirection(r, g)) {
@@ -537,6 +560,135 @@ export class AttackerController extends WorkerController {
   }
 }
 
+// EnslaverRobotController (striker level 5): the attacker's move with a chase distance of 4.5,
+// a whip check, and slot 0x74 where the attacker tries FindClearDirection; for strikers that slot
+// returns false, so an Enslaver with nothing to chase never searches for a clear direction
+// (robots.md "Strikers chase targets").
+export class EnslaverController extends AttackerController {
+  constructor(robot) { super(robot); this.whipTimer = 0; this.arm = null; } // +0x19e, +0x192
+  // MakeRobot's case 0x31, after the sensor: the arm Thing, whose ArmController makes the whip
+  // as it is created (MakeObject → MakeWhip), so the arm takes the next slot and the nine whip
+  // pieces the nine after it.
+  attachArm(r, g) {
+    const arm = new Thing(ARM_TYPE, r.owner, [r.pos[0], 0, r.pos[2]]);
+    g.world.add(arm);
+    const c = new ArmController(r);
+    arm.controller = c;
+    c.makeWhip(arm, g);
+    arm.buildBox(g.world);
+    c.setOwner(r.owner);
+    this.arm = c;
+  }
+  doNormalMove(r, g) { // @ 0x1006c6d0
+    r.vel = [0, 0, 0];
+    if (this.isPinned(r, g)) return;
+    this.tBored = 900;
+    this.checkTarget(r, g);
+    this.checkWhipping(r, g);
+    if (this.target) this.homeIn(r, g, this.target.pos, 4.5);
+    else if (this.guard?.alive) this.homeIn(r, g, this.guard.pos, WPT);
+    // Slot 0x74 here is the attacker's TurnToBestDirection, which returns false.
+    else if (this.priority === 0x86c) this.homeIn(r, g, this.saved, 0.5);
+    else this.doRandomMove(r, g);
+  }
+  // CheckWhipping @ 0x1006c8d0: the timer counts down by dt every call. Once it is below 1, swing
+  // if something attractive lies within 1.5 · 6 = 9 ahead and reset it to 60, else hold it at 0.
+  checkWhipping(r, g) {
+    this.whipTimer = (this.whipTimer - g.dt) | 0;
+    if (this.whipTimer >= 1) return;
+    if (this.w[0] > 0 && this.attract[0] <= 9) { this.arm?.startWhip(); this.whipTimer = 60; }
+    else this.whipTimer = 0;
+  }
+}
+
+// The arm and whip pieces are PieceSprites (Maker class 0x9f), type 0x11 until the tip is
+// retyped. MakeWhipPulse gives each piece a plain Controller (class 6).
+const ARM_TYPE = 0x11;
+// ArmController::PrivateChange's table F @ 0x100b41b8: 14 frames of nine (h, v) points.
+const WHIP_F = [
+  [[-37, -63], [-68, -89], [-121, -103], [-164, -63], [-159, -12], [-132, 28], [-113, 73], [-137, 112], [-172, 145]],
+  [[-9, -63], [-5, -94], [-28, -121], [-73, -118], [-114, -84], [-131, -48], [-122, 4], [-105, 46], [-119, 92]],
+  [[23, -68], [28, -97], [17, -126], [-28, -133], [-77, -117], [-101, -88], [-109, -40], [-96, -6], [-96, 40]],
+  [[64, -44], [72, -66], [71, -88], [54, -110], [21, -127], [-22, -130], [-67, -121], [-91, -107], [-116, -88]],
+  [[69, 23], [84, 3], [91, -25], [90, -52], [83, -72], [66, -96], [39, -115], [12, -129], [-21, -133]],
+  [[36, 59], [52, 49], [67, 38], [81, 16], [87, -7], [92, -39], [83, -69], [69, -87], [52, -105]],
+  [[0, 77], [25, 77], [54, 71], [74, 54], [92, 39], [113, 17], [135, -3], [163, -15], [190, -19]],
+  [[-3, 76], [30, 72], [55, 64], [80, 73], [101, 83], [121, 91], [147, 96], [174, 96], [195, 88]],
+  [[-8, 54], [15, 49], [34, 56], [55, 70], [74, 79], [94, 86], [112, 90], [133, 92], [154, 91]],
+  [[-47, 45], [-43, 24], [-20, 25], [-3, 36], [18, 50], [34, 65], [54, 75], [74, 84], [94, 86]],
+  [[-76, 23], [-82, -11], [-68, -40], [-45, -29], [-28, -10], [-18, 13], [3, 37], [24, 56], [46, 69]],
+  [[-60, 37], [-80, 29], [-107, 31], [-124, 7], [-106, -16], [-73, -19], [-40, -7], [-14, 23], [11, 45]],
+  [[-30, 57], [-47, 63], [-66, 71], [-90, 82], [-116, 80], [-136, 65], [-139, 34], [-127, 9], [-108, -10]],
+  [[-59, -10], [-79, -25], [-100, -8], [-76, 33], [-62, 77], [-72, 109], [-102, 133], [-132, 143], [-173, 145]],
+];
+// MakeRobot's SetFollowDistance for the arm (table 0x100a4160 +0x4c, +0x50, +0x48), applied in
+// the Enslaver's frame (RotateAroundTarget).
+const ARM_OFFSET = [-2.65, -1.35, -1.0].map(f32);
+
+// ArmController @ 0x1007aa10, a FollowController on its Enslaver that swings the nine-piece whip
+// (robots.md "The Enslaver's whip is a nine-segment chain"). The arm Thing lacks the
+// always-update flag, so it only runs while the camera keeps it awake.
+export class ArmController extends Controller {
+  constructor(target) {
+    super();
+    this.target = target;     // +0x7e
+    this.pieces = [];         // +0xa6, the nine whip pieces; the last (+0xc6) is the tip
+    this.whipping = false;    // +0xdc
+    this.frame = 0;           // +0xde
+    this.timer = 0;           // +0xe0
+    this.owner = -1;          // +0xe4
+  }
+  get tip() { return this.pieces[8]; }
+  // MakeWhip @ 0x1007afe0: nine pieces; the tip's box is ±(2, 3, 2) and it always rebuilds.
+  makeWhip(arm, g) {
+    for (let i = 0; i < 9; i++) {
+      const p = new Thing(ARM_TYPE, 1, arm.pos.slice(), i === 8 ? [[-2, -3, -2], [2, 3, 2]] : undefined);
+      p.controller = new Controller();
+      g.world.add(p);
+      p.buildBox(g.world);
+      this.pieces.push(p);
+    }
+    this.tip.force = true; // SetAlwaysChanges
+  }
+  setOwner(o) { this.owner = o; for (const p of this.pieces) if (p.alive) p.owner = o; } // @ 0x1007b100
+  startWhip() { this.whipping = true; this.timer = 0; } // @ 0x1007b2a0
+  disposeWhip(g) { for (const p of this.pieces) g.world.remove(p); this.pieces = []; } // @ 0x1007b1b0
+  privateChange(arm, g) { // @ 0x1007ab80
+    // FollowController::PrivateChange: face the Enslaver and sit at the offset in its frame.
+    const t = this.target?.alive ? this.target : null;
+    if (t) {
+      arm.rot = t.rot.slice();
+      const a = t.rot[1], s = fastSin(a), c = fastCos(a), [ox, oy, oz] = ARM_OFFSET;
+      arm.pos = [f32(t.pos[0] + f32(f32(ox * c) + f32(oz * s))), f32(t.pos[1] + oy), f32(t.pos[2] + f32(f32(oz * c) - f32(ox * s)))];
+    } else {
+      this.target = null;
+      this.disposeWhip(g);
+      g.world.remove(arm);
+      return true;
+    }
+    if (t.owner !== this.owner) this.setOwner(t.owner);
+    if (this.whipping) {
+      this.timer = (this.timer - g.dt) | 0;
+      if (this.timer < 1) {
+        this.timer = 8;
+        if (++this.frame > 13) { this.frame = 0; this.whipping = false; }
+        if (this.frame === 6) g.soundIfInScene(0x697c, arm);
+        if (this.frame === 7) { this.tip.type = T.WHIP; g.spark(this.tip); }
+        else this.tip.type = 0;
+      }
+    }
+    // ShowWhip / HideWhip follow the Enslaver's own visibility, which the engine does not model.
+    const a = addAngle(arm.rot[1], 180), s = fastSin(a), c = fastCos(a);
+    const F = WHIP_F[this.frame], [h0, v0] = F[0];
+    this.pieces.forEach((p, i) => {
+      const d = f32((F[i][0] - h0) / 50);
+      p.pos = [f32(arm.pos[0] + f32(d * s)), f32(5 + f32(arm.pos[1] - f32((F[i][1] - v0) / 50))), f32(arm.pos[2] + f32(d * c))];
+    });
+    this.tip.buildBox(g.world);
+    return true;
+  }
+}
+
 // RobotBreakerController (hackers).
 export class BreakerController extends WorkerController {
   constructor(robot) { super(robot); this.minW = 100; this.reach = robot?.type === 0x36 ? 3.0 : 2.5; }
@@ -588,28 +740,6 @@ export class BreakerController extends WorkerController {
     }
     if (!this.target) { if (!this.isPinned(r, g) && !this.turnToBestDirection(r, g)) this.doRandomMove(r, g); }
     else { this.lock = 300; if (this.homeIn(r, g, this.target.pos, this.reach)) this.checkState(r, g, 0x839); }
-  }
-
-  turnToBestDirection(r, g) { // @ 0x10067220
-    const ok = i => this.w[i] >= this.minW;
-    let ahead = false;
-    if (ok(0) && this.attract[0] < this.repel[0]) ahead = this.attract[0] <= PROBE || this.isForwardClear(r, g, PROBE);
-    let found = false, best = 0, a = 30, dir = 0;
-    for (let i = 1; i <= 6 && !found; i++) {
-      const j = 12 - i;
-      if (ok(i) && this.attract[i] <= this.repel[i]) { found = this.attract[i] <= PROBE || this.isDirectionClear(r, g, PROBE, a); dir = a; best = i; }
-      if (ok(j) && this.attract[j] <= this.repel[j] && (!found || this.w[i] < this.w[j])) {
-        found = this.attract[j] <= PROBE || this.isDirectionClear(r, g, PROBE, -a); dir = -a; best = j;
-      }
-      if (!found) a = addAngle(a, 30);
-    }
-    if (ahead && this.attract[0] <= this.attract[best]) { found = true; dir = 0; }
-    if (found) {
-      const turn = f32(dir * 0.25), d = this.cmd(r, g, -0.2);
-      if (this.isDirectionClear(r, g, -d, turn)) { this.rotateByY(r, turn); this.moveByZ(r, d); }
-      else { this.cc = turn <= 0 ? 1 : 0; this.cd = 0; this.checkState(r, g, 0x83c); }
-    }
-    return found;
   }
 
   doHitPost(r, g) { // @ 0x10072430
@@ -784,6 +914,7 @@ export function controllerFor(type, robot) {
   if (type === 0x33 || type === 0x35) return new Hacker2Controller(robot);
   if (type === 0x36) return new Hacker5Controller(robot);
   if (isBuilder(type)) return new WorkerController(robot);
+  if (type === 0x31) return new EnslaverController(robot);
   if (isStriker(type)) return new AttackerController(robot);
   if (isHacker(type)) return new BreakerController(robot);
   return new Controller(); // home robot: Controller 6, stands still
