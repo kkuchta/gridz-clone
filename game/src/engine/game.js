@@ -42,7 +42,7 @@ class CameraController extends Controller {
 import { Robot, controllerFor, angleToTarget, addAngle, distance } from './robots.js';
 import { AIController, ROBOT_COMMANDS } from './ai.js';
 import { levelSettings } from './levels.js';
-import { TRAIL_SCRIPT } from './scripts.js';
+import { TRAIL_SCRIPT, POST_SCRIPTS } from './scripts.js';
 import { makeBulletPool } from './bullets.js';
 import { energyTick, fmadds } from '../../../re/reference/gridz.mjs';
 import {
@@ -178,7 +178,15 @@ class Post extends Thing {
     super(T.POST, owner, [px * 6 + c, 0, py * 6 + c], BOX.piece);
     this.armor = this.maxArmor = armor; // set by Board::PlantPost; doubles on activation
     this.postActive = false;
+    // Power Pole N Control: 0x7d1 (activated) loops Alst 1001's frames 0-9 then 4-9, 0x7d3 (hit)
+    // holds Alst 1002, 0x7d4 (repaired) restarts Alst 1001. Posts do not always update, so the
+    // animation steps only on passes the camera has the post awake. The ten poles' scripts
+    // differ only in Alst 1002's frame, so every post runs Pole 1's; see frame().
+    this.controller = new Controller();
+    this.controller.script = POST_SCRIPTS[0];
   }
+  // The picture of Power Pole `pole` (1-10) the post shows now.
+  frame(pole = 1) { const c = this.controller; return POST_SCRIPTS[pole - 1].alst[c.alst][c.idx][6]; }
   // PostSprite::SetPostActive @ 0x1008b880: active posts have twice the armor, and the owner's
   // post counts move from inactive to active.
   setPostActive(on, game) {
@@ -783,6 +791,7 @@ export class Game {
   workerPost(robot, post) {
     if (robot.owner !== post.owner) return;
     post.applyDamage(robot.weapons);
+    post.controller.checkState(post, this, 0x7d4);
     this.postAffected(post.owner, post, robot);
     const [px, py] = world2Tile(post.pos);
     const ok = this.board.activatePost(px, py, robot.owner);
@@ -797,6 +806,7 @@ export class Game {
     if (!shooter || !shooter.alive) return;
     if (shooter.owner !== post.owner) { ring.controller?.checkState?.(ring, this, 0x44f); return; }
     post.applyDamage(shooter.weapons);
+    post.controller.checkState(post, this, 0x7d4);
     this.postAffected(post.owner, post, shooter);
     const [px, py] = world2Tile(post.pos);
     const ok = this.board.activatePost(px, py, shooter.owner);
@@ -830,9 +840,9 @@ export class Game {
     const dead = post.applyDamage(-ball.weapons);
     this.postAffected2(post.owner, post, 0x36);
     const [px, py] = world2Tile(post.pos);
-    if (!dead) post.controller?.checkState?.(post, this, 0x7d3);
+    if (!dead) post.controller.checkState(post, this, 0x7d3);
     else {
-      post.controller?.checkState?.(post, this, 0x83a);
+      post.controller.checkState(post, this, 0x83a);
       this.board.destroyPost(px, py, true);
     }
     this.soundIfInScene(0x697f, ball);
@@ -853,7 +863,10 @@ export class Game {
     this.players[owner - 1]?.controller?.postAttacked?.(actorType, post.pos);
   }
 
-  postStateChanged(post, state) { if (state === 0x7d1) this.emit('effect', { kind: 'activate', pos: post.pos }); }
+  postStateChanged(post, state) {
+    post.controller.checkState(post, this, state);
+    if (state === 0x7d1) this.emit('effect', { kind: 'activate', pos: post.pos });
+  }
   tilesCaptured(p, n) { if (n) this.emit('captured', { player: p, tiles: n }); }
 
   // ---- PowerGridGame::CheckGameOver @ 0x10035760 ----

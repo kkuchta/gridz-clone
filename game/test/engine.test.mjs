@@ -184,6 +184,19 @@ test('Next Level after a win loads the next level and Try Again after a loss rel
   assert.equal(lost.result, null);
 });
 
+test('an active post loops Power Pole frames 0-9 then 4-9, one step per awake pass, and shows its pole\'s hit frame', () => {
+  const g = new Game({ levels, level: 0, aiType: 1 });
+  const post = [...g.world.each()].find(t => t.type === 0x27 && t.owner === 1);
+  const seen = [];
+  for (let now = 100; seen.length < 14; now += 5) { g.step({ now }); if (post.woken) seen.push(post.frame()); }
+  const k = seen.indexOf(9);
+  assert.deepEqual(seen.slice(k - 2, k + 4), [7, 8, 9, 4, 5, 6]);
+  post.controller.checkState(post, g, 0x7d3); // hit
+  assert.equal(post.frame(3), 2);
+  post.controller.checkState(post, g, 0x7d4); // repaired
+  assert.equal(post.frame(3), 0);
+});
+
 test('computer players draw random numbers at setup only from difficulty 2 up', () => {
   const draws = aiType => {
     const g = new Game({ levels, level: 4, aiType, rng: Object.assign(new Rng(1), { trace: [] }) });

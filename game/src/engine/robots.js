@@ -738,8 +738,9 @@ export class BreakerController extends WorkerController {
     g.postAffected(post.owner, post, r);
     g.postAffected2(post.owner, post, r.type);
     const [px, py] = world2Tile(post.pos);
-    if (!destroyed) g.board.damagePost(px, py);
+    if (!destroyed) { g.board.damagePost(px, py); post.controller.checkState(post, g, 0x7d3); }
     else {
+      post.controller.checkState(post, g, 0x83a);
       g.board.destroyPost(px, py, true);
       this.target = null;
       this.checkState(r, g, 0x83a);
