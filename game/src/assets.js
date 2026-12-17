@@ -61,20 +61,33 @@ export const playerColor = owner => lookOf(owner).color;
 const TEXTURES = ['rain', 'Lightning Tile', 'straight', 'Tile 4', 'Tile 5', 'cerial', 'Tile 7', 'Tile 8', 'Tile 9', 'circles', 'heavy'];
 const IN_COMMON = new Set(['rain', 'straight', 'cerial', 'circles', 'heavy']);
 
-// The art is drawn in reds, and the original recolours it per player (transfer mode
-// colour | 0x24). Inferred: the red part of each pixel moves to the player's colour.
-export function tint(src, rgb) {
-  if (rgb[0] === 255 && rgb[1] === 0 && rgb[2] === 0) return src;
+// The art is drawn in reds, and the original recolours it per player by drawing with transfer
+// mode colour·256 | 0x24 (OffScreen::Copy). That remaps 42 palette indices, the reds listed at
+// code 0xa4338, through a table InitPixelReMaps builds from ColorSwatches.PICR: frame k holds,
+// in the 9-pixel cell of each index, the colour that index becomes. Colour numbers 0 and 1 draw
+// unchanged, and colour c ≥ 2 uses frame c − 1. Each map here goes from source RGB to target RGB.
+const REDS = [7, 13, 14, 15, 20, 21, 22, 27, 28, 29, 34, 35, 57, 63, 64, 65, 70, 71, 93, 95, 99, 100, 101,
+  106, 107, 135, 136, 137, 142, 143, 178, 179, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224];
+let remaps = null;
+export function loadRemaps() {
+  return (remaps ??= Promise.all(Array.from({ length: 10 }, (_, k) =>
+    image(`${QUILT}/ColorSwatches.PICR/PICT/1000.f${String(k).padStart(2, '0')}.png`, false).then(pixels)))
+    .then(frames => {
+      const cell = (f, b) => f[((b >> 4) * 9 + 2) * 144 + (b & 15) * 9 + 2];
+      const maps = [];
+      for (let c = 2; c <= 10; c++) maps[c] = new Map(REDS.map(b => [cell(frames[0], b), cell(frames[c - 1], b)]));
+      remaps = maps;
+    }));
+}
+function tint(src, color) {
+  const map = remaps[color];
+  if (!map) return src;
   const c = document.createElement('canvas');
   c.width = src.width; c.height = src.height;
   const x = c.getContext('2d');
   x.drawImage(src, 0, 0);
-  const d = x.getImageData(0, 0, c.width, c.height), p = d.data;
-  for (let i = 0; i < p.length; i += 4) {
-    const base = Math.max(p[i + 1], p[i + 2]), red = p[i] - base;
-    if (red < 24) continue;
-    for (let k = 0; k < 3; k++) p[i + k] = Math.min(255, base + (red * rgb[k]) / 255);
-  }
+  const d = x.getImageData(0, 0, c.width, c.height), p = new Uint32Array(d.data.buffer);
+  for (let i = 0; i < p.length; i++) { const v = map.get(p[i]); if (v !== undefined) p[i] = v; }
   x.putImageData(d, 0, 0);
   return c;
 }
@@ -83,7 +96,7 @@ export function tinted(src, owner, look = lookOf(owner)) {
   if (!src) return src;
   let m = tintCache.get(src);
   if (!m) tintCache.set(src, (m = new Map()));
-  if (!m.has(look)) m.set(look, tint(src, look.rgb));
+  if (!m.has(look)) m.set(look, tint(src, look.number));
   return m.get(look);
 }
 
@@ -113,6 +126,7 @@ export async function loadArt() {
   const art = { robots: {}, posts: [], textures: [], buttons: {} };
   const jobs = [];
   const put = (p, f) => jobs.push(p.then(f));
+  jobs.push(loadRemaps());
   put(image(`${QUILT}/Console.PICR/PICT/1000.png`, false), c => { art.console = c; });
   put(image(`${QUILT}/Board.Map/TILE/1000.png`, false), c => { art.board = pixels(c); });
   TEXTURES.forEach((n, i) => put(image(IN_COMMON.has(n) ? `${COMMON}/${n}/PICT/1000 ${n}.png` : `${QUILT}/${n}/PICT/1000.png`, false),
@@ -146,7 +160,8 @@ export const loadLoadingPicture = () => image(`${COMMON}/Loading2.PICR/PICT/1000
 
 // Title screen art: the picture, the letters, the four robots, and the version string.
 export async function loadTitleArt() {
-  const [bg, letters, robots, vers] = await Promise.all([
+  const [, bg, letters, robots, vers] = await Promise.all([
+    loadRemaps(),
     image(`${QUILT}/TitleScreen.PICR/PICT/1000.png`, false),
     Promise.all([...'GRIDZ'].map(c => group(`Letter${c}.PICR`, 1).then(f => f[0]))),
     Promise.all(['Builder1', 'Striker1', 'Hacker2', 'Striker3'].map(n => sheet(`${n}.PICR`))),
