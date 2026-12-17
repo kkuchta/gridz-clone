@@ -125,11 +125,18 @@ function toolIcon(game, ui, pos) {
 
 function drawSprites(ctx, game, art, ui, cam) {
   const list = [];
+  // Things file into the camera's list in the order of their slots in the global Thing list
+  // (UpdateThings walks it); `slot` is that slot.
+  const slots = new Map(game.world.things.map((t, i) => [t, i]));
   // place is the sheet's #Img header: its scale and anchor offset.
-  const add = (pos, img, place, owner, extra = {}, piece = true) => {
-    if (piece && !locationVisible(cam, pos[0], pos[2])) return;
+  // CheckAddToScene files a Thing only while the camera's box has woken it (+0x26) or it is
+  // always in the scene (+0x27, the cursor's case), so a post planted this pass shows from the
+  // next (play-1 10470, nine ticks after the plant at 10461). Only posts are gated: the engine
+  // leaves tokens unwoken that the original draws (play-1 11340).
+  const add = (slot, pos, img, place, owner, extra = {}, piece = true, woken = true) => {
+    if (!woken || (piece && !locationVisible(cam, pos[0], pos[2]))) return;
     const p = project(cam, pos[0], pos[1], pos[2]);
-    if (p && img) list.push({ p, img, place, owner, ...extra });
+    if (p && img) list.push({ slot, p, img, place, owner, ...extra });
   };
   const b = game.board, N = b.N;
   for (let py = 0; py <= N; py++) {
@@ -137,25 +144,28 @@ function drawSprites(ctx, game, art, ui, cam) {
       const i = b.postIdx(px, py), f = b.flags[i];
       if (!f) continue;
       const poles = art.posts[lookOf(b.owner[i]).pole];
-      add([px * 6, 0, py * 6], f & 4 ? art.damaged : f & 1 ? poles.active : poles.planted, art.postPlace, b.owner[i]);
+      const post = b.thing[i];
+      add(slots.get(post) ?? -1, [px * 6, 0, py * 6], f & 4 ? art.damaged : f & 1 ? poles.active : poles.planted, art.postPlace, b.owner[i], {}, true, post?.woken ?? true);
     }
   }
   for (const t of game.world.each()) {
-    if (t.token) add(t.pos, art.token.frames[0], art.token, 0);
+    const slot = slots.get(t);
+    if (t.token) add(slot, t.pos, art.token.frames[0], art.token, 0);
     else if (t.type === T.HOME) {
       if (!eyesStart.has(game)) eyesStart.set(game, game.lastTime - (game.frame <= 1 ? game.dt : 0));
       const spin = (EYES_SPIN * ((game.lastTime - eyesStart.get(game)) >>> 0)) % 360;
       const view = viewAngle(cam, t.pos);
       const base = robotImage(art.towerBase, 0, t.rot[1], view);
       const eyes = robotImage(art.towerEyes, EYES_FRAME, spin, view);
-      add(t.pos, base.img, art.towerBase, t.owner, { flip: base.flip });
-      add([t.pos[0], t.pos[1] + EYES_HEIGHT, t.pos[2]], eyes.img, art.towerEyes, t.owner, { flip: eyes.flip }, false);
+      add(slot, t.pos, base.img, art.towerBase, t.owner, { flip: base.flip });
+      // The eyes' Thing comes from MakeRobot right after the tower's, so it files next.
+      add(slot + 0.5, [t.pos[0], t.pos[1] + EYES_HEIGHT, t.pos[2]], eyes.img, art.towerEyes, t.owner, { flip: eyes.flip }, false);
     } else if (isRobot(t.type)) {
       const lists = robotLists(art, t.type), c = t.controller;
       if (!lists) continue;
       const anim = lists[c?.alst] ?? lists[1000];
       const { img, flip } = robotImage(anim.sheet, anim.frames[c?.idx] ?? 0, t.rot[1], viewAngle(cam, t.pos));
-      add(t.pos, img, anim.sheet, t.owner, { flip, selected: ui.selected === t.id });
+      add(slot, t.pos, img, anim.sheet, t.owner, { flip, selected: ui.selected === t.id });
     }
   }
   // The 3D cursor (TestCursor3dSprite), where the simulation put it while the mouse is in the
@@ -163,24 +173,36 @@ function drawSprites(ctx, game, art, ui, cam) {
   // nothing: EnemyAI.PICR is blank.
   const cursor = game.cursor, arrow = art.arrow.frames[cycle(game, 'cursor', art.arrow.frames.length)];
   if (cursor?.controller.visible) {
-    add(cursor.pos, arrow, art.arrow, 0, { top: true }, false);
+    add(slots.get(cursor), cursor.pos, arrow, art.arrow, 0, {}, false);
     // The tool icon (MakeToolDisplayIcon) follows the cursor 2 units up, facing heading 180.
     // CheckCursorIcon picks its picture each pass: none while the button or Option is down or
     // with Select; over your own tile the robot tool's (the post tool shows none); over an
     // unowned tile next to your post, player 1's post, unless you have no energy; else none.
     const icon = toolIcon(game, ui, cursor.pos);
     const at = [cursor.pos[0], cursor.pos[1] + 2, cursor.pos[2]];
-    if (icon === 0x27) add(at, art.posts[lookOf(1).pole].planted, art.postPlace, 1);
+    // The icon is priority 3 (slots from 768), so it files after everything else.
+    if (icon === 0x27) add(768, at, art.posts[lookOf(1).pole].planted, art.postPlace, 1);
     else if (icon) {
       const sheet = robotLists(art, icon)?.[1000]?.sheet;
-      if (sheet) { const { img, flip } = robotImage(sheet, 0, 180, viewAngle(cam, at)); add(at, img, sheet, 1, { flip }); }
+      if (sheet) { const { img, flip } = robotImage(sheet, 0, 180, viewAngle(cam, at)); add(768, at, img, sheet, 1, { flip }); }
     }
   }
-  // Thing::CheckAddToScene files priority-2 Things (the cursor) on their own list, drawn after the
-  // camera's, which OrderedCollection sorts with ProjectedZSort: back to front in 0.25-unit depth
-  // buckets, ties in the order they were filed (play-1 14490 draws the cursor over a nearer post).
-  const bucket = s => (s.top ? 1 : 0) * 4096 - Math.trunc(s.p[2] * 4);
-  list.sort((a, b) => bucket(a) - bucket(b));
+  // The camera's in-view list (CheckAddToScene sends only type-2 Things, such as text lines,
+  // elsewhere; the cursor is type 0x18) is an OrderedCollection sorted by ProjectedZSort: a Thing
+  // starts at slot ((int)(65536 · z) + 0x40000001) >> 14 & 0x7ff, z its camera-space z (minus the
+  // depth), so 4 slots per unit, back to front, and takes the first free slot from there. A Thing
+  // filed later whose slot is taken lands after the ones holding it: at play-1 16020 the cursor,
+  // filed last (priority 2), is pushed past a post and a nearer robot and draws over the robot,
+  // while at 14490 it gets its own slot behind a post 0.23 units nearer.
+  list.sort((a, b) => a.slot - b.slot);
+  const used = new Set();
+  for (const s of list) {
+    let i = ((((Math.trunc(Math.fround(65536 * Math.fround(-s.p[2]))) + 0x40000001) >>> 0) >>> 14) & 0x7ff);
+    while (used.has(i)) i++;
+    used.add(i);
+    s.at = i;
+  }
+  list.sort((a, b) => a.at - b.at);
   ctx.save();
   ctx.beginPath(); ctx.rect(0, VIEW_Y, W, H - VIEW_Y); ctx.clip();
   for (const s of list) {
