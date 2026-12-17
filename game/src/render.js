@@ -583,6 +583,10 @@ function drawHud(ctx, game, art, ui) {
     ctx.restore();
     // A player out of the game keeps its digits: hacker-1's loser shows 16 through the summary.
     if (first) continue;
+    // From the second pass the gauge copies all 89 rows, black below the bar, over the top of the
+    // hook (hacker-1 12900; play-1 9660 still shows the hook).
+    ctx.fillStyle = '#000';
+    ctx.fillRect(x, bottom, 8, 36 + 89 - bottom);
     String(Math.min(p.gauge, 99999)).split('').forEach((ch, i) => ctx.drawImage(art.digits[+ch], x, bottom + 2 + 6 * i));
   }
   if (!first) drawBall(ctx, game, art);

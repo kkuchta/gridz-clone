@@ -286,9 +286,10 @@ async function showCaptureTicks(url, ticks, shot) {
   // latest of them and put back each rect as its own pass drew it. Without it, show each pass
   // until the next one starts. One run composes every tick asked for.
   const shots = ticks.map(tick => {
-    const rects = (rep.shots?.[tick] ?? []).map(([top, left, bottom, right, pass]) => {
+    const rects = (rep.shots?.[tick] ?? []).map(([top, left, bottom, right, pass, rows]) => {
       const y = Math.max(0, top - MENU_H), h = Math.min(bottom - MENU_H, H) - y, x = Math.max(0, left), w = Math.min(right, W) - x;
-      return { x, y, w, h, pass, img: null };
+      // A copy still running shows `rows` rows of its pass over the pass before.
+      return { x, y, w, h, pass, img: null, rows: rows === undefined ? undefined : Math.max(0, Math.min(h, rows - (y - (top - MENU_H)))), prev: null };
     }).filter(r => r.w > 0 && r.h > 0);
     let last = rects.length ? Math.max(...rects.map(r => r.pass)) : undefined;
     if (last === undefined) for (const [i, f] of rep.frames.entries()) if (rep.frames[i + 1]?.tick <= tick) last = f.tick;
@@ -305,12 +306,19 @@ async function showCaptureTicks(url, ticks, shot) {
     ui.down = !!f.down;
     render(ctx, game, art, ui);
     for (const s of shots) {
-      for (const r of s.rects) if (r.pass === f.tick) r.img = ctx.getImageData(r.x, r.y, r.w, r.h);
+      for (const r of s.rects) {
+        if (r.pass === f.tick) r.img = ctx.getImageData(r.x, r.y, r.w, r.h);
+        if (r.rows !== undefined && rep.frames[i + 1]?.tick === r.pass) r.prev = ctx.getImageData(r.x, r.y, r.w, r.h);
+      }
       if (f.tick !== s.last) continue;
       // Later copies cover earlier ones, such as the whole window the first pass copied.
       const frame = ctx.getImageData(0, 0, W, H);
       // A new level's first pass copies the whole window, so nothing from the level before shows.
-      for (const r of s.rects.toSorted((p, q) => p.pass - q.pass)) if (r.img && r.pass >= levelStart) ctx.putImageData(r.img, r.x, r.y);
+      for (const r of s.rects.toSorted((p, q) => p.pass - q.pass)) {
+        if (!r.img || r.pass < levelStart) continue;
+        if (r.prev) ctx.putImageData(r.prev, r.x, r.y);
+        ctx.putImageData(r.img, r.x, r.y, 0, 0, r.w, r.rows ?? r.h);
+      }
       // Leaving a level's summary draws the loading picture until the next level's first pass (hacker-1 14400).
       if (rep.frames[i + 1]?.nextLevel) renderLoading(ctx, loadingPicture);
       await shot(s.tick, ctx);
@@ -338,6 +346,8 @@ async function sweepCapture(url, cap) {
       if (i / 4 / W < 134) console_++; else view++;
     }
     out[tick] = { total: console_ + view, console: console_, view };
+    // &keep keeps each composed frame, for reading back with toDataURL.
+    if (params.has('keep')) { const k = document.createElement('canvas'); k.width = W; k.height = H; k.getContext('2d').drawImage(c.canvas, 0, 0); (globalThis.frames_ ??= {})[tick] = k; }
     $('#message').textContent = `Sweep ${Object.keys(out).length}/${ticks.length}`;
   });
   paused = true; still = true;
