@@ -639,10 +639,14 @@ function drawBall(ctx, game, art) {
   if (!b) balls.set(game.board, b = { tool: game.tool, next: game.tool, scale: 1, inside: null, pending: null, k: 0, target: 0, frame: 0, up: false, pass: game.frame });
   if (b.pass !== game.frame) {
     b.pass = game.frame;
-    // The pass that changes the tool calls SetGuages after the ball has drawn (scanner-1), so the
-    // ball reacts to the tool as the previous pass left it.
-    const tool = b.next;
-    b.next = game.tool;
+    // A palette click picks its tool in Game::Update, after the ball has drawn (scanner-1), so the
+    // ball reacts to it a pass later. CheckPaletteButtons runs before the ball draws, so when it
+    // clicks Post itself because the tool's button closed, the ball reacts in the same pass
+    // (bullet-seeds-1 12162: RedBall frames 5, 4, 3, 2 at 12178-12205). A click is a tool change
+    // in the pass that released a button pressed on an earlier one.
+    const clicked = game.tool !== b.next && b.wasPressed && !game.pressed;
+    const tool = clicked ? b.next : game.tool;
+    b.next = game.tool; b.wasPressed = !!game.pressed;
     if (tool !== b.tool) {
       b.tool = tool;
       const next = toolType(tool) ?? null;
@@ -659,16 +663,30 @@ function drawBall(ctx, game, art) {
       if (b.frame < 0) { b.frame = 0; b.up = true; } else if (b.frame >= n) { b.frame = n - 1; b.up = false; }
     }
   }
+  // RedBallDirect draws into its own 100 × 100 offscreen, 16 bits deep: each channel keeps its
+  // top 5 bits (palette red 17 shows as 16, 255 as 248; the whole ball rect in every capture),
+  // and the offscreen goes to the window whole. It is never cleared: a shut ball draws only its
+  // frame (mode 0x24), over what the last open pass left.
+  if (!b.off) {
+    b.off = document.createElement('canvas'); b.off.width = b.off.height = 100;
+    const o = b.off.getContext('2d'); o.fillStyle = '#000'; o.fillRect(0, 0, 100, 100);
+  }
+  const o = b.off.getContext('2d');
+  o.imageSmoothingEnabled = false;
   if (b.k > 0) {
-    ctx.drawImage(tinted(art.ballBase, 1), BALL_X, BALL_Y);
+    o.drawImage(tinted(art.ballBase, 1), 0, 0);
     const frames = b.inside && ballPicture(art, b.inside);
     const img = frames?.[Math.min(b.frame, frames.length - 1)];
     if (img) {
       const [x, w, sx, sw] = ballAxis(img.width, b.scale), [y, h, sy, sh] = ballAxis(img.height, b.scale);
-      ctx.drawImage(shrunk(ballCrop(img, sx, sy, sw, sh), w, h, h), BALL_X + x, BALL_Y + y);
+      o.drawImage(shrunk(ballCrop(img, sx, sy, sw, sh), w, h, h), x, y);
     }
   }
-  ctx.drawImage(tinted(art.ball[b.k], 1), BALL_X, BALL_Y);
+  o.drawImage(tinted(art.ball[b.k], 1), 0, 0);
+  const d = o.getImageData(0, 0, 100, 100);
+  for (let i = 0; i < d.data.length; i += 4) { d.data[i] &= 0xf8; d.data[i + 1] &= 0xf8; d.data[i + 2] &= 0xf8; d.data[i + 3] = 255; }
+  o.putImageData(d, 0, 0);
+  ctx.drawImage(b.off, BALL_X, BALL_Y);
 }
 
 // Token display (NewPlayer's EnergyBarDirect, fed by UIPGController::PrivateChange): the
