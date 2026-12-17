@@ -291,7 +291,7 @@ export class AIController extends Controller {
     return false;
   }
 
-  // Thing::MoveByZ along the piece's heading (inferred to rotate like robot moves).
+  // Thing::MoveByZ along the piece's heading, in its own frame (flag 0), like robot moves.
   moveByZ(piece, d) {
     const a = piece.rot[1];
     piece.pos[0] = f32(piece.pos[0] + f32(d * fastSin(a)));
