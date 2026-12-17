@@ -27,7 +27,14 @@ Only builders were bought, and **no robot was steered**: both drags planted post
 ## Files
 
 - `camera.jsonl`: one record per ChangeTime call, in `camera-1`'s format (`now`, `lastTime`, `camera`, `woken`). Each record also has `sound`, Gridz's sound settings at that frame (see "Hooks" in `../../README.md`).
-- `clicks.jsonl`: the click path, from a replay with extra hooks (`examples/gridz_click_regions.json`). One record per hit of `DoClick` (with the click Point as `v`, `h`), `PlayerMakeRobot` (r4 = type), `PlantPost`, `Controller::CheckState` (r3 = controller, r4 = state; every controller, not only the game's), `UIPGSelector::StartDrag` and `EndDrag`, and `GuideRobot` (never hit). Each ChangeTime record also has the game object's mouse (`+0x30`), click flags (`+0x0c`, `+0x0d`), last click (`+0x22`), clicked button (`+0x26`), button tracking flag (`+0x3e`), tool (`+0x2f8`), drag flag (`+0x368`), the cursor Thing's position, and the window-origin and view globals. Its `frame` counts ChangeTime calls from 0.
+- `clicks.jsonl`: the click path, from two replays with extra hooks (`examples/gridz_click_regions.json`), merged in instruction-count order. One record per hit of:
+  - `DoClick` (with the click Point as `v`, `h`).
+  - `HandleISpEvent` (code+0x454a0): never hit, because InputSprocket is off.
+  - `CursorMoveBy` (code+0x73eb8, the cursor's `MoveBy` call in `UIGroundLocation::PrivateChange`): `v` and `h` are `r26+0xdc` and `+0xde`, the mouse in view coordinates; `f1`–`f3` are the move (dx, dy, dz); `cursorPos` is the cursor before the move, where it has just followed the camera.
+  - `PlayerMakeRobot` (r4 = type), `PlantPost` (with `cursorPos`), and `Board::PlantPost` (code+0x7eac0, with `px`, `py`, `player`, and `kind`; the second replay).
+  - `Controller::CheckState` (r3 = controller, r4 = state; every controller, not only the game's), `UIPGSelector::StartDrag` and `EndDrag`, and `GuideRobot` (never hit).
+
+  Each ChangeTime record also has the game object's mouse (`+0x30`), click flags (`+0x0c`, `+0x0d`), last click (`+0x22`), clicked button (`+0x26`), button tracking flag (`+0x3e`), tool (`+0x2f8`), drag flag (`+0x368`), the cursor Thing's position, and the window-origin and view globals. Its `frame` counts ChangeTime calls from 0.
 - `hooks.jsonl`: all 1,090 `Random()` results. They follow the same seed-1 sequence as `new-game-1`.
 - `state.jsonl`: low memory, registers, and the screen hash at every 30th tick.
 - `frames/`: 50 screenshots, named by tick:
@@ -43,6 +50,7 @@ There is no level-summary screen, because the level didn't end.
 
 ## What it shows
 
+- **A click acts in the first frame after `DoClick`, at the mouse's position then, not at the click point.** Each frame the cursor first follows the camera to (39, 11, 51), then moves to the ground under the mouse, with v = mouse v − 154 and h = mouse h. The plant at 10461 uses the cursor from that same frame, (48.10, 0, 41.90), and plants corner (8, 7). The click at (432, 293) reached `DoClick` at 10540, but by the next frame the mouse was at (365, 225), heading for the wrench. So the plant at 10558 used cursor (45.88, 0, 21.67) and corner (8, 4).
 - **Arrow keys pan the camera without turning it.** Each press moves the camera 1.2 units per frame, for one or two frames: ← lowers x, ↑ lowers z, and → and ↓ raise them. The box offset stays (0, 0, −50), and the box moves with the camera. The camera went from (39, 11, 51) to (36.6, 11, 48.6) and back to (39, 11, 49.8).
 - **No Thing left the camera's box.** On this board every Thing stayed between x 0–58 and z −15–51, well inside the ±100 box, so this capture can't show what happens outside the box. Seeing that needs a bigger board on a later level, or an Enslaver, neither of which this game reached.
 - **Gridz's sound is on throughout.** Every frame reads `soundMode` = `01 02` (sound on, music mode 2), `effectVolume` = 4, `soundSystem` = `0x0dbaf6d0`, and SoundSystem bytes `+0x12`–`+0x15` = `01 01 01 01`.

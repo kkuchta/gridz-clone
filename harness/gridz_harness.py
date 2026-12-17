@@ -19,6 +19,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import select
 import shutil
 import socket
@@ -397,6 +398,7 @@ class Session:
         self.poke_pcs = {p["pc"] for p in pokes}
         self.ret_hooks = ret_hooks or {}  # function entry -> name; logs r3 when the call returns
         self.pending = {}  # return address -> hook name
+        self.next_pcs = {}  # hook pc -> where a completed step from it lands
         self.interrupted = None  # general registers at a breakpoint whose step an interrupt cut short
         self.hook_log = open(os.path.join(run_dir, "hooks.jsonl"), "w")
         self.regions = regions
@@ -415,7 +417,8 @@ class Session:
         self.frame += 1
         rec = {"frame": self.frame, "tick": self.tick, "guest_ticks": ticks,
                "dt": None if self.frame_ticks is None else ticks - self.frame_ticks,
-               "icount": self.icount(), "pc": regs["pc"], "lr": regs["lr"], "r3": regs["r3"], "r4": regs["r4"]}
+               "icount": self.icount(), "pc": regs["pc"], "lr": regs["lr"], "r3": regs["r3"], "r4": regs["r4"],
+               "r5": regs["r5"], "r6": regs["r6"], "r7": regs["r7"], "r8": regs["r8"]}
         self.frame_ticks = ticks
         regions = {}
         for name, r in self.regions.items():
@@ -434,6 +437,22 @@ class Session:
         self.frame_log.write(json.dumps(rec, separators=(",", ":")) + "\n")
         self.frame_log.flush()
 
+    def next_pc(self, pc):
+        """Where a completed step from pc lands: the target of b/bl, else pc + 4. Hooks
+        don't sit on conditional or register branches."""
+        if pc not in self.next_pcs:
+            try:
+                w = int.from_bytes(self.gdb.read(pc, 4), "big")
+            except RuntimeError:
+                return pc + 4  # code page not mapped for data reads right now; try again next hit
+            if w >> 26 == 18:
+                li = w & 0x03FFFFFC
+                li -= (li & 0x02000000) << 1
+                self.next_pcs[pc] = (li if w & 2 else pc + li) & 0xFFFFFFFF
+            else:
+                self.next_pcs[pc] = pc + 4
+        return self.next_pcs[pc]
+
     def addr_of(self, r, regs):
         addr = region_addr(r["addr"], regs)
         # "deref": [o1, o2, ...] follows pointers: addr = *addr + o1, then *addr + o2, ...
@@ -443,13 +462,25 @@ class Session:
 
     def apply_pokes(self, regs):
         for p in self.pokes:
-            if p["pc"] == regs["pc"] and not p.get("done"):
-                addr = self.addr_of(p, regs)
-                self.gdb.write(addr, bytes.fromhex(p["bytes"]))
-                p["done"] = True
-                self.hook_log.write(json.dumps({"poke": p["bytes"], "addr": addr, "tick": self.tick,
-                                                "icount": self.icount()}) + "\n")
-                self.hook_log.flush()
+            if p["pc"] != regs["pc"]:
+                continue
+            p["hits"] = p.get("hits", 0) + 1
+            if p["hits"] != p.get("hit", 1):
+                continue
+            data = bytes.fromhex(p["bytes"])
+            if re.fullmatch(r"r\d+", p["addr"]):
+                # A register: gdbstub numbers r0-r31 0-31.
+                value = data.rjust(4, b"\0").hex()
+                reply = self.gdb.cmd(f"P{int(p['addr'][1:]):x}={value}")
+                if reply != "OK":
+                    raise RuntimeError(f"gdb register write {p['addr']}: {reply}")
+                where = p["addr"]
+            else:
+                where = self.addr_of(p, regs)
+                self.gdb.write(where, data)
+            self.hook_log.write(json.dumps({"poke": p["bytes"], "addr": where, "tick": self.tick,
+                                            "icount": self.icount()}) + "\n")
+            self.hook_log.flush()
 
     def low(self, addr, size):
         """Reads Mac OS low memory (logical address addr)."""
@@ -501,9 +532,7 @@ class Session:
                 self.gdb.cmd(f"z0,{pc:x},4")
                 reply = self.gdb.cmd("s")
                 self.gdb.cmd(f"Z0,{pc:x},4")
-                # Every hooked entry starts with a non-branch instruction, so a
-                # completed step ends at pc + 4.
-                if self.gdb.regs()["pc"] != pc + 4:
+                if self.gdb.regs()["pc"] != self.next_pc(pc):
                     self.interrupted = gprs(regs)
                 if "watch:" not in reply:
                     continue
@@ -682,10 +711,11 @@ def start_recording(a, n):
         ret_hooks[resolve(addr, a.code_base)] = name
     pokes = []
     for spec in a.poke or []:
-        # PC:ADDR=HEX, e.g. code+0x48800:r3+0x15c=0009 writes 00 09 at r3+0x15c on the first call
+        # PC[#N]:ADDR=HEX, e.g. code+0x48800:r3+0x15c=0009 writes 00 09 at r3+0x15c on the first call
         where, _, data = spec.partition("=")
         pc, _, addr = where.partition(":")
-        pokes.append({"pc": resolve(pc, a.code_base), "addr": addr, "bytes": data})
+        pc, _, hit = pc.partition("#")
+        pokes.append({"pc": resolve(pc, a.code_base), "hit": int(hit or 1), "addr": addr, "bytes": data})
     meta = {"machine": m, "ticks": n, "capture_every": a.every, "regions": regions,
             "code_base": a.code_base, "frame_pcs": frame_pcs, "pokes": pokes,
             "ret_hooks": {str(k): v for k, v in ret_hooks.items()}, "rr": "record"}
@@ -918,9 +948,9 @@ def main():
                         "per game frame; each hit logs the frame, its tick delta, and r3 to frames.jsonl")
         p_.add_argument("--ret-hook", action="append", metavar="NAME=ADDR", help="function entry (0x... or "
                         "code+0x...); each call logs its result (r3 at return) to hooks.jsonl, e.g. Random=code+0xa2c88")
-        p_.add_argument("--poke", action="append", metavar="PC:ADDR=HEX", help="write HEX bytes at ADDR (as a region "
-                        "address, e.g. r3+0x15c) the first time PC runs; replay repeats it. "
-                        "code+0x48800:r3+0x15c=0009 starts a new game on level 10")
+        p_.add_argument("--poke", action="append", metavar="PC:ADDR=HEX", help="write HEX bytes at ADDR (a region "
+                        "address such as r3+0x15c, or a register such as r4) the first time PC runs, or its Nth time "
+                        "with PC#N; replay repeats it. code+0x48800:r3+0x15c=0009 starts a new game on level 10")
         p_.add_argument("--dump-ram", action="store_true", help="save guest RAM to ram.bin at the end (for `locate --ram`)")
         p_.add_argument("--no-snapshot", action="store_true", help="cold boot instead of loading 'start'")
     pl.set_defaults(func=cmd_play)

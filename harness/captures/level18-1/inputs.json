@@ -1,0 +1,178 @@
+{
+ "ticks": 23005,
+ "events": [
+  {
+   "type": "key",
+   "key": "meta_l-o",
+   "hold_ms": 50,
+   "tick": 5
+  },
+  {
+   "type": "mouse_to",
+   "x": 345,
+   "y": 180,
+   "max_step": 8,
+   "tick": 2391
+  },
+  {
+   "type": "button",
+   "down": true,
+   "tick": 2441
+  },
+  {
+   "type": "button",
+   "down": false,
+   "tick": 2444
+  },
+  {
+   "type": "mouse_to",
+   "x": 555,
+   "y": 432,
+   "max_step": 8,
+   "tick": 4747
+  },
+  {
+   "type": "button",
+   "down": true,
+   "tick": 4811
+  },
+  {
+   "type": "button",
+   "down": false,
+   "tick": 4814
+  },
+  {
+   "type": "mouse_to",
+   "x": 160,
+   "y": 172,
+   "max_step": 8,
+   "tick": 12017
+  },
+  {
+   "type": "button",
+   "down": true,
+   "tick": 12095
+  },
+  {
+   "type": "button",
+   "down": false,
+   "tick": 12098
+  },
+  {
+   "type": "mouse_to",
+   "x": 320,
+   "y": 345,
+   "max_step": 8,
+   "tick": 12101
+  },
+  {
+   "type": "button",
+   "down": true,
+   "tick": 12151
+  },
+  {
+   "type": "button",
+   "down": false,
+   "tick": 12154
+  },
+  {
+   "type": "mouse_to",
+   "x": 505,
+   "y": 430,
+   "max_step": 8,
+   "tick": 15457
+  },
+  {
+   "type": "button",
+   "down": true,
+   "tick": 15499
+  },
+  {
+   "type": "mouse_to",
+   "x": 60,
+   "y": 300,
+   "max_step": 4,
+   "tick": 15502
+  },
+  {
+   "type": "button",
+   "down": false,
+   "tick": 15733
+  },
+  {
+   "type": "mouse_to",
+   "x": 193,
+   "y": 172,
+   "max_step": 8,
+   "tick": 18736
+  },
+  {
+   "type": "button",
+   "down": true,
+   "tick": 18778
+  },
+  {
+   "type": "button",
+   "down": false,
+   "tick": 18781
+  },
+  {
+   "type": "mouse_to",
+   "x": 320,
+   "y": 345,
+   "max_step": 8,
+   "tick": 18844
+  },
+  {
+   "type": "button",
+   "down": true,
+   "tick": 18890
+  },
+  {
+   "type": "button",
+   "down": false,
+   "tick": 18893
+  },
+  {
+   "type": "mouse_to",
+   "x": 96,
+   "y": 172,
+   "max_step": 8,
+   "tick": 19196
+  },
+  {
+   "type": "button",
+   "down": true,
+   "tick": 19254
+  },
+  {
+   "type": "button",
+   "down": false,
+   "tick": 19260
+  },
+  {
+   "type": "mouse_to",
+   "x": 318,
+   "y": 322,
+   "max_step": 8,
+   "tick": 19413
+  },
+  {
+   "type": "button",
+   "down": true,
+   "tick": 19473
+  },
+  {
+   "type": "mouse_to",
+   "x": 600,
+   "y": 240,
+   "max_step": 8,
+   "tick": 19624
+  },
+  {
+   "type": "button",
+   "down": false,
+   "tick": 19844
+  }
+ ]
+}
