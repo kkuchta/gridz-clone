@@ -29,7 +29,7 @@ import { levelSettings } from './levels.js';
 import { energyTick } from '../../../re/reference/gridz.mjs';
 import {
   T, GAME, STATE, SND, START_ENERGY, ENERGY_ACCUM_RATE, ENERGY_MAX,
-  getRobotCost, getStartingPosition, isBuilder, isRobot, isStriker, isHacker,
+  getRobotCost, getStartingPosition, isBuilder, isRobot, isHacker,
 } from './constants.js';
 
 // Player piece (PlayerPieceSprite). Its controller is the human's UIPGController or an AI.
@@ -90,6 +90,7 @@ class Post extends Thing {
 }
 
 export class Game {
+  /** @param {{ levels?: object[], [option: string]: any }} [options] */
   constructor({ levels, level = 0, seed = 1, sound = true, gameType = GAME.BASE, aiType = 2,
     timedTicks = 18000, rng = null, lastTime = 0, dt = 0, camPos = null } = {}) {
     this.rng = rng ?? new Rng(seed);

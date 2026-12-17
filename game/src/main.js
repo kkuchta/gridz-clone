@@ -12,6 +12,7 @@ const $ = s => document.querySelector(s);
 const canvas = $('#board'), ctx = canvas.getContext('2d');
 canvas.width = canvas.height = VIEW;
 
+/** @type {[string, number][]} */
 const TOOLS = [
   ['Post', 0x27], ['Builder 1', 0x28], ['Builder 2', 0x29], ['Builder 3', 0x2a],
   ['Striker 1', 0x2d], ['Striker 2', 0x2e], ['Hacker 1', 0x32], ['Hacker 2', 0x33],
@@ -77,7 +78,7 @@ function hud() {
 for (const [name, type] of TOOLS) {
   const b = document.createElement('button');
   b.textContent = type === 0x27 ? name : `${name} (${getRobotCost(type)})`;
-  b.dataset.type = type;
+  b.dataset.type = String(type);
   b.onclick = () => { ui.tool = type; paint(); };
   $('#tools').append(b);
 }

@@ -1,0 +1,19 @@
+{
+  "name": "gridz-clone",
+  "private": true,
+  "type": "module",
+  "description": "Dev tools for CI only; the game itself has no dependencies.",
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc -p jsconfig.json",
+    "test": "node --test game/test",
+    "check": "./ci.sh"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^24.19.5",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
+    "typescript": "^7.0.2"
+  }
+}

@@ -11,6 +11,11 @@
 // a command state.
 import { Game } from './game.js';
 
+/**
+ * @param {object[]} levels
+ * @param {{ header?: object, frames: { lastTime?: number, [input: string]: any }[] }} replay
+ * @param {{ onFrame?: (snap: object, game: Game) => void, full?: boolean }} [options]
+ */
 export function runReplay(levels, replay, { onFrame, full = false } = {}) {
   const h = replay.header ?? {};
   const game = new Game({ levels, ...h });

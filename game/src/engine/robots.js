@@ -121,7 +121,7 @@ export class WorkerController extends Controller {
     this.clearObstacles();
     return r.alive; // a destroyed robot is not added to the changed list
   }
-  preScan() {}
+  preScan(_r, _g) {}
 
   // CheckTileOwner @ 0x100663b0: a robot on another player's tile is destroyed.
   checkTileOwner(r, g) {
@@ -254,11 +254,11 @@ export class WorkerController extends Controller {
       case 0x7d7: return this.doDirectionMove(r, g);
       case 0x7d8: return this.c4 === 0 ? this.doForward(r, g) : this.cd === 0 ? this.doForwardTurn(r, g) : this.doBackwardTurn(r, g);
       case 0x7d9: this.tAvoid = 11 + g.rng.getRandom(20, 'robot 0x7d9'); return;
-      case 0x7e4: return this.doHitPost?.(r, g);
+      case 0x7e4: return /** @type {any} */ (this).doHitPost?.(r, g);
       case 0x7e5: return this.setTargetPriority(r, g, arg);
     }
   }
-  endHack() {} // Hacker2 and Hacker4 start their back-off here (not ported)
+  endHack(_r, _g) {} // Hacker2 and Hacker4 start their back-off here (not ported)
 
   stopAndSetTimer(r, arg) { this.tStop = arg ? arg : 120; r.vel = [0, 0, 0]; }
 
@@ -461,7 +461,7 @@ export class WorkerController extends Controller {
     if (this.spread()) { this.addObstacle(r, d, addAngle(a, 30), wgt); this.addObstacle(r, d, addAngle(a, -30), wgt); }
     this.afterContact(r, o, g, wgt);
   }
-  afterContact() {}
+  afterContact(_r, _o, _g, _wgt) {}
 
   // ScanBoardBuilder @ 0x10082fe0 over the robot's own post cells within +-8 cells.
   scanBoard(r, g) {

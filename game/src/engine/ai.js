@@ -101,7 +101,7 @@ export class AIController extends Controller {
     if (bLo === 0) bHi = 1; else bLo = 1;
     if (sHi < sLo) [sLo, sHi] = [sHi, sLo];
     if (hHi < hLo) [hLo, hHi] = [hHi, hLo];
-    Object.assign(this, { builderLo: bLo, builderHi: bHi, strikerLo: sLo, strikerHi: sHi, hackerLo: hLo, hackerHi: hHi });
+    this.builderLo = bLo; this.builderHi = bHi; this.strikerLo = sLo; this.strikerHi = sHi; this.hackerLo = hLo; this.hackerHi = hHi;
     this.levels = { builder: [bLo, bHi], striker: [sLo, sHi], hacker: [hLo, hHi] };
     this.builderCost = getRobotCost(0x28);
     this.strikerCost = getRobotCost((sLo || sHi) + 0x2c);
