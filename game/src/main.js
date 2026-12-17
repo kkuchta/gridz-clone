@@ -26,19 +26,19 @@ function endTitle() { titleStart = null; start(firstLevel); }
 
 /** @type {{ tool: number | string, selected: number | null }} */
 const ui = { tool: 0x27, selected: null };
-let game, recorder, t0, pending = [], cam = 0, camPos = null, camMoved = false, paused = false, replaying = null;
-let lastTicks = 0;
+let game, recorder, t0, pending = [], piece = null, camPos = null, camMoved = false, paused = false, replaying = null;
 const held = new Set();
+let capsLock = false;
 
 function start(level) {
   const header = { seed: 1, sound: audio.enabled, level, gameType: Number(params.get('type') ?? GAME.BASE), aiType: 2 };
   game = new Game({ levels, ...header });
-  // The original's camera follows the player piece 5 units up (NewPlayer's CameraController),
-  // and the piece starts 12 units behind the human's home tile, 6 up, facing heading 0.
+  // The camera sits 5 units above the human's piece and never turns (docs/decompile/player.md).
+  // The piece starts at (39, 6, 51) on level 1 as in the capture, 12 units behind the home tile.
   const home = game.human.pos;
-  cam = 0; camPos = [home[0], 11, home[2] + 12]; camMoved = true;
+  piece = [home[0], 6, home[2] + 12]; camPos = [piece[0], 11, piece[2]]; camMoved = true;
   recorder = new Recorder(header);
-  t0 = performance.now(); lastTicks = 0;
+  t0 = performance.now();
   replaying = null;
   ui.selected = null;
   $('#message').textContent = '';
@@ -46,18 +46,24 @@ function start(level) {
 
 function ticks() { return 1 + Math.floor(((performance.now() - t0) * 60) / 1000); }
 
-// Held keys steer the camera: Left and Right turn it, Up and Down move it along the view, A and D
-// slide it. Its pose is a simulation input, so changes go into the recorded frame.
-function steer(dt) {
-  const turn = (held.has('ArrowLeft') ? 1 : 0) - (held.has('ArrowRight') ? 1 : 0);
-  const fwd = (held.has('ArrowUp') ? 1 : 0) - (held.has('ArrowDown') ? 1 : 0);
-  const side = (held.has('d') ? 1 : 0) - (held.has('a') ? 1 : 0);
-  if (!dt || (!turn && !fwd && !side)) return;
-  cam = (((cam + turn * 2 * dt) % 360) + 360) % 360;
-  const r = (cam * Math.PI) / 180, m = game.settings.boardSize * 6, step = 0.2 * dt;
-  camPos[0] = Math.min(Math.max(camPos[0] - fwd * step * Math.sin(r) + side * step * Math.cos(r), -6), m + 6);
-  camPos[2] = Math.min(Math.max(camPos[2] - fwd * step * Math.cos(r) - side * step * Math.sin(r), -6), m + 6);
-  camMoved = true;
+// The arrow keys slide the piece 1.2 units per frame whatever the frame's length, doubled by
+// Shift and again by Caps Lock; → beats ← and ↓ beats ↑. LimitMotion keeps x in [0, size·6] and z
+// in [19.2, size·6 + 6.45]. The camera follows one frame late: it takes the piece's position
+// from before this frame's move. Until the engine moves the piece itself, the camera's position
+// goes into the replay as input.
+function slide() {
+  const dx = held.has('ArrowRight') ? 1 : held.has('ArrowLeft') ? -1 : 0;
+  const dz = held.has('ArrowDown') ? 1 : held.has('ArrowUp') ? -1 : 0;
+  const next = [piece[0], 11, piece[2]];
+  if (next[0] !== camPos[0] || next[2] !== camPos[2]) { camPos = next; camMoved = true; }
+  if (!dx && !dz) return;
+  const f32 = Math.fround, m = game.settings.boardSize * 6;
+  let rate = f32(0.3);
+  if (held.has('Shift')) rate = f32(rate * 2);
+  if (capsLock) rate = f32(rate * 2);
+  const step = f32(rate * 4);
+  piece[0] = Math.min(Math.max(f32(piece[0] + dx * step), 0), m);
+  piece[2] = Math.min(Math.max(f32(piece[2] + dz * step), 19.2), f32(m + 6.45));
 }
 
 function frame() {
@@ -73,9 +79,8 @@ function frame() {
       if (!input) { replaying = null; $('#message').textContent = 'Replay finished'; }
     } else {
       const now = ticks();
-      steer(lastTicks ? now - lastTicks : 0);
-      lastTicks = now;
-      input = { now, cam, cmds: pending };
+      slide();
+      input = { now, cam: 0, cmds: pending };
       if (camMoved) { input.camPos = camPos.slice(); camMoved = false; }
       pending = [];
       recorder.push(input);
@@ -126,12 +131,13 @@ canvas.addEventListener('contextmenu', e => e.preventDefault());
 
 addEventListener('keydown', e => {
   if (titleStart !== null) { endTitle(); return; }
-  if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'a', 'd'].includes(e.key)) { held.add(e.key); e.preventDefault(); }
+  capsLock = e.getModifierState('CapsLock');
+  if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Shift'].includes(e.key)) { held.add(e.key); e.preventDefault(); }
   if (e.key === 'p') paused = !paused;
   const n = Number(e.key), tools = game ? paletteTools(game) : [];
   if (n >= 1 && n <= tools.length) ui.tool = tools[n - 1];
 });
-addEventListener('keyup', e => held.delete(e.key));
+addEventListener('keyup', e => { capsLock = e.getModifierState('CapsLock'); held.delete(e.key); });
 addEventListener('blur', () => held.clear());
 
 $('#next').onclick = () => game && start(Math.min(game.level + 1, levels.length - 1));
