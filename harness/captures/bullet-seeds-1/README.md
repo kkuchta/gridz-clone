@@ -42,7 +42,20 @@ A third replay (`replay fire4 --ticks 12220 --regions examples/gridz_pulse_ring_
 
 The other ring draws at 12201 and 12209 fall outside the view, so no scaler runs for them.
 
+## How the scanner ball sizes the robot inside
+
+`RedBallDirect::DrawInsideRobot` (code+0xd690) draws the current tool's frame into the ball's 100×100 offscreen (row bytes 112). It reaches `OffScreen::CopyTo(OffScreen*, s, Rect*, Rect*)` at code+0xda44, then `OffScreen::Copy(UChar*, …)` and a scaler. `scanner-inside.jsonl` logs every hit in instruction order. Each row has the ball's state (`frame16c`, `mode16a`, `flag16e`, `insideScale170`, `world15e`, read at entry and again at the call), the rects as passed (`dstRect_local50`, `srcRect_local48`), the transfer mode (0x24), and the scaler's srcW/srcH/dstW/dstH with `dstPoint`, its (v, h) in the ball offscreen. No float goes into the call: `this+0x170` only sizes the destination rect.
+
+- **The rule, checked against every unclipped draw (66 of 66):** `sw = trunc(srcW × scale)` and `sh = trunc(srcH × scale)`, each multiply in single precision (`fmuls`). Then `left = 50 − sw/2`, `top = 50 − sh/2`, `right = left + sw`, `bottom = top + sh`, where 50 is the centre of the inset rect (18, 18, 82, 82) and `/2` truncates. Single precision matters: 90 × 0.7f rounds to 63.0, not 62.99999.
+- **A frame wider or taller than the inset is clipped.** The source rect passed is already trimmed, and the destination can end one pixel past the inset (to 83). These rows have the exact rects; 32 draws take that branch.
+- **The scaled block always lands at the destination rect's top-left** (`dstPoint` = (top, left)).
+- **Here the Builder4 is drawn at 0.9, not 0.7.** From tick 12174 to 12209 the ball shows the builder world (0xe0a6610, frames 18–23) with `this+0x170` = 0.9, left over from the post tool. scanner-1 shows the same world at 0.7 after clicking the wrench. Every frame is 72–74 wide, so every draw is clipped to about 64×64. From 12217 the ball holds the post (24×38 → 21×34 at (33, 40)).
+
+The replay ran with `--window 12175:12220` on these hooks and `--regions examples/gridz_scanner_inside_regions.json`.
+
 ## Files
+
+- `scanner-inside.jsonl`: every `DrawInsideRobot` draw and the copy chain under it (see above).
 
 - `bullet-seeds.jsonl`: this run's `PoolDump` (tick, collection, `count`, and per bullet `index`, `thing`, `controller`, `seed` and `seedHex`) and every `GetRandomFromSeed` call: `frame` (ChangeTime count), `tick`, `range` (r3), `seedPtr` (r4), `seedBefore`, `seedAfter` (the word at r4 when the call returns), `result`, and the caller.
 - `pools.jsonl`: every pool dump from this run, from hooked replays of `enslaver-2`, `hacker-1` (levels 1 and 2), and `level21-1`, and from 31 new games started on levels 1–31, labelled by `run` and `boot` (the new games also carry `level` and `poke`).

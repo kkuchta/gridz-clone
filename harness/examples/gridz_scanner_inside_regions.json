@@ -1,0 +1,101 @@
+{
+ "ball130": {
+  "addr": "r3+0x130",
+  "size": "0x50",
+  "at": [
+   "code+0xd690"
+  ]
+ },
+ "callThis": {
+  "addr": "r30+0x130",
+  "size": "0x50",
+  "at": [
+   "code+0xda44"
+  ]
+ },
+ "callDstRect": {
+  "addr": "r6",
+  "size": 8,
+  "at": [
+   "code+0xda44",
+   "code+0x53f70"
+  ]
+ },
+ "callSrcRect": {
+  "addr": "r7",
+  "size": 8,
+  "at": [
+   "code+0xda44",
+   "code+0x53f70"
+  ]
+ },
+ "callF0": {
+  "fpr": 0,
+  "at": [
+   "code+0xda44"
+  ]
+ },
+ "callF1": {
+  "fpr": 1,
+  "at": [
+   "code+0xda44"
+  ]
+ },
+ "callF3": {
+  "fpr": 3,
+  "at": [
+   "code+0xda44"
+  ]
+ },
+ "callStack": {
+  "addr": "r1+0x48",
+  "size": "0x30",
+  "at": [
+   "code+0xda44"
+  ]
+ },
+ "ctThis": {
+  "addr": "r3",
+  "size": "0x80",
+  "at": [
+   "code+0x53f70"
+  ]
+ },
+ "cp2Rect6": {
+  "addr": "r6",
+  "size": 8,
+  "at": [
+   "code+0x52450",
+   "code+0x51b10"
+  ]
+ },
+ "cp2Rect7": {
+  "addr": "r7",
+  "size": 8,
+  "at": [
+   "code+0x52450",
+   "code+0x51b10"
+  ]
+ },
+ "cuRect7": {
+  "addr": "r7",
+  "size": 8,
+  "at": [
+   "code+0x54990"
+  ]
+ },
+ "cuRect8": {
+  "addr": "r8",
+  "size": 8,
+  "at": [
+   "code+0x54990"
+  ]
+ },
+ "tblTVector": {
+  "addr": "r12",
+  "size": 8,
+  "at": [
+   "code+0x51f68"
+  ]
+ }
+}
