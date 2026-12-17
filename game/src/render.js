@@ -6,7 +6,7 @@
 // depth d and height h below the camera lands F·h/d below row CY, and F·r/d right of CX. The
 // view starts at row 134 under the Console art (PGScene::SetViewOffset). Heading 0 looks down
 // −z, and heading 90 down −x, the same convention robots use.
-import { lookOf, playerColor, playerTexture, robotLists, tinted } from './assets.js';
+import { LOOKS, lookOf, playerColor, playerTexture, robotLists, tinted } from './assets.js';
 import { T, getRobotCost, isRobot } from './engine/constants.js';
 
 export const W = 640, H = 460;
@@ -15,8 +15,9 @@ const VIEW_Y = 134, CX = 320, CY = 133, F = 192;
 // (BuildRectangleOffsets) and about 42.5 units ahead (fitted to the screenshots).
 // IsLocationVisible hides Things outside it.
 const SIDE = (378 / 128) * 6, FAR = 42.5;
-// Sprites are drawn at their art's size at these depths, measured on the screenshots.
-const POST_DEPTH = 9, ROBOT_DEPTH = 5, TOWER_DEPTH = 6.5, TOKEN_DEPTH = 4;
+// Sprites are drawn at their art's size at this depth (Camera::GetScale), measured on the
+// screenshots' posts; the home robot's tower measures smaller.
+const SPRITE_DEPTH = 9, TOWER_DEPTH = 6.5;
 const BLACK = 0xff000000;
 
 export function cameraPose(game) {
@@ -24,12 +25,13 @@ export function cameraPose(game) {
   return { pos, fx: -Math.sin(a), fz: -Math.cos(a), rx: Math.cos(a), rz: -Math.sin(a) };
 }
 
-// World point to screen: [x, y, depth], or null behind the camera.
-function project(cam, x, y, z) {
+// World point to screen: [x, y, depth], or null behind the camera or outside the board window.
+// The title scene's view starts at the window's top, so its centre row is −1.
+function project(cam, x, y, z, cy = CY) {
   const dx = x - cam.pos[0], dz = z - cam.pos[2];
   const d = dx * cam.fx + dz * cam.fz, r = dx * cam.rx + dz * cam.rz;
-  if (d < 0.5 || d > FAR || Math.abs(r) > SIDE) return null;
-  return [CX + (F * r) / d, CY + (F * (cam.pos[1] - y)) / d, d];
+  if (d < 0.5 || (cy === CY && (d > FAR || Math.abs(r) > SIDE))) return null;
+  return [CX + (F * r) / d, cy + (F * (cam.pos[1] - y)) / d, d];
 }
 
 // Screen point in the 3D view to the ground point under it, or null above the horizon.
@@ -87,7 +89,8 @@ function robotImage(sheet, frame, heading, cam) {
     k = Math.round(rel / (360 / sheet.turn)) % sheet.turn;
     if (sheet.stored < sheet.turn && k > sheet.turn / 2) { k = sheet.turn - k; flip = true; }
   }
-  return { img: sheet.frames[frame * sheet.stored + k] ?? sheet.frames[k], flip };
+  const i = sheet.frames[frame * sheet.stored + k] ? frame * sheet.stored + k : k;
+  return { img: sheet.frames[i], flip };
 }
 
 function drawSprites(ctx, game, art, ui, cam) {
@@ -102,11 +105,11 @@ function drawSprites(ctx, game, art, ui, cam) {
       const i = b.postIdx(px, py), f = b.flags[i];
       if (!f) continue;
       const poles = art.posts[lookOf(b.owner[i]).pole];
-      add([px * 6, 0, py * 6], f & 4 ? art.damaged : f & 1 ? poles.active : poles.planted, POST_DEPTH, b.owner[i]);
+      add([px * 6, 0, py * 6], f & 4 ? art.damaged : f & 1 ? poles.active : poles.planted, SPRITE_DEPTH, b.owner[i]);
     }
   }
   for (const t of game.world.each()) {
-    if (t.token) add(t.pos, art.token, TOKEN_DEPTH, 0);
+    if (t.token) add(t.pos, art.token, SPRITE_DEPTH, 0);
     else if (t.type === T.HOME) {
       const base = robotImage(art.towerBase, 0, t.rot[1], game.cam), eyes = robotImage(art.towerEyes, 0, t.rot[1], game.cam);
       add(t.pos, base.img, TOWER_DEPTH, t.owner, { flip: base.flip, top: eyes });
@@ -115,7 +118,7 @@ function drawSprites(ctx, game, art, ui, cam) {
       if (!lists) continue;
       const anim = lists[c?.alst] ?? lists[1000];
       const { img, flip } = robotImage(anim.sheet, anim.frames[c?.idx] ?? 0, t.rot[1], game.cam);
-      add(t.pos, img, ROBOT_DEPTH, t.owner, { flip, selected: ui.selected === t.id });
+      add(t.pos, img, SPRITE_DEPTH, t.owner, { flip, selected: ui.selected === t.id });
     }
   }
   list.sort((a, b) => b.p[2] - a.p[2]);
@@ -127,21 +130,24 @@ function drawSprites(ctx, game, art, ui, cam) {
       ctx.strokeStyle = '#fff'; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.ellipse(x, y, (F * 1.6) / d, (F * 0.5) / d, 0, 0, Math.PI * 2); ctx.stroke();
     }
-    const top = blit(ctx, s.owner ? tinted(s.img, s.owner) : s.img, x, y, k, s.flip);
-    if (s.top) blit(ctx, tinted(s.top.img, s.owner), x, top + s.top.img.height * k * 0.55, k, s.top.flip);
+    const img = s.owner ? tinted(s.img, s.owner) : s.img;
+    drawAt(ctx, img, x - (img.width * k) / 2, y - img.height * k, k, s.flip);
+    if (s.top) {
+      // The home robot's head, centred over its tower with its bottom 113 art pixels up (measured).
+      const e = tinted(s.top.img, s.owner);
+      drawAt(ctx, e, x - (e.width * k) / 2, y - (113 + e.height) * k, k, s.top.flip);
+    }
   }
   ctx.restore();
 }
 
-// Draws an image scaled by k with its bottom centre at (x, y); returns its top row.
-function blit(ctx, img, x, y, k, flip) {
+// Draws an image scaled by k with its top left at (left, top), mirrored when flip is set.
+function drawAt(ctx, img, left, top, k, flip) {
   const w = img.width * k, h = img.height * k;
-  if (flip) {
-    ctx.save(); ctx.translate(x, 0); ctx.scale(-1, 1);
-    ctx.drawImage(img, -w / 2, y - h, w, h);
-    ctx.restore();
-  } else ctx.drawImage(img, x - w / 2, y - h, w, h);
-  return y - h;
+  if (!flip) { ctx.drawImage(img, left, top, w, h); return; }
+  ctx.save(); ctx.translate(left + w, top); ctx.scale(-1, 1);
+  ctx.drawImage(img, 0, 0, w, h);
+  ctx.restore();
 }
 
 // The Console art covers the window above the view; its black below row 134 is see-through.
@@ -212,7 +218,7 @@ function drawHud(ctx, game, art, ui) {
   ctx.drawImage(tinted(art.ball, 1), 524, 19);
   ctx.font = 'bold 10px Geneva, Verdana, sans-serif';
   ctx.fillStyle = '#ffff00';
-  ctx.fillText(`Level ${game.level + 1}`, 37, 188);
+  ctx.fillText(`Level ${game.level + 1}`, 38, 188); // ShowLevelSummery: (0x26, 0x2c) in the view
 }
 
 const buffers = new WeakMap();
@@ -229,4 +235,51 @@ export function render(ctx, game, art, ui) {
   drawGround(ctx, game, art, cam, buf);
   drawSprites(ctx, game, art, ui, cam);
   drawHud(ctx, game, art, ui);
+}
+
+// The Toolbots loading picture (StartGame shows it while a level is set up).
+export function renderLoading(ctx, picture) {
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, W, H);
+  if (picture) ctx.drawImage(picture, 0, 0);
+}
+
+// Title screen (ShowAbout, NextTitleStep). The camera is the stationary player's, at (24, 15, −6.4)
+// facing heading 180. The letters G R I D Z hang at x 33, z 2.4, from y 10.2 down in steps of 3.2.
+// Timer steps fire at ticks 1, 61, 121, 181 and 481: the first shows the version and copyright in
+// green with Builder 1, the next three add a robot each, and the last leaves the title. Each
+// robot spins at its rate in degrees per tick, recoloured by its transfer mode's colour number.
+export const TITLE_TICKS = 481;
+const TITLE_STEPS = [1, 61, 121, 181];
+const TITLE_ROBOTS = [
+  { pos: [20, 7.5, 1.4], rate: 5, color: 0 },
+  { pos: [25.8, -12.5, 9.1], rate: -5, color: 5 },
+  { pos: [31.6, 4.25, 9.1], rate: -2.5, color: 3 },
+  { pos: [13.4, -7, 9.1], rate: -5, color: 2 },
+];
+export function renderTitle(ctx, title, t) {
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(title.bg, 0, 0);
+  const cam = { pos: [24, 15, -6.4], fx: 0, fz: 1, rx: -1, rz: 0 };
+  const list = [];
+  title.letters.forEach((img, i) => list.push({ p: project(cam, 33, 10.2 - 3.2 * i, 2.4, -1), img, flip: false }));
+  TITLE_ROBOTS.forEach((r, i) => {
+    if (t < TITLE_STEPS[i]) return;
+    const { img, flip } = robotImage(title.robots[i], 0, r.rate * (t - TITLE_STEPS[i]), 180);
+    const look = LOOKS.find(l => l.number === r.color);
+    list.push({ p: project(cam, ...r.pos, -1), img: tinted(img, 0, look), flip });
+  });
+  list.sort((a, b) => b.p[2] - a.p[2]);
+  for (const { p: [x, y, d], img, flip } of list) {
+    const k = SPRITE_DEPTH / d;
+    drawAt(ctx, img, x - (img.width * k) / 2, y - img.height * k, k, flip);
+  }
+  if (t >= TITLE_STEPS[0]) {
+    // QuickDraw styles 0x11 (bold, shadow) and 0x10 (shadow), in green.
+    for (const [text, x, y, bold] of [[title.version, 225, 385, true], ['© 1997, 1998 Green Dragon Creations, Inc.', 210, 429, false]]) {
+      ctx.font = `${bold ? 'bold ' : ''}12px Geneva, Verdana, sans-serif`;
+      ctx.fillStyle = '#004400'; ctx.fillText(text, x + 1, y + 1);
+      ctx.fillStyle = '#00ff00'; ctx.fillText(text, x, y);
+    }
+  }
 }

@@ -45,14 +45,15 @@ async function sheet(name) {
 
 // Player looks, from STR# 2000 (six strings per look: tile control, tile, bar, hook, post control,
 // colour number). The human takes look 0 and each computer player the next one.
-/** @type {[string, number, string][]} */
+/** @type {[string, number, number, string][]} */
 const LOOK_TABLE = [
-  ['red', 2, '#ff0000'], ['light green', 5, '#99ff00'], ['light purple', 4, '#cc66ff'],
-  ['orange', 3, '#ff9900'], ['dark blue', 10, '#0033ff'], ['hot pink', 7, '#ff3399'],
-  ['yellow', 1, '#ffff00'], ['dark purple', 8, '#9900cc'], ['light blue', 6, '#33ccff'],
-  ['dark green', 9, '#009900'],
+  ['red', 2, 0, '#ff0000'], ['light green', 5, 3, '#99ff00'], ['light purple', 4, 6, '#cc66ff'],
+  ['orange', 3, 8, '#ff9900'], ['dark blue', 10, 4, '#0033ff'], ['hot pink', 7, 5, '#ff3399'],
+  ['yellow', 1, 9, '#ffff00'], ['dark purple', 8, 2, '#9900cc'], ['light blue', 6, 10, '#33ccff'],
+  ['dark green', 9, 7, '#009900'],
 ];
-export const LOOKS = LOOK_TABLE.map(([name, pole, color]) => ({ name, pole, color, rgb: [1, 3, 5].map(i => parseInt(color.slice(i, i + 2), 16)) }));
+export const LOOKS = LOOK_TABLE.map(([name, pole, number, color]) =>
+  ({ name, pole, number, color, rgb: [1, 3, 5].map(i => parseInt(color.slice(i, i + 2), 16)) }));
 export const lookOf = owner => LOOKS[(owner - 1) % LOOKS.length];
 export const playerColor = owner => lookOf(owner).color;
 
@@ -78,11 +79,10 @@ export function tint(src, rgb) {
   return c;
 }
 const tintCache = new WeakMap();
-export function tinted(src, owner) {
+export function tinted(src, owner, look = lookOf(owner)) {
   if (!src) return src;
   let m = tintCache.get(src);
   if (!m) tintCache.set(src, (m = new Map()));
-  const look = lookOf(owner);
   if (!m.has(look)) m.set(look, tint(src, look.rgb));
   return m.get(look);
 }
@@ -139,6 +139,20 @@ export async function loadArt() {
   }
   await Promise.all(jobs);
   return art;
+}
+
+// The Toolbots picture StartGame shows while a level loads.
+export const loadLoadingPicture = () => image(`${COMMON}/Loading2.PICR/PICT/1000 loading screen.png`, false);
+
+// Title screen art: the picture, the letters, the four robots, and the version string.
+export async function loadTitleArt() {
+  const [bg, letters, robots, vers] = await Promise.all([
+    image(`${QUILT}/TitleScreen.PICR/PICT/1000.png`, false),
+    Promise.all([...'GRIDZ'].map(c => group(`Letter${c}.PICR`, 1).then(f => f[0]))),
+    Promise.all(['Builder1', 'Striker1', 'Hacker2', 'Striker3'].map(n => sheet(`${n}.PICR`))),
+    fetch(enc('../original/resources/Gridz f/GridzTM/vers/1.json')).then(r => r.json()),
+  ]);
+  return { bg, letters, robots, version: vers.decoded.short };
 }
 
 // The tile texture of each player's owned tiles, as pixels: texture n for player n, in the player's colour.

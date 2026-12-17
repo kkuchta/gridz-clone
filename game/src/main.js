@@ -5,19 +5,24 @@ import { parseLevels, LEVELS_PATH } from './engine/levels.js';
 import { Game } from './engine/game.js';
 import { Recorder, runReplay } from './engine/replay.js';
 import { GAME, isRobot } from './engine/constants.js';
-import { loadArt, Audio } from './assets.js';
-import { render, screenToWorld, paletteHit, paletteTools, W, H } from './render.js';
+import { loadArt, loadLoadingPicture, loadTitleArt, Audio } from './assets.js';
+import { render, renderLoading, renderTitle, screenToWorld, paletteHit, paletteTools, TITLE_TICKS, W, H } from './render.js';
 
 const $ = s => document.querySelector(s);
 /** @type {HTMLCanvasElement} */
 const canvas = $('#board'), ctx = canvas.getContext('2d');
 canvas.width = W; canvas.height = H;
 
-$('#message').textContent = 'Loading art…';
+// The Toolbots loading picture shows while the art loads, then the title screen plays unless
+// the URL picks a level. A click or a key skips the title.
+renderLoading(ctx, await loadLoadingPicture());
 const levels = parseLevels(new Uint8Array(await (await fetch('../' + encodeURI(LEVELS_PATH))).arrayBuffer()));
-const [art, manifest] = await Promise.all([loadArt(), fetch('src/sounds.json').then(r => r.json())]);
+const [art, manifest, title] = await Promise.all([loadArt(), fetch('src/sounds.json').then(r => r.json()), loadTitleArt()]);
 const audio = new Audio(manifest);
 const params = new URLSearchParams(location.search);
+let titleStart = params.has('level') ? null : performance.now();
+const firstLevel = Number(params.get('level') ?? 1) - 1;
+function endTitle() { titleStart = null; start(firstLevel); }
 
 /** @type {{ tool: number | string, selected: number | null }} */
 const ui = { tool: 0x27, selected: null };
@@ -56,6 +61,11 @@ function steer(dt) {
 }
 
 function frame() {
+  if (titleStart !== null) {
+    const t = Math.floor(((performance.now() - titleStart) * 60) / 1000);
+    if (t >= TITLE_TICKS) endTitle();
+    else { renderTitle(ctx, title, t); requestAnimationFrame(frame); return; }
+  }
   if (game && !paused) {
     let input;
     if (replaying) {
@@ -91,6 +101,7 @@ function frame() {
 // a post at the nearest corner, and a robot tool buys that robot on your tile.
 canvas.addEventListener('mousedown', e => {
   audio.unlock();
+  if (titleStart !== null) { endTitle(); return; }
   if (replaying || !game) return;
   const r = canvas.getBoundingClientRect();
   const sx = (e.clientX - r.left) * (W / r.width), sy = (e.clientY - r.top) * (H / r.height);
@@ -114,6 +125,7 @@ canvas.addEventListener('mousedown', e => {
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 
 addEventListener('keydown', e => {
+  if (titleStart !== null) { endTitle(); return; }
   if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'a', 'd'].includes(e.key)) { held.add(e.key); e.preventDefault(); }
   if (e.key === 'p') paused = !paused;
   const n = Number(e.key), tools = game ? paletteTools(game) : [];
@@ -122,8 +134,8 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => held.delete(e.key));
 addEventListener('blur', () => held.clear());
 
-$('#next').onclick = () => start(Math.min(game.level + 1, levels.length - 1));
-$('#restart').onclick = () => start(game.level);
+$('#next').onclick = () => game && start(Math.min(game.level + 1, levels.length - 1));
+$('#restart').onclick = () => game && start(game.level);
 $('#sound').onchange = e => { audio.enabled = /** @type {HTMLInputElement} */ (e.target).checked; start(game.level); };
 $('#save').onclick = () => {
   const a = document.createElement('a');
@@ -143,5 +155,5 @@ $('#verify').onclick = () => {
   $('#message').textContent = same ? `Replay matches at frame ${a.frame}` : 'Replay diverged';
 };
 
-start(Number(params.get('level') ?? 1) - 1);
+if (titleStart === null) start(firstLevel);
 requestAnimationFrame(frame);
