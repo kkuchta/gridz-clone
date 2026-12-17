@@ -171,6 +171,11 @@ class GDB:
             size -= n
         return out
 
+    def write(self, addr, data):
+        reply = self.cmd(f"M{addr:x},{len(data):x}:{data.hex()}")
+        if reply != "OK":
+            raise RuntimeError(f"gdb write {addr:#x}: {reply}")
+
     def regs(self):
         raw = bytes.fromhex(self.cmd("g"))
         r = {f"r{i}": int.from_bytes(raw[4 * i:4 * i + 4], "big") for i in range(32)}
@@ -384,10 +389,12 @@ def region_addr(expr, regs):
 
 class Session:
     def __init__(self, run_dir, qmp, gdb, regions, capture_screens=True, frame_pcs=(), ret_hooks=None,
-                 lowmem_phys=None):
+                 lowmem_phys=None, pokes=()):
         self.run_dir, self.qmp, self.gdb = run_dir, qmp, gdb
+        self.pokes = [dict(p) for p in pokes]  # writes applied once, at the first hit of their pc; see --poke
         self.lowmem_phys = lowmem_phys
         self.frame_pcs = set(frame_pcs)
+        self.poke_pcs = {p["pc"] for p in pokes}
         self.ret_hooks = ret_hooks or {}  # function entry -> name; logs r3 when the call returns
         self.pending = {}  # return address -> hook name
         self.interrupted = None  # general registers at a breakpoint whose step an interrupt cut short
@@ -415,17 +422,34 @@ class Session:
             # A register-relative region may point nowhere at some hooks (r3 is a time
             # at ChangeTime but an object at Camera_Thing); record those as null.
             try:
-                addr = region_addr(r["addr"], regs)
-                # "deref": [o1, o2, ...] follows pointers: addr = *addr + o1, then *addr + o2, ...
-                for off in r.get("deref", []):
-                    addr = (int.from_bytes(self.gdb.read(addr, 4), "big") + int(str(off), 0)) & 0xFFFFFFFF
-                regions[name] = self.gdb.read(addr, int(str(r["size"]), 0)).hex()
+                if "fpr" in r:
+                    # FPRs follow QEMU ppc's 71 core registers in gdbstub numbering, as 8-byte doubles.
+                    regions[name] = self.gdb.cmd(f"p{71 + int(r['fpr']):x}")
+                    continue
+                regions[name] = self.gdb.read(self.addr_of(r, regs), int(str(r["size"]), 0)).hex()
             except RuntimeError:
                 regions[name] = None
         if regions:
             rec["regions"] = regions
         self.frame_log.write(json.dumps(rec, separators=(",", ":")) + "\n")
         self.frame_log.flush()
+
+    def addr_of(self, r, regs):
+        addr = region_addr(r["addr"], regs)
+        # "deref": [o1, o2, ...] follows pointers: addr = *addr + o1, then *addr + o2, ...
+        for off in r.get("deref", []):
+            addr = (int.from_bytes(self.gdb.read(addr, 4), "big") + int(str(off), 0)) & 0xFFFFFFFF
+        return addr
+
+    def apply_pokes(self, regs):
+        for p in self.pokes:
+            if p["pc"] == regs["pc"] and not p.get("done"):
+                addr = self.addr_of(p, regs)
+                self.gdb.write(addr, bytes.fromhex(p["bytes"]))
+                p["done"] = True
+                self.hook_log.write(json.dumps({"poke": p["bytes"], "addr": addr, "tick": self.tick,
+                                                "icount": self.icount()}) + "\n")
+                self.hook_log.flush()
 
     def low(self, addr, size):
         """Reads Mac OS low memory (logical address addr)."""
@@ -462,13 +486,15 @@ class Session:
                 # general registers. That is the same call, so it is logged once.
                 again = self.interrupted == gprs(regs)
                 self.interrupted = None
+                if not again:
+                    self.apply_pokes(regs)
                 if pc in self.frame_pcs and not again:
                     self.log_frame(regs)
                 if pc in self.ret_hooks and regs["lr"] not in self.pending:
                     # Break once at the caller's return address to read the result in r3.
                     self.pending[regs["lr"]] = self.ret_hooks[pc]
                     self.gdb.cmd(f"Z0,{regs['lr']:x},4")
-                if pc not in self.frame_pcs and pc not in self.ret_hooks:
+                if pc not in self.frame_pcs and pc not in self.ret_hooks and pc not in self.poke_pcs:
                     continue
                 # The gdbstub would stop at this breakpoint again, so step over it
                 # with the breakpoint removed, as a GDB client does.
@@ -507,7 +533,7 @@ class Session:
         regions = {}
         for name, r in self.regions.items():
             # Register-relative regions (r2+...) only mean something at a hook stop inside the app.
-            if not str(r["addr"]).startswith("r"):
+            if "addr" in r and not str(r["addr"]).startswith("r"):
                 regions[name] = self.gdb.read(int(str(r["addr"]), 0), int(str(r["size"]), 0)).hex()
         if regions:
             rec["regions"] = regions
@@ -603,7 +629,7 @@ def run_ticks(sess, n_ticks, by_tick, capture_every, mouse_targets=None):
         sess.steer_mouse(mouse_targets)
 
 
-def open_session(m, run_dir, rr, regions, screens, frame_pcs=(), ret_hooks=None):
+def open_session(m, run_dir, rr, regions, screens, frame_pcs=(), ret_hooks=None, pokes=()):
     proc = start_qemu(m, run_dir, rr=rr)
     try:
         qmp = QMP(os.path.join(run_dir, "qmp.sock"), proc=proc)
@@ -614,14 +640,14 @@ def open_session(m, run_dir, rr, regions, screens, frame_pcs=(), ret_hooks=None)
         reply = gdb.cmd(f"Z2,{TICKS_ADDR:x},4")
         if reply != "OK":
             raise RuntimeError(f"gdbstub refused the Ticks watchpoint: {reply}")
-        for pc in set(frame_pcs) | set(ret_hooks or {}):
+        for pc in set(frame_pcs) | set(ret_hooks or {}) | {p["pc"] for p in pokes}:
             reply = gdb.cmd(f"Z0,{pc:x},4")
             if reply != "OK":
                 raise RuntimeError(f"gdbstub refused the breakpoint at {pc:#x}: {reply}")
     except Exception:
         proc.kill()
         raise
-    return proc, Session(run_dir, qmp, gdb, regions, screens, frame_pcs, ret_hooks, m.get("lowmem_phys"))
+    return proc, Session(run_dir, qmp, gdb, regions, screens, frame_pcs, ret_hooks, m.get("lowmem_phys"), pokes)
 
 
 def stop_qemu(proc, sess):
@@ -654,12 +680,18 @@ def start_recording(a, n):
     for h in a.ret_hook or []:
         name, _, addr = h.partition("=")
         ret_hooks[resolve(addr, a.code_base)] = name
+    pokes = []
+    for spec in a.poke or []:
+        # PC:ADDR=HEX, e.g. code+0x48800:r3+0x15c=0009 writes 00 09 at r3+0x15c on the first call
+        where, _, data = spec.partition("=")
+        pc, _, addr = where.partition(":")
+        pokes.append({"pc": resolve(pc, a.code_base), "addr": addr, "bytes": data})
     meta = {"machine": m, "ticks": n, "capture_every": a.every, "regions": regions,
-            "code_base": a.code_base, "frame_pcs": frame_pcs,
+            "code_base": a.code_base, "frame_pcs": frame_pcs, "pokes": pokes,
             "ret_hooks": {str(k): v for k, v in ret_hooks.items()}, "rr": "record"}
     with open(os.path.join(run_dir, "run.json"), "w") as f:
         json.dump(meta, f, indent=1)
-    proc, sess = open_session(m, run_dir, "record", regions, not a.no_screens, frame_pcs, ret_hooks)
+    proc, sess = open_session(m, run_dir, "record", regions, not a.no_screens, frame_pcs, ret_hooks, pokes)
     return m, run_dir, meta, proc, sess
 
 
@@ -759,10 +791,13 @@ def cmd_replay(a):
         meta["regions"] = load_regions(a.regions)
     if a.ticks:
         meta["ticks"] = min(a.ticks, meta["ticks"])
+    if a.every:
+        meta["capture_every"] = a.every
     with open(os.path.join(run_dir, "run.json"), "w") as f:
         json.dump(meta, f, indent=1)
     ret_hooks = {int(k): v for k, v in meta.get("ret_hooks", {}).items()}
-    proc, sess = open_session(m, run_dir, "replay", meta["regions"], True, meta.get("frame_pcs", []), ret_hooks)
+    proc, sess = open_session(m, run_dir, "replay", meta["regions"], True, meta.get("frame_pcs", []), ret_hooks,
+                              meta.get("pokes", []))
     try:
         # Inputs come from the replay log; the harness only steps and captures.
         run_ticks(sess, meta["ticks"], {}, meta["capture_every"])
@@ -883,6 +918,9 @@ def main():
                         "per game frame; each hit logs the frame, its tick delta, and r3 to frames.jsonl")
         p_.add_argument("--ret-hook", action="append", metavar="NAME=ADDR", help="function entry (0x... or "
                         "code+0x...); each call logs its result (r3 at return) to hooks.jsonl, e.g. Random=code+0xa2c88")
+        p_.add_argument("--poke", action="append", metavar="PC:ADDR=HEX", help="write HEX bytes at ADDR (as a region "
+                        "address, e.g. r3+0x15c) the first time PC runs; replay repeats it. "
+                        "code+0x48800:r3+0x15c=0009 starts a new game on level 10")
         p_.add_argument("--dump-ram", action="store_true", help="save guest RAM to ram.bin at the end (for `locate --ram`)")
         p_.add_argument("--no-snapshot", action="store_true", help="cold boot instead of loading 'start'")
     pl.set_defaults(func=cmd_play)
@@ -894,6 +932,7 @@ def main():
     rp.add_argument("--frame-pc", action="append", help="replace the recording's frame breakpoints")
     rp.add_argument("--regions", help="replace the recording's regions")
     rp.add_argument("--ticks", type=int, help="stop after this many ticks")
+    rp.add_argument("--every", type=int, help="capture every Nth tick instead of the recording's rate")
     rp.set_defaults(func=cmd_replay)
 
     st = sub.add_parser("settle", help="re-save snapshot 'start' once guest input works (prepare runs this)")

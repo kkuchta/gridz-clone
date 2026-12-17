@@ -4,7 +4,7 @@ This harness runs the original Gridz 1.5.1 under Mac OS 9.2.2 on QEMU's emulated
 
 Gridz 1.5.1 is a PowerPC Carbon app: a PEF binary that imports only CarbonLib. Mini vMac and Basilisk II emulate 68k Macs and can't run it, so the harness uses QEMU.
 
-Three captures are committed. [`captures/new-game-1/`](captures/new-game-1/) launches Gridz, starts a new game, and plays four minutes of level 1 with no player input. [`captures/camera-1/`](captures/camera-1/) repeats that game, logging the camera and the Things it wakes each frame. [`captures/play-1/`](captures/play-1/) is played by hand: it buys builders, plants posts, captures tiles, steers robots, and pans the camera, and it keeps the title and loading screens. `ci.sh` skips it until the clone replays player input.
+Three captures are committed. [`captures/new-game-1/`](captures/new-game-1/) launches Gridz, starts a new game, and plays four minutes of level 1 with no player input. [`captures/camera-1/`](captures/camera-1/) repeats that game, logging the camera and the Things it wakes each frame. [`captures/play-1/`](captures/play-1/) is played by hand: it buys builders, plants posts, captures tiles, and pans the camera, and it keeps the title and loading screens. `ci.sh` skips it until the clone replays player input.
 
 ## What it uses and what you need
 
@@ -72,12 +72,14 @@ python3 harness/gridz_harness.py compare game1 game1-replay
 
 Run `live` as a supervised service, because the session lives as long as the process. `replay` and `compare` work on a live recording as on any other.
 
-**Changing hooks after the fact.** `replay` accepts `--frame-pc`, `--regions`, and `--ticks`, which replace the recording's frame hooks and regions and stop early. Hooks only stop and read the guest, so the replay still follows the recording. For example, this logs who called each `Random()` in the first 10,000 ticks of `game1`:
+**Changing hooks after the fact.** `replay` accepts `--frame-pc`, `--regions`, `--ticks`, and `--every`, which replace the recording's frame hooks, regions, and capture rate, and stop early. Hooks only stop and read the guest, so the replay still follows the recording. For example, this logs who called each `Random()` in the first 10,000 ticks of `game1`:
 
 ```sh
 python3 harness/gridz_harness.py replay game1 --name rng-callers --ticks 10000 \
   --frame-pc code+0xa2c88 --regions harness/examples/random_callers_regions.json
 ```
+
+**Starting on a later level.** Gridz has no level select, but a new game reads its level from `SavedGameFile+0x15c`, a 0-based short, the first time it calls `SavedGameFile::GetLastLevel` (code+0x48800, r3 = the saved game). `--poke code+0x48800:r3+0x15c=0011` writes 17 there on that call, so the new game opens on level 18. A poke runs once, at the first hit of its address; `run.json` keeps it, and `replay` repeats it at the same instruction, so the recording still replays exactly.
 
 ## Determinism
 
@@ -124,7 +126,7 @@ Other `play` options: `--every N` captures every Nth tick, `--no-screens` skips 
 
 ## Hooks
 
-Addresses are offsets into PEF section 0 (code), as the decompile gives them (Ghidra address − 0x10000000). `--code-base` turns `code+0x…` into a guest virtual address. Region addresses can be absolute or relative to a register at the stop, such as `r2+0x537c` (r2 is the app's TOC inside its own code). Register-relative regions are only read at hook stops. A region with `"deref": [o1, o2, …]` follows a pointer chain: it reads the word at the address and adds `o1`, then reads the word there and adds `o2`, and so on. A region that can't be read at a stop is logged as `null`.
+Addresses are offsets into PEF section 0 (code), as the decompile gives them (Ghidra address − 0x10000000). `--code-base` turns `code+0x…` into a guest virtual address. Region addresses can be absolute or relative to a register at the stop, such as `r2+0x537c` (r2 is the app's TOC inside its own code). Register-relative regions are only read at hook stops. A region `{"fpr": N}` reads floating-point register fN as an 8-byte double. A region with `"deref": [o1, o2, …]` follows a pointer chain: it reads the word at the address and adds `o1`, then reads the word there and adds `o2`, and so on. A region that can't be read at a stop is logged as `null`.
 
 | Hook | Offset | What it logs |
 |---|---|---|

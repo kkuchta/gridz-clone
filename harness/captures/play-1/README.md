@@ -2,34 +2,38 @@
 
 Recorded by hand with `live` (see "Playing by hand" in `../../README.md`), with code base `0x3e2cdc40` and these hooks: `--frame-pc code+0x5d7d0` (ChangeTime), `--frame-pc code+0x1720` (Camera_Thing), `--ret-hook Random=code+0xa2c88`, and `--regions examples/gridz_camera_regions.json`. It runs 16,458 ticks from the `start` snapshot and captures every 30th tick. Gridz 1.5.1 runs on Mac OS 9.2.2 in QEMU `mac99` at `-icount shift=5`, with a 640×480 screen.
 
-`inputs.json` holds every input with its tick. The player's actions:
+`inputs.json` holds every input with its tick. Gridz handles a click when its event loop calls `SpriteGame::DoClick` (code+0x29c30), from 3 to 133 ticks after the button went down, and acts on it at a later frame. `clicks.jsonl` (below) shows each step:
 
-| Tick | Action |
-|---|---|
-| 5 | ⌘O launches Gridz. |
-| 2449 | Clicks New Game at (345, 180). |
-| 4817 | Clicks OK on the player screen at (555, 432). |
-| 10441, 10497 | Plants posts at (512, 385) and (432, 293), next to the home square. |
-| 10609, 10659 | Picks the wrench (160, 172) and clicks the home square (320, 345): buys a builder. |
-| 11265, 11301 | Holds ← then ↑ for 400 ms each: the camera pans. |
-| 11379–11595 | Drags the builder from (540, 365) to (120, 330) to steer it. The territory grows to two tiles. |
-| 12360, 12462 | Wrench, then a captured tile at (560, 420): buys a second builder. |
-| 12772–13423 | Picks the post tool and clicks four spots left of the territory. No post appears where clicked, for reasons not checked. |
-| 13478 | A click at (135, 462) lands on the Mac OS Control Strip and opens its Keychain menu; Esc at 13507 closes it. |
-| 15673, 15679 | Holds → then ↓ for 400 ms each: the camera pans back. |
-| 15787, 15857 | Wrench, then (400, 420): buys a third builder. |
-| 15995–16095 | Drags a builder from (400, 410) to (470, 240), up the board. |
+| Input tick | Action | `DoClick` tick | What Gridz did |
+|---|---|---|---|
+| 5 | ⌘O launches Gridz. | | |
+| 2449 | Clicks New Game at (345, 180). | 2452 | |
+| 4817 | Clicks OK on the player screen at (555, 432). | 4820 | |
+| 10441 | Clicks (512, 385), next to the home square. | 10446 | `PlantPost` at 10461 |
+| 10497 | Clicks (432, 293). | 10540 | `PlantPost` at 10558 |
+| 10609 | Clicks the wrench at (160, 172). | 10670 | The wrench button tracks until mouse-up state 0x57b at 10701; the tool changes from 0x73b to 0x73c at the 10702 frame. |
+| 10659 | Clicks the home square at (320, 345). | 10746 | `PlayerMakeRobot` (type 0x28, a builder) at 10772. The tool reverts to 0x73b. |
+| 11265, 11301 | Holds ← then ↑ for 400 ms each: the camera pans. | | |
+| 11379 | Drags from (540, 365) to (120, 330), meant to steer the builder. | 11397 | `PlantPost` at 11416: with the tool back at 0x73b, the drag planted a post instead. The builder moved on its own. |
+| 12360, 12462 | Wrench, then a captured tile at (560, 420). | 12364, 12490 | `PlayerMakeRobot` (builder) at 12507 |
+| 12772–13420 | Picks the post tool at (128, 172), then clicks (135, 320), (230, 265), (137, 322), and (222, 321). | 12791–13553 | `PlantPost` at 12899, 12986, 13417, and 13573. The screenshots show no new post at those spots right away. |
+| 13478 | A click at (135, 462) lands on the Mac OS Control Strip and opens its Keychain menu; Esc at 13507 closes it. | none | |
+| 15673, 15679 | Holds → then ↓ for 400 ms each: the camera pans back. | | |
+| 15787, 15857 | Wrench, then (400, 420). | 15811, 15944 | `PlayerMakeRobot` (builder) at 15964 |
+| 15995 | Drags from (400, 410) to (470, 240). | 16048 | `PlantPost` at 16068 |
 
-Only builders were bought. The striker and hacker tools never appeared in the toolbar during this game, and the game didn't reach the end of level 1.
+Only builders were bought, and **no robot was steered**: both drags planted posts, and `GuideRobot` never ran. The striker and hacker tools never appeared in the toolbar during this game, and the game didn't reach the end of level 1.
 
 ## Files
 
 - `camera.jsonl`: one record per ChangeTime call, in `camera-1`'s format (`now`, `lastTime`, `camera`, `woken`). Each record also has `sound`, Gridz's sound settings at that frame (see "Hooks" in `../../README.md`).
+- `clicks.jsonl`: the click path, from a replay with extra hooks (`examples/gridz_click_regions.json`). One record per hit of `DoClick` (with the click Point as `v`, `h`), `PlayerMakeRobot` (r4 = type), `PlantPost`, `Controller::CheckState` (r3 = controller, r4 = state; every controller, not only the game's), `UIPGSelector::StartDrag` and `EndDrag`, and `GuideRobot` (never hit). Each ChangeTime record also has the game object's mouse (`+0x30`), click flags (`+0x0c`, `+0x0d`), last click (`+0x22`), clicked button (`+0x26`), button tracking flag (`+0x3e`), tool (`+0x2f8`), drag flag (`+0x368`), the cursor Thing's position, and the window-origin and view globals. Its `frame` counts ChangeTime calls from 0.
 - `hooks.jsonl`: all 1,090 `Random()` results. They follow the same seed-1 sequence as `new-game-1`.
 - `state.jsonl`: low memory, registers, and the screen hash at every 30th tick.
-- `frames/`: 39 screenshots, named by tick:
+- `frames/`: 50 screenshots, named by tick:
   - 420: the Green Dragon Creations splash.
-  - 1170–1740, every 30 ticks: the title sequence. The grid appears at 1170, and the four robots appear at about 1320 (red), 1350 (pink), 1410 (yellow), and 1470 (purple). A 30-tick capture can't time them more closely.
+  - 1170–1740, every 30 ticks: the title sequence.
+  - The exact title timings, from a replay that saved every tick (`replay play1 --ticks 1560 --every 1`). Each event has the tick before it and the tick it happens: the title wipes in over the splash at 1154 and is complete at 1158 (1154, 1158); the red robot appears at 1297 (1296, 1297); the version and copyright text at 1298 (1298); pink at 1322 (1321, 1322); yellow at 1384 (1383, 1384); purple at 1445 (1444, 1445). So the robots arrive 25, 62, and 61 ticks apart.
   - 2400: the main menu. 4500: the player screen.
   - 4980 and 9630: the first and last captures of the Toolbots "loading…" picture.
   - 9660 and 9690: the board's zoom-in, with the "Level 1" label.
