@@ -52,6 +52,8 @@ if (titleSeq) { sound.useSet(SET.TITLE); sound.play(SOUND.ROAR); }
 /** @type {{ selected: number | null, down?: boolean }} */
 const ui = { selected: null, down: false };
 let game, recorder, t0, paused = false, replaying = null;
+// A capture tick's picture is composed from several passes, so the loop must not redraw it.
+let still = false;
 // The mouse in Mac screen pixels: the canvas is the 640 x 460 game window under the 20-pixel
 // menu bar. `click` is a mouseDown since the last pass and `down` whether the button is held.
 let mouse = [-1, -1], click = null, down = false;
@@ -130,7 +132,7 @@ function frame() {
       game.events.length = 0;
     }
   }
-  if (game) {
+  if (game && !still) {
     ui.selected = engineSelection();
     ui.down = replaying ? !!replaying.frames[replaying.i - 1]?.down : down;
     // Until a level's first pass the original still shows the loading picture (level18-1 9690).
@@ -183,7 +185,7 @@ addEventListener('keydown', e => {
   if (titleSeq) { endTitle(); return; }
   capsLock = e.getModifierState('CapsLock');
   if (e.key in KEY_CODES) { held.add(e.key); e.preventDefault(); }
-  if (e.key === 'p') paused = !paused;
+  if (e.key === 'p') { paused = !paused; still = false; }
 });
 addEventListener('keyup', e => { capsLock = e.getModifierState('CapsLock'); held.delete(e.key); });
 addEventListener('blur', () => held.clear());
@@ -212,8 +214,8 @@ $('#verify').onclick = () => {
 // ?replay=<url>&tick=<T> loads a replay saved by compare-capture --save-replay, runs the passes
 // the capture made whose drawing had finished by its tick T (the next pass had begun), and holds
 // that frame, to set beside frames/<T>.png.
-// The radar's window rect (25, 288, 153, 416), in the canvas, which starts below the menu bar.
-const RADAR = /** @type {[number, number, number, number]} */ ([288, 5, 128, 128]);
+// The canvas starts below the Mac menu bar.
+const MENU_H = 20;
 async function showCaptureTick(url, tick) {
   const rep = await (await fetch(url)).json(), h = rep.header;
   const rng = new Rng(h.seed);
@@ -231,22 +233,26 @@ async function showCaptureTick(url, tick) {
     game.playerMakeRobot = (type, ...rest) => buy(h.robotTypes[++n] ?? type, ...rest);
   }
   // Render every pass, as the live loop does: the palette doors and Green Dots step once per draw.
-  // With the capture's passes.jsonl (rep.shots), render through the pass whose view the screenshot
-  // shows, and put back the radar of the pass that last copied it, which can be one earlier.
-  // Without it, show each pass until the next one starts.
-  const [viewPass, radarPass] = rep.shots?.[tick] ?? [];
-  let radar = null;
+  // With the capture's passes.jsonl (rep.shots), each window rect the original copies (the view,
+  // the radar, each Console piece) shows the pass that last copied it, so render through the
+  // latest of them and put back each rect as its own pass drew it. Without it, show each pass
+  // until the next one starts.
+  const rects = rep.shots?.[tick]?.map(([top, left, bottom, right, pass]) => {
+    const y = Math.max(0, top - MENU_H), h = Math.min(bottom - MENU_H, H) - y, x = Math.max(0, left), w = Math.min(right, W) - x;
+    return { x, y, w, h, pass, img: null };
+  }).filter(r => r.w > 0 && r.h > 0);
+  const last = rects?.length ? Math.max(...rects.map(r => r.pass)) : undefined;
   for (const [i, f] of rep.frames.entries()) {
-    if (viewPass !== undefined ? f.tick > viewPass : !(rep.frames[i + 1]?.tick <= tick)) break;
+    if (last !== undefined ? f.tick > last : !(rep.frames[i + 1]?.tick <= tick)) break;
     game.step(f);
     game.events.length = 0;
     ui.selected = engineSelection();
     ui.down = !!f.down;
     render(ctx, game, art, ui);
-    if (f.tick === radarPass) radar = ctx.getImageData(...RADAR);
+    for (const r of rects ?? []) if (r.pass === f.tick && f.tick !== last) r.img = ctx.getImageData(r.x, r.y, r.w, r.h);
   }
-  if (radar && radarPass !== viewPass) ctx.putImageData(radar, RADAR[0], RADAR[1]);
-  paused = true;
+  for (const r of rects ?? []) if (r.img) ctx.putImageData(r.img, r.x, r.y);
+  paused = true; still = true;
   $('#message').textContent = `Capture tick ${tick}`;
 }
 if (params.has('replay')) { await showCaptureTick(params.get('replay'), Number(params.get('tick') ?? Infinity)); }
