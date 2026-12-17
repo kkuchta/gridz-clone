@@ -514,7 +514,7 @@ export class AIController extends Controller {
 
   others(piece, g) { return g.players.slice(0, g.players.length - 1).filter(p => p.inGame && p !== piece); }
 
-  checkAggression(piece, g) { // @ 0x10095c50 (decompiler reading; not disassembled yet)
+  checkAggression(piece, g) { // @ 0x10095c50
     const e = this.energy;
     const t = e < 101 ? [125, 15, 10] : e < 201 ? [100, 13, 8] : e < 301 ? [75, 11, 6] : e < 401 ? [50, 9, 4] : [25, 7, 3];
     [this.hackerAggr, this.builderAggr, this.strikerAggr] = t;

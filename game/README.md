@@ -52,7 +52,6 @@ Transcribed from the decompile (`docs/decompile/`):
 Provisional, each marked in the code:
 - the camera's pose: robots only run inside its box, but how the original moves the camera is not mapped, so replays carry the pose and the browser starts it over your home;
 - the cursor and cursor-shadow handlers, which only select robots with the mouse;
-- `AIPGController5::CheckAggression`, which follows the decompiler output and has not been checked against the disassembly;
 - the level-specific robot subclasses, which run their base class;
 - the Control File animation scripts, except the hacker's hack cycle;
 - the flag game, and the timed game's starting time;

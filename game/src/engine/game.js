@@ -1,7 +1,7 @@
 // PowerGridGame: level setup and the per-frame simulation step. Rendering never writes here.
 //
 // A replay is a session header plus one record per pass of the original event loop:
-//   header: { seed, sound, level, gameType, aiType, timedTicks, gridWpt, camPos }
+//   header: { seed, sound, level, gameType, aiType, timedTicks, camPos }
 //   frame:  { now, cam?, camPos?, keys?, cmds? }
 // `now` is TickCount() for the pass. The controller clock (Controller::ChangeTime @ 0x1005d7d0)
 // sets dt = now - lastTime, except on the first pass, where lastTime is 0 and dt keeps its
@@ -10,9 +10,7 @@
 // draw random numbers only with sound on, bored robots turn relative to the camera's heading
 // (docs/decompile/robots.md), and only Things the camera's box touched in the last 10 updates
 // run their controllers (docs/decompile/collisions.md). How the original moves its camera is not
-// mapped yet, so replays carry the pose; without one it starts over the human's home. `gridWpt`
-// is the world-per-tile value left from before the board (25 on the first board of a session,
-// 6 after), which sizes the collision area grid and so the order pairs are tested in.
+// mapped yet, so replays carry the pose; without one it starts over the human's home.
 import { Rng } from './rng.js';
 import { Board, tileCenter2World, world2Tile } from './board.js';
 import { World, Thing, Controller, AreaGrid, SensorController, BOX } from './thing.js';
@@ -93,8 +91,7 @@ class Post extends Thing {
 
 export class Game {
   constructor({ levels, level = 0, seed = 1, sound = true, gameType = GAME.BASE, aiType = 2,
-    timedTicks = 18000, gridWpt = 25, rng = null, lastTime = 0, dt = 0, camPos = null } = {}) {
-    this.gridWpt = gridWpt;
+    timedTicks = 18000, rng = null, lastTime = 0, dt = 0, camPos = null } = {}) {
     this.rng = rng ?? new Rng(seed);
     this.soundOn = sound;
     this.gameType = gameType;
@@ -127,9 +124,9 @@ export class Game {
     this.camera.alwaysUpdates = true;
     this.camera.controller = new CameraController();
     this.world.add(this.camera);
-    // Board::InitNewBoard: n = size/4 cells per side, sized with the previous world-per-tile.
+    // Area grid: n = size/4 cells per side of 24 units (Ground::LoadMap sizes it at 6 per tile).
     const cells = Math.trunc(size / 4);
-    this.world.grid = new AreaGrid(cells, Math.fround(Math.fround(size * this.gridWpt) / cells));
+    this.world.grid = new AreaGrid(cells, Math.fround(Math.fround(size * 6) / cells));
     this.board = new Board(size, this);
     this.players = [];
     const n = Math.min(s.players, 10);
