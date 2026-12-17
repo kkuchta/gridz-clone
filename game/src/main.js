@@ -263,7 +263,7 @@ $('#verify').onclick = () => {
 // that frame, to set beside frames/<T>.png.
 // The canvas starts below the Mac menu bar.
 const MENU_H = 20;
-async function showCaptureTick(url, tick) {
+async function showCaptureTicks(url, ticks, shot) {
   const rep = await (await fetch(url)).json(), h = rep.header;
   const rng = new Rng(h.seed);
   for (let i = 0; i < (h.menuDraws ?? 0); i++) rng.random('menus');
@@ -284,25 +284,71 @@ async function showCaptureTick(url, tick) {
   // With the capture's passes.jsonl (rep.shots), each window rect the original copies (the view,
   // the radar, each Console piece) shows the pass that last copied it, so render through the
   // latest of them and put back each rect as its own pass drew it. Without it, show each pass
-  // until the next one starts.
-  const rects = rep.shots?.[tick]?.map(([top, left, bottom, right, pass]) => {
-    const y = Math.max(0, top - MENU_H), h = Math.min(bottom - MENU_H, H) - y, x = Math.max(0, left), w = Math.min(right, W) - x;
-    return { x, y, w, h, pass, img: null };
-  }).filter(r => r.w > 0 && r.h > 0);
-  const last = rects?.length ? Math.max(...rects.map(r => r.pass)) : undefined;
+  // until the next one starts. One run composes every tick asked for.
+  const shots = ticks.map(tick => {
+    const rects = (rep.shots?.[tick] ?? []).map(([top, left, bottom, right, pass]) => {
+      const y = Math.max(0, top - MENU_H), h = Math.min(bottom - MENU_H, H) - y, x = Math.max(0, left), w = Math.min(right, W) - x;
+      return { x, y, w, h, pass, img: null };
+    }).filter(r => r.w > 0 && r.h > 0);
+    let last = rects.length ? Math.max(...rects.map(r => r.pass)) : undefined;
+    if (last === undefined) for (const [i, f] of rep.frames.entries()) if (rep.frames[i + 1]?.tick <= tick) last = f.tick;
+    return { tick, rects, last };
+  });
+  const end = Math.max(...shots.map(s => s.last ?? -Infinity));
+  let levelStart = -Infinity;
   for (const [i, f] of rep.frames.entries()) {
-    if (last !== undefined ? f.tick > last : !(rep.frames[i + 1]?.tick <= tick)) break;
+    if (f.tick > end) break;
     game.step(f);
+    if (f.nextLevel) levelStart = f.tick;
     game.events.length = 0;
     ui.selected = engineSelection();
     ui.down = !!f.down;
     render(ctx, game, art, ui);
-    for (const r of rects ?? []) if (r.pass === f.tick && f.tick !== last) r.img = ctx.getImageData(r.x, r.y, r.w, r.h);
+    for (const s of shots) {
+      for (const r of s.rects) if (r.pass === f.tick) r.img = ctx.getImageData(r.x, r.y, r.w, r.h);
+      if (f.tick !== s.last) continue;
+      // Later copies cover earlier ones, such as the whole window the first pass copied.
+      const frame = ctx.getImageData(0, 0, W, H);
+      // A new level's first pass copies the whole window, so nothing from the level before shows.
+      for (const r of s.rects.toSorted((p, q) => p.pass - q.pass)) if (r.img && r.pass >= levelStart) ctx.putImageData(r.img, r.x, r.y);
+      // Leaving a level's summary draws the loading picture until the next level's first pass (hacker-1 14400).
+      if (rep.frames[i + 1]?.nextLevel) renderLoading(ctx, loadingPicture);
+      await shot(s.tick, ctx);
+      if (ticks.length > 1) ctx.putImageData(frame, 0, 0);
+    }
   }
-  for (const r of rects ?? []) if (r.img) ctx.putImageData(r.img, r.x, r.y);
+}
+// ?replay=<url>&tick=<T> holds the frame for tick T. ?replay=<url>&sweep=<capture> composes every
+// tick in the capture's shots and counts the pixels that differ from its frames/<T>.png at the 5
+// bits per channel the capture window keeps, over the Console (the top 134 rows) and the view.
+async function sweepCapture(url, cap) {
+  const rep = await (await fetch(url)).json(), out = {};
+  globalThis.sweep = out;
+  const ticks = Object.keys(rep.shots ?? {}).map(Number).sort((a, b) => a - b);
+  await showCaptureTicks(url, ticks, async (tick, c) => {
+    const img = new Image();
+    img.src = `../harness/captures/${cap}/frames/${String(tick).padStart(6, '0')}.png`;
+    await img.decode();
+    const o = new OffscreenCanvas(W, H).getContext('2d');
+    o.drawImage(img, 0, -MENU_H);
+    const a = o.getImageData(0, 0, W, H).data, b = c.getImageData(0, 0, W, H).data;
+    let console_ = 0, view = 0;
+    for (let i = 0; i < a.length; i += 4) {
+      if ((a[i] >> 3) === (b[i] >> 3) && (a[i + 1] >> 3) === (b[i + 1] >> 3) && (a[i + 2] >> 3) === (b[i + 2] >> 3)) continue;
+      if (i / 4 / W < 134) console_++; else view++;
+    }
+    out[tick] = { total: console_ + view, console: console_, view };
+    $('#message').textContent = `Sweep ${Object.keys(out).length}/${ticks.length}`;
+  });
+  paused = true; still = true;
+  $('#message').textContent = 'Sweep done';
+}
+if (params.has('sweep')) { await sweepCapture(params.get('replay'), params.get('sweep')); }
+else if (params.has('replay')) {
+  const tick = Number(params.get('tick') ?? Infinity);
+  await showCaptureTicks(params.get('replay'), [tick], () => {});
   paused = true; still = true;
   $('#message').textContent = `Capture tick ${tick}`;
 }
-if (params.has('replay')) { await showCaptureTick(params.get('replay'), Number(params.get('tick') ?? Infinity)); }
 else if (!titleSeq) start(firstLevel);
 requestAnimationFrame(frame);

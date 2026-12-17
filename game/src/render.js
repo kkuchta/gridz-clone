@@ -454,7 +454,9 @@ function doorFrame(game, i, want) {
 const LOOP = { select: [0, 1, 2, 3], other: [0, 1, 2, 3, 2, 1] }, presses = new WeakMap();
 function buttonPress(game) {
   let st = presses.get(game.board);
-  if (!st) presses.set(game.board, st = { pass: -1, button: null, k: 0, next: 0, held: null, tool: game.tool, shown: null });
+  // A level starts with its Post button already clicked, so the loop steps from the first pass
+  // (play-1 10530, hacker-1 10500 and its level 2 at 14700).
+  if (!st) presses.set(game.board, st = { pass: -1, button: game.palette.find(b => b.tool === game.tool), k: 0, next: 0, held: null, tool: game.tool, shown: null });
   if (st.pass === game.frame) return st;
   st.pass = game.frame;
   // The loop steps in UpdateThings, before the draw.
