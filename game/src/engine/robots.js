@@ -187,54 +187,6 @@ export class WorkerController extends Controller {
     if (this.pushSpeed <= 0) { this.pushSpeed = 0; this.pushing = false; }
   }
 
-  // ---- state scripts (robots.md, "How scripts run") ----
-  // Controller::CheckState @ 0x1005e8c0. The method comes from the record in the table that was
-  // current when the state arrived; a state missing from it runs that table's default method.
-  checkState(r, g, id) {
-    if (!this.script) return;
-    id = Math.abs(id);
-    const tab = this.script.stbl[this.stbl], rec = tab.states[id];
-    let m = tab.method, arg = tab.arg;
-    if (rec) {
-      const [next, anim, idx] = rec;
-      m = rec[3]; arg = rec[4];
-      if (anim !== 0) {
-        if (anim === 999) this.changeAnimList(this.savedAlst, this.savedIdx);
-        else this.changeAnimList(anim, idx);
-        this.getStepInfo();
-        this.nextStep = (g.lastTime + this.step()[0]) >>> 0; // ChangeSteps
-      }
-      if (next !== 0) this.stbl = next === 999 ? this.savedStbl : next;
-    }
-    if (m) this.doMethod(r, g, m, arg);
-  }
-  step() { return this.script.alst[this.alst][this.idx]; }
-  changeAnimList(list, idx) { // @ 0x1005eb60
-    this.alst = list; this.idx = idx;
-    const n = this.script.alst[list].length;
-    while (this.idx >= n) this.idx -= n;
-  }
-  getStepInfo() { // @ 0x1005ec80
-    const n = this.script.alst[this.alst].length;
-    while (this.idx >= n) this.idx -= n;
-    this.repeat = this.step()[1];
-  }
-  // Controller::CheckNextStep @ 0x1005dee0: a step's method fires when the step ends, at most one
-  // step per frame, and the next deadline counts from this frame.
-  checkNextStep(r, g) {
-    if (!this.script || g.lastTime < this.nextStep) return;
-    const [, , , , m, arg] = this.step();
-    this.repeat = (this.repeat - 1) << 16 >> 16;
-    if (this.repeat < 1) {
-      const [, , jump, adv] = this.step();
-      if (jump === 0) this.idx = (this.idx + adv) << 16 >> 16;
-      else this.changeAnimList(jump, adv);
-      this.getStepInfo();
-    }
-    this.nextStep = (g.lastTime + this.step()[0]) >>> 0;
-    if (m) this.doMethod(r, g, m, arg);
-  }
-
   // RobotWorkerController::DoMethod @ 0x100657d0, falling back to Controller::DoMethod.
   doMethod(r, g, m, arg) {
     switch (m) {

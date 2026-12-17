@@ -744,7 +744,7 @@ export class Game {
         tiles: this.board.getOwnedTiles(p.owner), pct: p.pct, inGame: p.inGame })),
       robots: [...this.world.each()].filter(t => isRobot(t.type)).map(r => ({
         id: r.id, type: r.type, owner: r.owner, x: r.pos[0], y: r.pos[1], z: r.pos[2], rotY: r.rot[1],
-        armor: r.armor, stbl: r.controller.stbl ?? null, awake: r.woken })),
+        armor: r.armor, stbl: r.controller.script ? r.controller.stbl : null, awake: r.woken })),
       camera: { x: this.camera.pos[0], y: this.camera.pos[1], z: this.camera.pos[2], rotY: this.camera.rot[1] },
       board: boardHash(this.board),
       tool: this.tool,
