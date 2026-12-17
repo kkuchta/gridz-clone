@@ -475,6 +475,7 @@ class Session:
                 if reply != "OK":
                     raise RuntimeError(f"gdb register write {p['addr']}: {reply}")
                 where = p["addr"]
+                regs[p["addr"]] = int(value, 16)  # so a re-run after an interrupted step reads as the same call
             else:
                 where = self.addr_of(p, regs)
                 self.gdb.write(where, data)

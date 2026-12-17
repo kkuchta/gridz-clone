@@ -1,0 +1,29 @@
+# Capture: two poked hackers win level 1, then level 2
+
+**This capture changes the game with two pokes**, so the clone has to apply them too. Both rewrite the robot type in r4 at the entry of `PowerGridGame::PlayerMakeRobot` (code+0x32e20), at the player's first and second purchase:
+
+| Poke | Effect |
+|---|---|
+| `--poke code+0x32e20#1:r4=00000032` | The first purchase becomes a level-1 hacker (0x32). |
+| `--poke code+0x32e20#2:r4=00000036` | The second purchase becomes a level-5 hacker (0x36). |
+
+Both purchases were made with the wrench, so each costs a builder's 20 energy (r5) instead of a hacker's price. `run.json` keeps the pokes under `pokes`, and `hooks.jsonl` logs each write with its tick and instruction count (10854 and 12181). `replay` repeats them, and a replay of this recording matches every screen, state, Random result, and poke.
+
+Other options: `--every 30 --code-base 0x3e2cdc40`; frame hooks on ChangeTime (code+0x5d7d0), Camera_Thing (code+0x1720), `MakeRobot` (code+0x30040), `PlayerMakeRobot`, and `DoClick` (code+0x29c30); `--ret-hook Random=code+0xa2c88`; and `--regions examples/gridz_camera_regions.json`. It runs 16,768 ticks on the ordinary level 1, without a level poke.
+
+| Input tick | Action | What Gridz did |
+|---|---|---|
+| 5, 2439, 4809 | ⌘O, New Game, OK. | |
+| 10655, 10828 | Wrench (160, 172), then the home square (320, 345). | `PlayerMakeRobot` at 10854 makes a level-1 hacker. |
+| 11985, 12158 | Wrench, then the home square. | `PlayerMakeRobot` at 12181 makes a level-5 hacker. |
+| 12423 | Select tool (96, 172). | |
+| 12652–12993 | Holds the button on the home square at (320, 325) and drags to (170, 215), toward the computer player's corner. | `DoClick` at 12665. |
+| | | The computer player's home is destroyed between ticks 12600 and 12900; your two hackers are your only robots. By 13200 the level-summary screen is up: "This grid has been cleared. All enemy domains have been destroyed." |
+| 13778 | Clicks "next level" at (420, 388). | `DoClick` at 13783. Level 2 loads (the Toolbots picture at 14400), with two computer players. |
+| 15377, 15558 | Wrench, then the home square. | A builder (0x28), unpoked, at 15590. |
+
+## Files
+
+- `events.jsonl`: every `DoClick`, `PlayerMakeRobot` (type after the poke, and cost), and `MakeRobot` (type and player).
+- `camera.jsonl`, `hooks.jsonl`, `state.jsonl`: from the replay. The rest is from the recording.
+- `frames/`: 10500 (level 1), 10860 (level-1 hacker), 11400, 12210 (level-5 hacker), 12600 and 12780 (the enemy home exploding), 12900, 13200 (level summary), 14400 (loading), 14700 and 15000 (level 2 begins), 16740.
