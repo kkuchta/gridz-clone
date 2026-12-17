@@ -126,7 +126,7 @@ A plant or buy click goes through `PowerGridGame::PlayerMakeRobot` @ `0x10032e20
 3. The tile is `GetTileOwner` of `World2Tile` of the **cursor's position** (truncation, so the tile that contains the cursor). The cursor's position is computed as described in the next section.
 4. The owner picks the action. The player's own tile buys a robot. An unowned tile (0) plants a post. An enemy tile or off-map (0xfe) does nothing.
 
-`PowerGridGame::PlantPost` @ `0x1002f800` takes the post corner as the same truncated `World2Tile` of the cursor, so the corner is the tile index (its top-left corner), not the corner nearest the cursor. It checks `IsPostOnMap` (0 ≤ px ≤ N and 0 ≤ py ≤ N), then calls `Board::PlantPost(px, py, 1, 10)`. The board rules, and the failure sound 0x6985, are in [gridz-reference.md](gridz-reference.md) under Building.
+`PowerGridGame::PlantPost` @ `0x1002f800` takes the **nearest** corner: it adds half a tile (the float at `r2+0x5378`, `0x100b7748`, the same one `TileCenter2World` adds) to the cursor's x and z, then calls `World2Tile` (`fadds` at `0x1002f85c` and `0x1002f860`; Ghidra's output drops them). So px = trunc((x + 3) / 6) and py = trunc((z + 3) / 6). The owner check in step 3 above uses the cursor's own tile, without the half-tile shift. It checks `IsPostOnMap` (0 ≤ px ≤ N and 0 ≤ py ≤ N), then calls `Board::PlantPost(px, py, 1, 10)`. The board rules, and the failure sound 0x6985, are in [gridz-reference.md](gridz-reference.md) under Building.
 
 The post tool (method 0x51f, state 0x73b, `0x1002d9f8`) adds an energy check first. It calls `TakeEnergy(GetEnergyCost(0x27), 0)`, where the cost of a post is 1, and stops if the player has less than 1 energy. If the plant then fails, `RestoreEnergy` gives the point back.
 
@@ -163,17 +163,16 @@ Each line rounds to float32 after every operation. The `FastCosDegrees` and `Fas
 
 **The view's screen offset is 154 down, 0 across.** `PGScene::SetViewOffset(0, 0x86, 4)` @ `0x10006b30` puts the view rect's top at 20 + 134 = 154 and its left at 0, and regH is 320. With these values the formula reproduces 328 of the 329 cursor positions logged in play-1's `clicks.jsonl` bit for bit.
 
-### Clicks use the cursor from the start of the frame
+### A click uses the cursor as moved in the same frame
 
-The cursor's update in frame N uses two inputs as they stood when the frame began: the mouse in `Game+0x30` (sampled at the end of the previous `Update`) and the camera. In play-1's pan, the camera is at x 37.8 when frame 594 starts and 36.6 when frame 595 starts, but the cursor logged at frame 595 is at 37.8 + dx. That cursor position is visible from frame N + 1 on.
+The tool fires after `UpdateThings`, so a click acting in frame N uses the cursor that frame N's `UIGroundLocation::PrivateChange` just computed. The harness confirmed it in play-1's `clicks.jsonl`, which hooks the cursor's `MoveBy` (`code+0x73eb8`) and `Board::PlantPost` (`code+0x7eac0`):
 
-A click that acts in frame N uses the cursor **as it was when frame N began**. That is the position computed in frame N − 1, not the one frame N computes. This covers `PlantPost`, `PlayerMakeRobot`, `CheckCursorIcon`, and the visibility flag `+0xe9`. In play-1, the click at (512, 385) acts in frame 553 at tick 10461:
-- the cursor at the start of frame 553 is (48.29, 43.18), which is corner (8, 7), where the post appears;
-- the cursor at the start of frame 554 is (48.10, 41.90), which would be corner (8, 6).
+| Frame | Mouse in view (v, h) | Cursor at PlantPost | Board::PlantPost (px, py) |
+|---|---|---|---|
+| 553 (tick 10446) | 231, 512 | (48.103, 0, 41.897) | (8, 7) |
+| 558 (tick 10540) | 71, 365 | (45.875, 0, 21.667) | (8, 4) |
 
-`World2Tile` truncates (`fctiwz`), so rounding doesn't explain the (8, 7) post. For a clone, the rule is: compute the cursor once per frame from the start-of-frame mouse and camera, and have that frame's click act on the previous value.
-
-**The code doesn't show how the old value survives.** As far as I can read it, the tool fires after `SpriteGame::PrivateUpdate` has run `UpdateThings` (`0x1002f4e4`, then `CheckState(+0x2f8)` at `0x1002f5a4`). `UpdateThing` is the only caller of `Controller::Change`, `UpdateThings` is called once per frame, and nothing after the tool check moves the cursor. `CheckCursorIcon` and `CheckGuages` only read it, and no collision handler moves it back. The old value at the plant comes from the post's position in the screenshot, not from a direct read. A hook on `Board::PlantPost` (`code+0x7eac0`, r4 = px, r5 = py) that also logs `cursorPos` would confirm which value is used.
+In both frames `MoveBy` runs before `PlantPost`, and the cursor equals the camera plus that move. Both corners are trunc((x + 3) / 6, (z + 3) / 6).
 
 ## A board click acts in the first frame after the OS hands it over
 
