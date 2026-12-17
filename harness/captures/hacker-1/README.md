@@ -25,5 +25,5 @@ Other options: `--every 30 --code-base 0x3e2cdc40`; frame hooks on ChangeTime (c
 ## Files
 
 - `events.jsonl`: every `DoClick`, `PlayerMakeRobot` (type after the poke, and cost), and `MakeRobot` (type and player).
-- `camera.jsonl`, `hooks.jsonl`, `state.jsonl`: from the replay. The rest is from the recording.
+- `camera.jsonl`, `hooks.jsonl`, `state.jsonl`: from the replay. The rest is from the recording. Each ChangeTime record carries its instruction count (`icount`), so every `Random()` result in `hooks.jsonl` can be placed in its frame exactly.
 - `frames/`: 10500 (level 1), 10860 (level-1 hacker), 11400, 12210 (level-5 hacker), 12600 and 12780 (the enemy home exploding), 12900, 13200 (level summary), 14400 (loading), 14700 and 15000 (level 2 begins), 16740.

@@ -15,7 +15,7 @@ Level 18 is record 17 of the level table: a 32-tile board, six computer players,
 
 ## Files
 
-- `camera.jsonl`: one record per ChangeTime, in `camera-1`'s format, with `sound` as in `play-1`.
+- `camera.jsonl`: one record per ChangeTime, in `camera-1`'s format, with `sound` as in `play-1`. Each ChangeTime record carries its instruction count (`icount`), so every `Random()` result in `hooks.jsonl` can be placed in its frame exactly.
 - `robots.jsonl`: every `PowerGridGame::MakeRobot` call (code+0x30040), from a replay with that hook: tick, `type` (r4), and `player` (r5, 1 = you).
 - `hooks.jsonl`: 5,419 `Random()` results, plus the poke.
 - `state.jsonl`, `inputs.json`, `inputs_applied.jsonl`, `run.json`, `qemu_args.json`: as in the other captures.

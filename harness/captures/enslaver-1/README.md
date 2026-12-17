@@ -17,7 +17,7 @@ Other options: `--every 30 --code-base 0x3e2cdc40`; frame hooks on ChangeTime (c
 ## Files
 
 - `events.jsonl`: every hit of the non-camera hooks above, in order. `ArmController::PrivateChange` records carry the arm Thing's position (`armPos`) and its bytes `+0x24`–`+0x2b` (`armFlags`); `MakeRobot` records carry `type` and `player`; `DoClick` records carry the click point.
-- `camera.jsonl`: one record per ChangeTime, in `camera-1`'s format, with `sound`.
+- `camera.jsonl`: one record per ChangeTime, in `camera-1`'s format, with `sound`. Each ChangeTime record carries its instruction count (`icount`), so every `Random()` result in `hooks.jsonl` can be placed in its frame exactly.
 - `hooks.jsonl`: `Random()` results and both pokes. `state.jsonl`, `inputs.json`, `inputs_applied.jsonl`, `run.json`, `qemu_args.json`: as in the other captures.
 - `frames/`: 12600 (before the purchase), 13020 (saw available), 13380 (the Enslaver appears), 13650 and 14520 (whipping), 15720 (camera panning), 17550 and 17850 (camera on the far corner), 18990 (camera back), 19560.
 
