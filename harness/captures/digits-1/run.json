@@ -1,0 +1,220 @@
+{
+ "machine": {
+  "os_disk": "/home/user/workspace/repo/harness/work/os9/macos922.qcow2",
+  "via": "pmu",
+  "ram_mb": 256,
+  "resolution": "640x480x32",
+  "icount_shift": 5,
+  "rtc_base": "1998-01-01T12:00:00",
+  "extra_disks": [
+   "/home/user/workspace/repo/harness/work/gridz15.img"
+  ],
+  "snapshot": "start",
+  "lowmem_phys": 16384
+ },
+ "ticks": 16767,
+ "capture_every": 30,
+ "regions": {
+  "dt": {
+   "addr": "r2+0x668c",
+   "size": 4
+  },
+  "lastTime": {
+   "addr": "r2+0x6690",
+   "size": 4
+  },
+  "f1": {
+   "fpr": 1
+  },
+  "gameMouse": {
+   "addr": "r2+0x5350",
+   "deref": [
+    "0x30"
+   ],
+   "size": 4
+  },
+  "gameClickFlags": {
+   "addr": "r2+0x5350",
+   "deref": [
+    "0x0c"
+   ],
+   "size": 2
+  },
+  "gameLastClick": {
+   "addr": "r2+0x5350",
+   "deref": [
+    "0x22"
+   ],
+   "size": 4
+  },
+  "gameClickedButton": {
+   "addr": "r2+0x5350",
+   "deref": [
+    "0x26"
+   ],
+   "size": 4
+  },
+  "gameTrackFlag": {
+   "addr": "r2+0x5350",
+   "deref": [
+    "0x3e"
+   ],
+   "size": 1
+  },
+  "gameTool": {
+   "addr": "r2+0x5350",
+   "deref": [
+    "0x2f8"
+   ],
+   "size": 2
+  },
+  "gameDragFlag": {
+   "addr": "r2+0x5350",
+   "deref": [
+    "0x368"
+   ],
+   "size": 1
+  },
+  "cursorPos": {
+   "addr": "r2+0x5350",
+   "deref": [
+    "0x260",
+    "0x64"
+   ],
+   "size": 12
+  },
+  "windowOrigin": {
+   "addr": "r2+0x6730",
+   "size": 4
+  },
+  "viewFloats": {
+   "addr": "r2+0x5388",
+   "size": 16
+  },
+  "f2": {
+   "fpr": 2
+  },
+  "f3": {
+   "fpr": 3
+  },
+  "cursorV": {
+   "addr": "r26+0xdc",
+   "size": 2
+  },
+  "cursorH": {
+   "addr": "r26+0xde",
+   "size": 2
+  }
+ },
+ "code_base": "0x3e2cdc40",
+ "frame_pcs": [
+  1043510288,
+  1043298416,
+  1043411168,
+  1043602168,
+  1043335776,
+  1043321920,
+  1043514624,
+  1043605568,
+  1043604576,
+  1043545056,
+  1043646208,
+  1043720608
+ ],
+ "pokes": [
+  {
+   "pc": 1043335776,
+   "hit": 1,
+   "addr": "r4",
+   "bytes": "00000032"
+  },
+  {
+   "pc": 1043335776,
+   "hit": 2,
+   "addr": "r4",
+   "bytes": "00000036"
+  },
+  {
+   "pc": 1043393736,
+   "hit": 1,
+   "addr": "r5",
+   "bytes": "499602d2"
+  },
+  {
+   "pc": 1043298416,
+   "hit": 3,
+   "addr": "r3+0x306",
+   "bytes": "0005",
+   "deref": [
+    "0x184"
+   ]
+  },
+  {
+   "pc": 1043618496,
+   "hit": 1,
+   "addr": "r4",
+   "bytes": "499602d2"
+  },
+  {
+   "pc": 1043618496,
+   "hit": 2,
+   "addr": "r4",
+   "bytes": "499602d2"
+  },
+  {
+   "pc": 1043298416,
+   "hit": 5,
+   "addr": "r3+0x306",
+   "bytes": "0001",
+   "deref": [
+    "0x186"
+   ]
+  },
+  {
+   "pc": 1043618520,
+   "hit": 1,
+   "addr": "r5",
+   "bytes": "00003039"
+  },
+  {
+   "pc": 1043618520,
+   "hit": 1,
+   "addr": "r6",
+   "bytes": "00010932"
+  },
+  {
+   "pc": 1043386920,
+   "hit": 1,
+   "addr": "r0",
+   "bytes": "00007000"
+  },
+  {
+   "pc": 1043386960,
+   "hit": 1,
+   "addr": "r5",
+   "bytes": "499602d2"
+  },
+  {
+   "pc": 1043386960,
+   "hit": 1,
+   "addr": "r6",
+   "bytes": "3d5b2a34"
+  },
+  {
+   "pc": 1043387156,
+   "hit": 1,
+   "addr": "r4",
+   "bytes": "499602d2"
+  },
+  {
+   "pc": 1043387340,
+   "hit": 1,
+   "addr": "r4",
+   "bytes": "000181cd"
+  }
+ ],
+ "ret_hooks": {
+  "1043794120": "Random"
+ },
+ "rr": "record"
+}
