@@ -1,0 +1,3551 @@
+{
+ "poolPtr": {
+  "addr": "r2+0x6710",
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "poolCount": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x10"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "level": {
+  "addr": "r2+0x5350",
+  "deref": [
+   "0x316"
+  ],
+  "size": 2,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "thing0": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x0"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "ctl0": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x0",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "seed0": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x0",
+   "0xc",
+   "0x72"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "thing1": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x4"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "ctl1": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x4",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "seed1": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x4",
+   "0xc",
+   "0x72"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "thing2": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x8"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "ctl2": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x8",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "seed2": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x8",
+   "0xc",
+   "0x72"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "thing3": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "ctl3": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0xc",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "seed3": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0xc",
+   "0xc",
+   "0x72"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "thing4": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x10"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "ctl4": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x10",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "seed4": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x10",
+   "0xc",
+   "0x72"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "thing5": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x14"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "ctl5": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x14",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "seed5": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x14",
+   "0xc",
+   "0x72"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "thing6": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x18"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "ctl6": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x18",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "seed6": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x18",
+   "0xc",
+   "0x72"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "thing7": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x1c"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "ctl7": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x1c",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "seed7": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x1c",
+   "0xc",
+   "0x72"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "thing8": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x20"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "ctl8": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x20",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "seed8": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x20",
+   "0xc",
+   "0x72"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "thing9": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x24"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "ctl9": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x24",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "seed9": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x24",
+   "0xc",
+   "0x72"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "thing10": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x28"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "ctl10": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x28",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "seed10": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x28",
+   "0xc",
+   "0x72"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "thing11": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x2c"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "ctl11": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x2c",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "seed11": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x2c",
+   "0xc",
+   "0x72"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "thing12": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x30"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "ctl12": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x30",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "seed12": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x30",
+   "0xc",
+   "0x72"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "thing13": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x34"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "ctl13": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x34",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "seed13": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x34",
+   "0xc",
+   "0x72"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "thing14": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x38"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "ctl14": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x38",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "seed14": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x38",
+   "0xc",
+   "0x72"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "thing15": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x3c"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "ctl15": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x3c",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "seed15": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x3c",
+   "0xc",
+   "0x72"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "thing16": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x40"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "ctl16": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x40",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "seed16": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x40",
+   "0xc",
+   "0x72"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "thing17": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x44"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "ctl17": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x44",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "seed17": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x44",
+   "0xc",
+   "0x72"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "thing18": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x48"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "ctl18": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x48",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "seed18": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x48",
+   "0xc",
+   "0x72"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "thing19": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x4c"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "ctl19": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x4c",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "seed19": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x4c",
+   "0xc",
+   "0x72"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "thing20": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x50"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "ctl20": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x50",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "seed20": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x50",
+   "0xc",
+   "0x72"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "thing21": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x54"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "ctl21": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x54",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "seed21": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x54",
+   "0xc",
+   "0x72"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "thing22": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x58"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "ctl22": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x58",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "seed22": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x58",
+   "0xc",
+   "0x72"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "thing23": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x5c"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "ctl23": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x5c",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "seed23": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x5c",
+   "0xc",
+   "0x72"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "thing24": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x60"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "ctl24": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x60",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "seed24": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x60",
+   "0xc",
+   "0x72"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "thing25": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x64"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "ctl25": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x64",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "seed25": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x64",
+   "0xc",
+   "0x72"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "thing26": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x68"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "ctl26": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x68",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "seed26": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x68",
+   "0xc",
+   "0x72"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "thing27": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x6c"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "ctl27": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x6c",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "seed27": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x6c",
+   "0xc",
+   "0x72"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "thing28": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x70"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "ctl28": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x70",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "seed28": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x70",
+   "0xc",
+   "0x72"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "thing29": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x74"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "ctl29": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x74",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "seed29": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x74",
+   "0xc",
+   "0x72"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "thing30": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x78"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "ctl30": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x78",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "seed30": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x78",
+   "0xc",
+   "0x72"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "thing31": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x7c"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "ctl31": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x7c",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "seed31": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x7c",
+   "0xc",
+   "0x72"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "thing32": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x80"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "ctl32": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x80",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "seed32": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x80",
+   "0xc",
+   "0x72"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "thing33": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x84"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "ctl33": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x84",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "seed33": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x84",
+   "0xc",
+   "0x72"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "thing34": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x88"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "ctl34": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x88",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "seed34": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x88",
+   "0xc",
+   "0x72"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "thing35": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x8c"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "ctl35": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x8c",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "seed35": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x8c",
+   "0xc",
+   "0x72"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "thing36": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x90"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "ctl36": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x90",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "seed36": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x90",
+   "0xc",
+   "0x72"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "thing37": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x94"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "ctl37": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x94",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "seed37": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x94",
+   "0xc",
+   "0x72"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "thing38": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x98"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "ctl38": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x98",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "seed38": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x98",
+   "0xc",
+   "0x72"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "thing39": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x9c"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "ctl39": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x9c",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "seed39": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x9c",
+   "0xc",
+   "0x72"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "thing40": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0xa0"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "ctl40": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0xa0",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "seed40": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0xa0",
+   "0xc",
+   "0x72"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "thing41": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0xa4"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "ctl41": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0xa4",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "seed41": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0xa4",
+   "0xc",
+   "0x72"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "thing42": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0xa8"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "ctl42": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0xa8",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "seed42": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0xa8",
+   "0xc",
+   "0x72"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "thing43": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0xac"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "ctl43": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0xac",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "seed43": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0xac",
+   "0xc",
+   "0x72"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "thing44": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0xb0"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "ctl44": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0xb0",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "seed44": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0xb0",
+   "0xc",
+   "0x72"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "thing45": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0xb4"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "ctl45": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0xb4",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "seed45": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0xb4",
+   "0xc",
+   "0x72"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "thing46": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0xb8"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "ctl46": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0xb8",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "seed46": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0xb8",
+   "0xc",
+   "0x72"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "thing47": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0xbc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "ctl47": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0xbc",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "seed47": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0xbc",
+   "0xc",
+   "0x72"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "thing48": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0xc0"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "ctl48": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0xc0",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "seed48": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0xc0",
+   "0xc",
+   "0x72"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "thing49": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0xc4"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "ctl49": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0xc4",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "seed49": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0xc4",
+   "0xc",
+   "0x72"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c484"
+  ]
+ },
+ "seedBefore": {
+  "addr": "r4",
+  "size": 4,
+  "at": [
+   "code+0x131f0"
+  ]
+ },
+ "seedAfter": {
+  "addr": "r4",
+  "size": 4,
+  "at": [
+   "code+0x131f0"
+  ],
+  "ret": true
+ },
+ "s00": {
+  "addr": "0xe149722",
+  "size": "0x84",
+  "at": [
+   "code+0x5d7d0",
+   "code+0x2ff50",
+   "code+0x2c47c"
+  ]
+ },
+ "c00": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x0",
+   "0xc",
+   "0x32"
+  ],
+  "size": "0x84",
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "cptr00": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x0",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "s01": {
+  "addr": "0xe149902",
+  "size": "0x84",
+  "at": [
+   "code+0x5d7d0",
+   "code+0x2ff50",
+   "code+0x2c47c"
+  ]
+ },
+ "c01": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x4",
+   "0xc",
+   "0x32"
+  ],
+  "size": "0x84",
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "cptr01": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x4",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "s02": {
+  "addr": "0xe149ae2",
+  "size": "0x84",
+  "at": [
+   "code+0x5d7d0",
+   "code+0x2ff50",
+   "code+0x2c47c"
+  ]
+ },
+ "c02": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x8",
+   "0xc",
+   "0x32"
+  ],
+  "size": "0x84",
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "cptr02": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x8",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "s03": {
+  "addr": "0xe149cc2",
+  "size": "0x84",
+  "at": [
+   "code+0x5d7d0",
+   "code+0x2ff50",
+   "code+0x2c47c"
+  ]
+ },
+ "c03": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0xc",
+   "0xc",
+   "0x32"
+  ],
+  "size": "0x84",
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "cptr03": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0xc",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "s04": {
+  "addr": "0xe149ea2",
+  "size": "0x84",
+  "at": [
+   "code+0x5d7d0",
+   "code+0x2ff50",
+   "code+0x2c47c"
+  ]
+ },
+ "c04": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x10",
+   "0xc",
+   "0x32"
+  ],
+  "size": "0x84",
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "cptr04": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x10",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "s05": {
+  "addr": "0xe14a082",
+  "size": "0x84",
+  "at": [
+   "code+0x5d7d0",
+   "code+0x2ff50",
+   "code+0x2c47c"
+  ]
+ },
+ "c05": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x14",
+   "0xc",
+   "0x32"
+  ],
+  "size": "0x84",
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "cptr05": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x14",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "s06": {
+  "addr": "0xe14a262",
+  "size": "0x84",
+  "at": [
+   "code+0x5d7d0",
+   "code+0x2ff50",
+   "code+0x2c47c"
+  ]
+ },
+ "c06": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x18",
+   "0xc",
+   "0x32"
+  ],
+  "size": "0x84",
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "cptr06": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x18",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "s07": {
+  "addr": "0xe14a442",
+  "size": "0x84",
+  "at": [
+   "code+0x5d7d0",
+   "code+0x2ff50",
+   "code+0x2c47c"
+  ]
+ },
+ "c07": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x1c",
+   "0xc",
+   "0x32"
+  ],
+  "size": "0x84",
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "cptr07": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x1c",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "s08": {
+  "addr": "0xe14a622",
+  "size": "0x84",
+  "at": [
+   "code+0x5d7d0",
+   "code+0x2ff50",
+   "code+0x2c47c"
+  ]
+ },
+ "c08": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x20",
+   "0xc",
+   "0x32"
+  ],
+  "size": "0x84",
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "cptr08": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x20",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "s09": {
+  "addr": "0xe14a802",
+  "size": "0x84",
+  "at": [
+   "code+0x5d7d0",
+   "code+0x2ff50",
+   "code+0x2c47c"
+  ]
+ },
+ "c09": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x24",
+   "0xc",
+   "0x32"
+  ],
+  "size": "0x84",
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "cptr09": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x24",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "s10": {
+  "addr": "0xe14a9e2",
+  "size": "0x84",
+  "at": [
+   "code+0x5d7d0",
+   "code+0x2ff50",
+   "code+0x2c47c"
+  ]
+ },
+ "c10": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x28",
+   "0xc",
+   "0x32"
+  ],
+  "size": "0x84",
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "cptr10": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x28",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "s11": {
+  "addr": "0xe14abc2",
+  "size": "0x84",
+  "at": [
+   "code+0x5d7d0",
+   "code+0x2ff50",
+   "code+0x2c47c"
+  ]
+ },
+ "c11": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x2c",
+   "0xc",
+   "0x32"
+  ],
+  "size": "0x84",
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "cptr11": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x2c",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "s12": {
+  "addr": "0xe14ada2",
+  "size": "0x84",
+  "at": [
+   "code+0x5d7d0",
+   "code+0x2ff50",
+   "code+0x2c47c"
+  ]
+ },
+ "c12": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x30",
+   "0xc",
+   "0x32"
+  ],
+  "size": "0x84",
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "cptr12": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x30",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "s13": {
+  "addr": "0xe14af82",
+  "size": "0x84",
+  "at": [
+   "code+0x5d7d0",
+   "code+0x2ff50",
+   "code+0x2c47c"
+  ]
+ },
+ "c13": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x34",
+   "0xc",
+   "0x32"
+  ],
+  "size": "0x84",
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "cptr13": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x34",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "s14": {
+  "addr": "0xe14b162",
+  "size": "0x84",
+  "at": [
+   "code+0x5d7d0",
+   "code+0x2ff50",
+   "code+0x2c47c"
+  ]
+ },
+ "c14": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x38",
+   "0xc",
+   "0x32"
+  ],
+  "size": "0x84",
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "cptr14": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x38",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "s15": {
+  "addr": "0xe14b342",
+  "size": "0x84",
+  "at": [
+   "code+0x5d7d0",
+   "code+0x2ff50",
+   "code+0x2c47c"
+  ]
+ },
+ "c15": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x3c",
+   "0xc",
+   "0x32"
+  ],
+  "size": "0x84",
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "cptr15": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x3c",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "s16": {
+  "addr": "0xe140e02",
+  "size": "0x84",
+  "at": [
+   "code+0x5d7d0",
+   "code+0x2ff50",
+   "code+0x2c47c"
+  ]
+ },
+ "c16": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x40",
+   "0xc",
+   "0x32"
+  ],
+  "size": "0x84",
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "cptr16": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x40",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "s17": {
+  "addr": "0xe13f432",
+  "size": "0x84",
+  "at": [
+   "code+0x5d7d0",
+   "code+0x2ff50",
+   "code+0x2c47c"
+  ]
+ },
+ "c17": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x44",
+   "0xc",
+   "0x32"
+  ],
+  "size": "0x84",
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "cptr17": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x44",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "s18": {
+  "addr": "0xe13da62",
+  "size": "0x84",
+  "at": [
+   "code+0x5d7d0",
+   "code+0x2ff50",
+   "code+0x2c47c"
+  ]
+ },
+ "c18": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x48",
+   "0xc",
+   "0x32"
+  ],
+  "size": "0x84",
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "cptr18": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x48",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "s19": {
+  "addr": "0xe0ff102",
+  "size": "0x84",
+  "at": [
+   "code+0x5d7d0",
+   "code+0x2ff50",
+   "code+0x2c47c"
+  ]
+ },
+ "c19": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x4c",
+   "0xc",
+   "0x32"
+  ],
+  "size": "0x84",
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "cptr19": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x4c",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "s20": {
+  "addr": "0xe0ff4f2",
+  "size": "0x84",
+  "at": [
+   "code+0x5d7d0",
+   "code+0x2ff50",
+   "code+0x2c47c"
+  ]
+ },
+ "c20": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x50",
+   "0xc",
+   "0x32"
+  ],
+  "size": "0x84",
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "cptr20": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x50",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "s21": {
+  "addr": "0xe0ff6d2",
+  "size": "0x84",
+  "at": [
+   "code+0x5d7d0",
+   "code+0x2ff50",
+   "code+0x2c47c"
+  ]
+ },
+ "c21": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x54",
+   "0xc",
+   "0x32"
+  ],
+  "size": "0x84",
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "cptr21": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x54",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "s22": {
+  "addr": "0xe0ff8b2",
+  "size": "0x84",
+  "at": [
+   "code+0x5d7d0",
+   "code+0x2ff50",
+   "code+0x2c47c"
+  ]
+ },
+ "c22": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x58",
+   "0xc",
+   "0x32"
+  ],
+  "size": "0x84",
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "cptr22": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x58",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "s23": {
+  "addr": "0xe0fb4c2",
+  "size": "0x84",
+  "at": [
+   "code+0x5d7d0",
+   "code+0x2ff50",
+   "code+0x2c47c"
+  ]
+ },
+ "c23": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x5c",
+   "0xc",
+   "0x32"
+  ],
+  "size": "0x84",
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "cptr23": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x5c",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "s24": {
+  "addr": "0xe0fae82",
+  "size": "0x84",
+  "at": [
+   "code+0x5d7d0",
+   "code+0x2ff50",
+   "code+0x2c47c"
+  ]
+ },
+ "c24": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x60",
+   "0xc",
+   "0x32"
+  ],
+  "size": "0x84",
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "cptr24": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x60",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "s25": {
+  "addr": "0xe0fa982",
+  "size": "0x84",
+  "at": [
+   "code+0x5d7d0",
+   "code+0x2ff50",
+   "code+0x2c47c"
+  ]
+ },
+ "c25": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x64",
+   "0xc",
+   "0x32"
+  ],
+  "size": "0x84",
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "cptr25": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x64",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "s26": {
+  "addr": "0xe0fa492",
+  "size": "0x84",
+  "at": [
+   "code+0x5d7d0",
+   "code+0x2ff50",
+   "code+0x2c47c"
+  ]
+ },
+ "c26": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x68",
+   "0xc",
+   "0x32"
+  ],
+  "size": "0x84",
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "cptr26": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x68",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "s27": {
+  "addr": "0xe0f44b2",
+  "size": "0x84",
+  "at": [
+   "code+0x5d7d0",
+   "code+0x2ff50",
+   "code+0x2c47c"
+  ]
+ },
+ "c27": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x6c",
+   "0xc",
+   "0x32"
+  ],
+  "size": "0x84",
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "cptr27": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x6c",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "s28": {
+  "addr": "0xe0fa342",
+  "size": "0x84",
+  "at": [
+   "code+0x5d7d0",
+   "code+0x2ff50",
+   "code+0x2c47c"
+  ]
+ },
+ "c28": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x70",
+   "0xc",
+   "0x32"
+  ],
+  "size": "0x84",
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "cptr28": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x70",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "s29": {
+  "addr": "0xe0f8da2",
+  "size": "0x84",
+  "at": [
+   "code+0x5d7d0",
+   "code+0x2ff50",
+   "code+0x2c47c"
+  ]
+ },
+ "c29": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x74",
+   "0xc",
+   "0x32"
+  ],
+  "size": "0x84",
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "cptr29": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x74",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "s30": {
+  "addr": "0xe0f8f82",
+  "size": "0x84",
+  "at": [
+   "code+0x5d7d0",
+   "code+0x2ff50",
+   "code+0x2c47c"
+  ]
+ },
+ "c30": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x78",
+   "0xc",
+   "0x32"
+  ],
+  "size": "0x84",
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "cptr30": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x78",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "s31": {
+  "addr": "0xe0f9162",
+  "size": "0x84",
+  "at": [
+   "code+0x5d7d0",
+   "code+0x2ff50",
+   "code+0x2c47c"
+  ]
+ },
+ "c31": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x7c",
+   "0xc",
+   "0x32"
+  ],
+  "size": "0x84",
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "cptr31": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x7c",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "s32": {
+  "addr": "0xe0f9342",
+  "size": "0x84",
+  "at": [
+   "code+0x5d7d0",
+   "code+0x2ff50",
+   "code+0x2c47c"
+  ]
+ },
+ "c32": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x80",
+   "0xc",
+   "0x32"
+  ],
+  "size": "0x84",
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "cptr32": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x80",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "s33": {
+  "addr": "0xe0f9522",
+  "size": "0x84",
+  "at": [
+   "code+0x5d7d0",
+   "code+0x2ff50",
+   "code+0x2c47c"
+  ]
+ },
+ "c33": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x84",
+   "0xc",
+   "0x32"
+  ],
+  "size": "0x84",
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "cptr33": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x84",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "s34": {
+  "addr": "0xe0f9702",
+  "size": "0x84",
+  "at": [
+   "code+0x5d7d0",
+   "code+0x2ff50",
+   "code+0x2c47c"
+  ]
+ },
+ "c34": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x88",
+   "0xc",
+   "0x32"
+  ],
+  "size": "0x84",
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "cptr34": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x88",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "s35": {
+  "addr": "0xe0f98e2",
+  "size": "0x84",
+  "at": [
+   "code+0x5d7d0",
+   "code+0x2ff50",
+   "code+0x2c47c"
+  ]
+ },
+ "c35": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x8c",
+   "0xc",
+   "0x32"
+  ],
+  "size": "0x84",
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "cptr35": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x8c",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "s36": {
+  "addr": "0xe0f9ac2",
+  "size": "0x84",
+  "at": [
+   "code+0x5d7d0",
+   "code+0x2ff50",
+   "code+0x2c47c"
+  ]
+ },
+ "c36": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x90",
+   "0xc",
+   "0x32"
+  ],
+  "size": "0x84",
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "cptr36": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x90",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "s37": {
+  "addr": "0xe0f9ca2",
+  "size": "0x84",
+  "at": [
+   "code+0x5d7d0",
+   "code+0x2ff50",
+   "code+0x2c47c"
+  ]
+ },
+ "c37": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x94",
+   "0xc",
+   "0x32"
+  ],
+  "size": "0x84",
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "cptr37": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x94",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "s38": {
+  "addr": "0xe0f9e82",
+  "size": "0x84",
+  "at": [
+   "code+0x5d7d0",
+   "code+0x2ff50",
+   "code+0x2c47c"
+  ]
+ },
+ "c38": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x98",
+   "0xc",
+   "0x32"
+  ],
+  "size": "0x84",
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "cptr38": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x98",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "s39": {
+  "addr": "0xe0fa062",
+  "size": "0x84",
+  "at": [
+   "code+0x5d7d0",
+   "code+0x2ff50",
+   "code+0x2c47c"
+  ]
+ },
+ "c39": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x9c",
+   "0xc",
+   "0x32"
+  ],
+  "size": "0x84",
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "cptr39": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0x9c",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "s40": {
+  "addr": "0xe0f8962",
+  "size": "0x84",
+  "at": [
+   "code+0x5d7d0",
+   "code+0x2ff50",
+   "code+0x2c47c"
+  ]
+ },
+ "c40": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0xa0",
+   "0xc",
+   "0x32"
+  ],
+  "size": "0x84",
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "cptr40": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0xa0",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "s41": {
+  "addr": "0xe0f83d2",
+  "size": "0x84",
+  "at": [
+   "code+0x5d7d0",
+   "code+0x2ff50",
+   "code+0x2c47c"
+  ]
+ },
+ "c41": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0xa4",
+   "0xc",
+   "0x32"
+  ],
+  "size": "0x84",
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "cptr41": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0xa4",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "s42": {
+  "addr": "0xe0f85b2",
+  "size": "0x84",
+  "at": [
+   "code+0x5d7d0",
+   "code+0x2ff50",
+   "code+0x2c47c"
+  ]
+ },
+ "c42": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0xa8",
+   "0xc",
+   "0x32"
+  ],
+  "size": "0x84",
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "cptr42": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0xa8",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "s43": {
+  "addr": "0xe0f7f12",
+  "size": "0x84",
+  "at": [
+   "code+0x5d7d0",
+   "code+0x2ff50",
+   "code+0x2c47c"
+  ]
+ },
+ "c43": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0xac",
+   "0xc",
+   "0x32"
+  ],
+  "size": "0x84",
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "cptr43": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0xac",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "s44": {
+  "addr": "0xe0f80f2",
+  "size": "0x84",
+  "at": [
+   "code+0x5d7d0",
+   "code+0x2ff50",
+   "code+0x2c47c"
+  ]
+ },
+ "c44": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0xb0",
+   "0xc",
+   "0x32"
+  ],
+  "size": "0x84",
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "cptr44": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0xb0",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "s45": {
+  "addr": "0xe0f7b52",
+  "size": "0x84",
+  "at": [
+   "code+0x5d7d0",
+   "code+0x2ff50",
+   "code+0x2c47c"
+  ]
+ },
+ "c45": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0xb4",
+   "0xc",
+   "0x32"
+  ],
+  "size": "0x84",
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "cptr45": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0xb4",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "s46": {
+  "addr": "0xe0f7652",
+  "size": "0x84",
+  "at": [
+   "code+0x5d7d0",
+   "code+0x2ff50",
+   "code+0x2c47c"
+  ]
+ },
+ "c46": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0xb8",
+   "0xc",
+   "0x32"
+  ],
+  "size": "0x84",
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "cptr46": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0xb8",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "s47": {
+  "addr": "0xe0fc582",
+  "size": "0x84",
+  "at": [
+   "code+0x5d7d0",
+   "code+0x2ff50",
+   "code+0x2c47c"
+  ]
+ },
+ "c47": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0xbc",
+   "0xc",
+   "0x32"
+  ],
+  "size": "0x84",
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "cptr47": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0xbc",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "s48": {
+  "addr": "0xe0f01a2",
+  "size": "0x84",
+  "at": [
+   "code+0x5d7d0",
+   "code+0x2ff50",
+   "code+0x2c47c"
+  ]
+ },
+ "c48": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0xc0",
+   "0xc",
+   "0x32"
+  ],
+  "size": "0x84",
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "cptr48": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0xc0",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "s49": {
+  "addr": "0xe0f0382",
+  "size": "0x84",
+  "at": [
+   "code+0x5d7d0",
+   "code+0x2ff50",
+   "code+0x2c47c"
+  ]
+ },
+ "c49": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0xc4",
+   "0xc",
+   "0x32"
+  ],
+  "size": "0x84",
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "cptr49": {
+  "addr": "r2+0x6710",
+  "deref": [
+   "0x14",
+   "0xc4",
+   "0xc"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x2c47c"
+  ]
+ },
+ "poolAt47c": {
+  "addr": "r2+0x6710",
+  "size": 4,
+  "at": [
+   "code+0x2c47c"
+  ]
+ }
+}
