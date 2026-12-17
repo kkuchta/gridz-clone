@@ -122,8 +122,8 @@ camera.rotation = (rot.x, rot.y, -(5.0 * piece.rotationMomentum.y))     // roll;
 A plant or buy click goes through `PowerGridGame::PlayerMakeRobot` @ `0x10032e20` (the palette-tool methods at `0x1002da74` call it). The click's own screen point is not used. Each check below that fails ends the click silently:
 
 1. The game has a human piece (`+0x306`), a 3D cursor (`+0x260`), and a board.
-2. `IsMouseVisible` is true: the cursor controller's flag `+0xe9`. `UIGroundLocation::PrivateChange` @ `0x10073d00` sets it each frame only when the mouse is inside the game view, its local h ≥ 56 (0x38, right of the palette), its v > 0, and the game is not over (`+0xea`). A click on the palette strip or outside the view never plants.
-3. The tile is `GetTileOwner` of `World2Tile` of the **cursor's position** (truncation, so the tile that contains the cursor). The cursor is the Thing the camera carries: it follows the camera, then moves by (dx, −camera.y, dz), where dx and dz come from the mouse h and v and the constants at `r2+0x5388` to `r2+0x5394`. Those four constants are not dumped yet, so the exact mouse-to-ground mapping is still open.
+2. `IsMouseVisible` is true: the cursor controller's flag `+0xe9`. `UIGroundLocation::PrivateChange` @ `0x10073d00` sets it each frame only when the game is not over (`+0xea`), the mouse is inside the game view (`HalfScene::IsPointInView`, scene rect `+0x3c`), and, in view-local coordinates, **v ≥ 56** (0x38) and **h > 0**. The top 56 rows of the view sit under the palette strip, so a click there never plants.
+3. The tile is `GetTileOwner` of `World2Tile` of the **cursor's position** (truncation, so the tile that contains the cursor). The cursor's position is computed as described in the next section.
 4. The owner picks the action. The player's own tile buys a robot. An unowned tile (0) plants a post. An enemy tile or off-map (0xfe) does nothing.
 
 `PowerGridGame::PlantPost` @ `0x1002f800` takes the post corner as the same truncated `World2Tile` of the cursor, so the corner is the tile index (its top-left corner), not the corner nearest the cursor. It checks `IsPostOnMap` (0 ≤ px ≤ N and 0 ≤ py ≤ N), then calls `Board::PlantPost(px, py, 1, 10)`. The board rules, and the failure sound 0x6985, are in [gridz-reference.md](gridz-reference.md) under Building.
@@ -131,3 +131,53 @@ A plant or buy click goes through `PowerGridGame::PlayerMakeRobot` @ `0x10032e20
 The post tool (method 0x51f, state 0x73b, `0x1002d9f8`) adds an energy check first. It calls `TakeEnergy(GetEnergyCost(0x27), 0)`, where the cost of a post is 1, and stops if the player has less than 1 energy. If the plant then fails, `RestoreEnergy` gives the point back.
 
 So a clone rejects the same clicks as the original only when it plants at the cursor's tile, not the click point, and applies the visibility, owner, energy, and board checks in this order.
+
+## The cursor projects the mouse onto the ground from the camera
+
+The cursor is a Thing (type 0x18, command 0x321) with a `UIPGSelector` controller, a subclass of `UIGroundLocation`. Its `FollowController` part targets the camera with follow distance (0, 0, 0) and `FollowTargetFacing(1)`. So each frame it first takes the camera's position and rotation. In single-player play that is `piece + (0, 5, 0)` and rotation (0, 0, −0.0). `UIGroundLocation::PrivateChange` @ `0x10073d00` then moves it onto the ground (y = 0).
+
+The constants are globals, not literals:
+
+| Name | Address | Set by | Value in play |
+|---|---|---|---|
+| `sX`, `sY`, `sZ` | `0x100b7764`, `0x100b7760`, `0x100b775c` (`r2+0x5394`, `+0x5390`, `+0x538c`) | `SetScale(x, y, z)` @ `0x100130d0`, from `PowerGridGame::Setup`, `SetupScene`, and `ClearGame` (data at `0x100a4174`) | 64, −64, 2 |
+| `dist` | `0x100b7758` (`r2+0x5388`) | `SetCameraDistance` @ `0x10013150`. `Camera::Camera` sets −0.2 (`0x100a3254`), then `SpriteCamera::SpriteCamera` sets −6.0 (`0x100a3248`). | −6 |
+
+`SpriteGame::Setup` sets the scale to (64, −64, 1.9) first, and the `PowerGridGame` calls replace it with (64, −64, 2).
+
+The mouse point is `Game+0x30`. `Game::Update` samples it **after** `PrivateUpdate`, using `GetMousePosition`, the window's local-to-global conversion, and then `MakePointScreenRelative`. So the cursor in frame N uses the mouse as it was at the end of frame N − 1. `IsPointInView` subtracts the view rect's top and left, giving `v` and `h` (shorts; `+0xdc` = v, `+0xde` = h). `regH` is the h of `HalfScene::GetRegistrationPoint` @ `0x10006390` (vtable slot 0x44): the middle of the scene rect `+0x22`, which `UseWindow(…, 640, 324)` makes 0..640, so regH = 320.
+
+Every step is float32 (`fmuls`, `fdivs`, `fsubs`) in this order:
+
+```text
+camY = cursor.position.y                         // = camera y, 11 in play-1
+f    = ((-camY * sY) * dist) / sZ                // -2112 when camY = 11
+dz   = f / float(v + 1)
+dx   = ((dz * sZ) / dist) * float(h - regH)
+dx   = dx / sX
+dy   = -camY
+cursor.MoveBy(dx, dy, dz) in the cursor's own frame  // r7 = 0: ComputeRelativeVector, then add
+```
+
+Each line rounds to float32 after every operation. The `FastCosDegrees` and `FastSinDegrees` of the camera's y rotation are computed but not used. With the play-1 constants this simplifies to dz = −192·camY / (v + 1) and dx = camY·(h − regH) / (v + 1), but a clone should keep the float32 order above. `+0xb4`, `+0xb8`, and `+0xbc` keep dx, dy, and dz.
+
+**The view's screen offset is not settled.** `PGScene::SetViewOffset(0, 0x86, 4)` @ `0x10006b30` puts the view rect's top at 20 + 134 = 154 and its left at 0, if the window sits at the origin. The grid lines in play-1's frame 10680 fit that rendering (z = 42 at about y 388, z = 36 at about y 294). But play-1's two plant clicks don't fit it:
+- At (512, 385), view top 154 gives corner (8, 6), but the post appears at corner (8, 7).
+- At (432, 293), view top 154 gives corner (7, 5), which should have planted, but nothing appeared.
+
+Both outcomes match if v = mouseV − 151 and h − regH = mouseH − 319. The first click then lands on (48.03, 42.01), so corner (8, 7). The second lands on the home post (7, 6), so it fails. Both clicks are within a pixel of a tile edge, so a hook should confirm this. At `0x10073eb8` (the `MoveBy` call, `code+0x73eb8`), log `r26+0xdc` and `r26+0xde` (v and h), and f1, f2, and f3 (dx, dy, dz).
+
+## A board click acts in the first frame after the OS hands it over
+
+Clicks reach the game in two ways:
+
+- **Mouse events.** `EventLoopCarbon` @ `0x10010df0` calls `WaitNextEvent` whenever `EventAvail` sees an event, or when 54 ticks have passed, then calls `Game::Update` once per loop. A mouseDown in the game window goes `HandleMouseDown` → `SpriteGame::DoClick` @ `0x10029c30`. That sets `+0xc` = point-in-view (or `+0xd` = point-in-radar) and `Game::DoClick` stores the point in `+0x22`. Game Control's in-game Stbl 1001 has no entry for state 0x321, so that `CheckState` does nothing.
+- **InputSprocket.** When ISp is on, `PowerGridGame::HandleISpEvent` @ `0x100454a0` fires the current tool from `GetInputs`, at the start of `Update` and before any Thing updates. The tool is `CheckState(+0x2f8)`, or method 0x516 with the modifier.
+
+In the next `Update`, the frame runs in this order:
+1. `PowerGridGame::PrivateUpdate` @ `0x1002f4a0` reads `+0xc` and `+0xd` before anything else.
+2. `SpriteGame::PrivateUpdate` updates the Things (the cursor among them), builds the scene, and clears `+0xc` and `+0xd`. While the scene builds, each clickable sprite under the click point calls `CheckClickedThing`. A hit sets `Game+0x26` (pressed Thing) and `+0x3e` (button held) and sends 0x579.
+3. If `+0x26` is 0 and the click was in view, the current tool fires: `CheckState(+0x2f8)`. The wrench tool's state 0x73c runs method 0x520, which is `PlayerMakeRobot(0x28, 20)`.
+4. When a pressed Thing is released (`+0x3e` cleared by `StillDown` being false), `Game::Update` takes its command (`ClickSelf`, vtable slot 0x40), sends it 0x57b, clears `+0x26`, and runs the command through `CheckState`. A palette button selects its tool this way, through method 0x515, which sets `+0x2f8` and plays 0x6983.
+
+So a board click is **one-shot**. It buys in the first `Update` after the event is handled, or never. The purchase runs after that frame's `UpdateThings`, so the new robot first moves in the next frame. The game has no queue or timer that holds a click back. In play-1 the wrench was picked at 10609–10612 and took effect at the end of frame 562 (tick 10646), before the board click at 10659. A purchase in frame 567 (tick 10746) therefore means one of two things: the mouseDown reached the game (`DoClick` or ISp) only just before frame 567, or something else triggered the tool then. Neither the game code nor the capture settles which. Hooks at `Game::DoClick` (`code+0x26ff0`), `PowerGridGame::HandleISpEvent` (`code+0x454a0`), and `PlayerMakeRobot` (`code+0x32e20`) on a replay of play-1 would show it. Until then, a clone should apply a click in the frame when the capture shows its effect, not the frame of the button press.
