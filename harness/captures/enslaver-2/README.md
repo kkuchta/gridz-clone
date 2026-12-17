@@ -1,0 +1,32 @@
+# Capture: a computer player buys Enslavers on level 21
+
+**This capture changes the game with two pokes,** which `run.json` keeps under `pokes` and `hooks.jsonl` logs with their tick and instruction count:
+
+| Poke | Effect |
+|---|---|
+| `--poke code+0x48800:r3+0x15c=0014` | The new game starts on level 21 (tick 4828). |
+| `--poke code+0x613c0:r4+0x14e=00001000` | At the first `AIPGController4::PrivateChange` call (tick 10472), r4 is player 2's `PlayerPieceSprite`; its energy, the 32-bit value at `+0x14e`, becomes 4,096. |
+
+Unlike `enslaver-1`, which rewrote the player's own purchase, here the computer player buys its Enslavers through its own code: `AIPGController4` reads the new energy at its next decision. With 4,096 energy, every purchase clears the 203 an Enslaver costs. A first attempt with 512 energy (not kept) bought one level-5 hacker (0x36) and then a level-1 hacker, leaving too little for an Enslaver.
+
+Other options: `--every 30 --code-base 0x3e2cdc40`; frame hooks on ChangeTime (code+0x5d7d0), Camera_Thing (code+0x1720), `ArmController::PrivateChange` (code+0x7ab80), `EnslaverRobotController::StartWhip` (code+0x6c9b0), `Whip_Piece` (code+0x342f0), `MakeRobot` (code+0x30040), and `DoClick` (code+0x29c30); `--ret-hook Random=code+0xa2c88`; and `--regions examples/gridz_camera_regions.json`. After ⌘O, New Game, and OK, the player does nothing. It runs 15,342 ticks.
+
+## Files
+
+- `robots.jsonl`: every `MakeRobot` call: tick, instruction count, `type`, and `player`.
+- `events.jsonl`: every hit of the arm, whip, and click hooks, in order. `ArmController::PrivateChange` records carry the arm Thing's position and bytes `+0x24`–`+0x2b`, as in `enslaver-1`.
+- `camera.jsonl`: one record per ChangeTime, with its `icount`, in `camera-1`'s format with `sound`.
+- `hooks.jsonl`, `state.jsonl`, `inputs.json`, `inputs_applied.jsonl`, `run.json`, `qemu_args.json`: as in the other captures.
+- `frames/`: 10530 (the board), 10830 (player 2's robots streaming out), 11400, 12000 (Enslavers whipping), 12600, 13200, 13800, 14400, 14700, 15000 ("Your domain has been destroyed"), 15330.
+
+## What it shows
+
+- **Player 2 buys a level-5 hacker and an Enslaver escort together.** Between ticks 10503 and 10795 it buys eight pairs: a hacker 0x36, then an Enslaver 0x31 one tick later. After that it buys two level-1 builders. The other eight computer players buy only level-1 builders.
+- **The Enslavers whip and convert.** `StartWhip` runs 74 times from tick 11986, and whip tips hit robots 8 times (`Whip_Piece`). `ArmController::PrivateChange` runs 540 times. The 8-tile board fits inside the camera's box, so the arms never leave it.
+- **You lose.** With no robots of your own, your home is destroyed between ticks 14700 and 15000. The losing screen reads "Your domain has been destroyed" and offers "done" and "try again".
+
+## Why the hacker tool never opened in `level21-1`
+
+The player's palette takes its robots from the first three robot levels in the level record. On level 21 (1 5 1 5 1 5) that's a level-1 builder (20 energy), a level-5 striker, which is the Enslaver (203), and a level-1 hacker (60). A palette button opens only while you can afford its robot. In `level21-1` your energy peaked at about 52, so the hacker button stayed shut. This rule comes from the clone's port of `MakePalette` and `CheckButtonDoor` (`game/src/render.js`, `paletteTools` and `doorFrame`), which matches `play-1` frame for frame. The decompile docs don't cover it.
+
+`replay` of this recording, pokes included, reproduces every screen, state, Random result, and poke: `compare` reports identical.

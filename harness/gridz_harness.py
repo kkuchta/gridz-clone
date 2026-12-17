@@ -482,6 +482,12 @@ class Session:
             self.hook_log.write(json.dumps({"poke": p["bytes"], "addr": where, "tick": self.tick,
                                             "icount": self.icount()}) + "\n")
             self.hook_log.flush()
+        pc = regs["pc"]
+        if (all(p["hits"] >= p.get("hit", 1) for p in self.pokes if p["pc"] == pc)
+                and pc not in self.frame_pcs and pc not in self.ret_hooks and pc in self.poke_pcs):
+            # Every poke here is done: stop breaking on a function that may run every frame.
+            self.gdb.cmd(f"z0,{pc:x},4")
+            self.poke_pcs.discard(pc)
 
     def low(self, addr, size):
         """Reads Mac OS low memory (logical address addr)."""
