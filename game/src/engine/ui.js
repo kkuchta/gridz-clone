@@ -99,6 +99,7 @@ export class SelectorController extends Controller {
     this.menuTimer = 0;       // +0x130
     this.menu = null;         // +0x124 / +0x128: the open command menu
     this.item = -1;           // +0x126
+    this.selected = new Set(); // +0xf8, the selected pieces; each also has its select flag set
   }
 
   // UIPGSelector::PrivateChange @ 0x10074b00, then UIGroundLocation::PrivateChange @ 0x10073d00.
@@ -140,12 +141,36 @@ export class SelectorController extends Controller {
     this.target = robot;
   }
 
+  // SelectPiece @ 0x10074d30. Selecting an unselected piece first unselects the others (unless a
+  // selection rectangle is being drawn, which the engine does not model). With `toggle`, a piece
+  // already selected stays so, or with Shift (KeyMap byte 7 bit 0) is unselected and forgotten.
+  selectPiece(g, piece, toggle) {
+    if (!piece) return;
+    if (!piece.selected) this.unselectPieces();
+    if (toggle && piece.selected) {
+      if (!g.keys.has(0x38)) return;
+      piece.selected = false;
+      this.selected.delete(piece);
+      this.target = null;
+      return;
+    }
+    piece.selected = true;
+    this.selected.add(piece);
+  }
+
+  // UnselectPieces @ 0x10074f10
+  unselectPieces() {
+    for (const p of this.selected) p.selected = false;
+    this.selected.clear();
+  }
+
   // StartDrag @ 0x10074c00. Without a target it would start a selection rectangle, which only
   // changes which robots are selected.
   startDrag(c, g) {
     this.dragging = true;
     this.start = this.off.slice();
     this.startView = this.view.slice();
+    this.selectPiece(g, this.target, true);
     const t = this.target;
     if (t && t.alive) {
       this.menuTimer = 6;
@@ -179,6 +204,7 @@ export class SelectorController extends Controller {
           t.controller.guide(t, g, angle, Math.trunc(m) << 1);
           t.controller.playGuideEndSound?.(t, g);
         }
+        if (done) this.selectPiece(g, t, false);
       }
     }
     if (done) this.dragging = false;

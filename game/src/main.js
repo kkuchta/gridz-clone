@@ -65,6 +65,9 @@ function start(level) {
   $('#message').textContent = '';
 }
 
+// The robot the engine's selector selected (SelectPiece: a robot you buy is selected).
+function engineSelection() { return [...game.cursor.controller.selected].find(t => t.alive)?.id ?? null; }
+
 function ticks() { return 1 + Math.floor(((performance.now() - t0) * 60) / 1000); }
 
 // The keys the game reads, as the Mac key codes GetCurrentKeyboardSnapShot reports. The arrows
@@ -115,6 +118,7 @@ function frame() {
   if (game) {
     // The engine's tool picks the palette highlight; tool 0 is Select.
     ui.tool = game.tool === 0 ? 'select' : toolType(game.tool);
+    ui.selected = engineSelection() ?? ui.selected;
     render(ctx, game, art, ui);
     $('#tick').textContent = `frame ${game.frame} · tick ${game.lastTime} · dt ${game.dt} · draws ${game.rng.draws}`;
   }
@@ -211,6 +215,7 @@ async function showCaptureTick(url, tick) {
     game.events.length = 0;
     ui.tool = game.tool === 0 ? 'select' : toolType(game.tool);
     ui.mouse = f.mouse ? [f.mouse[0], f.mouse[1] - MENU_BAR] : null;
+    ui.selected = engineSelection();
     render(ctx, game, art, ui);
   }
   paused = true;
