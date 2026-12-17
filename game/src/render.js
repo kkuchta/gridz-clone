@@ -157,12 +157,15 @@ function drawSprites(ctx, game, art, ui, cam) {
     const slot = slots.get(t);
     if (whip.has(t)) add(slot, t.pos, art.pulse.frames[0], art.pulse, t.owner, { center: true });
     else if (t.token) add(slot, t.pos, art.token.frames[0], art.token, 0);
-    // A spark (TrailSprite::Spark) is a pooled trail, a Sprite_gdc centred on its point (mode 0x11)
-    // that plays Alst 1001, Sparks.PICR frames 0-7, after a pass on the blank Alst 1000. It skips
+    // A trail (TrailSprite: sparks, fire, puffs, thrown parts and debris) is a pooled Sprite_gdc
+    // centred on its point (mode 0x11), showing the art and frame of Trail Control's current
+    // animation step; Alst 1000, a spark's one waiting pass, is Blank.PICR. It skips
     // IsLocationVisible but, lacking the always-update flag, shows only while the camera wakes it.
-    else if (t.type === 1 && t.controller?.alst === 1001) {
-      const img = art.sparks.frames[t.controller.idx];
-      add(slot, t.pos, img, art.sparks, 0, { center: true }, false, t.woken);
+    else if (t.type === 1 && t.controller?.alst) {
+      const anim = art.trails[t.controller.alst];
+      if (!anim) continue;
+      const { img, flip } = robotImage(anim.sheet, anim.frames[t.controller.idx] ?? 0, t.rot[1], viewAngle(cam, t.pos));
+      add(slot, t.pos, img, anim.sheet, 0, { center: true, flip }, false, t.woken);
     }
     else if (t.type === T.HOME) {
       if (!eyesStart.has(game)) eyesStart.set(game, game.lastTime - (game.frame <= 1 ? game.dt : 0));

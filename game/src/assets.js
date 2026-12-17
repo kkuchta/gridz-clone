@@ -1,6 +1,6 @@
 // Loads the extracted art from original/. Palette index 0 (white) is the sprite
 // background, which the original draws as transparent, so pure white is keyed out here.
-import { ROBOT_SCRIPTS } from './engine/scripts.js';
+import { ROBOT_SCRIPTS, TRAIL_SCRIPT } from './engine/scripts.js';
 
 export const ROOT = '../original/resources/Gridz f/GridzTM Data';
 const QUILT = `${ROOT}/GridzTM Bits/quilt`;
@@ -143,10 +143,11 @@ const pixels = c => new Uint32Array(c.getContext('2d').getImageData(0, 0, c.widt
 const CLASS = ['Builder 1', 'Builder 2', 'Builder 3', 'Builder 4', 'Builder 5', 'Striker 1', 'Striker 2',
   'Striker 3', 'Striker 4', 'Striker 7', 'Hacker 1', 'Hacker 2', 'Hacker 3', 'Hacker 4', 'Hacker 5'];
 
-async function robotArt(type) {
-  const control = `${QUILT}/${CLASS[type - 0x28]} Control`;
+const robotArt = type => controlArt(`${CLASS[type - 0x28]} Control`, Object.keys(ROBOT_SCRIPTS[type - 0x28].alst));
+async function controlArt(name, ids) {
+  const control = `${QUILT}/${name}`;
   const lists = {}, sheets = {};
-  await Promise.all(Object.keys(ROBOT_SCRIPTS[type - 0x28].alst).map(async id => {
+  await Promise.all(ids.map(async id => {
     const [words, anam] = await Promise.all([json(`${control}/Alst/${id}.json`), json(`${control}/ANAM/${id}.json`)]);
     const frames = [];
     for (let k = 0; k < words[3]; k++) frames.push(words[4 + 11 * k + 3]);
@@ -183,7 +184,7 @@ export async function loadArt() {
   put(group('MapLocation.PICR', 1), f => { art.mapLocation = f[0]; });
   put(sheet('PieceSelector.PICR'), s => { art.selector = s; });
   put(sheet('Pulse.PICR'), s => { art.pulse = s; }); // MakeWhipPulse's whip pieces
-  put(sheet('Sparks.PICR'), s => { art.sparks = s; }); // Trail Control's Alst 1001
+  put(controlArt('Trail Control', Object.keys(TRAIL_SCRIPT.alst)), l => { art.trails = l; }); // sparks, fire, debris
   put(group('GreenDots.PICR', 2), f => { art.greenDots = f; });
   put(group('ButtonDoor.PICR', 9), f => { art.doors = f; });
   put(group('EnergyRings.PICR', 10), f => { art.rings = f; });
