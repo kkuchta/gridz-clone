@@ -162,10 +162,15 @@ function drawSprites(ctx, game, art, ui, cam) {
     // animation step; Alst 1000, a spark's one waiting pass, is Blank.PICR. It skips
     // IsLocationVisible but, lacking the always-update flag, shows only while the camera wakes it.
     else if (t.type === 1 && t.controller?.alst) {
+      // Colour: each step's SetFrame (Sprite_gdc's) sets the step's transfer mode unless it is -1.
+      // Sparks, fire, Z, gear and shock parts say plain 0x24; SmallSparks and Robot Debris say -1
+      // and keep the mode ThrowSpark or ThrowPart gave them, the exploded robot's player colour |
+      // 0x24, so they draw in that robot owner's colour (throwOwner).
       const anim = art.trails[t.controller.alst];
       if (!anim) continue;
-      const { img, flip } = robotImage(anim.sheet, anim.frames[t.controller.idx] ?? 0, t.rot[1], viewAngle(cam, t.pos));
-      add(slot, t.pos, img, anim.sheet, 0, { center: true, flip }, false, t.woken);
+      const idx = t.controller.idx, owner = anim.modes[idx] === -1 ? t.throwOwner ?? 0 : 0;
+      const { img, flip } = robotImage(anim.sheet, anim.frames[idx] ?? 0, t.rot[1], viewAngle(cam, t.pos));
+      add(slot, t.pos, img, anim.sheet, owner, { center: true, flip }, false, t.woken);
     }
     else if (t.type === T.HOME) {
       if (!eyesStart.has(game)) eyesStart.set(game, game.lastTime - (game.frame <= 1 ? game.dt : 0));

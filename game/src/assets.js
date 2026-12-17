@@ -149,10 +149,11 @@ async function controlArt(name, ids) {
   const lists = {}, sheets = {};
   await Promise.all(ids.map(async id => {
     const [words, anam] = await Promise.all([json(`${control}/Alst/${id}.json`), json(`${control}/ANAM/${id}.json`)]);
-    const frames = [];
-    for (let k = 0; k < words[3]; k++) frames.push(words[4 + 11 * k + 3]);
+    // Each step names its sheet frame (word 3) and transfer mode (word 4; -1 keeps the current one).
+    const frames = [], modes = [];
+    for (let k = 0; k < words[3]; k++) { frames.push(words[4 + 11 * k + 3]); modes.push(words[4 + 11 * k + 4]); }
     sheets[anam] ??= sheet(anam);
-    lists[id] = { frames, sheet: anam };
+    lists[id] = { frames, modes, sheet: anam };
   }));
   for (const n in sheets) sheets[n] = await sheets[n];
   for (const id in lists) lists[id].sheet = sheets[lists[id].sheet];
