@@ -132,6 +132,29 @@ Strikers level 4 and 5 (0x30, 0x31) sit in the plain-robot group, so they never 
 - `Worker_Post(W, P)` @ `0x10030ac0`, same owner only (and in network play only for player 1): `P.ApplyDamage(+W.weapons)` (repair), `P.CheckState(0x7d4)`, `PostAffected`, `Board::ActivatePost`, `Board::RepairPost`, and a sound when the post activates.
 - `Whip_Piece(whip, R)` @ `0x100342f0`, offline: if the owners differ, `R.SetOwner(whip owner)` (slot 0x84), so **the enslaver converts the robot**. If the whip belongs to player 1 it then draws **`GetRandom(10)`** and plays sound 0x697d when the result is below 3. This draw does not depend on the sound setting. Once converted, the owners match and the draws stop. In network play the master instead deals 32 damage and recreates the robot for the whip's owner.
 - `Bullet_Piece` and `Sensor_Sprite`: see [robots.md](robots.md).
+- `PulseRing_Post(ring, P)` @ `0x1008ba50` (Builder4's pulses, type 0x22): it asks the ring for its shooter (`BulletSprite::GetShooter`, slot 0x8c) and does nothing if the shooter is gone. **Same owner** (and in network play only player 1): the post is repaired exactly as in `Worker_Post`, with the shooter's weapons, and **only if the post activates** does the ring get state 0x44f and stop. A ring that touches an own post that was already active passes through and can repair the next post. **Different owner:** the ring gets 0x44f and is absorbed, with no damage.
+- `FlailBall_Post(ball, P)` @ `0x1008bcd0` (Hacker5's flail, type 0x24): only for an enemy post. The ball's type is set to 0, which disables it until Hacker5 restores 0x24 after 45 ticks ([robots.md](robots.md)). Offline, `P.ApplyDamage(-ball.weapons)` (the ball copies its hacker's weapons), then `PostAffected2(owner, P, 0x36)`. A surviving post gets state 0x7d3; **unlike a hack, there is no `Board::DamagePost`**, so the cell's damaged flag 4 is not set. A destroyed post gets 0x83a and `Board::DestroyPost(x, z, 1)`, with **no `AIPGController4::PostSpotAvailable`** call. It plays sound 0x697f, then 0x698d (player 1's post) or 0x6989.
+- `Cursor_Robot(cursor, R)` @ `0x100330b0` passes `R` to the cursor's `UIPGSelector::PossibleTarget` @ `0x100745f0`. It considers only player 1's robots, and none whose state is 0x3e9. It keeps the one nearest the cursor (3D distance with `sqrt`) and, while the selection flag `+0xe4` is set, hands it to slot 0x40 of the selected Thing's controller. This is mouse selection: it only changes game state through what the player does with the selection.
+- `Cursor_Shadow(cursor, S)` @ `0x10042ea0` asks the shadow's controller for its target (slot 0x3c, the robot it follows; `MakeRobot` gives every robot a type-0x1a shadow) and passes that robot to the same `PossibleTarget`. Pointing at a robot's shadow selects the robot.
+
+## Robots only think while the camera is near them
+
+This is the most consequential handler. `Collider::Init` @ `0x100088b0` fills row 0xf (camera) with `Thing::Camera_Thing` @ `0x10001720` for every type 1-127:
+
+```text
+Camera_Thing(camera, T): T.woken(+0x26) = 1; T.countdown(+0x14) = 10
+```
+
+`Thing::UpdateThing` runs a Thing's controller only when `+0x26` or `+0x28` is set (checked in the disassembly at `0x100012f4`), and after each update decrements `+0x14` and clears `+0x26` once it drops below 1. `+0x28` is set only by `SetAlwaysUpdates` @ `0x100020a0`. **`MakeRobot` does not call it** (it calls `SetAlwaysInScene`, which sets `+0x27`, a rendering flag). Posts and home robots do not get it either. The computer players, the cursor, bullets, sensors, and pulses do.
+
+The camera is a `PGCamera`, the only one `PowerGridGame::Setup` creates. Its constructor sets the force-rebuild flag, so it joins the changed list every frame and, being type 0xf, is tested against every Thing in slot order. Its box (`PGCamera::SetCollisionBox` @ `0x10004130`) is ±25 units on each axis around a point 12.5 units in front of the camera along its own −z (the `+0xa0` offset rotated by the camera's rotation). So:
+
+- **A robot more than about 25 units (4 tiles) outside that box stops running its controller** ten updates after the camera last touched it. It does not move, steer, scan, count its timers down, hack, attack, or draw random numbers. It still collides when something else touches it, because collisions are tested from the other Thing's side.
+- **Where the player looks changes the simulation**, including the RNG stream. A tick-exact clone must model the camera's position and rotation every frame.
+- The countdown is in updates, not ticks: `UpdateThing` decrements it once per frame even when `dt` is 0.
+- The camera wakes Things during the collision pass, after the update pass, so a robot entering the box runs from the next frame on.
+
+Inferred, not yet confirmed in the emulator: that no other code path sets `+0x26` or `+0x28` on robots. A search for stores to those offsets found only the bullet fire functions, the window code, and the constructors listed above. The harness can confirm by watching an off-screen robot's position.
 
 ## Robot contacts push or block
 
@@ -198,6 +221,6 @@ Player 1 is always `(S−2, S−2)`. A player number with no case returns withou
 
 ## Open items
 
-- `Thing::Camera_Thing`, `Cursor_Robot`, `Cursor_Shadow`, `PulseRing_Post`, and `FlailBall_Post` are not transcribed.
+- Where the camera sits each frame (its position, rotation, and how the arrow keys and home moves change them), which the robot wake-up above depends on.
 - What sends robot state 0x835 (Stbl 1001, the spin state).
 - The exact `lo` and `hi` of the whip from `ArmController::MakeWhip`.

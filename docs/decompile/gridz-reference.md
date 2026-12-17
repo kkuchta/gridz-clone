@@ -88,14 +88,14 @@ On the first frame `dt` keeps its previous value, which starts at 0. Outside net
 
 ```c
 changed = false;
-if (thing->controller && (thing->alwaysUpdates /*+0x26*/ || thing->inScene /*+0x28*/))
+if (thing->controller && (thing->woken /*+0x26, set by the camera*/ || thing->alwaysUpdates /*+0x28*/))
     changed = thing->controller->Change(thing);
 if (thing->objectID != -1) {
     if (changed || thing->forceRebuild /*+0x25*/) {
         thing->dirty = 1; thing->BuildCollisionBox();
         if (spatialIndex) spatialIndex->Add(thing);   // slot 0x18
     }
-    if (--thing->updateCountdown /*+0x14*/ < 1) thing->alwaysUpdates = 0;
+    if (--thing->updateCountdown /*+0x14*/ < 1) thing->woken = 0;
 }
 ```
 
@@ -368,7 +368,7 @@ The result is stored as `+0xa5c = 1` and winner `+0xa5e` (1-based), then state 0
 These are not mapped yet. Each one names where to start.
 
 1. Robot and AI leftovers, listed at the end of [robots.md](robots.md) and [ai-players.md](ai-players.md): what sends the robot spin state 0x835, who calls `StartPush`, Builder3's best-direction functions, the whip timing, `FastSin`/`FastCos`, `CheckAggression`, and the default AI difficulty.
-2. The collision handlers not yet transcribed: `Camera_Thing`, `Cursor_Robot`, `Cursor_Shadow`, `PulseRing_Post`, `FlailBall_Post`.
+2. The camera's position and rotation each frame. Robots only run while the camera's box wakes them ([collisions.md](collisions.md)), so the clone needs the camera exactly.
 3. The robot level shuffle's use in robot purchase.
 4. The state and animation scripts of non-robot controllers in `re/decomp/control_scripts.txt` (game, posts, UI), mapped to their `DoMethod` handlers.
 5. The `Board+0x118` per-tile array that `ChangeOwner` reads for energy bonuses and penalties.
