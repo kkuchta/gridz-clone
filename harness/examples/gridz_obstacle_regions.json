@@ -1,0 +1,83 @@
+{
+ "ctl": {
+  "addr": "0xe16c772",
+  "size": "0x78",
+  "at": [
+   "code+0x5d7d0",
+   "code+0x65230",
+   "code+0x66e50",
+   "code+0x66f10",
+   "code+0x670f0",
+   "code+0x719e0",
+   "code+0x8f4f0",
+   "code+0x67d70",
+   "code+0xf60"
+  ]
+ },
+ "ctlRet": {
+  "addr": "0xe16c772",
+  "size": "0x78",
+  "at": [
+   "code+0x65230",
+   "code+0x66e50",
+   "code+0x66f10",
+   "code+0x670f0",
+   "code+0x719e0",
+   "code+0xf60",
+   "code+0x8f4f0"
+  ],
+  "ret": true
+ },
+ "t_0e16c540": {
+  "addr": "0x0e16c540",
+  "size": "0x140",
+  "at": [
+   "code+0x5d7d0",
+   "code+0x8f4f0",
+   "code+0x719e0",
+   "code+0x67d70"
+  ]
+ },
+ "t_0e16c840": {
+  "addr": "0x0e16c840",
+  "size": "0x140",
+  "at": [
+   "code+0x5d7d0",
+   "code+0x8f4f0",
+   "code+0x719e0",
+   "code+0x67d70"
+  ]
+ },
+ "t_0e16b5c0": {
+  "addr": "0x0e16b5c0",
+  "size": "0x140",
+  "at": [
+   "code+0x5d7d0",
+   "code+0x8f4f0",
+   "code+0x719e0",
+   "code+0x67d70"
+  ]
+ },
+ "t_0e16b8c0": {
+  "addr": "0x0e16b8c0",
+  "size": "0x140",
+  "at": [
+   "code+0x5d7d0",
+   "code+0x8f4f0",
+   "code+0x719e0",
+   "code+0x67d70"
+  ]
+ },
+ "dbl": {
+  "fpr": 1,
+  "at": [
+   "code+0x670f0"
+  ]
+ },
+ "dbl2": {
+  "fpr": 2,
+  "at": [
+   "code+0x670f0"
+  ]
+ }
+}
