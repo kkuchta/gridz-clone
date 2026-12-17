@@ -1,0 +1,173 @@
+{
+ "dt": {
+  "addr": "r2+0x668c",
+  "size": 4,
+  "at": [
+   "code+0x5d7d0"
+  ]
+ },
+ "lastTime": {
+  "addr": "r2+0x6690",
+  "size": 4,
+  "at": [
+   "code+0x5d7d0"
+  ]
+ },
+ "type": {
+  "addr": "r4+0x10",
+  "size": 2,
+  "at": [
+   "code+0x65230"
+  ]
+ },
+ "owner": {
+  "addr": "r4+0x134",
+  "size": 2,
+  "at": [
+   "code+0x65230"
+  ]
+ },
+ "pos": {
+  "addr": "r4+0x64",
+  "size": 12,
+  "at": [
+   "code+0x65230"
+  ]
+ },
+ "rot": {
+  "addr": "r4+0x74",
+  "size": 12,
+  "at": [
+   "code+0x65230"
+  ]
+ },
+ "ctlThing": {
+  "addr": "r3+0xc",
+  "size": 4,
+  "at": [
+   "code+0x65230"
+  ]
+ },
+ "stblId": {
+  "addr": "r3+0x3e",
+  "size": 2,
+  "at": [
+   "code+0x65230"
+  ]
+ },
+ "ctl": {
+  "addr": "r3+0xa6",
+  "size": "0xb4",
+  "at": [
+   "code+0x65230"
+  ]
+ },
+ "typeAfter": {
+  "addr": "r4+0x10",
+  "size": 2,
+  "at": [
+   "code+0x65230"
+  ],
+  "ret": true
+ },
+ "ownerAfter": {
+  "addr": "r4+0x134",
+  "size": 2,
+  "at": [
+   "code+0x65230"
+  ],
+  "ret": true
+ },
+ "posAfter": {
+  "addr": "r4+0x64",
+  "size": 12,
+  "at": [
+   "code+0x65230"
+  ],
+  "ret": true
+ },
+ "rotAfter": {
+  "addr": "r4+0x74",
+  "size": 12,
+  "at": [
+   "code+0x65230"
+  ],
+  "ret": true
+ },
+ "ctlThingAfter": {
+  "addr": "r3+0xc",
+  "size": 4,
+  "at": [
+   "code+0x65230"
+  ],
+  "ret": true
+ },
+ "stblIdAfter": {
+  "addr": "r3+0x3e",
+  "size": 2,
+  "at": [
+   "code+0x65230"
+  ],
+  "ret": true
+ },
+ "ctlAfter": {
+  "addr": "r3+0xa6",
+  "size": "0xb4",
+  "at": [
+   "code+0x65230"
+  ],
+  "ret": true
+ },
+ "sensorType": {
+  "addr": "r3+0x10",
+  "size": 2,
+  "at": [
+   "code+0x8f4f0"
+  ]
+ },
+ "sensorOwner": {
+  "addr": "r3+0x134",
+  "size": 2,
+  "at": [
+   "code+0x8f4f0"
+  ]
+ },
+ "sensorPos": {
+  "addr": "r3+0x64",
+  "size": 12,
+  "at": [
+   "code+0x8f4f0"
+  ]
+ },
+ "otherType": {
+  "addr": "r4+0x10",
+  "size": 2,
+  "at": [
+   "code+0x8f4f0"
+  ]
+ },
+ "otherOwner": {
+  "addr": "r4+0x134",
+  "size": 2,
+  "at": [
+   "code+0x8f4f0"
+  ]
+ },
+ "otherPos": {
+  "addr": "r4+0x64",
+  "size": 12,
+  "at": [
+   "code+0x8f4f0"
+  ]
+ },
+ "sensorRobot": {
+  "addr": "r3+0xc",
+  "deref": [
+   "0x7e"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x8f4f0"
+  ]
+ }
+}

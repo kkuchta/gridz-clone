@@ -671,7 +671,7 @@ def run_ticks(sess, n_ticks, by_tick, capture_every, mouse_targets=None, window=
     mouse_targets = [] if mouse_targets is None else mouse_targets
     for _ in range(n_ticks):
         sess.step()
-        if sess.tick % capture_every == 0 or (window and window[0] <= sess.tick <= window[1]):
+        if sess.tick % capture_every == 0 or any(lo <= sess.tick <= hi for lo, hi in window or []):
             sess.capture()
         for ev in by_tick.get(sess.tick, []):
             sess.apply(ev, mouse_targets)
@@ -744,7 +744,10 @@ def start_recording(a, n):
         where, _, data = spec.partition("=")
         pc, _, addr = where.partition(":")
         pc, _, hit = pc.partition("#")
-        pokes.append({"pc": resolve(pc, a.code_base), "hit": int(hit or 1), "addr": addr, "bytes": data})
+        # ADDR may follow pointers with '>': r3+0x306>0x186 writes at *(r3+0x306) + 0x186.
+        addr, *deref = addr.split(">")
+        pokes.append({"pc": resolve(pc, a.code_base), "hit": int(hit or 1), "addr": addr, "bytes": data,
+                      **({"deref": deref} if deref else {})})
     meta = {"machine": m, "ticks": n, "capture_every": a.every, "regions": regions,
             "code_base": a.code_base, "frame_pcs": frame_pcs, "pokes": pokes,
             "ret_hooks": {str(k): v for k, v in ret_hooks.items()}, "rr": "record"}
@@ -855,7 +858,7 @@ def cmd_replay(a):
     for h in a.ret_hook or []:
         name, _, addr = h.partition("=")
         meta.setdefault("ret_hooks", {})[str(resolve(addr, meta["code_base"]))] = name
-    window = [int(t) for t in a.window.split(":")] if a.window else None
+    window = [[int(t) for t in w.split(":")] for w in a.window.split(",")] if a.window else None
     if window:
         meta["capture_window"] = window
     with open(os.path.join(run_dir, "run.json"), "w") as f:
@@ -985,7 +988,7 @@ def main():
                         "code+0x...); each call logs its result (r3 at return) to hooks.jsonl, e.g. Random=code+0xa2c88")
         p_.add_argument("--poke", action="append", metavar="PC:ADDR=HEX", help="write HEX bytes at ADDR (a region "
                         "address such as r3+0x15c, or a register such as r4) the first time PC runs, or its Nth time "
-                        "with PC#N; replay repeats it. code+0x48800:r3+0x15c=0009 starts a new game on level 10")
+                        "with PC#N; replay repeats it. code+0x48800:r3+0x15c=0009 starts a new game on level 10. '>' follows a pointer: r3+0x306>0x186")
         p_.add_argument("--dump-ram", action="store_true", help="save guest RAM to ram.bin at the end (for `locate --ram`)")
         p_.add_argument("--no-snapshot", action="store_true", help="cold boot instead of loading 'start'")
     pl.set_defaults(func=cmd_play)
@@ -1000,7 +1003,7 @@ def main():
     rp.add_argument("--every", type=int, help="capture every Nth tick instead of the recording's rate")
     rp.add_argument("--ret-hook", action="append", metavar="NAME=ADDR", help="also log NAME's return, "
                     "with the regions marked \"ret\" for it")
-    rp.add_argument("--window", metavar="FROM:TO", help="also capture every tick from FROM to TO")
+    rp.add_argument("--window", metavar="FROM:TO[,FROM:TO...]", help="also capture every tick in these ranges")
     rp.set_defaults(func=cmd_replay)
 
     st = sub.add_parser("settle", help="re-save snapshot 'start' once guest input works (prepare runs this)")
