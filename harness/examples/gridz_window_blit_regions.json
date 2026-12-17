@@ -1,0 +1,35 @@
+{
+ "bt1": {
+  "addr": "r1",
+  "deref": [
+   "0x8"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x54390",
+   "code+0x54590",
+   "code+0x50500",
+   "code+0x506e0",
+   "code+0x50c60",
+   "code+0x52210",
+   "code+0x524e0",
+   "code+0x52970"
+  ]
+ },
+ "rect6": {
+  "addr": "r6",
+  "size": 8,
+  "at": [
+   "code+0x50500",
+   "code+0x50c60"
+  ]
+ },
+ "rect5": {
+  "addr": "r5",
+  "size": 8,
+  "at": [
+   "code+0x54390",
+   "code+0x54590"
+  ]
+ }
+}

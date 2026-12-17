@@ -127,6 +127,20 @@ An input script is JSON with `ticks` (how many to capture) and `events`. Each ev
 
 Other `play` options: `--every N` captures every Nth tick, `--no-screens` skips screenshots, and `--dump-ram` saves guest RAM at the end for `locate --ram`.
 
+`compare A B` compares the ticks both runs captured, so runs with different `--every` or `--window` can be compared. Its `frames.jsonl`/`hooks.jsonl` check only means something when both runs used the same hooks.
+
+## Which pass each screenshot shows (`captures/*/passes.jsonl`)
+
+Gridz draws each pass into two offscreens and copies them to the window with `DuplicateToWindow` (code+0x54390): the 3D view to rect (154, 0, 478, 640) and the radar to (25, 288, 153, 416). Everything else, Console included, is drawn into offscreens. A screenshot can fall between the two copies, so the view and the radar can come from different passes.
+
+Each capture except `digits-1` and `gauges-1`, whose recordings are gone, has a `passes.jsonl` with one row per `frames/T.png`. It comes from a replay of the capture's recording with ChangeTime and every window copy hooked (`examples/gridz_window_blit_regions.json`); every screenshot in that replay matched the capture's byte for byte.
+
+- `tick`, `icount`: the screenshot.
+- `blits`: the last window copy to each rect before the screenshot, in order: `fn`, `rect` (top, left, bottom, right), `src` (the offscreen's GrafPort), `tick`, `icount`, and `pass`, the ChangeTime it followed (`tick`, `guest_ticks` as the game's `now`, `dt`, `icount`).
+- `pass`: the pass of the last copy.
+- `next_pass_started`: present when a later ChangeTime had already run but its copies hadn't reached the window yet.
+- `render_return`: the last return from `HalfScene::Render` (code+0x4fd0) before the screenshot.
+
 ## Hooks
 
 Addresses are offsets into PEF section 0 (code), as the decompile gives them (Ghidra address − 0x10000000). `--code-base` turns `code+0x…` into a guest virtual address. Region addresses can be absolute or relative to a register at the stop, such as `r2+0x537c` (r2 is the app's TOC inside its own code). Register-relative regions are only read at hook stops. A region `{"fpr": N}` reads floating-point register fN as an 8-byte double. A region with `"deref": [o1, o2, …]` follows a pointer chain: it reads the word at the address and adds `o1`, then reads the word there and adds `o2`, and so on. A region that can't be read at a stop is logged as `null`.

@@ -965,14 +965,17 @@ def cmd_compare(a):
     ra, rb = load(a.a), load(a.b)
     keys = ["guest_ticks", "icount", "lowmem", "regs", "regions", "screen_sha1"]
     diffs = 0
-    for x, y in zip(ra, rb):
-        bad = [k for k in keys if x.get(k) != y.get(k)]
+    # Runs with different --every or --window capture different ticks; compare the shared ones.
+    tb = {y["tick"]: y for y in rb}
+    for x in ra:
+        y = tb.get(x["tick"])
+        bad = [k for k in keys if y and x.get(k) != y.get(k)]
         if bad:
             diffs += 1
             if diffs <= 10:
                 print(f"tick {x['tick']}: differs in {', '.join(bad)}")
-    if len(ra) != len(rb):
-        print(f"length differs: {len(ra)} vs {len(rb)}")
+    if not set(x["tick"] for x in ra) & set(tb):
+        print("no ticks in common")
         diffs += 1
     # Play records one tick past the end so replay has log to finish on; compare
     # only the frames both runs saw, those that ran before the last captured tick.
