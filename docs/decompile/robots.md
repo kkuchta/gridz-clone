@@ -34,7 +34,16 @@ Conventions: addresses are Ghidra addresses in `re/bin/Gridz.pef`, and offsets a
 | hackers L1-L5 | 0.3, 0.4, 0.5, 0.6, 0.7 | 4, 6, 8, 10, 12 | 2, 4, 8, 16, 32 | same | same |
 | home 0x37 | 0.0 | 8 | 32 | 1.0 | 0.0 |
 
-No robot code reads `+0x140` or `+0x144`. `MakeRobot` then draws **`GetRandom(360)`** for the starting heading of every robot except 0x37, sets the command number, and sends the command's state (`GetCommand(type, n)`; the per-type command lists are in [ai-players.md](ai-players.md), under "DoMethod actions").
+No robot code reads `+0x140` or `+0x144`. Every case of `MakeRobot` then joins a shared tail at `0x10030960`, which Ghidra's output leaves out. In order, the tail:
+
+1. Sets the type.
+2. Draws **`GetRandom(360)`** and calls `RotateByY` for the starting heading of every robot except the home robot 0x37.
+3. Calls `BuildCollisionBox`.
+4. Calls **`SetAlwaysUpdates(robot, 1)`** at `0x100309d0`.
+5. Sets the owner (slot 0x84) and the stats.
+6. If the command number is nonzero, calls `SetCommandNumber(n)` and `CheckState(GetCommand(type, n))`.
+
+The command number comes from `+0x8ba + 2·type`. `SetRobotCommands` sets it to 2 for every robot type, and it is 0 for the home robot. The per-type command lists are in [ai-players.md](ai-players.md), under "DoMethod actions".
 
 Gears scale all motion: `ComputeMoveDistance(base) = f32(gears·base) · f32(dt)` @ `0x100679f0`. A negative distance moves forward, because forward is −z. `PieceSprite::Turn(dir)` @ `0x1008a6a0` rotates by `10·gears·dir` degrees per call and **ignores `dt`**.
 
@@ -79,10 +88,10 @@ Each robot class has a "Control" script (`re/decomp/control_scripts.txt`). State
 | 1004 | bored: face the camera | 0x7c7 `DoTurnToDirection(0)` | 0x82c → 1005 |
 | 1005 | bored animation | nothing | 0x836 → 1006 |
 | 1006 | turn back | 0x7c7 `DoTurnToDirection(1)` | 0x82d → saved Stbl |
-| 1007 | stopped (command 0x853) | nothing | a new command |
+| 1007 | start table, and stopped (command 0x853) | nothing | a new command |
 | 1008 | hacking (hackers) | animation 1003 | 0x83a → 1000 |
 
-In every table, command states (0x85d-0x85f, 0x867-0x86c, 0x871-0x873) return to Stbl 1000 and run method 0x7e5 with the command id. Entering Stbl 1003 runs method 0x7d9, and entering 1004 runs 0x7c9 with argument 240 (builders, and Stbl 1007 for strikers) or 120 (Stbl 1000 for strikers). The default method 107 saves the current state; "saved Stbl" (999) restores it.
+Every robot script marks Stbl 1007 as its start table (first short = 1), so a new robot starts there and `MakeRobot`'s command 2 moves it to 1000. In every table, command states (0x85d-0x85f, 0x867-0x86c, 0x871-0x873) return to Stbl 1000 and run method 0x7e5 with the command id. Entering Stbl 1003 runs method 0x7d9, and entering 1004 runs 0x7c9 with argument 240 (builders, and Stbl 1007 for strikers) or 120 (Stbl 1000 for strikers). The default method 107 saves the current state; "saved Stbl" (999) restores it.
 
 ### How scripts run
 
@@ -138,7 +147,7 @@ Striker 1-4 and "Striker 7" share one table, including the 0x86a and 0x86b prior
 | 0x7d3 | `DoNormalMove()` (slot 0x50) |
 | 0x7d4 | `DoDistortedMove()`: `tBored = 900`, drop the follow target, spin |
 | 0x7d5 | `SetTarget(nil)` |
-| 0x7d6 | `DoStandStill()` |
+| 0x7d6 | `DoStandStill()`: an empty function (`blr` at `0x10066120`) |
 | 0x7d7 | `DoDirectionMove()`: while `tStop > 1`, drop target and move forward `CMD(-0.2)` if clear; `tBored = 900` while `tStop > 0` |
 | 0x7d8 | `c4 == 0 ? DoForward() : cd == 0 ? DoForwardTurn() : DoBackwardTurn()` |
 | 0x7d9 | **`tAvoid = 11 + GetRandom(20)`** |
@@ -148,7 +157,7 @@ Striker 1-4 and "Striker 7" share one table, including the 0x86a and 0x86b prior
 
 `DoTurnToDirection(back)` @ `0x100669a0` turns toward `(back ? +0xc0 : +0xbc) + camera rotY` by `rel·dt·0.0556` per frame, where `rel` is wrapped into (−180, 180]. Within 10° it sends 0x82c, or for `back` sets `tBored = 900` and sends 0x82d. **The camera's heading feeds the simulation here.** `+0xbc` is 180 for builders and hackers, 150 for strikers, and 210 for boomers. Boredom only starts after `tBored` runs out, which needs 900 ticks without a `DoNormalMove` reset, such as while pinned.
 
-`GuideRobot(angle, ticks)` @ `0x10065fa0` (the player steering a robot) sets `tStop = ticks`, rotates to `angle`, stops, and sends 0x838. The guide sounds draw RNG; see the RNG list at the end.
+`GuideRobot(angle, ticks)` @ `0x10065fa0` (the player steering a robot) sets `tStop = ticks`, rotates to `angle`, stops, and sends 0x838. It plays no sound. The guide sounds, which draw RNG, come from `UIPGSelector::StartDrag` and `EndDrag`; see the RNG list at the end.
 
 ## Obstacles are 12 weighted sectors
 
@@ -432,7 +441,7 @@ tip.BuildCollisionBox()
 | 12 | (−30,57) (−47,63) (−66,71) (−90,82) (−116,80) (−136,65) (−139,34) (−127,9) (−108,−10) |
 | 13 | (−59,−10) (−79,−25) (−100,−8) (−76,33) (−62,77) (−72,109) (−102,133) (−132,143) (−173,145) |
 
-On frame 7 the tip sits (195 − (−3)) / 50 = 3.96 units out along the enslaver's back-facing direction `rotY + 180`, at height `y + 5 − 0.24`. The arm is a separate Thing, so the camera wake-up rule in [collisions.md](collisions.md) applies to it too.
+On frame 7 the tip sits (195 − (−3)) / 50 = 3.96 units out along the enslaver's back-facing direction `rotY + 180`, at height `y + 5 − 0.24`. The arm segments are separate Things without the always-update flag, so the camera wake-up rule in [collisions.md](collisions.md) applies to them. Whether the Thing that carries the `ArmController` has the flag is not checked yet.
 
 ## Bullets damage enemy robots
 
@@ -448,7 +457,7 @@ On frame 7 the tip sits (195 − (−3)) / 50 = 3.96 units out along the enslave
 | `TurnToBestDirection` | (0x7d9 draw only) | blocked branch sends 0x83c |
 | `DoRandomMove` | `GetRandom(2)` | all three directions blocked |
 | `DoRandomMove` | toolbox `Random()` | each time `tRand` expires |
-| `PlayGuideStartSound`, `PlayGuideEndSound` | `GetRandom(10)` | only when the sound system exists (`0x100b7724 != 0`) |
+| `PlayGuideStartSound`, `PlayGuideEndSound` | `GetRandom(10)` | called only from `UIPGSelector::StartDrag` / `EndDrag` (the player starting and ending a drag on a builder, striker, or hacker), and only when the sound system exists (`0x100b7724 != 0`) |
 | `Whip_Piece` collision | `GetRandom(10)` | player 1's whip converts an enemy robot (offline) |
 
 **Sound settings can change the random stream.** If the sound system object is absent, the guide-sound draws do not happen; the emulator harness should record whether sound is on. Bullet scatter uses per-bullet seeds and leaves the global stream alone. No other robot or weapon class calls the RNG.

@@ -142,24 +142,25 @@ Strikers level 4 and 5 (0x30, 0x31) sit in the plain-robot group, so they never 
 - `Cursor_Robot(cursor, R)` @ `0x100330b0` passes `R` to the cursor's `UIPGSelector::PossibleTarget` @ `0x100745f0`. It considers only player 1's robots, and none whose state is 0x3e9. It keeps the one nearest the cursor (3D distance with `sqrt`) and, while the selection flag `+0xe4` is set, hands it to slot 0x40 of the selected Thing's controller. This is mouse selection: it only changes game state through what the player does with the selection.
 - `Cursor_Shadow(cursor, S)` @ `0x10042ea0` asks the shadow's controller for its target (slot 0x3c, the robot it follows; `MakeRobot` gives every robot a type-0x1a shadow) and passes that robot to the same `PossibleTarget`. Pointing at a robot's shadow selects the robot.
 
-## Robots only think while the camera is near them
+## The camera wakes only Things that do not always update
 
-This is the most consequential handler. `Collider::Init` @ `0x100088b0` fills row 0xf (camera) with `Thing::Camera_Thing` @ `0x10001720` for every type 1-127:
+`Collider::Init` @ `0x100088b0` fills row 0xf (camera) with `Thing::Camera_Thing` @ `0x10001720` for every type 1-127:
 
 ```text
 Camera_Thing(camera, T): T.woken(+0x26) = 1; T.countdown(+0x14) = 10
 ```
 
-`Thing::UpdateThing` runs a Thing's controller only when `+0x26` or `+0x28` is set (checked in the disassembly at `0x100012f4`), and after each update decrements `+0x14` and clears `+0x26` once it drops below 1. `+0x28` is set only by `SetAlwaysUpdates` @ `0x100020a0`. **`MakeRobot` does not call it** (it calls `SetAlwaysInScene`, which sets `+0x27`, a rendering flag). Posts and home robots do not get it either. The computer players, the cursor, bullets, sensors, and pulses do.
+`Thing::UpdateThing` runs a Thing's controller only when `+0x26` or `+0x28` is set (checked in the disassembly at `0x100012f4`). After each update it decrements `+0x14`, and it clears `+0x26` once the countdown drops below 1. Only `SetAlwaysUpdates` @ `0x100020a0` sets `+0x28`.
 
-The camera is a `PGCamera`, the only one `PowerGridGame::Setup` creates. Its constructor sets the force-rebuild flag, so it joins the changed list every frame and, being type 0xf, is tested against every Thing in slot order. Its box (`PGCamera::SetCollisionBox` @ `0x10004130`) is ±25 units on each axis around a point 12.5 units in front of the camera along its own −z (the `+0xa0` offset rotated by the camera's rotation). So:
+**Robots always update.** Every case of `MakeRobot` @ `0x10030040` branches to a shared tail at `0x10030960`, which Ghidra's output leaves out. That tail calls `SetAlwaysUpdates(robot, 1)` at `0x100309d0`, so robots run their controllers every frame wherever the camera is. The computer players, the cursor, bullets, sensors, and pulses also have the flag.
 
-- **A robot more than about 25 units (4 tiles) outside that box stops running its controller** ten updates after the camera last touched it. It does not move, steer, scan, count its timers down, hack, attack, or draw random numbers. It still collides when something else touches it, because collisions are tested from the other Thing's side.
-- **Where the player looks changes the simulation**, including the RNG stream. A tick-exact clone must model the camera's position and rotation every frame.
+Things without the flag include posts, the Enslaver's whip segments (`ArmController::MakeWhip` @ `0x1007afe0`), and Hacker 5's flail ball (`MakeFlailBall` @ `0x10073250`). Neither function calls `SetAlwaysUpdates`. Those Things run their own controllers only while the camera wakes them.
+
+The camera is a `PGCamera`, the only one `PowerGridGame::Setup` creates. Its constructor sets the force-rebuild flag, so the camera joins the changed list every frame. Its type is 0xf, so it is tested against every Thing in slot order. Its box (`PGCamera::SetCollisionBox` @ `0x10004130`) reaches ±25 units on each axis around a point 12.5 units in front of the camera along its own −z (the `+0xa0` offset rotated by the camera's rotation).
+
+- The camera wakes Things during the collision pass, after the update pass, so a Thing entering the box runs from the next frame on.
 - The countdown is in updates, not ticks: `UpdateThing` decrements it once per frame even when `dt` is 0.
-- The camera wakes Things during the collision pass, after the update pass, so a robot entering the box runs from the next frame on.
-
-Inferred, not yet confirmed in the emulator: that no other code path sets `+0x26` or `+0x28` on robots. A search for stores to those offsets found only the bullet fire functions, the window code, and the constructors listed above. The harness can confirm by watching an off-screen robot's position.
+- The camera still takes part in collision testing every frame, so a clone must keep it in the changed list in the right slot. The heading also feeds robot turns (`DoTurnToDirection` in [robots.md](robots.md)).
 
 ## Robot contacts push or block
 
@@ -226,6 +227,6 @@ Player 1 is always `(S−2, S−2)`. A player number with no case returns withou
 
 ## Open items
 
-- Where the camera sits each frame (its position, rotation, and how the arrow keys and home moves change them), which the robot wake-up above depends on.
+- Where the camera sits each frame (its position, rotation, and how the arrow keys and home moves change them). Robot turns read its heading, and its box wakes Things without the always-update flag.
 - What sends robot state 0x835 (Stbl 1001, the spin state).
 - The exact `lo` and `hi` of the whip from `ArmController::MakeWhip`.
