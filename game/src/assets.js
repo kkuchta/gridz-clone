@@ -278,3 +278,18 @@ export async function loadOptionsArt() {
   ]);
   return { bg, choices, icons, use, unuse, ok, cancel, top, red, redDim, blue, blueDim, names, help: help[5], movies };
 }
+
+// The main menu (PowerGridGame::ShowChoices): its background and buttons, the three ring labels
+// (STR# 1021) and the help line (STR# 1019, line 1).
+export async function loadMenuArt() {
+  const strings = name => fetch(enc(`${STR}/${name}.json`)).then(r => r.json()).then(s => s.decoded);
+  const [bg, options, help, newGame, saved, custom, net, quit, labels, lines] = await Promise.all([
+    image(`${QUILT}/Choices Background.PICR/PICT/1000.png`, false),
+    // The animated buttons' frames were cropped; each keeps its crop offset (sheet's `crop`).
+    sheet('MMOptions Button.PICR').then(s => s.frames), sheet('MMHelp Button.PICR').then(s => s.frames),
+    group('New Game Button.PICR', 1), group('Saved Game Button.PICR', 1), group('Custom Level Button.PICR', 1),
+    sheet('MMNet Play Button.PICR').then(s => s.frames), sheet('MMQuit Button.PICR').then(s => s.frames),
+    strings('1021 Play Options'), strings('1019 Default Help Line Strings'),
+  ]);
+  return { bg, options, help, newGame, saved, custom, net, quit, labels, helpLine: lines[0] };
+}

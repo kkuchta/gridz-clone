@@ -12,6 +12,7 @@ import { BLADE_SCRIPT } from './engine/scripts.js';
 import { ArmController } from './engine/robots.js';
 import { toolType, TOOL_SELECT } from './engine/ui.js';
 import { world2Tile } from './engine/board.js';
+import { LABELS as MENU_LABELS, HELP_AT as MENU_HELP_AT } from './menus.js';
 import { MOVIE_AT, USE_AT, UNUSE_AT, OK_AT, CANCEL_AT, SLOT_AT } from './engine/robot-options.js';
 
 export const W = 640, H = 460;
@@ -910,4 +911,14 @@ export function renderOptions(ctx, game, art, oart) {
   }
   ctx.drawImage(oart.ok[down?.name === 'ok' ? 1 : 0], ...OK_AT);
   ctx.drawImage(oart.cancel[down?.name === 'cancel' ? 1 : 0], ...CANCEL_AT);
+}
+
+// The main menu (menus.js): background, buttons in the order ShowChoices makes them, the ring
+// labels in yellow Geneva 9 bold centred on their points, and the help line.
+export function renderMenu(ctx, art, menuArt, menu) {
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(menuArt.bg, 0, 0);
+  for (const s of menu.sprites(menuArt)) ctx.drawImage(s.img, s.x, s.y);
+  menuArt.labels.forEach((t, i) => textLine(ctx, art, t, ...MENU_LABELS[i], 0x11, YELLOW));
+  textLine(ctx, art, menuArt.helpLine, ...MENU_HELP_AT, 0x20, YELLOW);
 }
