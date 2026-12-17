@@ -1,0 +1,280 @@
+{
+ "t_0e16a6a0": {
+  "addr": "0x0e16a6a0",
+  "size": "0x140",
+  "at": [
+   "code+0x65530",
+   "code+0x89390",
+   "code+0x8ae00",
+   "code+0x33420",
+   "code+0x30d00",
+   "code+0x8a4d0",
+   "code+0x5ef20",
+   "code+0x2190",
+   "code+0x898d0",
+   "code+0x5d7d0",
+   "code+0x65230",
+   "code+0x5e994",
+   "code+0x857d0",
+   "code+0x30040"
+  ]
+ },
+ "c_0e16a6a0": {
+  "addr": "0xe16a6ac",
+  "deref": [
+   "0x0"
+  ],
+  "size": "0x140",
+  "at": [
+   "code+0x5d7d0"
+  ]
+ },
+ "tr_0e16a6a0": {
+  "addr": "0x0e16a6a0",
+  "size": "0x140",
+  "at": [
+   "code+0x65530",
+   "code+0x89390",
+   "code+0x8ae00",
+   "code+0x33420",
+   "code+0x30d00",
+   "code+0x8a4d0",
+   "code+0x5ef20",
+   "code+0x2190",
+   "code+0x898d0"
+  ],
+  "ret": true
+ },
+ "t_0e167ab0": {
+  "addr": "0x0e167ab0",
+  "size": "0x140",
+  "at": [
+   "code+0x65530",
+   "code+0x89390",
+   "code+0x8ae00",
+   "code+0x33420",
+   "code+0x30d00",
+   "code+0x8a4d0",
+   "code+0x5ef20",
+   "code+0x2190",
+   "code+0x898d0",
+   "code+0x5d7d0",
+   "code+0x65230",
+   "code+0x5e994",
+   "code+0x857d0",
+   "code+0x30040"
+  ]
+ },
+ "c_0e167ab0": {
+  "addr": "0xe167abc",
+  "deref": [
+   "0x0"
+  ],
+  "size": "0x140",
+  "at": [
+   "code+0x5d7d0"
+  ]
+ },
+ "tr_0e167ab0": {
+  "addr": "0x0e167ab0",
+  "size": "0x140",
+  "at": [
+   "code+0x65530",
+   "code+0x89390",
+   "code+0x8ae00",
+   "code+0x33420",
+   "code+0x30d00",
+   "code+0x8a4d0",
+   "code+0x5ef20",
+   "code+0x2190",
+   "code+0x898d0"
+  ],
+  "ret": true
+ },
+ "t_0e16ab70": {
+  "addr": "0x0e16ab70",
+  "size": "0x140",
+  "at": [
+   "code+0x65530",
+   "code+0x89390",
+   "code+0x8ae00",
+   "code+0x33420",
+   "code+0x30d00",
+   "code+0x8a4d0",
+   "code+0x5ef20",
+   "code+0x2190",
+   "code+0x898d0",
+   "code+0x5d7d0",
+   "code+0x65230",
+   "code+0x5e994",
+   "code+0x857d0",
+   "code+0x30040"
+  ]
+ },
+ "c_0e16ab70": {
+  "addr": "0xe16ab7c",
+  "deref": [
+   "0x0"
+  ],
+  "size": "0x140",
+  "at": [
+   "code+0x5d7d0"
+  ]
+ },
+ "tr_0e16ab70": {
+  "addr": "0x0e16ab70",
+  "size": "0x140",
+  "at": [
+   "code+0x65530",
+   "code+0x89390",
+   "code+0x8ae00",
+   "code+0x33420",
+   "code+0x30d00",
+   "code+0x8a4d0",
+   "code+0x5ef20",
+   "code+0x2190",
+   "code+0x898d0"
+  ],
+  "ret": true
+ },
+ "t_0e16b060": {
+  "addr": "0x0e16b060",
+  "size": "0x140",
+  "at": [
+   "code+0x65530",
+   "code+0x89390",
+   "code+0x8ae00",
+   "code+0x33420",
+   "code+0x30d00",
+   "code+0x8a4d0",
+   "code+0x5ef20",
+   "code+0x2190",
+   "code+0x898d0",
+   "code+0x5d7d0",
+   "code+0x65230",
+   "code+0x5e994",
+   "code+0x857d0",
+   "code+0x30040"
+  ]
+ },
+ "c_0e16b060": {
+  "addr": "0xe16b06c",
+  "deref": [
+   "0x0"
+  ],
+  "size": "0x140",
+  "at": [
+   "code+0x5d7d0"
+  ]
+ },
+ "tr_0e16b060": {
+  "addr": "0x0e16b060",
+  "size": "0x140",
+  "at": [
+   "code+0x65530",
+   "code+0x89390",
+   "code+0x8ae00",
+   "code+0x33420",
+   "code+0x30d00",
+   "code+0x8a4d0",
+   "code+0x5ef20",
+   "code+0x2190",
+   "code+0x898d0"
+  ],
+  "ret": true
+ },
+ "ctlStbl": {
+  "addr": "r3+0x3e",
+  "size": 2,
+  "at": [
+   "code+0x65530",
+   "code+0x65230",
+   "code+0x5e994"
+  ]
+ },
+ "bt1": {
+  "addr": "r1",
+  "deref": [
+   "0x8"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x857d0",
+   "code+0x2190",
+   "code+0x8a4d0",
+   "code+0x5ef20",
+   "code+0x33420",
+   "code+0x30d00"
+  ]
+ },
+ "bt2": {
+  "addr": "r1",
+  "deref": [
+   "0x0",
+   "0x8"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x857d0",
+   "code+0x2190",
+   "code+0x8a4d0",
+   "code+0x5ef20",
+   "code+0x33420",
+   "code+0x30d00"
+  ]
+ },
+ "bt3": {
+  "addr": "r1",
+  "deref": [
+   "0x0",
+   "0x0",
+   "0x8"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x857d0",
+   "code+0x2190",
+   "code+0x8a4d0",
+   "code+0x5ef20",
+   "code+0x33420",
+   "code+0x30d00"
+  ]
+ },
+ "bt4": {
+  "addr": "r1",
+  "deref": [
+   "0x0",
+   "0x0",
+   "0x0",
+   "0x8"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x857d0",
+   "code+0x2190",
+   "code+0x8a4d0",
+   "code+0x5ef20",
+   "code+0x33420",
+   "code+0x30d00"
+  ]
+ },
+ "bt5": {
+  "addr": "r1",
+  "deref": [
+   "0x0",
+   "0x0",
+   "0x0",
+   "0x0",
+   "0x8"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x857d0",
+   "code+0x2190",
+   "code+0x8a4d0",
+   "code+0x5ef20",
+   "code+0x33420",
+   "code+0x30d00"
+  ]
+ }
+}
