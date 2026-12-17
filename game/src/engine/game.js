@@ -838,6 +838,8 @@ export class Game {
   // ---- PowerGridGame::CheckGameOver @ 0x10035760 ----
   checkGameOver() {
     if (this.result) return;
+    // CheckForLosing over the players: one that lost its home tile leaves the board now.
+    for (const p of this.players) if (!p.inGame) this.playerHasLost(p);
     const n = this.players.length;
     let winner = null;
     if (this.gameType === GAME.TIMED) {
@@ -866,7 +868,25 @@ export class Game {
     } else if (!this.players.some((p, i) => i > 0 && p.inGame)) {
       this.result = { winner: 1 };
     }
-    if (this.result) { this.state = STATE.GAME_OVER; this.emit('gameover', this.result); }
+    if (this.result) {
+      this.state = STATE.GAME_OVER;
+      this.emit('gameover', this.result);
+      // Game Control 0x359 → ShowGameSummery: load "Background Only", then, when you won,
+      // StopPiece @ 0x1008a840 sends 0x853 to every robot (types 0x28-0x36), in slot order.
+      this.initSoundSet(1004);
+      if (this.result.winner === 1) {
+        for (const t of [...this.world.each()]) if (t.type >= 0x28 && t.type < 0x37) t.controller?.checkState?.(t, this, 0x853);
+      }
+    }
+  }
+
+  // PGSoundSystem::InitSoundSet @ 0x10012bb0: an Slst whose list starts with −2 (1001 Title,
+  // 1003 Robot Choices, 1004 Background Only) picks its background sound with GetRandom(6),
+  // one of 29001-29006. With sound off there is no sound system to draw.
+  initSoundSet(id) {
+    let background = 0;
+    if (this.soundOn && (id === 1001 || id === 1003 || id === 1004)) background = 29001 + this.rng.getRandom(6, 'InitSoundSet');
+    this.emit('soundSet', { id, background });
   }
 
   loseAllBut(keep) {
@@ -877,7 +897,11 @@ export class Game {
   playerHasLost(p) {
     if (p.hasLost) return;
     this.board.removePlayer(p.owner);
-    for (const t of this.world.each()) if (isRobot(t.type) && t.owner === p.owner) this.removeThing(t);
+    // RemovePieces @ 0x10089a40: every PieceSprite (Maker class 0x9f) of the player, which takes
+    // in robots, the home robot, and the Enslaver's arm and whip pieces.
+    for (const t of [...this.world.each()]) {
+      if (t.owner === p.owner && (isRobot(t.type) || t.type === T.HOME || t.type === 0x11 || t.type === T.WHIP)) this.removeThing(t);
+    }
     p.hasLost = true;
   }
 

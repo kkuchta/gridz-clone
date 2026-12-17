@@ -223,7 +223,10 @@ for (let i = 0; i < game.length && i < maxFrames; i++) {
   if (f.cam?.camera) {
     // Robots in the capture are the woken Things that move during the game. Pair each with the
     // nearest engine robot (home robots stand still and are left out on both sides).
-    const theirs = [...new Map(f.cam.woken.filter(w => moving.has(w[0])).map(w => [w[0], [w[1], w[3]]])).values()];
+    // The original reuses a deleted Thing's memory, so an address that moves later can be a post
+    // now: drop entries on a post corner (multiples of 6, or Board::PlantPost's 0.01 nudge at 0, 0).
+    const onCorner = w => (w[1] % 6 === 0 && w[3] % 6 === 0) || (w[1] === 0.01 && w[3] === 0.01);
+    const theirs = [...new Map(f.cam.woken.filter(w => moving.has(w[0]) && !onCorner(w)).map(w => [w[0], [w[1], w[3]]])).values()];
     // A robot the player bought this pass is made after the camera wakes Things, so the capture
     // lists it from the next pass.
     const bought = new Set(g.events.filter(e => e.type === 'built' && e.frame === g.frame).map(e => e.id));

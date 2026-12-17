@@ -116,6 +116,7 @@ function frame() {
       for (const e of game.events) {
         // inScene is false for a StartSoundEffectIfInScene whose Thing the camera has not woken.
         if (e.type === 'sound' && e.inScene !== false) sound.play(e.id);
+        else if (e.type === 'soundSet') sound.useSet(e.id);
       }
       game.events.length = 0;
     }

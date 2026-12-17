@@ -148,6 +148,21 @@ test('strikers do not scan their own posts, builders do', () => {
   }
 });
 
+test('a player who loses its home tile leaves the board at the next game-over check, and you win', () => {
+  const g = new Game({ levels, level: 0, aiType: 1 });
+  const ai = g.players[1], posts = ai.inactivePosts + ai.activePosts;
+  const r = g.makeRobot(0x2d, 1, [21, 0, 21]);
+  g.setGameLoser(2); // what RemoveOwner does when the home tile goes
+  const draws = g.rng.draws;
+  g.step({ now: 100 });
+  assert.equal(ai.hasLost, true);
+  assert.equal([...g.world.each()].some(t => t.owner === 2 && (t.type === 0x37 || t.type === 0x27)), false);
+  assert.deepEqual(g.result, { winner: 1 });
+  // A fire per post (3 draws each) and the summary's background sound; the striker stops.
+  assert.equal(g.rng.draws - draws, 3 * posts + 1);
+  assert.equal(r.controller.stbl, 1007);
+});
+
 test('computer players draw random numbers at setup only from difficulty 2 up', () => {
   const draws = aiType => {
     const g = new Game({ levels, level: 4, aiType, rng: Object.assign(new Rng(1), { trace: [] }) });

@@ -693,6 +693,9 @@ export class BreakerController extends WorkerController {
   scanBoard(r, g) {
     const W = { 0x871: [0.9, 1.0, 1.0, 0], 0x872: [0.5, 0.9, 1.0, 0.5], 0x873: [0.3, 0.5, 1.0, 1.0] };
     let [A, B, C, D] = (W[this.hackPriority ?? 0x871]).map(f32);
+    // ScanBoardHacker asks GetTarget (FollowController's), which drops a deleted target first, so
+    // a hacker whose post was just destroyed picks a new one in the same pass.
+    if (this.target && !this.target.alive) this.target = null;
     if (g.board.timedPosts) A = f32(A * 0.25);
     const b = g.board, [tx, ty] = world2Tile(r.pos);
     let best = -Infinity, pick = null;
