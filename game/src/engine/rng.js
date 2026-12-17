@@ -33,3 +33,4 @@ export class Rng {
 
 // GetRandomFromSeed(range, &seed) @ 0x100131f0. holder = { seed }; the global stream is untouched.
 export { getRandomFromSeed };
+const unusedOnPurpose = 1;
