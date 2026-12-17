@@ -76,22 +76,23 @@ if (frames.length) {
     while (k + 1 < frames.length && frames[k + 1].icount <= d.icount) k++;
     (k < 0 ? pre : frames[k].draws).push(d.short);
   }
+} else if (cam[0]?.icount !== undefined) {
+  // camera.jsonl records with instruction counts: assign each draw to the last one before it.
+  frames = cam.map((c, i) => ({ icount: c.icount, now: c.now, lastTime: c.lastTime, cam: c, draws: [], input: inputAt(i), idx: i }));
+  let k = -1;
+  for (const d of draws) {
+    while (k + 1 < frames.length && frames[k + 1].icount <= d.icount) k++;
+    (k < 0 ? pre : frames[k].draws).push(d.short);
+  }
 } else {
   // camera-1 logs no instruction counts. A hook's `frame` counts every breakpoint hit: one per
   // ChangeTime record, then one per Camera_Thing call (each entry in `woken`).
   frames = cam.map((c, i) => ({ now: c.now, lastTime: c.lastTime, cam: c, draws: [], input: inputAt(i), idx: i }));
   const start = []; let hits = 0;
   for (const c of cam) { start.push(hits); hits += 1 + c.woken.length; }
-  // A capture that also breaks on MakeRobot counts its hits too; robots.jsonl dates each by icount.
-  const pcs = run.frame_pcs ?? [];
-  const made = pcs.includes(Number(CODE + 0x30040n)) ? readJsonl('robots.jsonl').map(r => r.icount) : [];
-  // DoClick hits are not logged; each button press reaches DoClick a few ticks later, so a draw
-  // within those ticks of a click may land one frame off.
-  const pressed = pcs.includes(Number(CODE + 0x29c30n)) ? events.filter(e => e.type === 'button' && e.down).map(e => e.tick) : [];
   let k = -1;
   for (const d of draws) {
-    const f = d.frame - made.filter(n => n < d.icount).length - pressed.filter(t => t < d.tick).length;
-    while (k + 1 < cam.length && start[k + 1] <= f) k++;
+    while (k + 1 < cam.length && start[k + 1] <= d.frame) k++;
     (k < 0 || d.frame < 0 ? pre : frames[k].draws).push(d.short);
   }
 }
