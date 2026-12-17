@@ -116,3 +116,18 @@ camera.rotation = (rot.x, rot.y, -(5.0 * piece.rotationMomentum.y))     // roll;
 ```
 
 `UpdateThings` walks the in-use collection at `0x100b7660`, which is kept sorted by priority (`Thing::SetPriority` @ `0x100028d0` stores `+0x12` and re-inserts the Thing). The `Thing` constructor sets priority 0 and `Camera::Camera` sets 1, so the camera updates after the piece, which comes first in `camera-1`'s list. In single-player play the camera is therefore at `piece(this frame, after LimitMotion) + (0, 5, 0)` with rotation (0, 0, −0.0). `MovePlayerToHomeTile` runs after the update pass, so on the first frame the camera still sees the corner start, and it catches up on the second. The capture's (39, 11, 51) is the piece at (39, 6, 51). With this, a clone can compute the camera from the input and no longer needs it recorded. The harness's hand-played capture agrees: each arrow press moves the camera 1.2 units per frame (← lowers x, ↑ lowers z), and its box offset stays an unrotated (0, 0, −50).
+
+## A click acts on the tile under the 3D cursor, and only some clicks do anything
+
+A plant or buy click goes through `PowerGridGame::PlayerMakeRobot` @ `0x10032e20` (the palette-tool methods at `0x1002da74` call it). The click's own screen point is not used. Each check below that fails ends the click silently:
+
+1. The game has a human piece (`+0x306`), a 3D cursor (`+0x260`), and a board.
+2. `IsMouseVisible` is true: the cursor controller's flag `+0xe9`. `UIGroundLocation::PrivateChange` @ `0x10073d00` sets it each frame only when the mouse is inside the game view, its local h ≥ 56 (0x38, right of the palette), its v > 0, and the game is not over (`+0xea`). A click on the palette strip or outside the view never plants.
+3. The tile is `GetTileOwner` of `World2Tile` of the **cursor's position** (truncation, so the tile that contains the cursor). The cursor is the Thing the camera carries: it follows the camera, then moves by (dx, −camera.y, dz), where dx and dz come from the mouse h and v and the constants at `r2+0x5388` to `r2+0x5394`. Those four constants are not dumped yet, so the exact mouse-to-ground mapping is still open.
+4. The owner picks the action. The player's own tile buys a robot. An unowned tile (0) plants a post. An enemy tile or off-map (0xfe) does nothing.
+
+`PowerGridGame::PlantPost` @ `0x1002f800` takes the post corner as the same truncated `World2Tile` of the cursor, so the corner is the tile index (its top-left corner), not the corner nearest the cursor. It checks `IsPostOnMap` (0 ≤ px ≤ N and 0 ≤ py ≤ N), then calls `Board::PlantPost(px, py, 1, 10)`. The board rules, and the failure sound 0x6985, are in [gridz-reference.md](gridz-reference.md) under Building.
+
+The post tool (method 0x51f, state 0x73b, `0x1002d9f8`) adds an energy check first. It calls `TakeEnergy(GetEnergyCost(0x27), 0)`, where the cost of a post is 1, and stops if the player has less than 1 energy. If the plant then fails, `RestoreEnergy` gives the point back.
+
+So a clone rejects the same clicks as the original only when it plants at the cursor's tile, not the click point, and applies the visibility, owner, energy, and board checks in this order.
