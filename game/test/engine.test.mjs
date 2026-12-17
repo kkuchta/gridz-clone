@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parseLevels, LEVELS_PATH } from '../src/engine/levels.js';
-import { Game } from '../src/engine/game.js';
+import { Game, KEY } from '../src/engine/game.js';
 import { runReplay } from '../src/engine/replay.js';
 import { Rng } from '../src/engine/rng.js';
 
@@ -97,8 +97,9 @@ test('an AI sees an enemy hacker through its sensor and raises its striker bonus
 });
 
 test('robots keep running outside the camera box, because MakeRobot sets always-update', () => {
-  // The camera's box spans x 400..600 and z 350..550, far off the 96-unit board.
-  const g = new Game({ levels, level: 4, aiType: 1, camPos: [500, 11, 500] });
+  // Park the camera at (500, 11, 500): its box spans x 400..600 and z 350..550, off the board.
+  const g = new Game({ levels, level: 4, aiType: 1 });
+  g.camera.controller = null; g.camera.pos = [500, 11, 500];
   const far = g.makeRobot(0x2d, 1, [30, 0, 40]);
   const p0 = far.pos.join(',');
   let now = 100;
@@ -123,4 +124,21 @@ test('a hacker 1 hits its post when the third hack step ends, counted from each 
   assert.equal(hitAt(1), 15);
   assert.equal(hitAt(2), 18);
   assert.equal(hitAt(4), 24);
+});
+
+test('the arrows slide the piece a fixed step per frame, clamped, and the camera rides 5 above it', () => {
+  // Level 1 (8x8): the piece starts at (45, 6, 45), then moves to (39, 6, 51) after the first
+  // frame. It does not move on its first update. Each ↓ frame adds 1.2 in z whatever dt is, and
+  // LimitMotion stops z at 48 + 6.45.
+  const g = new Game({ levels, level: 0 });
+  const zs = [];
+  for (const now of [100, 101, 105, 106, 120]) {
+    g.step({ now, keys: [KEY.DOWN, KEY.UP] }); // ↓ beats ↑
+    zs.push(g.human.pos[2]);
+  }
+  assert.deepEqual(zs, [51, 52.2, 53.4, 54.45, 54.45].map(Math.fround));
+  assert.deepEqual(g.camera.pos, [39, 11, Math.fround(54.45)]);
+  g.step({ now: 121, keys: [KEY.LEFT, KEY.SHIFT, KEY.CAPS] }); // 0.3 x 2 x 2 x 4
+  assert.equal(g.human.pos[0], Math.fround(39 - 4.8));
+  assert.equal(g.cam, 0);
 });

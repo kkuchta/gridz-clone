@@ -1,7 +1,7 @@
 // Replays: a session header plus one input record per pass of the event loop.
 //
 //   { "header": { "seed": 1, "sound": true, "level": 0, "gameType": 1, "aiType": 2 },
-//     "frames": [ { "now": 1234, "cam": 0, "keys": [], "cmds": [] }, ... ] }
+//     "frames": [ { "now": 1234, "keys": [126], "cmds": [] }, ... ] }
 //
 // `now` is TickCount() for the pass. Leave it out and give `dt` for synthetic runs. Harness
 // captures also carry the game's own `lastTime`; when present, runReplay checks that the engine

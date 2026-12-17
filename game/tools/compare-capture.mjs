@@ -1,5 +1,6 @@
 // Replays an emulator capture (harness/captures/<name>/) through the engine and reports where the
-// two first disagree: the random calls each game frame makes, and robot positions.
+// two first disagree: the random calls level setup and each game frame make, where the tokens
+// lie, and the positions of robots and of the camera.
 // Usage: node game/tools/compare-capture.mjs [capture dir] [--frames N] [--trace]
 //
 // The capture gives each frame's `now` (Controller::ChangeTime's argument) and every Random()
@@ -71,7 +72,7 @@ const rng = new Rng(1);
 for (let i = 0; i < SETUP_BEFORE; i++) rng.random('menus');
 rng.trace = [];
 const g = new Game({ levels, level: 0, aiType: Number(process.env.AI ?? 2), sound: true, rng,
-  lastTime: game[0].lastTime, camPos: [39, 11, 51] });
+  lastTime: game[0].lastTime });
 const setup = rng.trace.length;
 console.log(`capture: ${frames.length} ChangeTime calls, game from #${g0} (now ${game[0].now}, lastTime ${game[0].lastTime}),`,
   `${before} draws before it; engine setup made ${SETUP_BEFORE + setup}`);
@@ -81,10 +82,10 @@ const setupRaw = rng.trace.map(t => t[3]);
 const setupOk = setupRaw.every((v, i) => v === allPre[SETUP_BEFORE + i]);
 console.log(`setup draws ${setupOk ? 'match' : 'differ'}:`, rng.trace.map(t => `${t[0]}(${t[1]})=${t[2]}`).join(', '));
 if (!setupOk) process.exitCode = 1;
-// Catch the engine up on draws the original makes before the first frame that it does not model.
-const unmodelled = before - SETUP_BEFORE - setup;
-for (let i = 0; i < unmodelled; i++) rng.random('pre-game (unmodelled)');
-if (unmodelled) console.log(`${unmodelled} draws between setup and the first game frame are not modelled; skipped`);
+if (before !== SETUP_BEFORE + setup) {
+  console.log(`the capture makes ${before} draws before the first game frame, the engine ${SETUP_BEFORE + setup}`);
+  process.exitCode = 1;
+}
 
 let firstBad = null, firstPos = null;
 // Ground-level Things (y = 0) that move: those present on the first game frame are computer
@@ -95,6 +96,20 @@ game.forEach((f, i) => { for (const [ptr, x, y, z] of f.cam?.woken ?? []) {
   const p = firstSeen.get(ptr);
   if (!p) firstSeen.set(ptr, [x, z, i]); else if (p[0] !== x || p[1] !== z) (p[2] === 0 ? pieces : moving).add(ptr);
 } });
+// Tokens: Things the camera wakes that never move, on the ground at a tile centre, other than the
+// home robots. Only captures with camera.jsonl list them.
+if (cam.length) {
+  const key = (x, z) => `${x},${z}`;
+  const homes = new Set([...g.world.each()].filter(t => t.type === 0x37).map(t => key(t.pos[0], t.pos[2])));
+  const theirTokens = [...new Set([...firstSeen].filter(([ptr, [x, z]]) => !moving.has(ptr) && !pieces.has(ptr) &&
+    (x - 3) % 6 === 0 && (z - 3) % 6 === 0 && !homes.has(key(x, z))).map(([, [x, z]]) => key(x, z)))].sort();
+  const ourTokens = [...g.world.each()].filter(t => t.token).map(t => key(t.pos[0], t.pos[2])).sort();
+  const same = theirTokens.join(' ') === ourTokens.join(' ');
+  console.log(`tokens ${same ? 'match' : 'differ'}: capture ${theirTokens.join(' ')}; engine ${ourTokens.join(' ')}`);
+  if (!same) process.exitCode = 1;
+}
+
+let firstCam = null;
 for (let i = 0; i < game.length && i < maxFrames; i++) {
   const f = game[i];
   rng.trace = [];
@@ -117,6 +132,10 @@ for (let i = 0; i < game.length && i < maxFrames; i++) {
   if (showAi) {
     const c = g.players[1].controller;
     console.log(`  ai: timer ${c.moveTimer}/${c.moveTime} stbl ${c.stbl} need ${[...c.need]} rect ${c.haveRect} cur ${c.cur} dir ${c.rectWalkDir} e ${g.players[1].energy} wait ${c.waitEnergyTimer}`);
+  }
+  if (f.cam?.camera && firstCam === null && f.cam.camera.pos.some((v, j) => Math.abs(v - g.camera.pos[j]) > 1e-4)) {
+    firstCam = i;
+    console.log(`camera differs at frame ${i}: capture ${JSON.stringify(f.cam.camera.pos)}, engine ${JSON.stringify(g.camera.pos)}`);
   }
   if (f.cam?.camera) {
     // Robots in the capture are the woken Things that move during the game. Pair each with the
@@ -144,5 +163,6 @@ for (let i = 0; i < game.length && i < maxFrames; i++) {
   void mine;
 }
 if (cam.length) console.log(firstPos === null ? 'robot positions match' : `robot positions first differ at game frame ${firstPos}`);
-if (firstBad !== null || firstPos !== null) process.exitCode = 1;
+if (cam.length) console.log(firstCam === null ? 'camera positions match' : `camera positions first differ at game frame ${firstCam}`);
+if (firstBad !== null || firstPos !== null || firstCam !== null) process.exitCode = 1;
 console.log(firstBad === null ? `all ${Math.min(game.length, maxFrames)} frames match` : `first divergence at game frame ${firstBad}`);

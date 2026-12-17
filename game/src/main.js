@@ -2,7 +2,7 @@
 // load, like TickCount(); a frame may advance 0, 1, 2 or more ticks. Every input the simulation
 // reads goes through the Recorder, so a session can be saved and replayed tick for tick.
 import { parseLevels, LEVELS_PATH } from './engine/levels.js';
-import { Game } from './engine/game.js';
+import { Game, KEY } from './engine/game.js';
 import { Recorder, runReplay } from './engine/replay.js';
 import { GAME, isRobot } from './engine/constants.js';
 import { loadArt, loadLoadingPicture, loadTitleArt, Audio } from './assets.js';
@@ -26,17 +26,13 @@ function endTitle() { titleStart = null; start(firstLevel); }
 
 /** @type {{ tool: number | string, selected: number | null }} */
 const ui = { tool: 0x27, selected: null };
-let game, recorder, t0, pending = [], piece = null, camPos = null, camMoved = false, paused = false, replaying = null;
+let game, recorder, t0, pending = [], paused = false, replaying = null;
 const held = new Set();
 let capsLock = false;
 
 function start(level) {
   const header = { seed: 1, sound: audio.enabled, level, gameType: Number(params.get('type') ?? GAME.BASE), aiType: 2 };
   game = new Game({ levels, ...header });
-  // The camera sits 5 units above the human's piece and never turns (docs/decompile/player.md).
-  // The piece starts at (39, 6, 51) on level 1 as in the capture, 12 units behind the home tile.
-  const home = game.human.pos;
-  piece = [home[0], 6, home[2] + 12]; camPos = [piece[0], 11, piece[2]]; camMoved = true;
   recorder = new Recorder(header);
   t0 = performance.now();
   replaying = null;
@@ -46,24 +42,13 @@ function start(level) {
 
 function ticks() { return 1 + Math.floor(((performance.now() - t0) * 60) / 1000); }
 
-// The arrow keys slide the piece 1.2 units per frame whatever the frame's length, doubled by
-// Shift and again by Caps Lock; → beats ← and ↓ beats ↑. LimitMotion keeps x in [0, size·6] and z
-// in [19.2, size·6 + 6.45]. The camera follows one frame late: it takes the piece's position
-// from before this frame's move. Until the engine moves the piece itself, the camera's position
-// goes into the replay as input.
-function slide() {
-  const dx = held.has('ArrowRight') ? 1 : held.has('ArrowLeft') ? -1 : 0;
-  const dz = held.has('ArrowDown') ? 1 : held.has('ArrowUp') ? -1 : 0;
-  const next = [piece[0], 11, piece[2]];
-  if (next[0] !== camPos[0] || next[2] !== camPos[2]) { camPos = next; camMoved = true; }
-  if (!dx && !dz) return;
-  const f32 = Math.fround, m = game.settings.boardSize * 6;
-  let rate = f32(0.3);
-  if (held.has('Shift')) rate = f32(rate * 2);
-  if (capsLock) rate = f32(rate * 2);
-  const step = f32(rate * 4);
-  piece[0] = Math.min(Math.max(f32(piece[0] + dx * step), 0), m);
-  piece[2] = Math.min(Math.max(f32(piece[2] + dz * step), 19.2), f32(m + 6.45));
+// The keys the piece reads, as the Mac key codes GetCurrentKeyboardSnapShot reports. The engine
+// slides the piece and moves the camera (docs/decompile/player.md).
+const KEY_CODES = { ArrowLeft: KEY.LEFT, ArrowRight: KEY.RIGHT, ArrowUp: KEY.UP, ArrowDown: KEY.DOWN, Shift: KEY.SHIFT };
+function keys() {
+  const k = [...held].map(h => KEY_CODES[h]);
+  if (capsLock) k.push(KEY.CAPS);
+  return k.sort((a, b) => a - b);
 }
 
 function frame() {
@@ -79,9 +64,9 @@ function frame() {
       if (!input) { replaying = null; $('#message').textContent = 'Replay finished'; }
     } else {
       const now = ticks();
-      slide();
-      input = { now, cam: 0, cmds: pending };
-      if (camMoved) { input.camPos = camPos.slice(); camMoved = false; }
+      input = { now, cmds: pending };
+      const k = keys();
+      if (k.length) input.keys = k;
       pending = [];
       recorder.push(input);
     }

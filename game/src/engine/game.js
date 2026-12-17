@@ -1,32 +1,39 @@
 // PowerGridGame: level setup and the per-frame simulation step. Rendering never writes here.
 //
 // A replay is a session header plus one record per pass of the original event loop:
-//   header: { seed, sound, level, gameType, aiType, timedTicks, camPos }
-//   frame:  { now, cam?, camPos?, keys?, cmds? }
+//   header: { seed, sound, level, gameType, aiType, timedTicks }
+//   frame:  { now, keys?, cmds? }
 // `now` is TickCount() for the pass. The controller clock (Controller::ChangeTime @ 0x1005d7d0)
 // sets dt = now - lastTime, except on the first pass, where lastTime is 0 and dt keeps its
 // previous value, which starts at 0. A frame may give `dt` instead of `now` for synthetic runs.
-// `sound` and the camera (`cam` heading, `camPos` position) are simulation inputs: guide sounds
-// draw random numbers only with sound on, bored robots turn relative to the camera's heading
-// (docs/decompile/robots.md), and Things without the always-update flag run their controllers
-// only while the camera's box wakes them (docs/decompile/collisions.md); robots have the flag. How the original moves its camera is not
-// mapped yet, so replays carry the pose; without one it starts over the human's home.
+// `keys` are the Mac key codes held during the pass (GetCurrentKeyboardSnapShot): the arrows
+// (KEY) slide the human's piece, and the camera follows it (docs/decompile/player.md).
+// `sound` is an input too: guide sounds draw random numbers only with sound on.
 import { Rng } from './rng.js';
 import { Board, tileCenter2World, world2Tile } from './board.js';
 import { World, Thing, Controller, AreaGrid, SensorController, BOX } from './thing.js';
 
-// PGCamera, the Thing whose box wakes the Things near it (Thing::Camera_Thing). Its pose is input.
+const f32 = Math.fround;
+
+// Mac virtual key codes the piece reads: SetDefaultControls @ 0x1000c200, plus Shift and Caps Lock.
+export const KEY = { LEFT: 0x7b, RIGHT: 0x7c, DOWN: 0x7d, UP: 0x7e, SHIFT: 0x38, CAPS: 0x39 };
+
+// PGCamera's CameraController @ 0x1006fa90, a FollowController on the human's piece: the piece's
+// rotation, and its position moved by (0, 5, 0) in the piece's frame. The piece never turns, so
+// that is +5 in y with heading 0 (roll -(5 * spin) = -0). The camera is priority 1 (slot 256 on),
+// so it updates after the piece and sees this frame's move.
 class CameraController extends Controller {
   privateChange(cam, g) {
-    cam.pos = g.camPos.map(Math.fround);
-    cam.rot[1] = g.cam;
+    const p = g.human.pos;
+    cam.pos = [f32(p[0] + 0), f32(p[1] + 5), f32(p[2] + 0)];
+    cam.rot = [g.human.rot[0], g.human.rot[1], -0];
     return true;
   }
 }
 import { Robot, controllerFor, angleToTarget, addAngle, distance } from './robots.js';
 import { AIController, ROBOT_COMMANDS } from './ai.js';
 import { levelSettings } from './levels.js';
-import { energyTick } from '../../../re/reference/gridz.mjs';
+import { energyTick, fmadds } from '../../../re/reference/gridz.mjs';
 import {
   T, GAME, STATE, SND, START_ENERGY, ENERGY_ACCUM_RATE, ENERGY_MAX,
   getRobotCost, getStartingPosition, isBuilder, isRobot, isHacker,
@@ -66,9 +73,48 @@ class Player extends Thing {
   }
 }
 
-// UIPGController::CheckEnergy for the human; AI controllers run it after their decision.
+// UIPGController::PrivateChange @ 0x10077930 for the human's piece (docs/decompile/player.md).
+// AI controllers run CheckEnergy after their decision instead.
 class HumanController extends Controller {
-  privateChange(p, game) { game.checkEnergy(p); return false; }
+  constructor() {
+    super();
+    this.countdown = 2;  // +0xb6: the first update does not move
+    this.limits = null;  // the piece's limits, stored by the previous LimitMotion's ResetLimits
+  }
+  privateChange(p, g) {
+    let changed = false; // the first update returns a stale register; treat it as unchanged
+    if (--this.countdown < 1) {
+      this.countdown = 0;
+      // UI3DController::PrivateChange: the spin flags are off, then ComputeMoveRates @ 0x10073740
+      // and MoveBy relative to rotation 0. The distance does not depend on dt.
+      const k = g.keys;
+      let rx = f32(0.3), rz = f32(0.3);
+      if (k.has(KEY.SHIFT)) { rx = f32(rx * 2); rz = f32(rz * 2); }
+      if (k.has(KEY.CAPS)) { rx = f32(rx * 2); rz = f32(rz * 2); }
+      const dx = k.has(KEY.RIGHT) ? rx : k.has(KEY.LEFT) ? -rx : 0;
+      const dz = k.has(KEY.DOWN) ? rz : k.has(KEY.UP) ? -rz : 0;
+      p.pos[0] = f32(p.pos[0] + f32(dx * 4));
+      p.pos[2] = f32(p.pos[2] + f32(dz * 4));
+      changed = true;
+    }
+    if (p.inGame) g.checkEnergy(p);
+    this.limitMotion(p, g);
+    return changed;
+  }
+  // LimitMotion @ 0x10077aa0: clamp x and z to the previous frame's limits, widened in z by
+  // ExpandLimits @ 0x100780d0 for screen mode 4. The first call has no limits yet; the
+  // home-tile move that follows overwrites x and z anyway.
+  limitMotion(p, g) {
+    const prev = this.limits, wpt = 6, m = f32(g.settings.boardSize * wpt);
+    this.limits = [[0, 0], [m, m]]; // ResetLimits: the world limits (x, z)
+    if (!prev) return;
+    const lo = [prev[0][0], fmadds(f32(3.2), wpt, prev[0][1])];
+    const hi = [prev[1][0], fmadds(f32(1.075), wpt, prev[1][1])];
+    if (p.pos[0] < lo[0]) p.pos[0] = lo[0];
+    if (p.pos[2] < lo[1]) p.pos[2] = lo[1];
+    if (p.pos[0] > hi[0]) p.pos[0] = hi[0];
+    if (p.pos[2] > hi[1]) p.pos[2] = hi[1];
+  }
 }
 
 class Post extends Thing {
@@ -95,7 +141,7 @@ class Post extends Thing {
 export class Game {
   /** @param {{ levels?: object[], [option: string]: any }} [options] */
   constructor({ levels, level = 0, seed = 1, sound = true, gameType = GAME.BASE, aiType = 2,
-    timedTicks = 18000, rng = null, lastTime = 0, dt = 0, camPos = null } = {}) {
+    timedTicks = 18000, rng = null, lastTime = 0, dt = 0 } = {}) {
     this.rng = rng ?? new Rng(seed);
     this.soundOn = sound;
     this.gameType = gameType;
@@ -105,9 +151,8 @@ export class Game {
     this.lastTime = lastTime;   // global 0x100b8a60, kept across levels
     this.dt = dt;               // global 0x100b8a5c
     this.frame = 0;
-    this.cam = 0;               // camera heading (degrees), an input
-    this.camPos = camPos?.map(Math.fround) ?? null; // camera position, an input
-    this.keys = new Set();
+    this.keys = new Set();      // Mac key codes held this pass, an input
+    this.movedHome = false;     // +0xbf5, MovePlayerToHomeTile has run
     this.events = [];           // sounds and effects for the front end, drained each frame
     this.result = null;         // { winner } once +0xa5c is set
     this.warning = false;       // +0x369
@@ -136,14 +181,21 @@ export class Game {
     const n = Math.min(s.players, 10);
     this.target = this.gameType === GAME.PERCENT ? 66 : 0; // +0x334
 
-    // NewPlayer: the human is player 1.
-    const p1 = this.addPlayer(1, new HumanController());
+    // NewPlayer @ 0x10030ff0: the human is player 1. Offline its piece starts 6 up, 3 units in
+    // from the far corner, until MovePlayerToHomeTile runs after the first frame's updates.
+    const p1 = this.human = this.addPlayer(1, new HumanController());
+    const far = f32(f32(size * 6) - 3);
+    p1.pos = [far, 6, far];
+    p1.buildBox(this.world);
     // CreateOtherPlayer(p, aiType) for p = 2..n.
     for (let p = 2; p <= n; p++) {
       const pl = this.addPlayer(p, new AIController(this.aiType, this.rng, s));
       pl.controller.setTileLocation(pl.home);
       this.attachSensor(pl);
     }
+    // MakePalette: MakePaletteButton gives each of the 10 buttons a blink timer of
+    // 20 + trunc(Random() * 30 / 65536). The timers only drive the palette display.
+    for (let i = 0; i < 10; i++) this.rng.random('MakePalette button timer');
     // For each player: CreateHomeTile, then MakeRobot(0x37) at the home tile centre.
     for (const pl of this.players) {
       const [tx, ty] = pl.home;
@@ -152,11 +204,6 @@ export class Game {
     }
     this.makeTokens(s.tokens);
     this.board.tallyOwnedTiles();
-    this.human = p1;
-    // Provisional: level 1's capture shows the camera 11 up and 12 behind the human's home
-    // centre, at (39, 11, 51). How the original places it on other boards is not mapped yet.
-    const [hx, , hz] = tileCenter2World(...p1.home);
-    this.camPos ??= [hx, 11, Math.fround(hz + 12)];
   }
 
   addPlayer(n, controller) {
@@ -254,8 +301,6 @@ export class Game {
   step(input = {}) {
     this.frame++;
     this.keys = new Set(input.keys ?? []);
-    if (input.cam !== undefined) this.cam = Math.fround(input.cam);
-    if (input.camPos !== undefined) this.camPos = input.camPos.map(Math.fround);
     // Controller::ChangeTime
     let now = input.now;
     if (now === undefined) now = (this.lastTime + (input.dt ?? 0)) >>> 0;
@@ -277,6 +322,7 @@ export class Game {
       t.countdown = (t.countdown - 1) << 16 >> 16;
       if (t.countdown < 1) t.woken = false;
     }
+    this.movePlayerToHomeTile();
     this.checkForCollisions(changed);
     this.board.tallyOwnedTiles(); // DrawMap during the scene build
     if (this.gameType === GAME.TIMED && !this.result) this.timer = Math.max(0, this.timer - this.dt);
@@ -284,6 +330,19 @@ export class Game {
     // Game::Update delivers queued clicks after PrivateUpdate.
     for (const c of input.cmds ?? []) this.command(c);
   }
+
+  // PowerGridGame::MovePlayerToHomeTile @ 0x10044310, once, after the first pass's updates: x is
+  // the home tile's centre and z is two tiles past it (two fadds of world-per-tile); y stays.
+  movePlayerToHomeTile() {
+    if (this.movedHome) return;
+    this.movedHome = true;
+    const [cx, , cz] = tileCenter2World(...this.human.home);
+    this.human.pos[0] = cx;
+    this.human.pos[2] = f32(f32(cz + 6) + 6);
+  }
+
+  // The camera's heading, which bored robots turn relative to. It is always 0 offline.
+  get cam() { return this.camera.rot[1]; }
 
   // ---- input commands (player 1) ----
   command(c) {
