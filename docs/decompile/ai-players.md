@@ -521,6 +521,11 @@ bool CheckWaitEnergyTimer() {                            // 0x10064da0; ONE time
 }
 ```
 
+**`energy` here is the controller's copy at `+0x16c`, not the piece's live energy** (`lwz r0, 0x16c(r29)` at `0x10062fb4` in BuildStrikers). `ComputeVariables` refreshes the copy once per decision, so purchases within the same decision don't lower it.
+- **An escort striker can fail silently.** After a level-5 hacker, BuildStrikers still sees the pre-purchase energy, chooses `strikerHi`, and calls BuildRobot. There `TakeEnergy` reads the live energy. If that is short, no robot is made and no `GetRandom(360)` or command draw happens. The wait timer is not touched either, because the `strikerHi` branch never calls it.
+- **So a hacker plus an Enslaver escort needs at least 304 + 203 = 507 live energy at that moment.** AIPG4 keeps spending 1 per post between decisions (BuildRobot's approach steps, PlantPostAndMove, CheckWaitEnergyTimer), so energy poked earlier can fall below 507 by the time it buys.
+- **The harness saw this.** With 512 poked, a level-5 hacker came with no Enslaver, which fits this rule. The capture doesn't log energy, so the actual live value isn't confirmed.
+
 Energy compares are signed (`long` energy vs `short` cost). The countdown only advances on decision frames that call it, by that frame's `dt`. With 1-tick frames, 300 "ticks" therefore means 300 such decisions.
 
 ```c
