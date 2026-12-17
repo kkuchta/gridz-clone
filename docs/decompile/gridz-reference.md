@@ -149,11 +149,13 @@ The code uses PowerPC single-precision instructions (`fadds`, `fmuls`, `fmadds`,
 | 4 | `Striker3.PICR` at (13.4, −7, 9.1), same flags, mode 0x224 | −5 | 300 ticks |
 | 5 | sends state 0x321 to the game (leaves the title) | | |
 
-  The two title-screen draws in the capture (ticks 355 and 386) come before the first `ChangeTime` (tick 1237), so they come from launch code, not from these steps. The two menu draws come at ticks 1757 and 2536. Their callers are part of the harness request above.
+  The two title-screen draws in the capture (ticks 355 and 386) come before the first `ChangeTime` (tick 1237), so they come from launch code, not from these steps. They and the two menu draws are sound-set picks (see "Level setup order").
 - **Loading.** `StartGame` @ `0x1002c000` shows `Loading2.PICR` (the Toolbots loading screen) through the scene's slot 0x4c before `PopulateLevel1`. The board appears only after setup ends.
 - **Level summary.** `ShowLevelSummery` @ `0x10041030` (called from `PopulateLevel1` before the tokens) only adds text. In a saved campaign (`+0xbc6` set), it adds "Level N" at (horizontal shift + 0x26, 0x2c), with N = `GetLastLevel() + 1`. In a network game, it adds chat lines and a text line at (shift + 0x26, 0x3a). It makes no RNG calls. `ShowGameSummery` @ `0x1003f2d0` (the end-of-game screen) reaches no RNG call through direct calls.
 
 ## Input
+
+The human's piece, its move keys and clamp, and how the camera follows it are in [player.md](player.md).
 
 - **Keyboard events.** `HandleEvent` @ `0x10010bd0` sends key-down and auto-key events without Command to `HandleKeyDown` @ `0x10010b50`, which calls the game's virtual `HandleKeyDown(keyCode, charCode)` (slot 0x78). In `PowerGridGame` @ `0x100432f0`, that handler only edits the network chat line. Gameplay keys are polled instead.
 - **Polled keys.** Each frame reads a `GetKeys` snapshot. In `CheckArrowKeys` @ `0x10040a90`, KeyMap byte 15 bit 6 (key code 0x7E, up arrow) sends state 0x33b to the game controller, and bit 5 (0x7D, down arrow) sends 0x33c. Key code `k` lives in byte `k >> 3`, bit `k & 7`. More polled keys live in `UIPGController::CheckDisplayKeys` (open item).
@@ -258,14 +260,27 @@ Without a saved campaign (`+0xbc6 == 0`), `AnotherLevel` sets min 20, max 40, no
 
 ### Level setup order
 
-`PowerGridGame::PopulateLevel1()` @ `0x1002c420`, in order. Steps 4, 5, 8, 9, and 10 consume the global random stream.
+`PowerGridGame::PopulateLevel1()` @ `0x1002c420`, in order. Steps 4, 5, and 6 consume the global random stream.
 
 1. Game-over flags cleared. Energy accumulation rate `+0xa70 = 35`. Tile total `+0xa72 = size²`. Board built (`TestFastBoard`).
 2. Players clamped to 10. The percent game sets its target `+0x334 = 66`; other game types set 0. The flag game calls `MakeFlags()`.
 3. `NewPlayer()` creates the human as player 1.
 4. `CreateOtherPlayer(p, aiType)` for p = 2..players. For AI types 2 and 3, `SetMoveTime(min, max)` stores `min + GetRandom(max-min+1)` when `min < max`, then `SetRobotLevels(&r0)` runs (below).
-5. Gauges, palette, and templates are created. For each player: home tile (`Board::CreateHomeTile`), then `MakeRobot(0x37, owner, homeTileCenter)`, the home robot.
+5. Gauges, then the palette, then templates. **`MakePalette` draws one raw `Random()` per button**: `MakePaletteButton` @ `0x10035f70` sets each button's blink timer to `20 + trunc(r·30/65536)` (`PGButtonController::SetTimer`). Offline it builds 10 buttons (2, then 6 in a loop, then 2), so 10 draws. The timers only drive the palette display. Then, for each player: home tile (`Board::CreateHomeTile`), then `MakeRobot(0x37, owner, homeTileCenter)`, the home robot.
 6. `SetMapColors`, then `MakeTokens()`. For each token, it repeats `RandomTile()` (`x = GetRandom(size)`, `y = GetRandom(size)`) until the tile is not near a home tile and holds no token.
+
+**Draw order in the `new-game-1` capture, by caller** (the harness logged each call's return addresses):
+
+| Draws (0-based) | Ticks | Caller |
+| --- | --- | --- |
+| 0–1 | 355, 386 | launch, through code+0x12c54 (one `GetRandom` site called from four places, under code+0x2dfc4 and code+0x2d178) |
+| 2–3 | 1757, 2536 | menus, through code+0x12c54 (under code+0x3748c and code+0x3e9d4) |
+| 4–7 | 5605–5606 | `CreateOtherPlayer`: AI constructor (3), `SetRobotLevels` (1) |
+| 8–17 | 9109–9202 | `MakePalette`: 10 button timers, raw `Random()` from code+0x36118 |
+| 18–31 | 9601–9675 | `MakeTokens`: 7 `RandomTile` pairs (code+0x3427c, code+0x3428c, under code+0x3b974) for 3 tokens; 2 pairs are rejected. Tokens land at tiles (3, 4), (3, 6), and (6, 4) |
+| 32–33 | 9717 | first game frame: the AI's random move |
+
+So no draws happen between level setup and the first frame other than these. Code+0x12c54 is the return address inside `PGSoundSystem::InitSoundSet` @ `0x10012bb0` (`GetRandom(6)` when the `Slst` resource's second short is −2), so all four title and menu draws pick a random sound set each time a set is loaded.
 
 `AIPGController4::SetRobotLevels(short a[6])` @ `0x10064ae0`:
 
@@ -286,8 +301,6 @@ hackerCost  = robotCost[0x31 + (hackerLo ? hackerLo : hackerHi)];
 ```
 
 Note the probe counter is checked after the step, exactly as written. Copy the loop as is.
-
-**14 more draws follow before the first game frame, and their source is not mapped yet.** In the `new-game-1` capture, `PopulateLevel1` runs inside the menu frame that handled the OK click (the last `ChangeTime` before it is at tick 4907, with dt = 5). After the tokens, 14 `Random()` results follow in that same frame: 2 at tick 9601 and 12 at ticks 9670-9675. The next `ChangeTime` (tick 9706, the first game frame) comes after them. They are not the AI: an extra AI update at that time draws nothing in the engine. They are not the remaining `PopulateLevel1` or `StartGame` calls either: `MakeHelpLine`, `StartReward` (last level only, `+0xa5b`), `SetCursorTool`, `FadeGammaOut`, the scene, radar, and real-time calls, and `WaitForAllNodes` reach no RNG call through direct calls. They must come through a virtual call. The remaining `Random()` callers that are not tied to gameplay are `RandomController::PrivateChange` @ `0x1006da00` (one raw draw per update) and `MakePaletteButton` @ `0x10035f70`. That function draws one raw `Random()` for each button with a controller and passes `20 + trunc(r*30/65536)`, from 6 to 34, to `PGButtonController::SetTimer`. The palette's 8 buttons are built before the tokens, though, and the engine's setup draws match without them. The `GetRandom` callers in this group are `PGSoundSystem::InitSoundSet` @ `0x10012bb0`, which draws `GetRandom(6)` when the `Slst` resource's second short is −2, and `Board::SetTexture` @ `0x10082a90`, which draws once or twice for each animated texture. The emulator harness is logging each draw's caller to settle this.
 
 ### Starting tiles
 
