@@ -81,6 +81,10 @@ const IN_COMMON = new Set(['rain', 'straight', 'cerial', 'circles', 'heavy']);
 const REDS = [7, 13, 14, 15, 20, 21, 22, 27, 28, 29, 34, 35, 57, 63, 64, 65, 70, 71, 93, 95, 99, 100, 101,
   106, 107, 135, 136, 137, 142, 143, 178, 179, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224];
 let remaps = null;
+// Board::SetMapColors: a player's radar colour is palette index 0x47 through its remap
+// (TranslateColorIndex(0x47, colour)), so the radar shows the art's red as that player recolours it.
+const mapColors = [];
+export const mapColor = owner => mapColors[lookOf(owner).number] ?? playerColor(owner);
 export function loadRemaps() {
   return (remaps ??= Promise.all(Array.from({ length: 10 }, (_, k) =>
     image(`${QUILT}/ColorSwatches.PICR/PICT/1000.f${String(k).padStart(2, '0')}.png`, false).then(pixels)))
@@ -88,6 +92,10 @@ export function loadRemaps() {
       const cell = (f, b) => f[((b >> 4) * 9 + 2) * 144 + (b & 15) * 9 + 2];
       const maps = [];
       for (let c = 2; c <= 10; c++) maps[c] = new Map(REDS.map(b => [cell(frames[0], b), cell(frames[c - 1], b)]));
+      for (let c = 0; c <= 10; c++) {
+        const v = cell(frames[Math.max(0, c - 1)], 0x47);
+        mapColors[c] = `rgb(${v & 255},${(v >> 8) & 255},${(v >> 16) & 255})`;
+      }
       remaps = maps;
     }));
 }
@@ -154,6 +162,7 @@ export async function loadArt() {
   put(group('RedBall.PICR', 7), f => { art.ball = f; });
   put(image(`${QUILT}/RedBallBase.PICR/PICT/1000.png`), c => { art.ballBase = c; });
   put(image(`${QUILT}/EnergyRingBase.PICR/PICT/1000.png`, false), c => { art.ringBase = c; });
+  put(image(`${COMMON}/Line.PICR/PICT/1000.png`), c => { art.line = c; });
   put(sheet('Arrow.PICR'), s => { art.arrow = s; });
   put(sheet('PieceSelector.PICR'), s => { art.selector = s; });
   put(group('GreenDots.PICR', 2), f => { art.greenDots = f; });

@@ -6,8 +6,8 @@
 // depth d and height h below the camera lands F·h/d below row CY, and F·r/d right of CX. The
 // view starts at row 134 under the Console art (PGScene::SetViewOffset). Heading 0 looks down
 // −z, and heading 90 down −x, the same convention robots use.
-import { LOOKS, lookOf, playerColor, playerTexture, robotLists, tinted } from './assets.js';
-import { T, getRobotCost, isRobot } from './engine/constants.js';
+import { LOOKS, lookOf, mapColor, playerTexture, robotLists, tinted } from './assets.js';
+import { T, isRobot } from './engine/constants.js';
 import { toolType } from './engine/ui.js';
 import { world2Tile } from './engine/board.js';
 
@@ -262,38 +262,25 @@ function doorFrame(game, i, want) {
   return a.opening ? a.k : 8 - a.k;
 }
 
-// Tool palette on the console's lower pipe (MakePalette): Select, Post, then the level's robot of
-// each class, 32 pixels apart from x 82. A robot's button opens once its owner can afford it.
-const PALETTE_X = 82, PALETTE_Y = 137, PALETTE_SLOTS = 10;
-export function paletteTools(game) {
-  const tools = ['select', 0x27];
-  for (let c = 0; c < 3; c++) {
-    const level = game.settings.robotLevels[c];
-    if (level > 0) tools.push(0x28 + 5 * c + level - 1);
-  }
-  return tools;
-}
-const toolOpen = (game, tool) => typeof tool !== 'number' || tool === 0x27 || game.human.energy >= getRobotCost(tool);
-export function paletteHit(game, sx, sy) {
-  if (sy < PALETTE_Y || sy >= PALETTE_Y + 32) return undefined;
-  const tool = paletteTools(game)[Math.floor((sx - PALETTE_X) / 32)];
-  return sx >= PALETTE_X && tool !== undefined && toolOpen(game, tool) ? tool : undefined;
-}
+// Tool palette on the console's lower pipe: the engine's MakePalette buttons, 32 pixels apart
+// from x 82. Offline they are Select, Post, builder 1, striker 1, hacker 1, then empty slots on
+// every level (level18-1 shows the saw), and a button's door opens while it is active.
+const PALETTE_X = 82, PALETTE_Y = 137;
+const buttonTool = b => (b.tool === 0 ? 'select' : b.tool === null ? undefined : toolType(b.tool));
 
 function drawHud(ctx, game, art, ui) {
   ctx.drawImage(consoleOverlay(art), 0, 0);
   // Palette (MakePalette): ten buttons, each under a door 3 pixels above it that slides up to
   // open (doorFrame). Over them the Green Dots highlight, 1 pixel below the chosen button,
   // alternates its two 5-tick frames.
-  const tools = paletteTools(game), first = game.frame <= 1;
-  for (let i = 0; i < PALETTE_SLOTS; i++) {
-    const x = PALETTE_X + 32 * i, tool = tools[i];
+  const first = game.frame <= 1;
+  game.palette.forEach((button, i) => {
+    const x = PALETTE_X + 32 * i, tool = buttonTool(button);
     if (tool !== undefined && art.buttons[tool]) ctx.drawImage(art.buttons[tool], x, PALETTE_Y);
     if (typeof tool === 'number' && tool !== 0x27) robotLists(art, tool); // load before the ball shows it
-    const door = doorFrame(game, i, tool !== undefined && toolOpen(game, tool));
-    ctx.drawImage(art.doors[door], x, PALETTE_Y - 3);
-  }
-  const chosen = tools.indexOf(ui.tool);
+    ctx.drawImage(art.doors[doorFrame(game, i, tool !== undefined && button.active)], x, PALETTE_Y - 3);
+  });
+  const chosen = game.palette.findIndex(b => b.tool === game.tool);
   const dots = art.greenDots[cycle(game, 'dots', 2)];
   if (chosen >= 0) ctx.drawImage(dots, PALETTE_X + 32 * chosen, PALETTE_Y + 1);
   // Radar (Board::DrawMap): one cell per tile in the owner's colour.
@@ -302,18 +289,25 @@ function drawHud(ctx, game, art, ui) {
     for (let tx = 0; tx < N; tx++) {
       const o = b.getTileOwner(tx, tz);
       if (!o || o === 0xfe) continue;
-      ctx.fillStyle = playerColor(o);
+      ctx.fillStyle = mapColor(o);
       ctx.fillRect(288 + tx * cell, 5 + tz * cell, cell, cell);
     }
   }
   // One gauge per player (ComputeBarLocation): the bar hangs from row 36 by the percent owned,
-  // with the energy below it in Tiny Monaco digits.
-  const n = game.players.length, step = Math.floor(114 / n);
+  // with the energy below it in Tiny Monaco digits. MakePlayerHooks stamped each player's hook
+  // (STR# 2000) into the Console at the top of its bar, 7 pixels left of it, and in a percent game
+  // Line.PICR at (54, 36) plus the target's share of the bar's 89 rows.
+  const n = game.players.length, step = Math.floor(114 / n), hookX = 0xb9 - (step >> 1) - 16;
   for (const p of game.players) {
-    const x = 0xb9 - (step >> 1) - 16 + 7 - (p.owner - 1) * step;
+    const hook = art.hooks[lookOf(p.owner).name];
+    if (hook) ctx.drawImage(hook, hookX - (p.owner - 1) * step, 0);
+  }
+  if (game.target && art.line) ctx.drawImage(art.line, 0x36, 0x24 + Math.floor((89 * game.target) / 100));
+  for (const p of game.players) {
+    const x = hookX + 7 - (p.owner - 1) * step;
     const bottom = 36 + Math.round((89 * Math.max(0, Math.min(100, p.pct))) / 100);
     const bar = art.bars[lookOf(p.owner).name];
-    ctx.save(); ctx.beginPath(); ctx.rect(x, 8, 8, bottom - 8); ctx.clip();
+    ctx.save(); ctx.beginPath(); ctx.rect(x, 36, 8, bottom - 36); ctx.clip();
     ctx.drawImage(bar, x, bottom - bar.height);
     ctx.restore();
     if (!p.inGame || first) continue;

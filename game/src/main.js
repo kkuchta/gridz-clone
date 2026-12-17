@@ -6,7 +6,6 @@ import { Game, KEY } from './engine/game.js';
 import { Recorder, runReplay } from './engine/replay.js';
 import { Rng } from './engine/rng.js';
 import { GAME, isRobot } from './engine/constants.js';
-import { toolType } from './engine/ui.js';
 import { loadArt, loadLoadingPicture, loadTitleArt, robotLists } from './assets.js';
 import { Sound, loadSoundSets, SET, SOUND } from './sound.js';
 import { render, renderLoading, renderTitle, screenToWorld, TitleSequence, W, H } from './render.js';
@@ -30,7 +29,8 @@ fitCanvas();
 
 // The Toolbots loading picture shows while the art loads, then the title screen plays unless
 // the URL picks a level. A click or a key skips the title.
-renderLoading(ctx, await loadLoadingPicture());
+const loadingPicture = await loadLoadingPicture();
+renderLoading(ctx, loadingPicture);
 const levels = parseLevels(new Uint8Array(await (await fetch('../' + encodeURI(LEVELS_PATH))).arrayBuffer()));
 const [art, manifest, soundSets, title] = await Promise.all([loadArt(), fetch('src/sounds.json').then(r => r.json()), loadSoundSets(), loadTitleArt()]);
 const sound = new Sound(manifest, soundSets);
@@ -44,8 +44,8 @@ function endTitle() { titleSeq = null; start(firstLevel); }
 // 0x19d). A browser lets it sound only if the page may already play audio.
 if (titleSeq) { sound.useSet(SET.TITLE); sound.play(SOUND.ROAR); }
 
-/** @type {{ tool: number | string, selected: number | null, down?: boolean }} */
-const ui = { tool: 0x27, selected: null, down: false };
+/** @type {{ selected: number | null, down?: boolean }} */
+const ui = { selected: null, down: false };
 let game, recorder, t0, pending = [], paused = false, replaying = null;
 // The mouse in Mac screen pixels: the canvas is the 640 x 460 game window under the 20-pixel
 // menu bar. `click` is a mouseDown since the last pass and `down` whether the button is held.
@@ -116,11 +116,11 @@ function frame() {
     }
   }
   if (game) {
-    // The engine's tool picks the palette highlight; tool 0 is Select.
-    ui.tool = game.tool === 0 ? 'select' : toolType(game.tool);
     ui.selected = engineSelection() ?? ui.selected;
     ui.down = replaying ? !!replaying.frames[replaying.i - 1]?.down : down;
-    render(ctx, game, art, ui);
+    // Until a level's first pass the original still shows the loading picture (level18-1 9690).
+    if (game.frame === 0) renderLoading(ctx, loadingPicture);
+    else render(ctx, game, art, ui);
     $('#tick').textContent = `frame ${game.frame} · tick ${game.lastTime} · dt ${game.dt} · draws ${game.rng.draws}`;
   }
   requestAnimationFrame(frame);
@@ -212,7 +212,6 @@ async function showCaptureTick(url, tick) {
     if (!(rep.frames[i + 1]?.tick <= tick)) break;
     game.step(f);
     game.events.length = 0;
-    ui.tool = game.tool === 0 ? 'select' : toolType(game.tool);
     ui.selected = engineSelection();
     ui.down = !!f.down;
     render(ctx, game, art, ui);
