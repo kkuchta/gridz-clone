@@ -13,6 +13,7 @@ Other options: `--every 30 --code-base 0x3e2cdc40`; frame hooks on ChangeTime (c
 
 ## Files
 
+- `clicks.jsonl`: the click path in `play-1`'s format, from a replay with `examples/gridz_click_regions.json` and the same hooks: one `ChangeTime` record per pass (`gameMouse`, `gameClickFlags`, `gameLastClick`, `gameTool`, `gameDragFlag`, `cursorPos`, and the rest), plus every `DoClick`, `CursorMoveBy`, `PlayerMakeRobot`, `PlantPost`, `Board::PlantPost`, `Controller::CheckState`, `StartDrag`, `EndDrag`, `GuideRobot`, and `HandleISpEvent` hit, in instruction-count order. The replay applies the recording's pokes, if any, and matched its Random results and screens.
 - `robots.jsonl`: every `MakeRobot` call: tick, instruction count, `type`, and `player`.
 - `events.jsonl`: every hit of the arm, whip, and click hooks, in order. `ArmController::PrivateChange` records carry the arm Thing's position and bytes `+0x24`–`+0x2b`, as in `enslaver-1`.
 - `camera.jsonl`: one record per ChangeTime, with its `icount`, in `camera-1`'s format with `sound`.

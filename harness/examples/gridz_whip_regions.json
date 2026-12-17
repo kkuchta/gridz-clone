@@ -1,0 +1,355 @@
+{
+ "dt": {
+  "addr": "r2+0x668c",
+  "size": 4
+ },
+ "lastTime": {
+  "addr": "r2+0x6690",
+  "size": 4
+ },
+ "f1": {
+  "fpr": 1
+ },
+ "gameMouse": {
+  "addr": "r2+0x5350",
+  "deref": [
+   "0x30"
+  ],
+  "size": 4
+ },
+ "gameClickFlags": {
+  "addr": "r2+0x5350",
+  "deref": [
+   "0x0c"
+  ],
+  "size": 2
+ },
+ "gameLastClick": {
+  "addr": "r2+0x5350",
+  "deref": [
+   "0x22"
+  ],
+  "size": 4
+ },
+ "gameClickedButton": {
+  "addr": "r2+0x5350",
+  "deref": [
+   "0x26"
+  ],
+  "size": 4
+ },
+ "gameTrackFlag": {
+  "addr": "r2+0x5350",
+  "deref": [
+   "0x3e"
+  ],
+  "size": 1
+ },
+ "gameTool": {
+  "addr": "r2+0x5350",
+  "deref": [
+   "0x2f8"
+  ],
+  "size": 2
+ },
+ "gameDragFlag": {
+  "addr": "r2+0x5350",
+  "deref": [
+   "0x368"
+  ],
+  "size": 1
+ },
+ "cursorPos": {
+  "addr": "r2+0x5350",
+  "deref": [
+   "0x260",
+   "0x64"
+  ],
+  "size": 12
+ },
+ "windowOrigin": {
+  "addr": "r2+0x6730",
+  "size": 4
+ },
+ "viewFloats": {
+  "addr": "r2+0x5388",
+  "size": 16
+ },
+ "f2": {
+  "fpr": 2
+ },
+ "f3": {
+  "fpr": 3
+ },
+ "cursorV": {
+  "addr": "r26+0xdc",
+  "size": 2
+ },
+ "cursorH": {
+  "addr": "r26+0xde",
+  "size": 2
+ },
+ "enslaver": {
+  "addr": "r3+0x7e",
+  "size": 4,
+  "at": [
+   "code+0x7ab80"
+  ]
+ },
+ "enslaverPos": {
+  "addr": "r3+0x7e",
+  "deref": [
+   "0x64"
+  ],
+  "size": 12,
+  "at": [
+   "code+0x7ab80"
+  ]
+ },
+ "enslaverRot": {
+  "addr": "r3+0x7e",
+  "deref": [
+   "0x74"
+  ],
+  "size": 12,
+  "at": [
+   "code+0x7ab80"
+  ]
+ },
+ "armPos": {
+  "addr": "r4+0x64",
+  "size": 12,
+  "at": [
+   "code+0x7ab80"
+  ]
+ },
+ "armState": {
+  "addr": "r3+0xdc",
+  "size": 8,
+  "at": [
+   "code+0x7ab80"
+  ]
+ },
+ "segments": {
+  "addr": "r3+0xa6",
+  "size": "0x24",
+  "at": [
+   "code+0x7ab80"
+  ],
+  "ret": true
+ },
+ "armStateAfter": {
+  "addr": "r3+0xdc",
+  "size": 8,
+  "at": [
+   "code+0x7ab80"
+  ],
+  "ret": true
+ },
+ "armPosAfter": {
+  "addr": "r4+0x64",
+  "size": 12,
+  "at": [
+   "code+0x7ab80"
+  ],
+  "ret": true
+ },
+ "seg0Pos": {
+  "addr": "r3+0xa6",
+  "deref": [
+   "0x64"
+  ],
+  "size": 12,
+  "at": [
+   "code+0x7ab80"
+  ],
+  "ret": true
+ },
+ "seg0Type": {
+  "addr": "r3+0xa6",
+  "deref": [
+   "0x10"
+  ],
+  "size": 2,
+  "at": [
+   "code+0x7ab80"
+  ],
+  "ret": true
+ },
+ "seg1Pos": {
+  "addr": "r3+0xaa",
+  "deref": [
+   "0x64"
+  ],
+  "size": 12,
+  "at": [
+   "code+0x7ab80"
+  ],
+  "ret": true
+ },
+ "seg1Type": {
+  "addr": "r3+0xaa",
+  "deref": [
+   "0x10"
+  ],
+  "size": 2,
+  "at": [
+   "code+0x7ab80"
+  ],
+  "ret": true
+ },
+ "seg2Pos": {
+  "addr": "r3+0xae",
+  "deref": [
+   "0x64"
+  ],
+  "size": 12,
+  "at": [
+   "code+0x7ab80"
+  ],
+  "ret": true
+ },
+ "seg2Type": {
+  "addr": "r3+0xae",
+  "deref": [
+   "0x10"
+  ],
+  "size": 2,
+  "at": [
+   "code+0x7ab80"
+  ],
+  "ret": true
+ },
+ "seg3Pos": {
+  "addr": "r3+0xb2",
+  "deref": [
+   "0x64"
+  ],
+  "size": 12,
+  "at": [
+   "code+0x7ab80"
+  ],
+  "ret": true
+ },
+ "seg3Type": {
+  "addr": "r3+0xb2",
+  "deref": [
+   "0x10"
+  ],
+  "size": 2,
+  "at": [
+   "code+0x7ab80"
+  ],
+  "ret": true
+ },
+ "seg4Pos": {
+  "addr": "r3+0xb6",
+  "deref": [
+   "0x64"
+  ],
+  "size": 12,
+  "at": [
+   "code+0x7ab80"
+  ],
+  "ret": true
+ },
+ "seg4Type": {
+  "addr": "r3+0xb6",
+  "deref": [
+   "0x10"
+  ],
+  "size": 2,
+  "at": [
+   "code+0x7ab80"
+  ],
+  "ret": true
+ },
+ "seg5Pos": {
+  "addr": "r3+0xba",
+  "deref": [
+   "0x64"
+  ],
+  "size": 12,
+  "at": [
+   "code+0x7ab80"
+  ],
+  "ret": true
+ },
+ "seg5Type": {
+  "addr": "r3+0xba",
+  "deref": [
+   "0x10"
+  ],
+  "size": 2,
+  "at": [
+   "code+0x7ab80"
+  ],
+  "ret": true
+ },
+ "seg6Pos": {
+  "addr": "r3+0xbe",
+  "deref": [
+   "0x64"
+  ],
+  "size": 12,
+  "at": [
+   "code+0x7ab80"
+  ],
+  "ret": true
+ },
+ "seg6Type": {
+  "addr": "r3+0xbe",
+  "deref": [
+   "0x10"
+  ],
+  "size": 2,
+  "at": [
+   "code+0x7ab80"
+  ],
+  "ret": true
+ },
+ "seg7Pos": {
+  "addr": "r3+0xc2",
+  "deref": [
+   "0x64"
+  ],
+  "size": 12,
+  "at": [
+   "code+0x7ab80"
+  ],
+  "ret": true
+ },
+ "seg7Type": {
+  "addr": "r3+0xc2",
+  "deref": [
+   "0x10"
+  ],
+  "size": 2,
+  "at": [
+   "code+0x7ab80"
+  ],
+  "ret": true
+ },
+ "seg8Pos": {
+  "addr": "r3+0xc6",
+  "deref": [
+   "0x64"
+  ],
+  "size": 12,
+  "at": [
+   "code+0x7ab80"
+  ],
+  "ret": true
+ },
+ "seg8Type": {
+  "addr": "r3+0xc6",
+  "deref": [
+   "0x10"
+  ],
+  "size": 2,
+  "at": [
+   "code+0x7ab80"
+  ],
+  "ret": true
+ }
+}

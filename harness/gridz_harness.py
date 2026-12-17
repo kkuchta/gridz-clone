@@ -397,7 +397,7 @@ class Session:
         self.frame_pcs = set(frame_pcs)
         self.poke_pcs = {p["pc"] for p in pokes}
         self.ret_hooks = ret_hooks or {}  # function entry -> name; logs r3 when the call returns
-        self.pending = {}  # return address -> hook name
+        self.pending = {}  # return address -> (hook name, registers at entry)
         self.next_pcs = {}  # hook pc -> where a completed step from it lands
         self.interrupted = None  # general registers at a breakpoint whose step an interrupt cut short
         self.hook_log = open(os.path.join(run_dir, "hooks.jsonl"), "w")
@@ -420,8 +420,22 @@ class Session:
                "icount": self.icount(), "pc": regs["pc"], "lr": regs["lr"], "r3": regs["r3"], "r4": regs["r4"],
                "r5": regs["r5"], "r6": regs["r6"], "r7": regs["r7"], "r8": regs["r8"]}
         self.frame_ticks = ticks
+        rec["regions"] = self.read_regions(regs, regs["pc"], False)
+        if not rec["regions"]:
+            del rec["regions"]
+        self.frame_log.write(json.dumps(rec, separators=(",", ":")) + "\n")
+        self.frame_log.flush()
+
+    def read_regions(self, regs, pc, at_return):
+        """Reads the regions meant for a stop at pc: those without "at", or whose "at" lists pc.
+        At a ret hook's return (at_return), only the "ret" regions for its entry pc, read with
+        the registers it had at entry."""
         regions = {}
         for name, r in self.regions.items():
+            if "at" in r and pc not in r["at"]:
+                continue
+            if bool(r.get("ret")) != at_return or (at_return and "at" not in r):
+                continue
             # A register-relative region may point nowhere at some hooks (r3 is a time
             # at ChangeTime but an object at Camera_Thing); record those as null.
             try:
@@ -432,10 +446,7 @@ class Session:
                 regions[name] = self.gdb.read(self.addr_of(r, regs), int(str(r["size"]), 0)).hex()
             except RuntimeError:
                 regions[name] = None
-        if regions:
-            rec["regions"] = regions
-        self.frame_log.write(json.dumps(rec, separators=(",", ":")) + "\n")
-        self.frame_log.flush()
+        return regions
 
     def next_pc(self, pc):
         """Where a completed step from pc lands: the target of b/bl, else pc + 4. Hooks
@@ -495,10 +506,15 @@ class Session:
             return self.gdb.read(addr, size)
         return self.gdb.read_phys(self.lowmem_phys + addr, size)
 
-    def log_hook(self, name, regs):
+    def log_hook(self, pending, regs):
+        name, entry = pending
         r3 = regs["r3"]
         rec = {"hook": name, "frame": self.frame, "tick": self.tick, "icount": self.icount(),
                "r3": r3, "short": (r3 & 0xFFFF) - 0x10000 if r3 & 0x8000 else r3 & 0xFFFF}
+        regions = self.read_regions(entry, entry["pc"], True)
+        if regions:
+            rec["entry_r3"] = entry["r3"]
+            rec["regions"] = regions
         self.hook_log.write(json.dumps(rec, separators=(",", ":")) + "\n")
         self.hook_log.flush()
 
@@ -530,7 +546,7 @@ class Session:
                     self.log_frame(regs)
                 if pc in self.ret_hooks and regs["lr"] not in self.pending:
                     # Break once at the caller's return address to read the result in r3.
-                    self.pending[regs["lr"]] = self.ret_hooks[pc]
+                    self.pending[regs["lr"]] = (self.ret_hooks[pc], dict(regs))
                     self.gdb.cmd(f"Z0,{regs['lr']:x},4")
                 if pc not in self.frame_pcs and pc not in self.ret_hooks and pc not in self.poke_pcs:
                     continue
@@ -695,11 +711,17 @@ def stop_qemu(proc, sess):
         proc.wait()
 
 
-def load_regions(path):
+def load_regions(path, code_base=None):
+    """A region may list the hooks it is read at ("at": ["code+0x..."]), and with "ret": true
+    be read when that hooked call returns (see --ret-hook) instead of at its entry."""
     if not path:
         return {}
     with open(path) as f:
-        return json.load(f)
+        regions = json.load(f)
+    for r in regions.values():
+        if "at" in r:
+            r["at"] = [resolve(x, code_base) for x in r["at"]]
+    return regions
 
 
 def start_recording(a, n):
@@ -710,7 +732,7 @@ def start_recording(a, n):
     run_dir = fresh_run_dir(a.name)
     # Each run gets its own copy of the machine image so every run starts from identical disk state.
     shutil.copy(os.path.join(WORK, "machine.qcow2"), os.path.join(run_dir, "machine.qcow2"))
-    regions = load_regions(a.regions)
+    regions = load_regions(a.regions, a.code_base)
     frame_pcs = [resolve(x, a.code_base) for x in a.frame_pc or []]
     ret_hooks = {}
     for h in a.ret_hook or []:
@@ -825,11 +847,14 @@ def cmd_replay(a):
     if a.frame_pc:
         meta["frame_pcs"] = [resolve(x, meta["code_base"]) for x in a.frame_pc]
     if a.regions:
-        meta["regions"] = load_regions(a.regions)
+        meta["regions"] = load_regions(a.regions, meta["code_base"])
     if a.ticks:
         meta["ticks"] = min(a.ticks, meta["ticks"])
     if a.every:
         meta["capture_every"] = a.every
+    for h in a.ret_hook or []:
+        name, _, addr = h.partition("=")
+        meta.setdefault("ret_hooks", {})[str(resolve(addr, meta["code_base"]))] = name
     window = [int(t) for t in a.window.split(":")] if a.window else None
     if window:
         meta["capture_window"] = window
@@ -973,6 +998,8 @@ def main():
     rp.add_argument("--regions", help="replace the recording's regions")
     rp.add_argument("--ticks", type=int, help="stop after this many ticks")
     rp.add_argument("--every", type=int, help="capture every Nth tick instead of the recording's rate")
+    rp.add_argument("--ret-hook", action="append", metavar="NAME=ADDR", help="also log NAME's return, "
+                    "with the regions marked \"ret\" for it")
     rp.add_argument("--window", metavar="FROM:TO", help="also capture every tick from FROM to TO")
     rp.set_defaults(func=cmd_replay)
 
