@@ -9,6 +9,7 @@
 import { LOOKS, lookOf, playerColor, playerTexture, robotLists, tinted } from './assets.js';
 import { T, getRobotCost, isRobot } from './engine/constants.js';
 import { toolType } from './engine/ui.js';
+import { world2Tile } from './engine/board.js';
 
 export const W = 640, H = 460;
 const VIEW_Y = 134, CX = 320, CY = 133, F = 192;
@@ -111,6 +112,17 @@ function viewAngle(cam, pos) {
   return dz === 0 ? 0 : (Math.atan(dx / dz) * 180) / Math.PI / 2;
 }
 
+// CheckCursorIcon @ 0x1003b110, as a robot type, 0x27 for the post, or 0 for no icon.
+const OPTION_KEY = 0x3a;
+function toolIcon(game, ui, pos) {
+  if (ui.down || game.keys?.has(OPTION_KEY) || !game.tool) return 0;
+  const b = game.board, [tx, tz] = world2Tile(pos), tile = b.getTileOwner(tx, tz);
+  let icon = toolType(game.tool);
+  if (tile === 1) { if (icon === 0x27) icon = 0; } else if (tile === 0) icon = b.ownedPostAdjacent(tx, tz, 1) ? 0x27 : 0;
+  else icon = 0;
+  return icon === 0x27 && game.human.energy === 0 ? 0 : icon;
+}
+
 function drawSprites(ctx, game, art, ui, cam) {
   const list = [];
   // place is the sheet's #Img header: its scale and anchor offset.
@@ -149,9 +161,26 @@ function drawSprites(ctx, game, art, ui, cam) {
   // The 3D cursor (TestCursor3dSprite), where the simulation put it while the mouse is in the
   // view: Arrow.PICR, cycling its six 5-tick frames (Cursor Control). Opponents' pieces draw
   // nothing: EnemyAI.PICR is blank.
-  const cursor = game.cursor;
-  if (cursor?.controller.visible) add(cursor.pos, art.arrow.frames[cycle(game, 'cursor', art.arrow.frames.length)], art.arrow, 0, {}, false);
-  list.sort((a, b) => b.p[2] - a.p[2]);
+  const cursor = game.cursor, arrow = art.arrow.frames[cycle(game, 'cursor', art.arrow.frames.length)];
+  if (cursor?.controller.visible) {
+    add(cursor.pos, arrow, art.arrow, 0, { top: true }, false);
+    // The tool icon (MakeToolDisplayIcon) follows the cursor 2 units up, facing heading 180.
+    // CheckCursorIcon picks its picture each pass: none while the button or Option is down or
+    // with Select; over your own tile the robot tool's (the post tool shows none); over an
+    // unowned tile next to your post, player 1's post, unless you have no energy; else none.
+    const icon = toolIcon(game, ui, cursor.pos);
+    const at = [cursor.pos[0], cursor.pos[1] + 2, cursor.pos[2]];
+    if (icon === 0x27) add(at, art.posts[lookOf(1).pole].planted, art.postPlace, 1);
+    else if (icon) {
+      const sheet = robotLists(art, icon)?.[1000]?.sheet;
+      if (sheet) { const { img, flip } = robotImage(sheet, 0, 180, viewAngle(cam, at)); add(at, img, sheet, 1, { flip }); }
+    }
+  }
+  // Thing::CheckAddToScene files priority-2 Things (the cursor) on their own list, drawn after the
+  // camera's, which OrderedCollection sorts with ProjectedZSort: back to front in 0.25-unit depth
+  // buckets, ties in the order they were filed (play-1 14490 draws the cursor over a nearer post).
+  const bucket = s => (s.top ? 1 : 0) * 4096 - Math.trunc(s.p[2] * 4);
+  list.sort((a, b) => bucket(a) - bucket(b));
   ctx.save();
   ctx.beginPath(); ctx.rect(0, VIEW_Y, W, H - VIEW_Y); ctx.clip();
   for (const s of list) {
@@ -210,7 +239,9 @@ function stepper(game, key, start) {
   return { a, due };
 }
 // The cursor and Green Dots are made at level setup, so their first 5-tick step is already due on
-// the level's first pass, whose dt covers the load: they show frame 1 there (play-1 9649).
+// the level's first pass, whose dt covers the load: they show frame 1 there (Green Dots at play-1
+// 9649; the cursor's frame matches at all six play-1 game ticks). Both step on every pass, drawn
+// or not.
 function cycle(game, key, n) {
   const { a, due } = stepper(game, key, { i: 1 % n });
   if (due) a.i = (a.i + 1) % n;
@@ -263,7 +294,8 @@ function drawHud(ctx, game, art, ui) {
     ctx.drawImage(art.doors[door], x, PALETTE_Y - 3);
   }
   const chosen = tools.indexOf(ui.tool);
-  if (chosen >= 0) ctx.drawImage(art.greenDots[cycle(game, 'dots', 2)], PALETTE_X + 32 * chosen, PALETTE_Y + 1);
+  const dots = art.greenDots[cycle(game, 'dots', 2)];
+  if (chosen >= 0) ctx.drawImage(dots, PALETTE_X + 32 * chosen, PALETTE_Y + 1);
   // Radar (Board::DrawMap): one cell per tile in the owner's colour.
   const b = game.board, N = b.N, cell = Math.floor(128 / N);
   for (let tz = 0; tz < N; tz++) {
