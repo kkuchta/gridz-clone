@@ -190,7 +190,7 @@ function drawSprites(ctx, game, art, ui, cam) {
     // The Select tool's rectangle: MakeRectSegments' 12 Sprite_gdc markers showing
     // RectSelection.PICR centred on their points, in the scene whenever ShowSelectionRect shows
     // them (hacker-1 12900's yellow balls).
-    else if (t.rectPart && t.type === 0x11) { if (t.visible) add(slot, t.pos, art.rectMark.frames[0], art.rectMark, 0, { center: true }, false); }
+    else if (t.rectPart && t.type === 0x11) { if (t.visible) add(slot, t.pos, art.rectMark.frames[0], art.rectMark, 0, {}, false); }
     // A trail (TrailSprite: sparks, fire, puffs, thrown parts and debris) is a pooled Sprite_gdc
     // centred on its point (mode 0x11), showing the art and frame of Trail Control's current
     // animation step; Alst 1000, a spark's one waiting pass, is Blank.PICR. It skips
@@ -443,6 +443,41 @@ function doorFrame(game, i, want) {
   return a.opening ? a.k : 8 - a.k;
 }
 
+// A palette button's look (PGButtonController, its Button Control script): frame 0 at rest, frame
+// 3 while the mouse holds it down (state 0x579), and once clicked (ClickSelf: 0x579 then 0x57b)
+// Alst 1002 loops, 10 ticks a step: frames 0-3 for Select, 0 1 2 3 2 1 for the others.
+// StartButtonAnimation (method 0x532) stops the button animating before (state 0x7d2, frame 0),
+// as CloseDoor does when the button's door shuts. A click lands in Game::Update, after the
+// pass's draw, so the loop's first step shows on the next pass (hacker-1 12900's Select, level21-1
+// 18000's Post). CheckPaletteButtons' own click on Post goes through ClickSelf too.
+const LOOP = { select: [0, 1, 2, 3], other: [0, 1, 2, 3, 2, 1] }, presses = new WeakMap();
+function buttonPress(game) {
+  let st = presses.get(game.board);
+  if (!st) presses.set(game.board, st = { pass: -1, button: null, k: 0, next: 0, held: null, tool: game.tool, shown: null });
+  if (st.pass === game.frame) return st;
+  st.pass = game.frame;
+  // The loop steps in UpdateThings, before the draw.
+  if (st.button && game.lastTime >= st.next) {
+    st.k = (st.k + 1) % LOOP[buttonTool(st.button) === 'select' ? 'select' : 'other'].length;
+    st.next = game.lastTime + 10;
+  }
+  if (st.button && !st.button.active) st.button = null;
+  // What this pass draws: the held button shows frame 3, and a click shows from the next pass.
+  st.shown = { button: st.button, k: st.k, held: game.pressed ?? st.held };
+  const released = st.held && !game.pressed ? st.held : null;
+  const auto = !released && game.tool !== st.tool ? game.palette.find(b => b.tool === game.tool) : null;
+  const clicked = released ?? auto;
+  if (clicked && clicked.tool !== null) { st.button = clicked; st.k = 0; st.next = game.lastTime + 10; }
+  st.held = game.pressed; st.tool = game.tool;
+  return st;
+}
+function buttonFrame(press, button, tool) {
+  const { shown } = press;
+  if (shown.held === button) return 3;
+  if (shown.button !== button) return 0;
+  return LOOP[tool === 'select' ? 'select' : 'other'][shown.k];
+}
+
 // Tool palette on the console's lower pipe: the engine's MakePalette buttons, 32 pixels apart
 // from x 82. Offline they are Select, Post, builder 1, striker 1, hacker 1, then empty slots on
 // every level (level18-1 shows the saw), and a button's door opens while it is active.
@@ -487,9 +522,10 @@ function drawHud(ctx, game, art, ui) {
   // open (doorFrame). Over them the Green Dots highlight, 1 pixel below the chosen button,
   // alternates its two 5-tick frames.
   const first = levelPass(game) <= 1;
+  const press = buttonPress(game);
   game.palette.forEach((button, i) => {
     const x = PALETTE_X + 32 * i, tool = buttonTool(button);
-    if (tool !== undefined && art.buttons[tool]) ctx.drawImage(art.buttons[tool], x, PALETTE_Y);
+    if (tool !== undefined && art.buttons[tool]) ctx.drawImage(art.buttons[tool][buttonFrame(press, button, tool)], x, PALETTE_Y);
     if (typeof tool === 'number' && tool !== 0x27) robotLists(art, tool); // load before the ball shows it
     ctx.drawImage(art.doors[doorFrame(game, i, tool !== undefined && button.active)], x, PALETTE_Y - 3);
   });

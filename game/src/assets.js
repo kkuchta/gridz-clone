@@ -211,7 +211,7 @@ export async function loadArt() {
   const BUTTONS = { select: 'SelectionButton', 0x27: 'PostButton' };
   for (const [i, c] of CLASS.entries()) BUTTONS[0x28 + i] = c.replace(' ', '') + 'Button';
   for (const [tool, name] of Object.entries(BUTTONS)) {
-    put(group(`${name}.PICR`, 1).catch(() => null), f => { art.buttons[tool] = f?.[0]; });
+    put(group(`${name}.PICR`, 4).catch(() => null), f => { art.buttons[tool] = f; });
   }
   // ShowGameSummery's sign buttons (frame 0 up, 1 down) and its lines, STR# 1022.
   art.summary = {};
