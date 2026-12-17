@@ -257,8 +257,10 @@ for (let i = 0; i < game.length && i < maxFrames; i++) {
     // A robot the player bought this pass is made after the camera wakes Things, so the capture
     // lists it from the next pass.
     const bought = new Set(g.events.filter(e => e.type === 'built' && e.frame === g.frame).map(e => e.id));
-    const cp = f.cam.camera.pos, inBox = p => Math.abs(p[0] - cp[0]) <= 100 && Math.abs(p[2] - (cp[2] - 50)) <= 100;
-    const ours = [...g.world.each()].filter(t => !bought.has(t.id) && inBox(t.pos) && isRobot(t.type) && t.type !== 0x37).map(r => [r.pos[0], r.pos[2]]);
+    // The camera wakes a Thing whose box overlaps its own: camera + (0, 0, -50), +-100 in x and z.
+    const cp = f.cam.camera.pos, lo = [cp[0] - 100, cp[2] - 150], hi = [cp[0] + 100, cp[2] + 50];
+    const inBox = t => t.min[0] <= hi[0] && lo[0] <= t.max[0] && t.min[2] <= hi[1] && lo[1] <= t.max[2];
+    const ours = [...g.world.each()].filter(t => !bought.has(t.id) && inBox(t) && isRobot(t.type) && t.type !== 0x37).map(r => [r.pos[0], r.pos[2]]);
     // Hacker5 and the Enslaver bring ground-level parts the engine does not model as Things yet
     // (Hacker5's second part, the whip), so with them around each engine robot only has to sit on
     // a ground Thing the capture logs.
@@ -275,7 +277,7 @@ for (let i = 0; i < game.length && i < maxFrames; i++) {
     const uniq = l => [...new Map(l.map(p => [p.join(','), p])).values()];
     // Each engine AI piece in the camera's box must sit on some ground Thing the capture logs.
     const theirPieces = uniq(f.cam.woken.filter(w => w[2] === 0).map(w => [w[1], w[3]]));
-    const ourPieces = g.players.slice(1).filter(p => inBox(p.pos)).map(p => [p.pos[0], p.pos[2]]);
+    const ourPieces = g.players.slice(1).filter(p => inBox(p)).map(p => [p.pos[0], p.pos[2]]);
     const pieceErr = Math.max(0, ...ourPieces.map(([a, c]) => Math.min(Infinity, ...theirPieces.map(([x, z]) => Math.hypot(a - x, c - z)))));
     // The camera wakes a Thing whose box overlaps its own, so an AI piece just outside the box
     // shows up through its sensor and, moving, looks like a robot: drop what sits on an engine piece.
