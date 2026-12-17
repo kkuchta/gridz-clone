@@ -243,7 +243,10 @@ for (let i = 0; i < game.length && i < maxFrames; i++) {
     const theirPieces = uniq(f.cam.woken.filter(w => w[2] === 0).map(w => [w[1], w[3]]));
     const ourPieces = g.players.slice(1).filter(p => inBox(p.pos)).map(p => [p.pos[0], p.pos[2]]);
     const pieceErr = Math.max(0, ...ourPieces.map(([a, c]) => Math.min(Infinity, ...theirPieces.map(([x, z]) => Math.hypot(a - x, c - z)))));
-    const err = Math.max(near(uniq(theirs), ours), theirPieces.length ? pieceErr : 0);
+    // The camera wakes a Thing whose box overlaps its own, so an AI piece just outside the box
+    // shows up through its sensor and, moving, looks like a robot: drop what sits on an engine piece.
+    const onPiece = ([x, z]) => g.players.slice(1).some(p => Math.abs(p.pos[0] - x) < 1e-3 && Math.abs(p.pos[2] - z) < 1e-3);
+    const err = Math.max(near(uniq(theirs).filter(q => !onPiece(q)), ours), theirPieces.length ? pieceErr : 0);
     if (trace) console.log(`  positions: capture ${JSON.stringify(theirs)} ${JSON.stringify(theirPieces)} engine ${JSON.stringify(ours.map(p => p.map(v => +v.toFixed(4))))} ${JSON.stringify(ourPieces)}`);
     if (err > 0.01 && firstPos === null) {
       firstPos = i;
