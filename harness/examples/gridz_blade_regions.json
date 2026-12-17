@@ -1,0 +1,205 @@
+{
+ "callF1": {
+  "fpr": 1,
+  "at": [
+   "code+0x850e8",
+   "code+0x57d90",
+   "code+0x59550"
+  ]
+ },
+ "callTVector": {
+  "addr": "r12",
+  "size": 8,
+  "at": [
+   "code+0x850e8"
+  ]
+ },
+ "callStack38": {
+  "addr": "r1+0x38",
+  "size": 8,
+  "at": [
+   "code+0x850e8"
+  ]
+ },
+ "thingPos": {
+  "addr": "r31+0x64",
+  "size": 12,
+  "at": [
+   "code+0x850e8"
+  ]
+ },
+ "thingF0": {
+  "addr": "r31+0xf0",
+  "size": "0x50",
+  "at": [
+   "code+0x850e8",
+   "code+0x850ec"
+  ]
+ },
+ "thingType": {
+  "addr": "r31+0x10",
+  "size": 2,
+  "at": [
+   "code+0x850e8"
+  ]
+ },
+ "thing7c": {
+  "addr": "r31+0x7c",
+  "size": 12,
+  "at": [
+   "code+0x850e8"
+  ]
+ },
+ "worldA0": {
+  "addr": "r3+0xa0",
+  "size": 8,
+  "at": [
+   "code+0x850e8",
+   "code+0x57d90",
+   "code+0x59550"
+  ]
+ },
+ "world5c": {
+  "addr": "r3+0x5c",
+  "size": "0x28",
+  "at": [
+   "code+0x850e8",
+   "code+0x57d90",
+   "code+0x59550"
+  ]
+ },
+ "cfStack30": {
+  "addr": "r1+0x30",
+  "size": "0x10",
+  "at": [
+   "code+0x57d90",
+   "code+0x59550"
+  ]
+ },
+ "cfRectIn": {
+  "addr": "r1+0x3c",
+  "deref": [
+   "0x0"
+  ],
+  "size": 8,
+  "at": [
+   "code+0x57d90",
+   "code+0x59550"
+  ]
+ },
+ "ctRect": {
+  "addr": "r6",
+  "size": 8,
+  "at": [
+   "code+0x57fcc",
+   "code+0x598d0",
+   "code+0x51940"
+  ]
+ },
+ "ctStack": {
+  "addr": "r1+0x38",
+  "size": 8,
+  "at": [
+   "code+0x57fcc",
+   "code+0x598d0",
+   "code+0x51940"
+  ]
+ },
+ "cuRect8": {
+  "addr": "r8",
+  "size": 8,
+  "at": [
+   "code+0x54990"
+  ]
+ },
+ "cuRect9": {
+  "addr": "r9",
+  "size": 8,
+  "at": [
+   "code+0x54990"
+  ]
+ },
+ "cuStack": {
+  "addr": "r1+0x38",
+  "size": 8,
+  "at": [
+   "code+0x54990"
+  ]
+ },
+ "cpSrcRect": {
+  "addr": "r6",
+  "size": 8,
+  "at": [
+   "code+0x51b10"
+  ]
+ },
+ "cpDstRect": {
+  "addr": "r7",
+  "size": 8,
+  "at": [
+   "code+0x51b10"
+  ]
+ },
+ "tblTVector": {
+  "addr": "r12",
+  "size": 8,
+  "at": [
+   "code+0x51f68"
+  ]
+ },
+ "pjThing64": {
+  "addr": "r4+0x64",
+  "size": 12,
+  "at": [
+   "code+0x85160"
+  ]
+ },
+ "pjThingF0": {
+  "addr": "r4+0xf0",
+  "size": "0x30",
+  "at": [
+   "code+0x85160"
+  ]
+ },
+ "pjThingF0After": {
+  "addr": "r4+0xf0",
+  "size": "0x30",
+  "at": [
+   "code+0x85160"
+  ],
+  "ret": true
+ },
+ "bt1": {
+  "addr": "r1",
+  "deref": [
+   "0x8"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x54390",
+   "code+0x54590",
+   "code+0x50500",
+   "code+0x506e0",
+   "code+0x50c60",
+   "code+0x52210",
+   "code+0x524e0",
+   "code+0x52970"
+  ]
+ },
+ "rect6": {
+  "addr": "r6",
+  "size": 8,
+  "at": [
+   "code+0x50500",
+   "code+0x50c60"
+  ]
+ },
+ "rect5": {
+  "addr": "r5",
+  "size": 8,
+  "at": [
+   "code+0x54390",
+   "code+0x54590"
+  ]
+ }
+}

@@ -1,0 +1,43 @@
+{
+ "tokenBank": {
+  "addr": "0xdbaf4b8",
+  "deref": [
+   "0x14",
+   "0x0"
+  ],
+  "size": 40,
+  "at": [
+   "code+0x5d7d0",
+   "code+0x7a280",
+   "code+0x3bb40",
+   "code+0x3eea0",
+   "code+0x3d490",
+   "code+0x3d630",
+   "code+0x3d940"
+  ]
+ },
+ "choices": {
+  "addr": "0xdbaf4dc",
+  "size": "0x14",
+  "at": [
+   "code+0x5d7d0",
+   "code+0x7a280",
+   "code+0x3bb40",
+   "code+0x3eea0",
+   "code+0x3d490",
+   "code+0x3d630",
+   "code+0x3d940"
+  ]
+ },
+ "gameThis": {
+  "addr": "r3+0xa9c",
+  "size": "0x14",
+  "at": [
+   "code+0x3bb40",
+   "code+0x3eea0",
+   "code+0x3d490",
+   "code+0x3d630",
+   "code+0x3d940"
+  ]
+ }
+}

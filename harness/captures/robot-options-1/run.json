@@ -1,0 +1,101 @@
+{
+ "machine": {
+  "os_disk": "/home/user/workspace/repo/harness/work/os9/macos922.qcow2",
+  "via": "pmu",
+  "ram_mb": 256,
+  "resolution": "640x480x32",
+  "icount_shift": 5,
+  "rtc_base": "1998-01-01T12:00:00",
+  "extra_disks": [
+   "/home/user/workspace/repo/harness/work/gridz15.img"
+  ],
+  "snapshot": "start",
+  "lowmem_phys": 16384
+ },
+ "ticks": 23368,
+ "capture_every": 300,
+ "regions": {
+  "tokenBank": {
+   "addr": "0xdbaf4b8",
+   "deref": [
+    "0x14",
+    "0x0"
+   ],
+   "size": 40,
+   "at": [
+    1043510288,
+    1043627712,
+    1043371904,
+    1043385056,
+    1043378384,
+    1043378800,
+    1043379584
+   ]
+  },
+  "choices": {
+   "addr": "0xdbaf4dc",
+   "size": "0x14",
+   "at": [
+    1043510288,
+    1043627712,
+    1043371904,
+    1043385056,
+    1043378384,
+    1043378800,
+    1043379584
+   ]
+  },
+  "gameThis": {
+   "addr": "r3+0xa9c",
+   "size": "0x14",
+   "at": [
+    1043371904,
+    1043385056,
+    1043378384,
+    1043378800,
+    1043379584
+   ]
+  }
+ },
+ "code_base": "0x3e2cdc40",
+ "frame_pcs": [
+  1043510288,
+  1043371904,
+  1043385056,
+  1043378384,
+  1043378800,
+  1043379584,
+  1043627712,
+  1043324032,
+  1043335776
+ ],
+ "pokes": [
+  {
+   "pc": 1043335776,
+   "hit": 1,
+   "addr": "r4",
+   "bytes": "00000032"
+  },
+  {
+   "pc": 1043335776,
+   "hit": 2,
+   "addr": "r4",
+   "bytes": "00000036"
+  },
+  {
+   "pc": 1043385056,
+   "hit": 1,
+   "addr": "r3+0xa78",
+   "bytes": "0000001e",
+   "deref": [
+    "0x14",
+    "0x0"
+   ]
+  }
+ ],
+ "ret_hooks": {
+  "1043205568": "GetRandom",
+  "1043794120": "Random"
+ },
+ "rr": "record"
+}

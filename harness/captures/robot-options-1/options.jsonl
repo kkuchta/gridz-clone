@@ -1,0 +1,29 @@
+{"hook": "CheckRobotOptions", "tick": 16993, "icount": 50816095436, "r3": "0xdbaea40", "r4": 0, "lr": "code+0x2d420", "choicesA9C": [1881, 1886, 1891, 0, 0, 0], "aa8": 542270829, "aac": 1870030093, "tokenBank0": 30}
+{"hook": "ShowRobotOptions", "tick": 17008, "icount": 50823847593, "r3": "0xdbaea40", "r4": 230162834, "lr": "code+0x3eef0", "choicesA9C": [1881, 1886, 1891, 0, 0, 0], "aa8": 542270829, "aac": 1870030093, "tokenBank0": 30}
+{"hook": "UseRobot", "tick": 17542, "icount": 51090443033, "r3": "0xdbaea40", "r4": 0, "lr": "code+0x3bdd0", "choicesA9C": [1881, 1886, 1891, 0, 0, 0], "aa8": 30, "aac": 0, "tokenBank0": 30}
+{"hook": "UseRobot", "tick": 17542, "icount": 51090498407, "r3": "0xdbaea40", "r4": 0, "lr": "code+0x3bdd0", "choicesA9C": [1881, 1886, 1891, 0, 0, 0], "aa8": 30, "aac": 0, "tokenBank0": 30}
+{"hook": "UseRobot", "tick": 17543, "icount": 51090568763, "r3": "0xdbaea40", "r4": 0, "lr": "code+0x3bdd0", "choicesA9C": [1881, 1886, 1891, 0, 0, 0], "aa8": 30, "aac": 0, "tokenBank0": 30}
+{"hook": "StartTokenSlide", "tick": 17543, "icount": 51090623957, "r3": "0xdbaea40", "r4": 1023, "lr": "code+0x3bdfc", "choicesA9C": [1881, 1886, 1891, 0, 0, 0], "aa8": 30, "aac": 0, "tokenBank0": 30}
+{"hook": "ChangeTokenCount", "tick": 17543, "icount": 51090652996, "r3": "0xe142020", "r4": -3, "lr": "code+0x3d9a0", "choicesA9C": [1881, 1886, 1891, 0, 0, 0], "aa8": 30, "aac": 0, "tokenBank0": 30}
+{"hook": "ChangeTokenCount", "tick": 17543, "icount": 51090653006, "r3": "0xe14a910", "r4": -9, "lr": "code+0x3d9b0", "choicesA9C": [1881, 1886, 1891, 0, 0, 0], "aa8": 30, "aac": 0, "tokenBank0": 30}
+{"hook": "UnuseRobot", "tick": 19253, "icount": 51945009506, "r3": "0xdbaea40", "r4": 1338, "lr": "code+0x2d36c", "choicesA9C": [1881, 1886, 1891, 0, 0, 0], "aa8": 30, "aac": 0, "tokenBank0": 30}
+{"hook": "StartTokenSlide", "tick": 19253, "icount": 51945016019, "r3": "0xdbaea40", "r4": 0, "lr": "code+0x3d718", "choicesA9C": [1881, 1886, 1891, 0, 0, 0], "aa8": 30, "aac": 0, "tokenBank0": 30}
+{"hook": "ChangeTokenCount", "tick": 19253, "icount": 51945016482, "r3": "0xe142020", "r4": 3, "lr": "code+0x3d974", "choicesA9C": [1881, 1886, 1891, 0, 0, 0], "aa8": 30, "aac": 0, "tokenBank0": 30}
+{"hook": "ChangeTokenCount", "tick": 19253, "icount": 51945016492, "r3": "0xe14a910", "r4": 9, "lr": "code+0x3d984", "choicesA9C": [1881, 1886, 1891, 0, 0, 0], "aa8": 30, "aac": 0, "tokenBank0": 30}
+{"hook": "UseRobot", "tick": 19576, "icount": 52106879929, "r3": "0xdbaea40", "r4": 1, "lr": "code+0x2d360", "choicesA9C": [0, 1886, 1891, 0, 0, 0], "aa8": 30, "aac": 0, "tokenBank0": 30}
+{"hook": "StartTokenSlide", "tick": 19576, "icount": 52106886594, "r3": "0xdbaea40", "r4": 0, "lr": "code+0x3d5b8", "choicesA9C": [0, 1886, 1891, 0, 0, 0], "aa8": 30, "aac": 5, "tokenBank0": 30}
+{"hook": "ChangeTokenCount", "tick": 19576, "icount": 52106886609, "r3": "0xe142020", "r4": -3, "lr": "code+0x3d9a0", "choicesA9C": [0, 1886, 1891, 0, 0, 0], "aa8": 30, "aac": 5, "tokenBank0": 30}
+{"hook": "ChangeTokenCount", "tick": 19576, "icount": 52106888337, "r3": "0xe14a910", "r4": -9, "lr": "code+0x3d9b0", "choicesA9C": [0, 1886, 1891, 0, 0, 0], "aa8": 30, "aac": 5, "tokenBank0": 30}
+{"hook": "UseRobot", "tick": 19810, "icount": 52224044277, "r3": "0xdbaea40", "r4": 1, "lr": "code+0x2d360", "choicesA9C": [1882, 1886, 1891, 0, 0, 0], "aa8": 30, "aac": 5, "tokenBank0": 30}
+{"hook": "StartTokenSlide", "tick": 19810, "icount": 52224053127, "r3": "0xdbaea40", "r4": 0, "lr": "code+0x3d5b8", "choicesA9C": [1882, 1886, 1891, 0, 0, 0], "aa8": 30, "aac": 15, "tokenBank0": 30}
+{"hook": "ChangeTokenCount", "tick": 19810, "icount": 52224053140, "r3": "0xe142020", "r4": 3, "lr": "code+0x3d974", "choicesA9C": [1882, 1886, 1891, 0, 0, 0], "aa8": 30, "aac": 15, "tokenBank0": 30}
+{"hook": "ChangeTokenCount", "tick": 19811, "icount": 52224386586, "r3": "0xe14a910", "r4": 9, "lr": "code+0x3d984", "choicesA9C": [1882, 1886, 1891, 0, 0, 0], "aa8": 30, "aac": 15, "tokenBank0": 30}
+{"hook": "UnuseRobot", "tick": 20023, "icount": 52330830142, "r3": "0xdbaea40", "r4": 1338, "lr": "code+0x2d36c", "choicesA9C": [1882, 1886, 1891, 1893, 0, 0], "aa8": 30, "aac": 15, "tokenBank0": 30}
+{"hook": "StartTokenSlide", "tick": 20024, "icount": 52330852563, "r3": "0xdbaea40", "r4": 0, "lr": "code+0x3d718", "choicesA9C": [1882, 1886, 1891, 1893, 0, 0], "aa8": 30, "aac": 10, "tokenBank0": 30}
+{"hook": "ChangeTokenCount", "tick": 20024, "icount": 52330852938, "r3": "0xe142020", "r4": -3, "lr": "code+0x3d9a0", "choicesA9C": [1882, 1886, 1891, 1893, 0, 0], "aa8": 30, "aac": 10, "tokenBank0": 30}
+{"hook": "ChangeTokenCount", "tick": 20024, "icount": 52330852948, "r3": "0xe14a910", "r4": -9, "lr": "code+0x3d9b0", "choicesA9C": [1882, 1886, 1891, 1893, 0, 0], "aa8": 30, "aac": 10, "tokenBank0": 30}
+{"hook": "MakeRobot", "tick": 20961, "icount": 52800190001, "r3": "0xdbaea40", "r4": 55, "lr": "code+0x2c86c"}
+{"hook": "MakeRobot", "tick": 21004, "icount": 52821552323, "r3": "0xdbaea40", "r4": 55, "lr": "code+0x2c86c"}
+{"hook": "MakeRobot", "tick": 21104, "icount": 52871869888, "r3": "0xdbaea40", "r4": 55, "lr": "code+0x2c86c"}
+{"hook": "MakeRobot", "tick": 21163, "icount": 52898631929, "r3": "0xdbaea40", "r4": 40, "lr": "code+0x643c8"}
+{"hook": "MakeRobot", "tick": 21163, "icount": 52898678016, "r3": "0xdbaea40", "r4": 40, "lr": "code+0x643c8"}
