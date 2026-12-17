@@ -23,7 +23,11 @@ const trace = args.includes('--trace');
 const showAi = args.includes('--ai');
 const readJsonl = f => (existsSync(dir + f) ? readFileSync(dir + f, 'utf8').trim().split('\n').map(l => JSON.parse(l)) : []);
 
-const CODE = BigInt(JSON.parse(readFileSync(dir + 'run.json', 'utf8')).code_base ?? '0x3e2cdc40');
+const run = JSON.parse(readFileSync(dir + 'run.json', 'utf8'));
+const CODE = BigInt(run.code_base ?? '0x3e2cdc40');
+// A level poke writes the level index into the game's +0x15c from GetLastLevel (code+0x48800).
+const levelPoke = (run.pokes ?? []).find(p => p.addr === 'r3+0x15c');
+const LEVEL = levelPoke ? parseInt(levelPoke.bytes, 16) : 0;
 const CHANGE_TIME = Number(CODE + 0x5d7d0n);
 // camera-1 logs ChangeTime in camera.jsonl instead of frames.jsonl.
 /** @typedef {{ icount?: number, now: number, lastTime: number, draws: number[], cam?: any, dup?: boolean, input?: object, idx?: number }} Frame */
@@ -78,9 +82,16 @@ if (frames.length) {
   frames = cam.map((c, i) => ({ now: c.now, lastTime: c.lastTime, cam: c, draws: [], input: inputAt(i), idx: i }));
   const start = []; let hits = 0;
   for (const c of cam) { start.push(hits); hits += 1 + c.woken.length; }
+  // A capture that also breaks on MakeRobot counts its hits too; robots.jsonl dates each by icount.
+  const pcs = run.frame_pcs ?? [];
+  const made = pcs.includes(Number(CODE + 0x30040n)) ? readJsonl('robots.jsonl').map(r => r.icount) : [];
+  // DoClick hits are not logged; each button press reaches DoClick a few ticks later, so a draw
+  // within those ticks of a click may land one frame off.
+  const pressed = pcs.includes(Number(CODE + 0x29c30n)) ? events.filter(e => e.type === 'button' && e.down).map(e => e.tick) : [];
   let k = -1;
   for (const d of draws) {
-    while (k + 1 < cam.length && start[k + 1] <= d.frame) k++;
+    const f = d.frame - made.filter(n => n < d.icount).length - pressed.filter(t => t < d.tick).length;
+    while (k + 1 < cam.length && start[k + 1] <= f) k++;
     (k < 0 || d.frame < 0 ? pre : frames[k].draws).push(d.short);
   }
 }
@@ -106,7 +117,7 @@ const SETUP_BEFORE = 4; // draws on the title screen and menus before PopulateLe
 const rng = new Rng(1);
 for (let i = 0; i < SETUP_BEFORE; i++) rng.random('menus');
 rng.trace = [];
-const g = new Game({ levels, level: 0, aiType: Number(process.env.AI ?? 2), sound: true, rng,
+const g = new Game({ levels, level: LEVEL, aiType: Number(process.env.AI ?? 2), sound: true, rng,
   lastTime: game[0].lastTime });
 const setup = rng.trace.length;
 console.log(`capture: ${frames.length} ChangeTime calls, game from #${g0} (now ${game[0].now}, lastTime ${game[0].lastTime}),`,
@@ -146,7 +157,11 @@ if (cam.length) {
   const homes = new Set([...g.world.each()].filter(t => t.type === 0x37).map(t => key(t.pos[0], t.pos[2])));
   const theirTokens = [...new Set([...firstSeen].filter(([ptr, [x, z]]) => !moving.has(ptr) && !pieces.has(ptr) &&
     (x - 3) % 6 === 0 && (z - 3) % 6 === 0 && !homes.has(key(x, z))).map(([, [x, z]]) => key(x, z)))].sort();
-  const ourTokens = [...g.world.each()].filter(t => t.token).map(t => key(t.pos[0], t.pos[2])).sort();
+  // The camera logs only the Things inside its box (camera + (0, 0, -50), +-100), so on a big
+  // board compare only the engine's tokens there.
+  const c0 = game[0].cam?.camera?.pos ?? [0, 0, 0];
+  const seen = p => Math.abs(p[0] - c0[0]) <= 100 && Math.abs(p[2] - (c0[2] - 50)) <= 100;
+  const ourTokens = [...g.world.each()].filter(t => t.token && seen(t.pos)).map(t => key(t.pos[0], t.pos[2])).sort();
   const same = theirTokens.join(' ') === ourTokens.join(' ');
   console.log(`tokens ${same ? 'match' : 'differ'}: capture ${theirTokens.join(' ')}; engine ${ourTokens.join(' ')}`);
   if (!same) process.exitCode = 1;
@@ -191,7 +206,8 @@ for (let i = 0; i < game.length && i < maxFrames; i++) {
     // A robot the player bought this pass is made after the camera wakes Things, so the capture
     // lists it from the next pass.
     const bought = new Set(g.events.filter(e => e.type === 'built' && e.frame === g.frame).map(e => e.id));
-    const ours = [...g.world.each()].filter(t => !bought.has(t.id) && isRobot(t.type) && t.type !== 0x37).map(r => [r.pos[0], r.pos[2]]);
+    const cp = f.cam.camera.pos, inBox = p => Math.abs(p[0] - cp[0]) <= 100 && Math.abs(p[2] - (cp[2] - 50)) <= 100;
+    const ours = [...g.world.each()].filter(t => !bought.has(t.id) && inBox(t.pos) && isRobot(t.type) && t.type !== 0x37).map(r => [r.pos[0], r.pos[2]]);
     const near = (list, mine) => {
       let e = list.length === mine.length ? 0 : Infinity;
       for (const [x, z] of list) e = Math.max(e, Math.min(Infinity, ...mine.map(([a, c]) => Math.hypot(a - x, c - z))));
@@ -200,8 +216,9 @@ for (let i = 0; i < game.length && i < maxFrames; i++) {
     // A piece and its sensor share a position, so compare unique positions, and check only that
     // each engine AI piece sits where some capture piece does (the capture has extra movers).
     const uniq = l => [...new Map(l.map(p => [p.join(','), p])).values()];
-    const theirPieces = uniq(f.cam.woken.filter(w => pieces.has(w[0])).map(w => [w[1], w[3]]));
-    const ourPieces = g.players.slice(1).map(p => [p.pos[0], p.pos[2]]);
+    // Each engine AI piece in the camera's box must sit on some ground Thing the capture logs.
+    const theirPieces = uniq(f.cam.woken.filter(w => w[2] === 0).map(w => [w[1], w[3]]));
+    const ourPieces = g.players.slice(1).filter(p => inBox(p.pos)).map(p => [p.pos[0], p.pos[2]]);
     const pieceErr = Math.max(0, ...ourPieces.map(([a, c]) => Math.min(Infinity, ...theirPieces.map(([x, z]) => Math.hypot(a - x, c - z)))));
     const err = Math.max(near(uniq(theirs), ours), theirPieces.length ? pieceErr : 0);
     if (trace) console.log(`  positions: capture ${JSON.stringify(theirs)} ${JSON.stringify(theirPieces)} engine ${JSON.stringify(ours.map(p => p.map(v => +v.toFixed(4))))} ${JSON.stringify(ourPieces)}`);
