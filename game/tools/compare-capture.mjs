@@ -200,6 +200,7 @@ for (let i = 0; i < game.length && i < maxFrames; i++) {
   if (trace || (!same && firstBad === null)) {
     console.log(`frame ${i} now ${f.now} dt ${g.dt}: capture ${theirs.length} draws, engine ${raw.length}`,
       rng.trace.map(t => `${t[0]}(${t[1]})=${t[2]}`).join(', '));
+    if (!same) console.log(`  raw: capture ${theirs.join(' ')}\n       engine  ${raw.join(' ')}`);
   }
   if (!same && firstBad === null) {
     firstBad = i;

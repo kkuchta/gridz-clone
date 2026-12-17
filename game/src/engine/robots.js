@@ -172,19 +172,21 @@ export class WorkerController extends Controller {
     this.pushDecel = f32(0.1 * r.mass);
     this.addObstacle(r, 0.5, addAngle(angle, 180), 50);
   }
-  // ApplyPush @ 0x10067540: integer-truncated steps, then deceleration.
+  // ApplyPush @ 0x10067540: integer-truncated steps, then deceleration. The owner test reads the
+  // destination tile (World2Tile on the moved position, 0x10067684), so a push off the board or onto
+  // an enemy tile is dropped; Ghidra's decompile shows the current position instead.
   applyPush(r, g) {
     if (!this.pushing) return;
     const t = f32(g.dt);
-    const s = f32(this.pushSpeed * t + f32(f32(0.5 * this.pushDecel) * f32(g.dt * g.dt)));
+    const s = fmadds(this.pushSpeed, t, f32(0.5 * f32(this.pushDecel * f32(g.dt * g.dt))));
     if (s > 0) {
-      const o = g.board.getTileOwnerAt(r.pos);
-      if (o === r.owner || o === 0) {
-        r.pos[0] = f32(r.pos[0] - Math.trunc(s * fastSin(this.pushAngle)));
-        r.pos[2] = f32(r.pos[2] - Math.trunc(s * fastCos(this.pushAngle)));
-      } else this.pushSpeed = 0;
+      const p = [f32(r.pos[0] - Math.trunc(f32(s * fastSin(this.pushAngle)))), r.pos[1],
+        f32(r.pos[2] - Math.trunc(f32(s * fastCos(this.pushAngle))))];
+      const o = g.board.getTileOwnerAt(p);
+      if (o === r.owner || o === 0) r.pos = p;
+      else this.pushSpeed = 0;
     }
-    this.pushSpeed = f32(-f32(this.pushDecel * t - this.pushSpeed));
+    this.pushSpeed = fmadds(-this.pushDecel, t, this.pushSpeed); // fnmsubs
     if (this.pushSpeed <= 0) { this.pushSpeed = 0; this.pushing = false; }
   }
 
@@ -235,7 +237,9 @@ export class WorkerController extends Controller {
     const o = g.board.getTileOwnerAt([x, 0, z]);
     return o !== 0xfe && (o === 0 || o === r.owner);
   }
-  isDirectionSafe(dist, rel) { return dist <= this.repel[this.sector(rel)]; }
+  // IsDirectionSafe @ 0x10067c70 takes a world angle, but DoForward, DoForwardTurn and the backward moves
+  // pass 0, the turn amount, or 180, so their sector is taken against world north, not the heading.
+  isDirectionSafe(r, dist, angle) { return dist <= this.repel[this.sector(addAngle(angle, -r.rot[1]))]; }
   isForwardClear(r, g, dist) {
     if (this.isDirectionClear(r, g, dist, 0)) return true;
     const m30 = this.isDirectionClear(r, g, PROBE, -30), p30 = this.isDirectionClear(r, g, PROBE, 30);
@@ -312,17 +316,17 @@ export class WorkerController extends Controller {
 
   doForward(r, g) {
     const d = this.cmd(r, g, -0.2);
-    if (this.isForwardClear(r, g, -d) && this.isDirectionSafe(-d, 0)) this.moveByZ(r, d);
+    if (this.isForwardClear(r, g, -d) && this.isDirectionSafe(r, -d, 0)) this.moveByZ(r, d);
     else { this.c4 = this.cc ? 1.5 : -1.5; this.cd = 0; }
   }
   doForwardTurn(r, g) {
     const t = f32(this.c4 * g.dt), d = this.cmd(r, g, -0.2);
-    if (this.isDirectionClear(r, g, -d, t) && this.isDirectionSafe(-d, t)) { this.rotateByY(r, t); this.moveByZ(r, d); }
+    if (this.isDirectionClear(r, g, -d, t) && this.isDirectionSafe(r, -d, t)) { this.rotateByY(r, t); this.moveByZ(r, d); }
     else { this.c4 = -this.c4; this.cd = 1; }
   }
   doBackwardTurn(r, g) {
     const t = f32(this.c4 * g.dt), d = this.cmd(r, g, this.back);
-    if (this.isDirectionClear(r, g, d, 180) && this.isDirectionSafe(d, 180)) { this.moveByZ(r, d); this.rotateByY(r, t); }
+    if (this.isDirectionClear(r, g, d, 180) && this.isDirectionSafe(r, d, 180)) { this.moveByZ(r, d); this.rotateByY(r, t); }
     else { this.c4 = -this.c4; this.cd = 0; }
   }
 
@@ -355,6 +359,13 @@ export class WorkerController extends Controller {
     }
     r.vel = [0, 0, 0];
     return true;
+  }
+
+  // HomeIn(Thing, dist) @ 0x10065460 runs CheckTarget again first, so a chasing robot's lock counts
+  // down twice per pass, and the target can drop here without a move.
+  homeInTarget(r, g, stopDist) {
+    this.checkTarget(r, g);
+    return this.target ? this.homeIn(r, g, this.target.pos, stopDist) : false;
   }
 
   // DoTurnToDirection @ 0x100669a0: turns relative to the camera heading.
@@ -526,7 +537,7 @@ export class AttackerController extends WorkerController {
     if (this.isPinned(r, g)) return;
     this.tBored = 900;
     this.checkTarget(r, g);
-    if (this.target) this.homeIn(r, g, this.target.pos, 0);
+    if (this.target) this.homeInTarget(r, g, 0);
     else if (this.guard?.alive) this.homeIn(r, g, this.guard.pos, WPT);
     else if (this.findClearDirection(r, g)) { /* moved */ }
     else if (this.priority === 0x86c) this.homeIn(r, g, this.saved, 0.5);
@@ -559,7 +570,7 @@ export class EnslaverController extends AttackerController {
     this.tBored = 900;
     this.checkTarget(r, g);
     this.checkWhipping(r, g);
-    if (this.target) this.homeIn(r, g, this.target.pos, 4.5);
+    if (this.target) this.homeInTarget(r, g, 4.5);
     else if (this.guard?.alive) this.homeIn(r, g, this.guard.pos, WPT);
     // Slot 0x74 here is the attacker's TurnToBestDirection, which returns false.
     else if (this.priority === 0x86c) this.homeIn(r, g, this.saved, 0.5);
@@ -700,7 +711,7 @@ export class BreakerController extends WorkerController {
         const d = distance(r.pos, p), a = angleToTarget(r.pos, p);
         const score = f32(48 - d) !== 0 ? f32(w * f32(48 - d)) : w;
         this.addObstacle(r, d, a, Math.trunc(score));
-        if (!this.target && score > best && this.isDirectionSafe(d, addAngle(a, -r.rot[1]))) { best = score; pick = b.thing[i]; }
+        if (!this.target && score > best && this.isDirectionSafe(r, d, a)) { best = score; pick = b.thing[i]; }
       }
     }
     if (!this.target && pick) this.setTarget(pick, g);
@@ -709,11 +720,11 @@ export class BreakerController extends WorkerController {
   doNormalMove(r, g) { // @ 0x100721b0
     this.tBored = 900;
     this.checkTarget(r, g);
-    if (this.target && !this.isDirectionSafe(distance(r.pos, this.target.pos), addAngle(angleToTarget(r.pos, this.target.pos), -r.rot[1]))) {
+    if (this.target && !this.isDirectionSafe(r, distance(r.pos, this.target.pos), angleToTarget(r.pos, this.target.pos))) {
       this.target = null; this.checkState(r, g, 0x83a);
     }
     if (!this.target) { if (!this.isPinned(r, g) && !this.turnToBestDirection(r, g)) this.doRandomMove(r, g); }
-    else { this.lock = 300; if (this.homeIn(r, g, this.target.pos, this.reach)) this.checkState(r, g, 0x839); }
+    else { this.lock = 300; if (this.homeInTarget(r, g, this.reach)) this.checkState(r, g, 0x839); }
   }
 
   doHitPost(r, g) { // @ 0x10072430
@@ -789,7 +800,7 @@ export class Builder3Controller extends WorkerController {
 
   doBackward(r, g) { // @ 0x10069490
     const d = this.cmd(r, g, 0.2);
-    if (this.isDirectionClear(r, g, d, 180) && this.isDirectionSafe(d, 180)) this.moveByZ(r, d);
+    if (this.isDirectionClear(r, g, d, 180) && this.isDirectionSafe(r, d, 180)) this.moveByZ(r, d);
     else { this.c4 = this.cc ? 1.5 : -1.5; this.cd = 0; }
   }
 

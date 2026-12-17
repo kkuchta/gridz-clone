@@ -139,6 +139,21 @@ test('robots keep running outside the camera box, because MakeRobot sets always-
   assert.equal(far.woken, false);
 });
 
+test('a push moves a robot only when its destination tile is its own or unowned', () => {
+  const g = new Game({ levels, level: 4, aiType: 1 });
+  const r = g.makeRobot(0x2d, 1, [27, 0, 21]), c = r.controller;
+  g.dt = 10; // 0.5 · 0.1 · 10² = 5 units
+  c.startPush(r, 0, 180); // angle 180 pushes toward +z
+  c.applyPush(r, g);
+  assert.deepEqual(r.pos, [27, 0, 26]);
+  const edge = g.board.N * 6 - 1; // 5 more would leave the board
+  r.pos = [27, 0, edge];
+  c.startPush(r, 0, 180);
+  c.applyPush(r, g);
+  assert.deepEqual(r.pos, [27, 0, edge]);
+  assert.equal(c.pushing, false);
+});
+
 test('a hacker 1 hits its post when the third hack step ends, counted from each frame', () => {
   // Alst 1003 steps of 5 ticks; each deadline restarts from the frame that crossed the last one.
   const hitAt = delta => {
