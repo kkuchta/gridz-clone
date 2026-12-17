@@ -169,6 +169,7 @@ export class Controller {
   }
   privateChange(_thing, _game) { return false; }
   doMethod(_thing, _game, _m, _arg) {}
+  resetLimits(_thing, _game) {} // Thing::ResetLimits; robots keep x and z limits (robots.js)
 
   // ---- state scripts (robots.md, "How scripts run") ----
   // Controller::CheckState @ 0x1005e8c0. The method comes from the record in the table that was
@@ -184,6 +185,7 @@ export class Controller {
       if (anim !== 0) {
         if (anim === 999) this.changeAnimList(this.savedAlst, this.savedIdx);
         else this.changeAnimList(anim, idx);
+        this.resetLimits(r, g);
         this.getStepInfo();
         this.nextStep = (g.lastTime + this.step()[0]) >>> 0; // ChangeSteps
       }
@@ -192,7 +194,11 @@ export class Controller {
     if (m) this.doMethod(r, g, m, arg);
   }
   step() { return this.script.alst[this.alst][this.idx]; }
-  changeAnimList(list, idx) { // @ 0x1005eb60
+  // ChangeAnimList @ 0x1005eb60 hands the list's picture to Sprite_gdc::SetAnimation, whose
+  // BuildAnimationSequence (0x100857d0) calls the Thing's ResetLimits (vtable 0x80): a robot
+  // (PieceSprite::ResetLimits) loses any limits a collision set before its LimitMotion
+  // (level21-1 pass 185). The callers that have the Thing call `resetLimits` after it.
+  changeAnimList(list, idx) {
     this.alst = list; this.idx = idx;
     const n = this.script.alst[list].length;
     while (this.idx >= n) this.idx -= n;
@@ -211,7 +217,7 @@ export class Controller {
     if (this.repeat < 1) {
       const [, , jump, adv] = this.step();
       if (jump === 0) this.idx = (this.idx + adv) << 16 >> 16;
-      else this.changeAnimList(jump, adv);
+      else { this.changeAnimList(jump, adv); this.resetLimits(r, g); }
       this.getStepInfo();
     }
     this.nextStep = (g.lastTime + this.step()[0]) >>> 0;
