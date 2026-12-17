@@ -5,8 +5,9 @@ import { parseLevels, LEVELS_PATH } from './engine/levels.js';
 import { Game, KEY } from './engine/game.js';
 import { Recorder, runReplay } from './engine/replay.js';
 import { GAME, isRobot } from './engine/constants.js';
+import { toolType } from './engine/ui.js';
 import { loadArt, loadLoadingPicture, loadTitleArt, Audio } from './assets.js';
-import { render, renderLoading, renderTitle, screenToWorld, paletteHit, paletteTools, TitleSequence, W, H } from './render.js';
+import { render, renderLoading, renderTitle, screenToWorld, TitleSequence, W, H } from './render.js';
 
 const $ = s => document.querySelector(s);
 /** @type {HTMLCanvasElement} */
@@ -29,6 +30,10 @@ function endTitle() { titleSeq = null; start(firstLevel); }
 /** @type {{ tool: number | string, selected: number | null, mouse: number[] | null }} */
 const ui = { tool: 0x27, selected: null, mouse: null };
 let game, recorder, t0, pending = [], paused = false, replaying = null;
+// The mouse in Mac screen pixels: the canvas is the 640 x 460 game window under the 20-pixel
+// menu bar. `click` is a mouseDown since the last pass and `down` whether the button is held.
+let mouse = [-1, -1], click = null, down = false;
+const MENU_BAR = 20;
 const held = new Set();
 let capsLock = false;
 
@@ -44,9 +49,11 @@ function start(level) {
 
 function ticks() { return 1 + Math.floor(((performance.now() - t0) * 60) / 1000); }
 
-// The keys the piece reads, as the Mac key codes GetCurrentKeyboardSnapShot reports. The engine
-// slides the piece and moves the camera (docs/decompile/player.md).
-const KEY_CODES = { ArrowLeft: KEY.LEFT, ArrowRight: KEY.RIGHT, ArrowUp: KEY.UP, ArrowDown: KEY.DOWN, Shift: KEY.SHIFT };
+// The keys the game reads, as the Mac key codes GetCurrentKeyboardSnapShot reports. The arrows
+// slide the piece and move the camera, and 1-9 and 0 press the palette buttons
+// (docs/decompile/player.md).
+const KEY_CODES = { ArrowLeft: KEY.LEFT, ArrowRight: KEY.RIGHT, ArrowUp: KEY.UP, ArrowDown: KEY.DOWN, Shift: KEY.SHIFT,
+  1: 0x12, 2: 0x13, 3: 0x14, 4: 0x15, 5: 0x17, 6: 0x16, 7: 0x1a, 8: 0x1c, 9: 0x19, 0: 0x1d };
 function keys() {
   const k = [...held].map(h => KEY_CODES[h]);
   if (capsLock) k.push(KEY.CAPS);
@@ -68,10 +75,13 @@ function frame() {
       if (!input) { replaying = null; $('#message').textContent = 'Replay finished'; }
     } else {
       const now = ticks();
-      input = { now, cmds: pending };
+      input = { now, mouse, cmds: pending };
+      if (click) input.click = click;
+      if (down) input.down = true;
       const k = keys();
       if (k.length) input.keys = k;
       pending = [];
+      click = null;
       recorder.push(input);
     }
     if (input) {
@@ -84,23 +94,36 @@ function frame() {
     }
   }
   if (game) {
+    // The engine's tool picks the palette highlight; tool 0 is Select.
+    ui.tool = game.tool === 0 ? 'select' : toolType(game.tool);
     render(ctx, game, art, ui);
     $('#tick').textContent = `frame ${game.frame} · tick ${game.lastTime} · dt ${game.dt} · draws ${game.rng.draws}`;
   }
   requestAnimationFrame(frame);
 }
 
-// A click on the palette picks a tool. In the view, a click on one of your robots selects it, and
-// a right-click then steers it toward that point for two seconds. Otherwise the Post tool plants
-// a post at the nearest corner, and a robot tool buys that robot on your tile.
+function canvasPoint(e) {
+  const r = canvas.getBoundingClientRect();
+  return [(e.clientX - r.left) * (W / r.width), (e.clientY - r.top) * (H / r.height)];
+}
+canvas.addEventListener('mousemove', e => {
+  const [sx, sy] = canvasPoint(e);
+  mouse = [Math.floor(sx), Math.floor(sy) + MENU_BAR];
+});
+addEventListener('mouseup', () => { down = false; });
+
+// The engine takes left clicks the way Gridz does: a palette button picks its tool, and a click
+// in the view fires the tool at the 3D cursor (a post on the nearest corner, or a robot on your
+// tile). With the Select tool, a click on one of your robots selects it, and a right-click then
+// steers it toward that point for two seconds (not yet the original's drag steering).
 canvas.addEventListener('mousedown', e => {
   audio.unlock();
   if (titleSeq) { endTitle(); return; }
   if (replaying || !game) return;
-  const r = canvas.getBoundingClientRect();
-  const sx = (e.clientX - r.left) * (W / r.width), sy = (e.clientY - r.top) * (H / r.height);
-  const tool = paletteHit(game, sx, sy);
-  if (tool !== undefined) { ui.tool = tool; return; }
+  const [sx, sy] = canvasPoint(e);
+  mouse = [Math.floor(sx), Math.floor(sy) + MENU_BAR];
+  if (e.button === 0) { click = mouse; down = true; }
+  if (game.tool !== 0) return;
   const w = screenToWorld(game, sx, sy);
   if (!w) return;
   if (e.button === 2) {
@@ -112,9 +135,7 @@ canvas.addEventListener('mousedown', e => {
     return;
   }
   const hit = [...game.world.each()].find(t => isRobot(t.type) && t.type !== 0x37 && t.owner === 1 && Math.hypot(t.pos[0] - w[0], t.pos[2] - w[2]) < 2);
-  if (hit) { ui.selected = hit.id; return; }
-  if (ui.tool === 0x27) pending.push({ click: [Math.round(w[0] / 6) * 6 + 0.01, 0, Math.round(w[2] / 6) * 6 + 0.01] });
-  else if (typeof ui.tool === 'number') pending.push({ click: w, tool: ui.tool });
+  if (hit) ui.selected = hit.id;
 });
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 // The mouse position in window pixels, which places the 3D cursor.
@@ -127,10 +148,8 @@ canvas.addEventListener('mouseleave', () => { ui.mouse = null; });
 addEventListener('keydown', e => {
   if (titleSeq) { endTitle(); return; }
   capsLock = e.getModifierState('CapsLock');
-  if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Shift'].includes(e.key)) { held.add(e.key); e.preventDefault(); }
+  if (e.key in KEY_CODES) { held.add(e.key); e.preventDefault(); }
   if (e.key === 'p') paused = !paused;
-  const n = Number(e.key), tools = game ? paletteTools(game) : [];
-  if (n >= 1 && n <= tools.length) ui.tool = tools[n - 1];
 });
 addEventListener('keyup', e => { capsLock = e.getModifierState('CapsLock'); held.delete(e.key); });
 addEventListener('blur', () => held.clear());

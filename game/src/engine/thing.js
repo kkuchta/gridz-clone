@@ -8,7 +8,7 @@ const f32 = Math.fround;
 export const BOX = {
   thing: [[-0.75, -0.75, -0.75], [0.75, 0.75, 0.75]],
   piece: [[-1, -0.1, -1], [1, 3.5, 1]],          // robots, posts
-  sensor: [[-20, -5, -20], [20, 5, 20]],
+  sensor: [[-20, -5, -20], [20, 5, 20]],         // SensorSprite's own; robots and AI pieces resize it
   camera: [[-100, -50, -100], [100, 50, 100]], // Camera::SetCollisionBox (PGCamera's ±25 override is dead code)
 };
 

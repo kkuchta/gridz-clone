@@ -4,6 +4,7 @@
 // steers that robot (GuideRobot) or, held still, opens its command menu.
 import { Thing, Controller } from './thing.js';
 import { addAngle } from './robots.js';
+import { ROBOT_COMMANDS } from './ai.js';
 
 const f32 = Math.fround;
 
@@ -22,6 +23,66 @@ const MENU_W = { builder: 0x50, striker: 0x78, hacker: 0x6e };
 
 export function inView([h, v]) {
   return v >= VIEW.top && v < VIEW.bottom && h >= VIEW.left && h < VIEW.right;
+}
+
+// Tool states (+0x2f8). PowerGridGame::DoMethod maps state 0x73b + k to method 0x51f + k: 0x51f
+// is the post tool and 0x520 + i is PlayerMakeRobot(0x28 + i, cost). The Select tool's state is
+// not mapped yet, so its button sets tool 0, which fires nothing.
+export const TOOL_POST = 0x73b;
+export const toolState = type => (type === 0x27 ? TOOL_POST : 0x73c + type - 0x28);
+export const toolType = state => (state === TOOL_POST ? 0x27 : state ? 0x28 + state - 0x73c : null);
+
+// A palette button (MakePaletteButton @ 0x10035f70 with a PGButtonController). Its door only
+// shows whether it is active, and the renderer animates it from the human's energy.
+export class PaletteButton {
+  /** @param {number} h @param {number | null} tool @param {number} key @param {number} points */
+  constructor(h, tool, key, points) {
+    this.rect = { top: PALETTE_TOP, left: h, bottom: PALETTE_TOP + 32, right: h + 32 }; // screen
+    this.tool = tool;       // the tool state its command selects; null for an empty slot
+    this.key = key;         // +0x88, index into the control keys (1-9, 0), or -1
+    this.points = points;   // +0x84, SetPointsToUse: the energy the button needs
+    this.active = false;    // +0x7e, IsButtonActive
+  }
+
+  // PGButtonController::PrivateChange @ 0x1006ac70: an active button with a key clicks itself
+  // while that key is down. (Its door timer runs out on the level's first pass, whose dt covers
+  // the level load, so it changes nothing.)
+  change(g) {
+    if (this.active && this.key >= 0 && g.keys.has(CONTROL_KEYS[this.key])) g.clickButton(this);
+  }
+
+  // CheckButtonDoor @ 0x1006b070, from CheckPaletteButtons every pass.
+  checkButtonDoor(energy) { this.active = energy >= this.points; }
+}
+
+// SetDefaultControls: palette keys 1-9 and 0 (indices 0-9 of the control table).
+const CONTROL_KEYS = [0x12, 0x13, 0x14, 0x15, 0x17, 0x16, 0x1a, 0x1c, 0x19, 0x1d];
+// The palette strip's top row in screen coordinates; buttons are 32 pixels apart from h 82.
+const PALETTE_TOP = 157, PALETTE_LEFT = 82;
+// The robot choices (+0xa9c, six slots) offline: builder 1, striker 1, hacker 1, then empty
+// (PowerGridGame's constructor and ClearGame store 0x759, 0x75e, 0x763). The between-level
+// robot choice screen that changes them is not ported.
+export const DEFAULT_ROBOT_CHOICES = [0x28, 0x2d, 0x32, 0, 0, 0];
+
+// MakePalette @ 0x1002e860: Select (points 0), Post (points 1), the six robot slots (the robot's
+// cost, or an empty button needing 0x7fff), and two empty buttons. Each draws its door timer
+// (PGButtonController::SetTimer(20 + (Random() * 30 >> 16))).
+export function makePalette(rng, choices, cost) {
+  const at = i => PALETTE_LEFT + 32 * i;
+  const button = (i, tool, key, points) => {
+    rng.random('MakePalette button timer');
+    return new PaletteButton(at(i), tool, key, points);
+  };
+  const out = [button(0, 0, 0, 0), button(1, TOOL_POST, 1, 1)];
+  choices.forEach((type, i) => out.push(type ? button(i + 2, toolState(type), i + 2, cost(type)) : button(i + 2, null, -1, 0x7fff)));
+  // Offline the last two are empty; their keys (0x19, 0x1d) are past the palette keys.
+  for (const i of [8, 9]) out.push(button(i, null, -1, 0x7fff));
+  return out;
+}
+
+/** @returns {PaletteButton | null} the button under a screen point */
+export function paletteButtonAt(palette, [h, v]) {
+  return palette.find(b => v >= b.rect.top && v < b.rect.bottom && h >= b.rect.left && h < b.rect.right) ?? null;
 }
 
 export class SelectorController extends Controller {
@@ -136,7 +197,7 @@ export class SelectorController extends Controller {
       } else if (this.menu) open = inRect(this.view, this.menu.rect);
       if (!open) this.menu = null;
       else if (!this.menu) {
-        const n = (g.commandsFor(t.type)?.length ?? 1) - 1;
+        const n = (ROBOT_COMMANDS[t.type]?.length ?? 1) - 1;
         const w = t.type <= 0x2c ? MENU_W.builder : t.type <= 0x31 ? MENU_W.striker : MENU_W.hacker;
         const [v, h] = this.view, top = v - (t.commandNumber - 1) * 14 - 7;
         // Items 0..n, each 14 high, inset by (-4, -8) as a whole.
@@ -148,7 +209,7 @@ export class SelectorController extends Controller {
       }
     } else if (this.menu) {
       t.commandNumber = this.item;
-      const state = g.commandsFor(t.type)?.[this.item] ?? 0;
+      const state = ROBOT_COMMANDS[t.type]?.[this.item] ?? 0;
       if (state) t.controller.checkState?.(t, g, state);
       this.menu = null;
     }

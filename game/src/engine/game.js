@@ -2,16 +2,22 @@
 //
 // A replay is a session header plus one record per pass of the original event loop:
 //   header: { seed, sound, level, gameType, aiType, timedTicks }
-//   frame:  { now, keys?, cmds? }
+//   frame:  { now, keys?, mouse?, click?, down?, cmds? }
 // `now` is TickCount() for the pass. The controller clock (Controller::ChangeTime @ 0x1005d7d0)
 // sets dt = now - lastTime, except on the first pass, where lastTime is 0 and dt keeps its
 // previous value, which starts at 0. A frame may give `dt` instead of `now` for synthetic runs.
 // `keys` are the Mac key codes held during the pass (GetCurrentKeyboardSnapShot): the arrows
 // (KEY) slide the human's piece, and the camera follows it (docs/decompile/player.md).
+// `mouse` is the game's mouse point (+0x30) during the pass, [h, v] in screen pixels (the 640 x 480
+// screen, menu bar included). The original samples it at the end of the previous pass; it stays
+// put until a frame gives a new one. `click` is the point of a mouseDown that DoClick handled
+// before this pass, and `down` says whether the button is still held (StillDown) when the pass
+// ends; it defaults to false.
 // `sound` is an input too: guide sounds draw random numbers only with sound on.
 import { Rng } from './rng.js';
 import { Board, tileCenter2World, world2Tile } from './board.js';
 import { World, Thing, Controller, AreaGrid, SensorController, BOX } from './thing.js';
+import { makeCursor, makePalette, paletteButtonAt, inView, toolType, TOOL_POST, DEFAULT_ROBOT_CHOICES } from './ui.js';
 
 const f32 = Math.fround;
 
@@ -36,7 +42,7 @@ import { levelSettings } from './levels.js';
 import { energyTick, fmadds } from '../../../re/reference/gridz.mjs';
 import {
   T, GAME, STATE, SND, START_ENERGY, ENERGY_ACCUM_RATE, ENERGY_MAX,
-  getRobotCost, getStartingPosition, isBuilder, isRobot, isHacker,
+  getRobotCost, getEnergyCost, getStartingPosition, isBuilder, isRobot, isHacker,
 } from './constants.js';
 
 // Player piece (PlayerPieceSprite). Its controller is the human's UIPGController or an AI.
@@ -152,6 +158,11 @@ export class Game {
     this.dt = dt;               // global 0x100b8a5c
     this.frame = 0;
     this.keys = new Set();      // Mac key codes held this pass, an input
+    this.mouse = [-1, -1];      // +0x30, the mouse point [h, v] the pass sees, an input
+    this.tool = TOOL_POST;      // +0x2f8, the palette tool's state
+    this.pressed = null;        // +0x26, the palette button the mouse went down on
+    this.pressedFrame = 0;
+    this.dragFlag = false;      // +0x368, a selector drag is under way
     this.movedHome = false;     // +0xbf5, MovePlayerToHomeTile has run
     this.events = [];           // sounds and effects for the front end, drained each frame
     this.result = null;         // { winner } once +0xa5c is set
@@ -173,6 +184,8 @@ export class Game {
     this.camera.alwaysUpdates = true;
     this.camera.controller = new CameraController();
     this.world.add(this.camera);
+    // The 3D cursor (TestCursor3dSprite): priority 2, so it updates after the camera.
+    this.cursor = this.world.add(makeCursor());
     // Area grid: n = size/4 cells per side of 24 units (Ground::LoadMap sizes it at 6 per tile).
     const cells = Math.trunc(size / 4);
     this.world.grid = new AreaGrid(cells, Math.fround(Math.fround(size * 6) / cells));
@@ -191,11 +204,12 @@ export class Game {
     for (let p = 2; p <= n; p++) {
       const pl = this.addPlayer(p, new AIController(this.aiType, this.rng, s));
       pl.controller.setTileLocation(pl.home);
-      this.attachSensor(pl);
+      // CreateOtherPlayer sizes the piece's sensor with SetBLLnFUROffsets to (12, 12, 8) each way
+      // (0x100a4160 + 0x6c, + 0x70).
+      this.attachSensor(pl, [[-12, -12, -8], [12, 12, 8]]);
     }
-    // MakePalette: MakePaletteButton gives each of the 10 buttons a blink timer of
-    // 20 + trunc(Random() * 30 / 65536). The timers only drive the palette display.
-    for (let i = 0; i < 10; i++) this.rng.random('MakePalette button timer');
+    // MakePalette: 10 buttons, each drawing its door timer.
+    this.palette = makePalette(this.rng, DEFAULT_ROBOT_CHOICES, getRobotCost);
     // For each player: CreateHomeTile, then MakeRobot(0x37) at the home tile centre.
     for (const pl of this.players) {
       const [tx, ty] = pl.home;
@@ -236,7 +250,9 @@ export class Game {
   }
 
   // MakeRobot @ 0x10030040: robots other than the home robot get a sensor (AttachSensorToRobot)
-  // and draw GetRandom(360) for their heading.
+  // and draw GetRandom(360) for their heading. AttachSensorToRobot @ 0x10042660 sizes the
+  // sensor's box to +-(type - 0x26) * 4.5 in x and z (0.75 world-per-tile, 0x100b7744) and +-2
+  // in y (SetBLLnFUROffsets), so a level-1 builder senses 9 units around it.
   makeRobot(type, owner, pos) {
     const r = new Robot(type, owner, pos);
     r.controller = controllerFor(type, r);
@@ -245,7 +261,8 @@ export class Game {
     r.controller.resetLimits?.(r, this);
     r.buildBox(this.world);
     if (type !== T.HOME) {
-      this.attachSensor(r);
+      const k = f32(f32(4.5) * (type - 0x26));
+      this.attachSensor(r, [[-k, -2, -k], [k, 2, k]]);
       r.rot[1] = Math.fround(this.rng.getRandom(360, 'MakeRobot heading'));
     }
     // The shared tail at 0x10030960 sets the always-update flag on every robot, so robots run
@@ -258,9 +275,9 @@ export class Game {
     return r;
   }
 
-  attachSensor(target) {
+  attachSensor(target, box = BOX.sensor) {
     // SensorSprite's constructor and PrivateUseThing set type 0x16 and the always-update flag.
-    const s = new Thing(T.SENSOR, target.owner, target.pos, BOX.sensor);
+    const s = new Thing(T.SENSOR, target.owner, target.pos, box);
     s.priority = 1;
     s.alwaysUpdates = true;
     s.controller = new SensorController(target);
@@ -303,12 +320,15 @@ export class Game {
   step(input = {}) {
     this.frame++;
     this.keys = new Set(input.keys ?? []);
+    if (input.mouse) this.mouse = input.mouse;
     // Controller::ChangeTime
     let now = input.now;
     if (now === undefined) now = (this.lastTime + (input.dt ?? 0)) >>> 0;
     if (this.lastTime !== 0) this.dt = (now - this.lastTime) >>> 0;
     this.lastTime = now >>> 0;
 
+    // The palette buttons were made before the level's Things, so they update first.
+    for (const b of this.palette) b.change(this);
     // Thing::UpdateThings: slot order, empty slots skipped. A Thing created during the pass is
     // updated this pass only if it lands in a slot after the current one.
     // Thing::UpdateThing @ 0x100012d0: the controller runs only while the camera has the Thing
@@ -327,9 +347,25 @@ export class Game {
     this.movePlayerToHomeTile();
     this.checkForCollisions(changed);
     this.board.tallyOwnedTiles(); // DrawMap during the scene build
+    // The scene build lets the palette button under the click take it (CheckClickedThing). A
+    // click in the view that no button took fires the current tool (PrivateUpdate, 0x1002f5a4).
+    if (input.click) {
+      const b = paletteButtonAt(this.palette, input.click);
+      if (b?.active) { this.pressed = b; this.pressedFrame = this.frame; }
+      else if (inView(input.click)) this.fireTool();
+    }
+    // The mouse-up state 0x57b ends a drag the tool started (EndDrag(1)).
+    if (this.dragFlag && !input.down) { this.dragFlag = false; this.cursor.controller.endDrag(this.cursor, this, true); }
+    this.checkPaletteButtons();
     if (this.gameType === GAME.TIMED && !this.result) this.timer = Math.max(0, this.timer - this.dt);
     this.checkGameOver();
-    // Game::Update delivers queued clicks after PrivateUpdate.
+    // Game::Update: a pressed button acts once StillDown is false on a later pass.
+    if (this.pressed && this.pressedFrame < this.frame && !input.down) {
+      const b = this.pressed;
+      this.pressed = null;
+      this.clickButton(b);
+    }
+    // Commands from scripted replays and the front end's robot steering.
     for (const c of input.cmds ?? []) this.command(c);
   }
 
@@ -341,6 +377,62 @@ export class Game {
     const [cx, , cz] = tileCenter2World(...this.human.home);
     this.human.pos[0] = cx;
     this.human.pos[2] = f32(f32(cz + 6) + 6);
+  }
+
+  // ---- the palette and the tools ----
+  // ClickSelf @ 0x1006ae40: the button's command picks its tool and plays Button Click (method 0x515).
+  clickButton(b) {
+    if (b.tool === null) return;
+    this.tool = b.tool;
+    this.sound(SND.BUTTON_CLICK, null);
+  }
+
+  // CheckPaletteButtons @ 0x100363c0: each button opens or closes for the human's energy, and
+  // once the current tool's button closes, the Post button clicks itself.
+  checkPaletteButtons() {
+    for (const b of this.palette) b.checkButtonDoor(this.human.energy);
+    const cur = this.palette.find(b => b.tool === this.tool);
+    if (cur && !cur.active) this.clickButton(this.palette[1]);
+  }
+
+  // CheckState(tool), at the 3D cursor as this pass left it. The post tool (method 0x51f,
+  // 0x1002d9f8) pays GetEnergyCost(0x27) and plants without the visibility or owner checks,
+  // refunding a failed plant; robot tools run PlayerMakeRobot.
+  fireTool() {
+    const pos = this.cursor.pos, visible = this.cursor.controller.visible;
+    if (this.tool === TOOL_POST) {
+      const cost = getEnergyCost(0x27);
+      if (!this.human.takeEnergy(cost, false)) return;
+      if (!this.plantPost(pos)) this.human.restoreEnergy(cost);
+    } else if (this.tool > TOOL_POST) {
+      const type = toolType(this.tool);
+      this.playerMakeRobot(type, getRobotCost(type), pos, visible);
+    }
+  }
+
+  // PlayerMakeRobot @ 0x10032e20, at the cursor: your own tile buys the robot there, an
+  // unowned tile plants a post for free. A new robot becomes the selector's target, and a drag
+  // starts on it (ForceTarget, StartDrag).
+  playerMakeRobot(type, cost, pos, visible) {
+    if (!visible) return;
+    const owner = this.board.getTileOwnerAt(pos);
+    if (owner === 1) {
+      if (!this.human.takeEnergy(cost, false)) return;
+      const r = this.makeRobot(type, 1, pos.slice());
+      this.emit('built', { id: r.id, robot: type });
+      const sel = this.cursor.controller;
+      sel.target = r;
+      this.dragFlag = sel.startDrag(this.cursor, this);
+    } else if (owner === 0) {
+      this.plantPost(pos);
+    }
+  }
+
+  // PowerGridGame::PlantPost @ 0x1002f800: the corner nearest the point, World2Tile of the point
+  // moved half a tile (0x100b7748) in x and z.
+  plantPost(pos) {
+    const [px, py] = world2Tile([f32(pos[0] + 3), pos[1], f32(pos[2] + 3)]);
+    return this.board.isPostOnMap(px, py) && this.board.plantPost(px, py, 1, 10) !== null;
   }
 
   // The camera's heading, which bored robots turn relative to. It is always 0 offline.
@@ -368,7 +460,7 @@ export class Game {
       const cost = getRobotCost(tool);
       if (this.human.takeEnergy(cost, false)) {
         const r = this.makeRobot(tool, 1, pos);
-        this.emit('built', { id: r.id, type: tool });
+        this.emit('built', { id: r.id, robot: tool });
       }
     } else if (owner === 0) {
       const [px, py] = world2Tile(pos);
@@ -620,6 +712,8 @@ export class Game {
         armor: r.armor, stbl: r.controller.stbl ?? null, awake: r.woken })),
       camera: { x: this.camera.pos[0], y: this.camera.pos[1], z: this.camera.pos[2], rotY: this.camera.rot[1] },
       board: boardHash(this.board),
+      tool: this.tool,
+      cursor: this.cursor.pos.slice(),
       result: this.result,
     };
     if (full) s.cells = Array.from(this.board.owner).map((o, i) => [o, this.board.flags[i]]);

@@ -12,7 +12,7 @@ node --test game/test            # engine tests
 node game/tools/replay.mjs run.json [--full] [--out frames.jsonl]
 ```
 
-`?level=N` starts campaign level N, and `?type=2|3|4` picks the percent, timed, or flag game. Pick a tool on the console's palette (or press 1–5). With the post, click an empty post corner to plant a post; with a robot, click one of your own tiles to buy it there. To steer a robot, click it, then right-click where it should go. The arrow keys slide your piece, and the camera above it, across the board, twice as fast with Shift and again with Caps Lock; it never turns.
+`?level=N` starts campaign level N, and `?type=2|3|4` picks the percent, timed, or flag game. Clicks work as in the original. A palette button (or keys 1–9) picks its tool once you can afford it. A click in the view fires the tool at the 3D cursor, the ground point under the mouse. The post plants on the nearest corner for 1 energy. A robot tool buys that robot when the cursor is on your own tile, plants a free post on an unowned one, and goes back to the post once you can no longer afford it. To steer a robot, pick Select, click the robot, then right-click where it should go; the original's drag steering is not ported yet. The arrow keys slide your piece, and the camera above it, across the board, twice as fast with Shift and again with Caps Lock; it never turns.
 
 ## Replays
 
@@ -20,27 +20,29 @@ The game has no fixed tick. Each pass of the loop advances the world by the tick
 
 ```json
 { "header": { "seed": 1, "sound": true, "level": 0, "gameType": 1, "aiType": 2 },
-  "frames": [ { "now": 1234, "keys": [126], "cmds": [ { "click": [33, 0, 33], "tool": 40 } ] } ] }
+  "frames": [ { "now": 1234, "keys": [126], "mouse": [320, 345], "click": [320, 345] } ] }
 ```
 
 - `now` is `TickCount()` for that pass. The engine applies `Controller::ChangeTime`: `dt = now - lastTime`, except on the first pass, where `dt` stays 0.
 - From the emulator harness, take `now` and the game's `lastTime` from each frame's log entry. Do not use the harness `dt` field, which counts ticks between hook hits.
 - If a frame carries `lastTime`, the replay stops with an error when the engine's clock disagrees.
-- `sound` and `keys` are simulation inputs. Guide voice lines draw random numbers only when sound is on. `keys` lists the Mac key codes held that frame (← 0x7b, → 0x7c, ↓ 0x7d, ↑ 0x7e, Shift 0x38, Caps Lock 0x39); the arrows slide the human's piece, and the camera follows it 5 units up.
+- `sound` and `keys` are simulation inputs. Guide voice lines draw random numbers only when sound is on. `keys` lists the Mac key codes held that frame (← 0x7b, → 0x7c, ↓ 0x7d, ↑ 0x7e, Shift 0x38, Caps Lock 0x39); the arrows slide the human's piece, and the camera follows it 5 units up. The digit keys (0x12–0x1d) press palette buttons.
+- `mouse` is the game's mouse point `[h, v]` in Mac screen pixels (the 640×480 screen, menu bar included), as the pass sees it; it holds until a frame gives a new one. `click` is the point of a mouseDown that `DoClick` handled before the pass, and `down` says the button is still held. Scripted runs can instead pass `cmds` such as `{ "click": [33, 0, 33], "tool": 40 }`, which plants or buys at a world point.
 
 `replay.mjs` writes one JSON line per frame with the following fields:
 - `now`, `dt`, the RNG seed, and the draw count;
 - each player's energy, energy remainder, tile count, and percent;
 - each robot's position, heading, armor, and state table;
-- a hash of the board.
+- a hash of the board;
+- the tool and the 3D cursor.
 
 `--full` adds every board cell. In the browser, **Save replay** downloads the session and **Verify replay** re-runs it headless against the live state.
 
 ## Checking against the original
 
-`node game/tools/compare-capture.mjs harness/captures/<name>` replays an emulator capture through the engine, using the capture's own frame times, and stops at the first frame where the random calls differ. It also checks that level setup makes the same draws, with none skipped. For captures that log the camera (`camera-1`), it also compares token tiles and the positions of robots, computer players, and the camera. `--trace` prints every frame, and `--ai` adds the computer player's timer and needs. `ci.sh` runs it on every committed capture.
+`node game/tools/compare-capture.mjs harness/captures/<name>` replays an emulator capture through the engine, using the capture's own frame times, and stops at the first frame where the random calls differ. It also checks that level setup makes the same draws, with none skipped. For captures that log the camera (`camera-1`), it also compares token tiles and the positions of robots, computer players, and the camera. For captures that log the click path (`play-1`'s `clicks.jsonl`), it replays the player's mouse, clicks and arrow keys, and checks the tool, the cursor, and every post planted, each frame. The arrow keys come from the camera's moves, since they reach Gridz later than `inputs.json` says. `--trace` prints every frame, and `--ai` adds the computer player's timer and needs. `ci.sh` runs it on every committed capture.
 
-Both level 1 captures match from the first game frame to the end: all random calls, in order and per frame, and every position the capture logs. The engine skips 14 random calls the original makes after building the level and before its first frame (ticks 9601–9675 in `new-game-1`), which are not mapped yet.
+`play-1`, a hand-played game, matches through game frame 315: two plants, a builder bought from the palette, pans, more plants, a second builder, and the computer player's first striker. Its next frame is that striker's first move, and strikers are not ported yet, so CI checks the first 315 frames. The two unplayed level 1 captures match from the first game frame to the end: all random calls, in order and per frame, and every position the capture logs. The engine skips 14 random calls the original makes after building the level and before its first frame (ticks 9601–9675 in `new-game-1`), which are not mapped yet.
 
 ## What matches the original and what does not yet
 
@@ -57,6 +59,7 @@ Transcribed from the decompile (`docs/decompile/`):
 
 Provisional, each marked in the code:
 - the human's piece and the camera from `player.md`: the arrows slide the piece a fixed 1.2 units per frame, `LimitMotion` clamps it, and the camera rides 5 units above it, waking Things that lack the always-update flag;
+- the palette's tool states for robots (state 0x73b + k runs method 0x51f + k, read from the jump table), the button hit rectangles, and the default robot choices (builder, striker, hacker 1); the robot choice screen between levels is not ported;
 - the cursor and cursor-shadow handlers, which only select robots with the mouse;
 - the level-specific robot subclasses (whip, flail, pulses, cannon, hover, back-off), which run their base class;
 - the trail puff that Builder 4's boredom script spawns, which takes a Thing slot;

@@ -1,6 +1,8 @@
 // Replays an emulator capture (harness/captures/<name>/) through the engine and reports where the
 // two first disagree: the random calls level setup and each game frame make, where the tokens
-// lie, and the positions of robots and of the camera.
+// lie, and the positions of robots and of the camera. When the capture logs the click path
+// (clicks.jsonl), the player's mouse, clicks and keys are replayed too, and the tool and the 3D
+// cursor are checked after every frame.
 // Usage: node game/tools/compare-capture.mjs [capture dir] [--frames N] [--trace]
 //
 // The capture gives each frame's `now` (Controller::ChangeTime's argument) and every Random()
@@ -11,6 +13,7 @@ import { Game } from '../src/engine/game.js';
 import { Rng } from '../src/engine/rng.js';
 import { parseLevels, LEVELS_PATH } from '../src/engine/levels.js';
 import { isRobot } from '../src/engine/constants.js';
+import { KEY } from '../src/engine/game.js';
 
 const root = new URL('../../', import.meta.url).pathname;
 const args = process.argv.slice(2);
@@ -23,11 +26,43 @@ const readJsonl = f => (existsSync(dir + f) ? readFileSync(dir + f, 'utf8').trim
 const CODE = BigInt(JSON.parse(readFileSync(dir + 'run.json', 'utf8')).code_base ?? '0x3e2cdc40');
 const CHANGE_TIME = Number(CODE + 0x5d7d0n);
 // camera-1 logs ChangeTime in camera.jsonl instead of frames.jsonl.
-/** @typedef {{ icount?: number, now: number, lastTime: number, draws: number[], cam?: any, dup?: boolean }} Frame */
+/** @typedef {{ icount?: number, now: number, lastTime: number, draws: number[], cam?: any, dup?: boolean, input?: object, idx?: number }} Frame */
 /** @type {Frame[]} */
 let frames = readJsonl('frames.jsonl').filter(f => f.pc === CHANGE_TIME)
   .map(f => ({ icount: f.icount, now: f.now ?? f.r3, lastTime: parseInt(f.regions.lastTime, 16), draws: [] }));
 const cam = readJsonl('camera.jsonl');
+// clicks.jsonl has one ChangeTime record per camera.jsonl record. Each gives the game's mouse
+// (+0x30, v then h), the click flags (+0x0c is a click in the view) with the click point (+0x22,
+// relative to the view, whose top is screen row 154), the tool and the cursor as the pass began.
+const VIEW_TOP = 154;
+const clickLog = readJsonl('clicks.jsonl');
+const passes = clickLog.filter(r => r.hook === 'ChangeTime');
+// Board::PlantPost calls (player, corner), each in the pass whose ChangeTime came last before it.
+const plantsIn = passes.map(() => []);
+for (const r of clickLog.filter(h => h.hook === 'Board::PlantPost')) {
+  let k = -1;
+  while (k + 1 < passes.length && passes[k + 1].icount <= r.icount) k++;
+  if (k >= 0) plantsIn[k].push(`${r.player}:${r.px},${r.py}`);
+}
+const events = existsSync(dir + 'inputs.json') ? JSON.parse(readFileSync(dir + 'inputs.json', 'utf8')).events : [];
+const pt = hex => { const v = parseInt(hex.slice(0, 4), 16) << 16 >> 16, h = parseInt(hex.slice(4), 16) << 16 >> 16; return [h, v]; };
+const f32s = hex => [0, 1, 2].map(i => Buffer.from(hex.slice(8 * i, 8 * i + 8), 'hex').readFloatBE(0));
+// The button is down between its events. The arrow keys reach Gridz some ticks after inputs.json
+// says, so they come from the camera instead: each held arrow moves it 1.2 in that pass.
+function inputAt(i) {
+  const r = passes[i];
+  if (!r) return {};
+  const end = passes[i + 1]?.tick ?? r.tick;
+  const input = { mouse: pt(r.gameMouse) };
+  if (r.gameClickFlags.startsWith('01')) { const [h, v] = pt(r.gameLastClick); input.click = [h, v + VIEW_TOP]; }
+  const button = events.filter(e => e.type === 'button' && e.tick <= end).pop();
+  if (button?.down) input.down = true;
+  const a = cam[i - 1]?.camera?.pos, b = cam[i]?.camera?.pos, keys = [];
+  if (a && b && Math.abs(Math.abs(b[0] - a[0]) - 1.2) < 1e-3) keys.push(b[0] > a[0] ? KEY.RIGHT : KEY.LEFT);
+  if (a && b && Math.abs(Math.abs(b[2] - a[2]) - 1.2) < 1e-3) keys.push(b[2] > a[2] ? KEY.DOWN : KEY.UP);
+  if (keys.length) input.keys = keys;
+  return input;
+}
 const draws = readJsonl('hooks.jsonl').filter(h => h.hook === 'Random');
 let pre = [];
 if (frames.length) {
@@ -40,7 +75,7 @@ if (frames.length) {
 } else {
   // camera-1 logs no instruction counts. A hook's `frame` counts every breakpoint hit: one per
   // ChangeTime record, then one per Camera_Thing call (each entry in `woken`).
-  frames = cam.map(c => ({ now: c.now, lastTime: c.lastTime, cam: c, draws: [] }));
+  frames = cam.map((c, i) => ({ now: c.now, lastTime: c.lastTime, cam: c, draws: [], input: inputAt(i), idx: i }));
   const start = []; let hits = 0;
   for (const c of cam) { start.push(hits); hits += 1 + c.woken.length; }
   let k = -1;
@@ -88,6 +123,14 @@ if (before !== SETUP_BEFORE + setup) {
 }
 
 let firstBad = null, firstPos = null;
+// The 3D cursor and the Thing made with it (TestCursor3dSprite) are ground-level Things too:
+// drop each woken entry that sits where the cursor ended that pass (camera.jsonl rounds to 4 places).
+for (const f of game) {
+  const r = passes[f.idx + 1];
+  if (!r || !f.cam?.woken) continue;
+  const c = f32s(r.cursorPos);
+  f.cam.woken = f.cam.woken.filter(w => [1, 2, 3].some(j => Math.abs(w[j] - c[j - 1]) > 1e-3));
+}
 // Ground-level Things (y = 0) that move: those present on the first game frame are computer
 // player pieces, and those that appear later are robots. Sensors and shadows sit higher up.
 const firstSeen = new Map(), moving = new Set(), pieces = new Set();
@@ -109,11 +152,15 @@ if (cam.length) {
   if (!same) process.exitCode = 1;
 }
 
-let firstCam = null;
+let firstCam = null, firstUi = null, firstPlant = null;
+const ourPlants = [];
+const boardPlant = g.board.plantPost.bind(g.board);
+g.board.plantPost = (px, py, p, kind) => { ourPlants.push(`${p}:${px},${py}`); return boardPlant(px, py, p, kind); };
 for (let i = 0; i < game.length && i < maxFrames; i++) {
   const f = game[i];
   rng.trace = [];
-  g.step({ now: f.now });
+  ourPlants.length = 0;
+  g.step({ now: f.now, ...f.input });
   const mine = rng.trace.map(t => t[2]);
   const raw = rng.trace.map(t => t[3]);
   const theirs = per[i];
@@ -141,7 +188,10 @@ for (let i = 0; i < game.length && i < maxFrames; i++) {
     // Robots in the capture are the woken Things that move during the game. Pair each with the
     // nearest engine robot (home robots stand still and are left out on both sides).
     const theirs = [...new Map(f.cam.woken.filter(w => moving.has(w[0])).map(w => [w[0], [w[1], w[3]]])).values()];
-    const ours = [...g.world.each()].filter(t => isRobot(t.type) && t.type !== 0x37).map(r => [r.pos[0], r.pos[2]]);
+    // A robot the player bought this pass is made after the camera wakes Things, so the capture
+    // lists it from the next pass.
+    const bought = new Set(g.events.filter(e => e.type === 'built' && e.frame === g.frame).map(e => e.id));
+    const ours = [...g.world.each()].filter(t => !bought.has(t.id) && isRobot(t.type) && t.type !== 0x37).map(r => [r.pos[0], r.pos[2]]);
     const near = (list, mine) => {
       let e = list.length === mine.length ? 0 : Infinity;
       for (const [x, z] of list) e = Math.max(e, Math.min(Infinity, ...mine.map(([a, c]) => Math.hypot(a - x, c - z))));
@@ -160,9 +210,24 @@ for (let i = 0; i < game.length && i < maxFrames; i++) {
       console.log(`positions differ at frame ${i} by ${err.toFixed(4)}: capture robots ${JSON.stringify(theirs)} pieces ${JSON.stringify(theirPieces)}; engine robots ${JSON.stringify(ours)} pieces ${JSON.stringify(ourPieces)}`);
     }
   }
+  if (passes.length && firstPlant === null && ourPlants.join(' ') !== plantsIn[f.idx].join(' ')) {
+    firstPlant = i;
+    console.log(`posts planted differ at frame ${i}: capture ${plantsIn[f.idx].join(' ') || 'none'}, engine ${ourPlants.join(' ') || 'none'}`);
+  }
+  // The next pass's record shows the tool and the cursor this pass left.
+  const next = passes.length && game[i + 1] ? passes[game[i + 1].idx] : null;
+  if (next && firstUi === null) {
+    const cur = f32s(next.cursorPos), tool = parseInt(next.gameTool, 16);
+    if (tool !== g.tool || cur.some((v, j) => v !== g.cursor.pos[j])) {
+      firstUi = i;
+      console.log(`tool or cursor differs at frame ${i}: capture tool ${tool.toString(16)} cursor ${JSON.stringify(cur)}, engine tool ${g.tool.toString(16)} cursor ${JSON.stringify(g.cursor.pos)}`);
+    }
+  }
   void mine;
 }
 if (cam.length) console.log(firstPos === null ? 'robot positions match' : `robot positions first differ at game frame ${firstPos}`);
 if (cam.length) console.log(firstCam === null ? 'camera positions match' : `camera positions first differ at game frame ${firstCam}`);
-if (firstBad !== null || firstPos !== null || firstCam !== null) process.exitCode = 1;
+if (passes.length) console.log(firstUi === null ? 'tool and cursor match' : `tool or cursor first differs at game frame ${firstUi}`);
+if (passes.length) console.log(firstPlant === null ? 'planted posts match' : `planted posts first differ at game frame ${firstPlant}`);
+if (firstBad !== null || firstPos !== null || firstCam !== null || firstUi !== null || firstPlant !== null) process.exitCode = 1;
 console.log(firstBad === null ? `all ${Math.min(game.length, maxFrames)} frames match` : `first divergence at game frame ${firstBad}`);

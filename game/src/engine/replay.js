@@ -1,12 +1,13 @@
 // Replays: a session header plus one input record per pass of the event loop.
 //
 //   { "header": { "seed": 1, "sound": true, "level": 0, "gameType": 1, "aiType": 2 },
-//     "frames": [ { "now": 1234, "keys": [126], "cmds": [] }, ... ] }
+//     "frames": [ { "now": 1234, "keys": [126], "mouse": [320, 345], "click": [320, 345], "cmds": [] }, ... ] }
 //
 // `now` is TickCount() for the pass. Leave it out and give `dt` for synthetic runs. Harness
 // captures also carry the game's own `lastTime`; when present, runReplay checks that the engine
 // derived the same clock (the harness's own `dt` field counts ticks between hook hits and is
-// not used). Commands: { click: [x, z], tool: type } plants or buys like a mouse click on the
+// not used). `mouse`, `click` and `down` are the player's mouse (see game.js). Commands, for
+// scripted runs: { click: [x, y, z], tool: type } plants or buys at a world point like a click on the
 // board, { guide: { robot, angle, ticks } } steers a robot, { order: { robot, state } } gives it
 // a command state.
 import { Game } from './game.js';
