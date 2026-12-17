@@ -191,6 +191,8 @@ export async function loadArt() {
   // whose art was not extracted).
   put(controlArt('Bullet Control', Object.keys(BULLET_SCRIPT.alst).filter(id => id !== '1005')), l => { art.bullets = l; });
   put(group('GreenDots.PICR', 2), f => { art.greenDots = f; });
+  put(group('BaseGuage.PICR', 5, false), f => { art.gaugeBases = f; }); // the coil's five AnimGauges
+  put(group('Guage.PICR', 7), f => { art.gauges = f; });
   put(group('ButtonDoor.PICR', 9), f => { art.doors = f; });
   put(group('EnergyRings.PICR', 10), f => { art.rings = f; });
   put(group('TinyMonacoNumbers.PICR', 10, false), f => { art.digits = f; });

@@ -32,6 +32,18 @@ const ART_DEPTH = 3;
 // mod 360, where that time is the first pass's lastTime − dt (eye-spin-1, every frame).
 const EYES_HEIGHT = 3, EYES_SPIN = 3.75, EYES_FRAME = 1;
 const eyesStart = new WeakMap(), cursorIcons = new WeakMap();
+// Each level builds a new board (Game.loadLevel), and the console sprites, the home robot's eyes
+// and the cursor icon start over with it, so their state is kept per board. levelPass counts the
+// passes since the level was loaded: game.frame keeps counting across levels.
+const boardStart = new WeakMap(), seenGames = new WeakSet();
+function levelPass(game) {
+  let start = boardStart.get(game.board);
+  if (start === undefined) {
+    start = seenGames.has(game) ? game.frame - 1 : 0;
+    seenGames.add(game); boardStart.set(game.board, start);
+  }
+  return game.frame - start;
+}
 // The title's robots, which have scale 3, were measured at art size at depth 9.
 const SPRITE_DEPTH = 9;
 const BLACK = 0xff000000;
@@ -187,14 +199,16 @@ function drawSprites(ctx, game, art, ui, cam) {
       add(slot, t.pos, img, anim.sheet, 0, { center: true, flip }, false, t.countdown > 0 || t.woken);
     }
     else if (t.type === T.HOME) {
-      if (!eyesStart.has(game)) eyesStart.set(game, game.lastTime - (game.frame <= 1 ? game.dt : 0));
-      const spin = (EYES_SPIN * ((game.lastTime - eyesStart.get(game)) >>> 0)) % 360;
+      if (!eyesStart.has(game.board)) eyesStart.set(game.board, game.lastTime - (levelPass(game) <= 1 ? game.dt : 0));
+      const spin = (EYES_SPIN * ((game.lastTime - eyesStart.get(game.board)) >>> 0)) % 360;
       const view = viewAngle(cam, t.pos);
       const base = robotImage(art.towerBase, 0, t.rot[1], view);
       const eyes = robotImage(art.towerEyes, EYES_FRAME, spin, view);
       add(slot, t.pos, base.img, art.towerBase, t.owner, { flip: base.flip });
-      // The eyes' Thing comes from MakeRobot right after the tower's, so it files next.
-      add(slot + 0.5, [t.pos[0], t.pos[1] + EYES_HEIGHT, t.pos[2]], eyes.img, art.towerEyes, t.owner, { flip: eyes.flip }, false);
+      // The eyes' Thing comes from MakeRobot right after the tower's, so it files next. They
+      // hide with the tower: at hacker-1 14700 player 3's tower is 30 units to the side and
+      // neither shows.
+      add(slot + 0.5, [t.pos[0], t.pos[1] + EYES_HEIGHT, t.pos[2]], eyes.img, art.towerEyes, t.owner, { flip: eyes.flip });
     } else if (isRobot(t.type)) {
       const lists = robotLists(art, t.type), c = t.controller;
       if (!lists) continue;
@@ -212,8 +226,8 @@ function drawSprites(ctx, game, art, ui, cam) {
   // post tool back), at the cursor's current position.
   let icon = 0;
   if (cursor) {
-    let st = cursorIcons.get(game);
-    if (!st) cursorIcons.set(game, (st = { frame: game.frame, shown: 0, next: toolIcon(game, ui, cursor.pos) }));
+    let st = cursorIcons.get(game.board);
+    if (!st) cursorIcons.set(game.board, (st = { frame: game.frame, shown: 0, next: toolIcon(game, ui, cursor.pos) }));
     if (st.frame !== game.frame) Object.assign(st, { frame: game.frame, shown: st.next, next: toolIcon(game, ui, cursor.pos) });
     icon = st.shown;
   }
@@ -341,13 +355,13 @@ function consoleOverlay(art) {
 
 // UI sprites step like Controller::CheckNextStep: each 5-tick step lasts until the first pass
 // at or after its end, at most one step per pass, and the next step's 5 ticks count from that
-// pass. So at the emulator's 14 ticks per pass they change on every pass. State is kept per game
+// pass. So at the emulator's 14 ticks per pass they change on every pass. State is kept per level
 // and advances once per new game.frame, since the page draws more often than the game steps.
 const uiAnims = new WeakMap();
 function stepper(game, key, start) {
-  if (!uiAnims.has(game)) uiAnims.set(game, new Map());
-  const all = uiAnims.get(game);
-  if (game.frame < 1) return { a: { ...start }, due: false };
+  if (!uiAnims.has(game.board)) uiAnims.set(game.board, new Map());
+  const all = uiAnims.get(game.board);
+  if (levelPass(game) < 1) return { a: { ...start }, due: false };
   let a = all.get(key);
   if (!a) all.set(key, a = { ...start, next: game.lastTime + 5, pass: game.frame });
   const due = a.pass !== game.frame && game.lastTime >= a.next;
@@ -385,12 +399,27 @@ function doorFrame(game, i, want) {
 const PALETTE_X = 82, PALETTE_Y = 137;
 const buttonTool = b => (b.tool === TOOL_SELECT ? 'select' : b.tool === null ? undefined : toolType(b.tool));
 
+// The gauges' top left corners: their rects in hacker-1 console-draws.jsonl, which are in screen
+// coordinates, less the 20-pixel menu bar.
+const GAUGES = [[5, 454], [29, 443], [55, 436], [81, 437], [108, 446]], GAUGE_RATIO = 0.5;
 function drawHud(ctx, game, art, ui) {
   ctx.drawImage(consoleOverlay(art), 0, 0);
+  // The coil left of the red ball is five AnimGauges (PowerGridGame::MakeGuages) over the
+  // Console art. Every pass each copies its BaseGuage.PICR frame into a 76 × 16 offscreen, lays
+  // Guage.PICR's current frame over it (transparent), and copies that to the window. The Guage
+  // frame steps once per pass toward trunc(ratio · 7), drawing 1, 2, 3 on a level's first three
+  // passes (hacker-1 gauges.jsonl), but like the rest of the first pass's console, frame 1 never
+  // shows: the Console's own blue tubes do (play-1 9660). CheckGuages sets the ratio from
+  // RelativeRobotCount, which the engine does not keep; every capture holds it at 0.5.
+  const pass = levelPass(game);
+  if (pass >= 2) GAUGES.forEach(([top, left], i) => {
+    ctx.drawImage(art.gaugeBases[i], left, top);
+    ctx.drawImage(art.gauges[Math.min(pass, Math.trunc(GAUGE_RATIO * art.gauges.length))], left, top);
+  });
   // Palette (MakePalette): ten buttons, each under a door 3 pixels above it that slides up to
   // open (doorFrame). Over them the Green Dots highlight, 1 pixel below the chosen button,
   // alternates its two 5-tick frames.
-  const first = game.frame <= 1;
+  const first = levelPass(game) <= 1;
   game.palette.forEach((button, i) => {
     const x = PALETTE_X + 32 * i, tool = buttonTool(button);
     if (tool !== undefined && art.buttons[tool]) ctx.drawImage(art.buttons[tool], x, PALETTE_Y);
@@ -522,8 +551,8 @@ const balls = new WeakMap();
 const ballScale = type => (type === 0x27 ? 0.9 : type ? [0.7, 0.6, 0.55][Math.floor((type - 0x28) / 5)] : 1);
 const ballPicture = (art, type) => (type === 0x27 ? art.posts[lookOf(1).pole]?.frames : robotLists(art, type)?.[1000]?.sheet.frames);
 function drawBall(ctx, game, art) {
-  let b = balls.get(game);
-  if (!b) balls.set(game, b = { tool: game.tool, next: game.tool, scale: 1, inside: null, pending: null, k: 0, target: 0, frame: 0, up: false, pass: game.frame });
+  let b = balls.get(game.board);
+  if (!b) balls.set(game.board, b = { tool: game.tool, next: game.tool, scale: 1, inside: null, pending: null, k: 0, target: 0, frame: 0, up: false, pass: game.frame });
   if (b.pass !== game.frame) {
     b.pass = game.frame;
     // The pass that changes the tool calls SetGuages after the ball has drawn (scanner-1), so the
@@ -572,9 +601,9 @@ const ringFrames = new WeakMap();
 function drawTokens(ctx, game, art, ring) {
   const pl = game.human, have = pl.tokens ?? 0, captured = pl.tokensCaptured ?? 0;
   const n = art.rings.length, target = Math.max(0, Math.min(n - 1, Math.trunc((10 * (have + captured)) / RING_RANGE)));
-  let frame = ringFrames.get(game) ?? 0;
+  let frame = ringFrames.get(game.board) ?? 0;
   frame += Math.sign(target - frame);
-  ringFrames.set(game, frame);
+  ringFrames.set(game.board, frame);
   if (ring) {
     ctx.drawImage(art.ringBase, RING_X, RING_Y);
     ctx.drawImage(art.rings[frame], RING_X, RING_Y + RING_DROP[frame]);
