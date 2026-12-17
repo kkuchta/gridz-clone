@@ -283,16 +283,25 @@ function drawHud(ctx, game, art, ui) {
   const chosen = game.palette.findIndex(b => b.tool === game.tool);
   const dots = art.greenDots[cycle(game, 'dots', 2)];
   if (chosen >= 0) ctx.drawImage(dots, PALETTE_X + 32 * chosen, PALETTE_Y + 1);
-  // Radar (Board::DrawMap): one cell per tile in the owner's colour.
+  // Radar (Board::DrawMap) at (0x120, 5): one cell per tile in the owner's colour, unowned ones
+  // included. The MapLocation sprite follows your piece (CreateMapLocation in NewPlayer), centred
+  // on 128 · its tile / board size, and sprites clip one row and column short of the map (play-1
+  // 9690 at the home edge shows only the diamond's top two rows).
   const b = game.board, N = b.N, cell = Math.floor(128 / N);
   for (let tz = 0; tz < N; tz++) {
     for (let tx = 0; tx < N; tx++) {
       const o = b.getTileOwner(tx, tz);
-      if (!o || o === 0xfe) continue;
+      if (o === 0xfe) continue;
       ctx.fillStyle = mapColor(o);
       ctx.fillRect(288 + tx * cell, 5 + tz * cell, cell, cell);
     }
   }
+  // On the first pass it still shows the piece's start in the far corner tile, since
+  // MovePlayerToHomeTile runs after that pass's updates (play-1 9660).
+  const [mx, mz] = first ? [N - 1, N - 1] : world2Tile(game.human.pos), loc = art.mapLocation;
+  ctx.save(); ctx.beginPath(); ctx.rect(288, 5, 127, 127); ctx.clip();
+  ctx.drawImage(loc, 288 + Math.trunc((128 * mx) / N) - (loc.width >> 1), 5 + Math.trunc((128 * mz) / N) - (loc.height >> 1));
+  ctx.restore();
   // One gauge per player (ComputeBarLocation): the bar hangs from row 36 by the percent owned,
   // with the energy below it in Tiny Monaco digits. MakePlayerHooks stamped each player's hook
   // (STR# 2000) into the Console at the top of its bar, 7 pixels left of it, and in a percent game
