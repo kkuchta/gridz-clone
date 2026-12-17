@@ -8,7 +8,7 @@
 // −z, and heading 90 down −x, the same convention robots use.
 import { LOOKS, lookOf, mapColor, playerTexture, robotLists, tinted } from './assets.js';
 import { T, isRobot } from './engine/constants.js';
-import { toolType } from './engine/ui.js';
+import { toolType, TOOL_SELECT } from './engine/ui.js';
 import { world2Tile } from './engine/board.js';
 
 export const W = 640, H = 460;
@@ -115,7 +115,7 @@ function viewAngle(cam, pos) {
 // CheckCursorIcon @ 0x1003b110, as a robot type, 0x27 for the post, or 0 for no icon.
 const OPTION_KEY = 0x3a;
 function toolIcon(game, ui, pos) {
-  if (ui.down || game.keys?.has(OPTION_KEY) || !game.tool) return 0;
+  if (ui.down || game.keys?.has(OPTION_KEY) || !toolType(game.tool)) return 0;
   const b = game.board, [tx, tz] = world2Tile(pos), tile = b.getTileOwner(tx, tz);
   let icon = toolType(game.tool);
   if (tile === 1) { if (icon === 0x27) icon = 0; } else if (tile === 0) icon = b.ownedPostAdjacent(tx, tz, 1) ? 0x27 : 0;
@@ -288,7 +288,7 @@ function doorFrame(game, i, want) {
 // from x 82. Offline they are Select, Post, builder 1, striker 1, hacker 1, then empty slots on
 // every level (level18-1 shows the saw), and a button's door opens while it is active.
 const PALETTE_X = 82, PALETTE_Y = 137;
-const buttonTool = b => (b.tool === 0 ? 'select' : b.tool === null ? undefined : toolType(b.tool));
+const buttonTool = b => (b.tool === TOOL_SELECT ? 'select' : b.tool === null ? undefined : toolType(b.tool));
 
 function drawHud(ctx, game, art, ui) {
   ctx.drawImage(consoleOverlay(art), 0, 0);

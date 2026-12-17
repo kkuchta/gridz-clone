@@ -26,11 +26,17 @@ export function inView([h, v]) {
 }
 
 // Tool states (+0x2f8). PowerGridGame::DoMethod maps state 0x73b + k to method 0x51f + k: 0x51f
-// is the post tool and 0x520 + i is PlayerMakeRobot(0x28 + i, cost). The Select tool's state is
-// not mapped yet, so its button sets tool 0, which fires nothing.
-export const TOOL_POST = 0x73b;
-export const toolState = type => (type === 0x27 ? TOOL_POST : 0x73c + type - 0x28);
-export const toolType = state => (state === TOOL_POST ? 0x27 : state ? 0x28 + state - 0x73c : null);
+// is the post tool, and each robot class takes ten states, its five levels first: builders
+// 0x73c-0x740, strikers 0x746-0x74a, hackers 0x750-0x754 (methods 0x520, 0x52a, 0x534 + level,
+// each PlayerMakeRobot(type, cost); SetCursorTool lists the same states). The Select tool is
+// state 0x743 (CheckCursorIcon shows it while Option is down); its click buys and plants nothing.
+export const TOOL_POST = 0x73b, TOOL_SELECT = 0x743;
+export const toolState = type => (type === 0x27 ? TOOL_POST : 0x73c + 10 * Math.floor((type - 0x28) / 5) + (type - 0x28) % 5);
+export const toolType = state => {
+  if (state === TOOL_POST) return 0x27;
+  const k = state - 0x73c, c = Math.floor(k / 10), lvl = k % 10;
+  return state && k >= 0 && c < 3 && lvl < 5 ? 0x28 + 5 * c + lvl : null;
+};
 
 // A palette button (MakePaletteButton @ 0x10035f70 with a PGButtonController). Its door only
 // shows whether it is active, and the renderer animates it from the human's energy.
@@ -73,7 +79,7 @@ export function makePalette(rng, choices, cost) {
     rng.random('MakePalette button timer');
     return new PaletteButton(at(i), tool, key, points);
   };
-  const out = [button(0, 0, 0, 0), button(1, TOOL_POST, 1, 1)];
+  const out = [button(0, TOOL_SELECT, 0, 0), button(1, TOOL_POST, 1, 1)];
   choices.forEach((type, i) => out.push(type ? button(i + 2, toolState(type), i + 2, cost(type)) : button(i + 2, null, -1, 0x7fff)));
   // Offline the last two are empty; their keys (0x19, 0x1d) are past the palette keys.
   for (const i of [8, 9]) out.push(button(i, null, -1, 0x7fff));

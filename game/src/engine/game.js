@@ -360,9 +360,11 @@ export class Game {
     this.board.tallyOwnedTiles(); // DrawMap during the scene build
     // The scene build lets the palette button under the click take it (CheckClickedThing). A
     // click in the view that no button took fires the current tool (PrivateUpdate, 0x1002f5a4).
+    // A closed button takes the press too: CheckClickedThing asks only IsClickable and the rect,
+    // so its tool holds for one pass until CheckPaletteButtons sends it back (level21-1, 11259).
     if (input.click) {
       const b = paletteButtonAt(this.palette, input.click);
-      if (b?.active) { this.pressed = b; this.pressedFrame = this.frame; }
+      if (b) { this.pressed = b; this.pressedFrame = this.frame; }
       else if (inView(input.click)) this.fireTool();
     }
     // The mouse-up state 0x57b ends a drag the tool started (EndDrag(1)).
@@ -415,7 +417,7 @@ export class Game {
       const cost = getEnergyCost(0x27);
       if (!this.human.takeEnergy(cost, false)) return;
       if (!this.plantPost(pos)) this.human.restoreEnergy(cost);
-    } else if (this.tool > TOOL_POST) {
+    } else if (toolType(this.tool)) {
       const type = toolType(this.tool);
       this.playerMakeRobot(type, getRobotCost(type), pos, visible);
     }

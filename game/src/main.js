@@ -5,6 +5,7 @@ import { parseLevels, LEVELS_PATH } from './engine/levels.js';
 import { Game, KEY } from './engine/game.js';
 import { Recorder, runReplay } from './engine/replay.js';
 import { Rng } from './engine/rng.js';
+import { TOOL_SELECT } from './engine/ui.js';
 import { GAME, isRobot } from './engine/constants.js';
 import { loadArt, loadLoadingPicture, loadTitleArt, robotLists } from './assets.js';
 import { Sound, loadSoundSets, SET, SOUND } from './sound.js';
@@ -154,7 +155,7 @@ canvas.addEventListener('mousedown', e => {
   }
   mouse = [Math.floor(sx), Math.floor(sy) + MENU_BAR];
   if (e.button === 0) { click = mouse; down = true; }
-  if (game.tool !== 0) return;
+  if (game.tool !== TOOL_SELECT) return;
   const w = screenToWorld(game, sx, sy);
   if (!w) return;
   if (e.button === 2) {

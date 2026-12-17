@@ -59,7 +59,7 @@ function inputAt(i) {
   const end = passes[i + 1]?.tick ?? r.tick;
   const input = { mouse: pt(r.gameMouse) };
   if (r.gameClickFlags.startsWith('01')) { const [h, v] = pt(r.gameLastClick); input.click = [h, v + VIEW_TOP]; }
-  const button = events.filter(e => e.type === 'button' && e.tick <= end).pop();
+  const button = events.filter(e => e.type === 'button' && e.tick < end).pop();
   if (button?.down) input.down = true;
   const a = cam[i - 1]?.camera?.pos, b = cam[i]?.camera?.pos, keys = [];
   if (a && b && Math.abs(Math.abs(b[0] - a[0]) - 1.2) < 1e-3) keys.push(b[0] > a[0] ? KEY.RIGHT : KEY.LEFT);
