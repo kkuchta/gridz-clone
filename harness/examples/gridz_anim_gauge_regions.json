@@ -1,0 +1,7 @@
+{
+ "gaugeState": {"addr": "r3+0x130", "size": "0x40", "at": ["code+0xcf40"]},
+ "guageFrames": {"addr": "r3+0x134", "deref": ["0x0"], "size": "0x80", "at": ["code+0xcf40"]},
+ "ratioF1": {"fpr": 1, "at": ["code+0x6f240"]},
+ "bt1": {"addr": "r1", "deref": ["0x8"], "size": 4, "at": ["code+0x6f240", "code+0xcf40"]},
+ "bt2": {"addr": "r1", "deref": ["0x0", "0x8"], "size": 4, "at": ["code+0x6f240", "code+0xcf40"]}
+}

@@ -30,6 +30,21 @@ A replay up to tick 14000 hooked operator new (code+0x9c350), operator delete (c
 - **28 seeds sit inside level-1 objects that `PrivateClearGame` deletes** at ticks 13812–13813: 17 in 284-byte blocks from code+0x92cd8 (freed from code+0x92c04), 5 in 554-byte blocks from code+0x90c58, 3 in 118-byte blocks from code+0x5edc8, and one each in 230-, 334- and 304-byte blocks (code+0x7aed8, +0x89198, +0x6f908). The seed's offset within each block is fixed per kind (0x72 in most 284-byte blocks, 0x1c2 in the 554-byte ones).
 - **The other 22 sit in 64 KB `NewPtr` chunks from code+0x9ddd0** (operator new's backing store): indices 0–15 in a chunk allocated at tick 12961, and 20, 21, 22, 38, 43 and 49 in one from tick 8725. No `new` block logged after tick 5223 covered them, so their last owner came from earlier or from inside the allocator.
 
+## What draws the Console's coil
+
+The five yellow rings left of the red ball are five `AnimGauge`s that `PowerGridGame::MakeGuages` (code+0x32120) makes, not part of `Console.PICR`. Each pass, `AnimGauge::AddToScene` (code+0xcf40) does this:
+
+1. It copies `BaseGuage.PICR` frame `this+0x15a` (0–4, one per gauge) into the gauge's 76×16 `BaseGaugeSize.PICR` offscreen, with mode 0 (code+0xcf74).
+2. It steps `this+0x15c` one frame toward `trunc(ratio × frames)`. The ratio is the float at `this+0x156`, and `Guage.PICR` has 7 frames.
+3. It copies `Guage.PICR` frame `this+0x15c` over that offscreen, with mode 0x24 (transparent; code+0xd030, through `ScalePixMapTransparent` at 76×16 → 76×16).
+4. It copies the offscreen to the window through `OffScreen::CopyTo(GrafPtr, s, Rect*, s)` (code+0xd040 → code+0x6f7ec → `OffScreen::Copy(GrafPtr, GDHandle, …)` at code+0x50d2c).
+
+The window rects are (top, left, bottom, right) (25, 454, 41, 530), (49, 443, 65, 519), (75, 436, 91, 512), (101, 437, 117, 513) and (128, 446, 144, 522). A sixth AnimGauge with `RedBallBase1.PICR`/`RedBall.PICR` draws the red ball at (39, 524, 139, 624).
+
+- **The ratio is always 0.5 in this run.** `PowerGridGame::CheckGuages` (code+0x3b2c0, called from `PrivateUpdate`) sets it each pass through `GaugeDirect::SetGuageRatio` (code+0x6f240). It derives the ratio from `RelativeRobotCount` for five robot types, chosen by the game mode at `this+0x2f8`. The gauges start at 1.0 when the level is built.
+- **The coil animates over the first three passes, then holds.** The gauge frame starts at 0 and steps once per pass toward trunc(0.5 × 7) = 3. Level 1 draws frames 1, 2 and 3 at ticks 9644, 9663 and 9677, and level 2 at 14572, 14589 and 14606. In the screenshots, the coil region (x 426–540, y 0–134) has 1,873 blue pixels after frame 1, 277 after frame 2, and 520 from frame 3 on. So `Console.PICR`'s blue tubes stay visible only until the gauges cover them.
+- Tick 12900 falls in a stretch with no ChangeTime (ticks 12880–12910 only load art), so nothing draws there. `gauges.jsonl` covers every pass in the run instead.
+
 ## Files
 
 - `text.jsonl`: from a replay with `examples/gridz_stringwidth_regions.json`, one row per centred `TextBackground::SetText(PUc)` at the instruction after its `StringWidth` call (code+0x90a68): `text`, `width` (StringWidth's result), `portRect` (the TextBackground's offscreen, `local_30`..`local_2a`), `font`, `size`, `style`, and `moveToH`, the pen's h, `(right - left) / 2 - width / 2 + 1`. The offscreen's width comes from the character count, size × (characters + 1) × 2 / 3, not from the string. The summary's red line is set twice, first in Geneva 9 bold, then again in 12 bold after `SetTextTraits`.
@@ -38,4 +53,6 @@ A replay up to tick 14000 hooked operator new (code+0x9c350), operator delete (c
 - `camera.jsonl`, `hooks.jsonl`, `state.jsonl`: from the replay. The rest is from the recording. Each ChangeTime record carries its instruction count (`icount`), so every `Random()` result in `hooks.jsonl` can be placed in its frame exactly.
 - `allocs.jsonl`: every hooked allocation call from the level-1 pool dump (tick 5223) to the level-2 one (tick 13943): `hook`, `tick`, `frame` (ChangeTime count), `icount`, the caller (`lr`), and `size` and `result`, or `addr` for frees.
 - `seed-snapshots.jsonl`: the four snapshots, `a-last-level1-frame`, `a2-last-ChangeTime-before-PrivateClearGame` (tick 13798, under the summary), `b-PrivateClearGame` and `c-level2-TestBullets`, each with per index `seedAddr`, `from` (seedAddr − 0x40), 0x84 `bytes`, and `seed`.
+- `console-draws.jsonl`: every blit in ticks 9600–9700 and 12895–12905, from a replay with `examples/gridz_console_draw_regions.json`, in instruction order. It covers `CopyBits`, `DrawPicture`, the four `OffScreen::Copy` statics, every `OffScreen::CopyTo` overload, `HalfScene::RenderImage`/`RenderBackground`, and the scalers. Each row has `callers` (five return addresses up the stack), the rects, the transfer mode, and, for `CopyTo`, `thisName`/`arg4Name`, the PICR each OffScreen was loaded from. `console-draws-names.json` maps every OffScreen this run loaded to its PICR.
+- `gauges.jsonl`: every `AnimGauge::AddToScene` (`ratio`, `baseFrame`, `guageFrame` at entry, before the step, `guageFrameCount`, `rect`) and every `SetGuageRatio` (`gauge`, `ratio`, `caller`) in the run, from a replay with `examples/gridz_anim_gauge_regions.json`.
 - `frames/`: 10500 (level 1), 10860 (level-1 hacker), 11400, 12210 (level-5 hacker), 12600 and 12780 (the enemy home exploding), 12900, 13200 (level summary), 14400 (loading), 14700 and 15000 (level 2 begins), 16740.
