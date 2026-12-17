@@ -55,6 +55,7 @@ class Player extends Thing {
     this.hasLost = false;        // +0x190
     this.home = null;            // home tile [tx, ty]
     this.pct = 0;                // UIPGController +0xa6
+    this.gauge = START_ENERGY;   // the energy gauge's number, VerticalGuageDirect +0x15a
     this.robots = new Int16Array(0x38); // +0x110 + 2*type (AddRobot / RemoveRobot)
     this.activePosts = 0;        // +0x182
     this.inactivePosts = 0;      // +0x180
@@ -320,6 +321,9 @@ export class Game {
   checkEnergy(pl) {
     if (this.result) return;
     pl.pct = energyTick(pl, this.board.getOwnedTiles(pl.owner), this.settings.boardSize, this.dt);
+    // SetEnergyValue: the console draws this number later in the pass, so energy a click spends
+    // after the player's update shows on the next pass (energy-gauge-1, tick 10461).
+    pl.gauge = pl.energy;
   }
 
   // ---- one pass of the event loop ----

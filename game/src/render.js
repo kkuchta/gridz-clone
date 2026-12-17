@@ -265,7 +265,7 @@ function drawHud(ctx, game, art, ui) {
     ctx.drawImage(bar, x, bottom - bar.height);
     ctx.restore();
     if (!p.inGame || first) continue;
-    String(Math.min(p.energy, 99999)).split('').forEach((ch, i) => ctx.drawImage(art.digits[+ch], x, bottom + 3 + 6 * i));
+    String(Math.min(p.gauge, 99999)).split('').forEach((ch, i) => ctx.drawImage(art.digits[+ch], x, bottom + 3 + 6 * i));
   }
   if (!first) drawBall(ctx, game, art);
   ctx.font = 'bold 10px Geneva, Verdana, sans-serif';
