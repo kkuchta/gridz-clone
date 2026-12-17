@@ -84,7 +84,7 @@ export class WorkerController extends Controller {
     this.bored = 180;                      // +0xbc
     this.c0 = 0;                           // +0xc0
     this.minW = 20;                        // +0x168
-    this.target = null; this.lock = 0; this.blacklist = null;
+    this.target = null; this.lock = 0; this.blacklist = null; this.targetDist = 0; // +0x7e, +0xae, +0xb0, +0x84
     // Control script (STR# 1014 order): every robot starts in Stbl 1007 on Alst 1000, step 0.
     this.script = robot && robot.type >= 0x28 && robot.type <= 0x36 ? ROBOT_SCRIPTS[robot.type - 0x28] : null;
     this.stbl = 1007; this.savedStbl = 1007;              // +0x3e, +0x68
@@ -404,17 +404,36 @@ export class WorkerController extends Controller {
   }
 
   // ---- targets ----
-  setTarget(t) { this.target = t; this.lock = 300; }
+  // SetTarget @ 0x10067b90: the blacklisted Thing only counts down its blacklisting; any other
+  // Thing, the current target too, becomes the target with a fresh 300-tick lock.
+  setTarget(t, g) {
+    if (t === this.blacklist) {
+      this.lock = (this.lock + g.dt) << 16 >> 16;
+      if (this.lock > 0) { this.lock = 0; this.blacklist = null; }
+      return;
+    }
+    this.target = t; this.lock = 300; this.blacklist = null;
+  }
+  // CheckTarget @ 0x100678e0: a live target counts down its lock even when it has become an ally;
+  // at 0 it is dropped and blacklisted for 120 ticks.
   checkTarget(r, g) {
     const t = this.target;
     if (!t) return;
-    if (!t.alive || t.owner === r.owner) { this.target = null; return; }
-    this.lock -= g.dt;
-    if (this.lock <= 0) { this.blacklist = t; this.lock = -120; this.target = null; }
+    let ok = t.alive;
+    if (ok) {
+      if (t.owner === r.owner) ok = false;
+      this.lock = (this.lock - g.dt) << 16 >> 16;
+      if (this.lock < 1) { this.lock = -120; ok = false; this.blacklist = t; }
+    }
+    if (!ok) this.target = null;
   }
-  offer(r, g, t) { // FollowController::PossibleTarget keeps the nearest
-    if (t === this.blacklist) { this.lock += g.dt; if (this.lock > 0) this.blacklist = null; return; }
-    if (!this.target || distance(r.pos, t.pos) < distance(r.pos, this.target.pos)) this.setTarget(t);
+  // FollowController::PossibleTarget @ 0x10076bc0: with no target, take this one; otherwise take
+  // it if it is nearer than the target was when it was last set (+0x84), not than it is now. So
+  // a robot closing on its target sets it again every pass, which renews the lock.
+  offer(r, g, t) {
+    if (this.target && !this.target.alive) this.target = null; // FollowController::CheckTarget
+    const d = distance(r.pos, t.pos);
+    if (!this.target || d < this.targetDist) { this.setTarget(t, g); this.targetDist = d; }
   }
 
   // Sensor contacts: PossibleTarget -> AddObstacleThing. Spread adds the weight at +-30 too.
@@ -684,7 +703,7 @@ export class BreakerController extends WorkerController {
         if (!this.target && score > best && this.isDirectionSafe(d, addAngle(a, -r.rot[1]))) { best = score; pick = b.thing[i]; }
       }
     }
-    if (!this.target && pick) this.setTarget(pick);
+    if (!this.target && pick) this.setTarget(pick, g);
   }
 
   doNormalMove(r, g) { // @ 0x100721b0
