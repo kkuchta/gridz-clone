@@ -480,7 +480,9 @@ export class WorkerController extends Controller {
     if (!wgt) return;
     const d = distance(r.pos, o.pos), a = angleToTarget(r.pos, o.pos);
     this.addObstacle(r, d, a, wgt);
-    if (this.spread()) { this.addObstacle(r, d, addAngle(a, 30), wgt); this.addObstacle(r, d, addAngle(a, -30), wgt); }
+    // The ±30° copies weigh half (srawi 1, so -25 becomes -13): AddObstacleThing @ 0x10067040
+    // for workers and @ 0x100728d0 for breakers.
+    if (this.spread()) { const half = wgt >> 1; this.addObstacle(r, d, addAngle(a, 30), half); this.addObstacle(r, d, addAngle(a, -30), half); }
     this.afterContact(r, o, g, wgt);
   }
   afterContact(_r, _o, _g, _wgt) {}
