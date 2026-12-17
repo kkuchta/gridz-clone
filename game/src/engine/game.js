@@ -42,13 +42,35 @@ class CameraController extends Controller {
 import { Robot, controllerFor, angleToTarget, addAngle, distance } from './robots.js';
 import { AIController, ROBOT_COMMANDS } from './ai.js';
 import { levelSettings } from './levels.js';
-import { TRAIL_SCRIPT, POST_SCRIPTS } from './scripts.js';
+import { TRAIL_SCRIPT, POST_SCRIPTS, TOKEN_SCRIPT } from './scripts.js';
 import { makeBulletPool } from './bullets.js';
 import { energyTick, fmadds } from '../../../re/reference/gridz.mjs';
 import {
   T, GAME, STATE, SND, START_ENERGY, ENERGY_ACCUM_RATE, ENERGY_MAX,
   getRobotCost, getEnergyCost, getStartingPosition, isBuilder, isRobot, isHacker, robotLevel,
 } from './constants.js';
+
+// TokenController @ 0x10079c30, a SpinController turning y at 6 degrees a tick, on Token Control.
+// Each update it reads the owner of the tile under the token: owned sends state 0x7d1, whose
+// method 701 credits that owner (AddToken, sound 0x6987); unowned sends 0x7d2, whose method 702
+// debits the owner it was credited to (RemoveToken, sound 0x6988) before +0x7e is cleared. A tile
+// taken straight from one owner by another sends 0x7d1 again, which the script ignores.
+class TokenController extends Controller {
+  constructor() { super(); this.script = TOKEN_SCRIPT; this.player = 0; } // +0x7e
+  privateChange(t, g) {
+    const o = g.board.getTileOwnerAt(t.pos);
+    if (o === 0) { this.checkState(t, g, 0x7d2); this.player = 0; } else { this.player = o; this.checkState(t, g, 0x7d1); }
+    if (o !== 0) t.tokenOwner = o; // SetTransferMode(GetPlayerColor(owner) | 0x24); kept when unowned again
+    const d = f32(g.dt * 6);
+    t.rot = [addAngle(t.rot[0], 0), addAngle(t.rot[1], d), addAngle(t.rot[2], 0)];
+    return true;
+  }
+  doMethod(t, g, m) {
+    const pl = g.players[this.player - 1];
+    if (m === 702) { g.sound(SND.LOSE_TOKEN); if (pl) pl.tokensCaptured = (pl.tokensCaptured - 1) << 16 >> 16; }
+    else if (m > 700 && m < 702) { g.sound(SND.CAPTURE_TOKEN); if (pl) pl.tokensCaptured = (pl.tokensCaptured + 1) << 16 >> 16; }
+  }
+}
 
 // Player piece (PlayerPieceSprite). Its controller is the human's UIPGController or an AI.
 class Player extends Thing {
@@ -64,6 +86,8 @@ class Player extends Thing {
     this.robots = new Int16Array(0x38); // +0x110 + 2*type (AddRobot / RemoveRobot)
     this.activePosts = 0;        // +0x182
     this.inactivePosts = 0;      // +0x180
+    this.tokens = 0;             // +0x184, carried in (SetTokens from the token bank)
+    this.tokensCaptured = 0;     // +0x186, held on this level (AddToken / RemoveToken)
   }
   restoreEnergy(n) { this.energy += n; } // @ 0x1008cf80
   // GetClassCount @ 0x1008ceb0: level-weighted count of builders (0), strikers (1) or hackers (2).
@@ -202,13 +226,18 @@ class Post extends Thing {
 export class Game {
   /** @param {{ levels?: object[], [option: string]: any }} [options] */
   constructor({ levels, level = 0, seed = 1, sound = true, gameType = GAME.BASE, aiType = 2,
-    timedTicks = 18000, rng = null, lastTime = 0, dt = 0, bulletSeeds = undefined } = {}) {
+    timedTicks = 18000, rng = null, lastTime = 0, dt = 0, bulletSeeds = undefined, tokens = [0],
+    robotChoices = DEFAULT_ROBOT_CHOICES } = {}) {
     this.rng = rng ?? new Rng(seed);
     this.soundOn = sound;
     this.gameType = gameType;
     this.aiType = aiType;
     this.levels = levels;
     this.timedTicks = timedTicks;
+    // +0xa78, the token bank: item p - 1 is what player p carries into the next level. A new game
+    // starts it at the player screen's token count (MakeTokenButtons adds 0 when it is empty).
+    this.tokenBank = tokens.slice();
+    this.robotChoices = robotChoices.slice(); // +0xa9c, the palette's six robot slots
     this.lastTime = lastTime;   // global 0x100b8a60, kept across levels
     this.dt = dt;               // global 0x100b8a5c
     this.frame = 0;
@@ -289,7 +318,7 @@ export class Game {
     // TestCursor3dSprite, after MakePlayerHooks: the selector's rectangle segments and sensor.
     this.cursor.controller.makeRect(this.world, this.cursor);
     // MakePalette: 10 buttons, each drawing its door timer.
-    this.palette = makePalette(this.rng, DEFAULT_ROBOT_CHOICES, getRobotCost);
+    this.palette = makePalette(this.rng, this.robotChoices, getRobotCost);
     // For each player: CreateHomeTile, then MakeRobot(0x37) at the home tile centre.
     for (const pl of this.players) {
       const [tx, ty] = pl.home;
@@ -306,11 +335,18 @@ export class Game {
     const pl = new Player(n, tileCenter2World(home[0], home[1]));
     pl.home = home;
     pl.controller = controller;
+    pl.tokens = (this.tokenBank[n - 1] ?? 0) << 16 >> 16; // NewPlayer, CreateOtherPlayer: SetTokens(item n - 1)
     pl.alwaysUpdates = true; // NewPlayer, CreateOtherPlayer
     this.world.add(pl);
     pl.buildBox(this.world);
     this.players.push(pl);
     return pl;
+  }
+
+  // PowerGridGame::SavePlayerTokens @ 0x1003ba90, from ShowGameSummery when player 1 won: the
+  // bank is cleared, then each player in order adds what it carried plus what it captured.
+  savePlayerTokens() {
+    this.tokenBank = this.players.map(p => (p.tokens + p.tokensCaptured) << 16 >> 16);
   }
 
   // MakeTokens @ 0x1003b930: RandomTile until the tile is away from homes and free.
@@ -324,6 +360,7 @@ export class Game {
       }
       const tok = this.world.add(new Thing(0x9f, 0, tileCenter2World(tx, ty)));
       tok.token = true;
+      tok.controller = new TokenController();
       tok.buildBox(this.world);
       this.board.addToken(tx, ty, tok);
     }
@@ -937,6 +974,7 @@ export class Game {
       this.initSoundSet(1004);
       if (this.result.winner === 1) {
         for (const t of [...this.world.each()]) if (t.type >= 0x28 && t.type < 0x37) t.controller?.checkState?.(t, this, 0x853);
+        this.savePlayerTokens();
       }
     }
   }

@@ -184,7 +184,7 @@ function drawSprites(ctx, game, art, ui, cam) {
   for (const t of game.world.each()) {
     const slot = slots.get(t);
     if (whip.has(t)) add(slot, t.pos, art.pulse.frames[0], art.pulse, t.owner, { center: true });
-    else if (t.token) add(slot, t.pos, art.token.frames[0], art.token, 0);
+    else if (t.token) add(slot, t.pos, art.token.frames[0], art.token, t.tokenOwner ?? 0); // TokenController's owner colour
     // The Select tool's rectangle: MakeRectSegments' 12 Sprite_gdc markers showing
     // RectSelection.PICR centred on their points, in the scene whenever ShowSelectionRect shows
     // them (hacker-1 12900's yellow balls).
