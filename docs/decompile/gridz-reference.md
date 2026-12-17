@@ -68,6 +68,25 @@ Nothing limits the frame rate. The game updates as fast as the machine renders, 
 3. Tool-palette state changes, `MovePlayerToHomeTile`, `CheckPaletteButtons`, and the four deferred commands (flags `+0xa56..+0xa59` send controller states 0x32a, 0x353, 0x32b, and 0x323).
 4. `CheckGameOver()`, `CheckCursorIcon()`, `CheckGuages()`, and `PieceSprite::SetSelectionFrame(now)`.
 
+### Rendering draws this pass's positions, for Things the camera has woken
+
+`SpriteGame::PrivateUpdate` @ `0x100286d0` renders after `UpdateThings` and `CheckForCollisions`, in this order: `BuildScene(camera +0x25c)`, `RenderThings(camera +0x25c, 0)`, `BuildScene(camera +0x12)`, `RenderThings(camera +0x12, 1)`, then the scene's draw.
+
+- **`Thing::BuildScene(camera)`** @ `0x10001d40` walks the global Thing list in slot order with `CheckAddToScene` @ `0x10001db0`. That function skips a Thing unless `+0x27` (always in scene) or `+0x26` (woken) is set. Otherwise it calls `Project(camera)` (slot 0x34). Then it calls `Camera::AddToView` @ `0x10003e50`, which appends the Thing to the camera's view list `+0x106`; a Thing with `+0x10 == 2` goes to the list at `r2+0x528c` instead. `+0x26` is set by `Camera_Thing` in this pass's collision pass ([collisions.md](collisions.md)). `UpdateThing` clears it only after 10 updates without a camera contact, so **a robot is added in every pass where the camera's box touched it within the last 10 updates, including the pass of the first contact.**
+- **`RenderThings(camera, flag)`** @ `0x100013f0` runs `RenderInViewThings` @ `0x10003ec0`, which applies `RenderThing` @ `0x100014c0` to the view list in the order it was filled (slot order). `RenderThing` calls `AddToScene` (slot 0x2c) only when `+0x29` (visible) is set. The `Thing` constructor sets `+0x29 = 1`, and only `SetVisible` changes it: script methods 0xafb (show) and 0xafc (hide) in `Controller::DoMethod`, bullets, the whip, and UI code. No robot script uses 0xafb or 0xafc.
+- **A robot's `Project` is `Sprite_gdc::Project`** @ `0x10085160`, slot 0x34 of `PieceSprite`'s vtable at `r2+0x2b74`; `PieceSprite::zProject` is unused. It reads the Thing's **current** position `+0x64..+0x6c`, as left by this pass's update, and the camera's current position. It stores the camera-relative point in `+0x7c..+0x84`, the x and z rotated by the camera's heading, and picks the sprite frame from the viewing angle. Nothing else writes a sprite's `+0x7c`. It does not read the prior position `+0x88`. Its other branch, taken when the byte at `0x100b7658` is set, skips `+0x7c`, but no code writes that byte.
+- **`PieceSprite::AddToScene`** @ `0x10089e40` draws nothing when any of these fail, in this order:
+  1. `board->IsLocationVisible(x, z)` (slot 0xb0) on the Thing's current x and z.
+  2. The anim world `+0xf2` is non-null.
+  3. The scale from `+0x84` is above the threshold at `[r2−0x6fc4]+4`.
+  4. The scene returns an image for field `+0xfc` (slot 0x48).
+
+  The screen point then comes from `+0x7c` and `+0x80` (harness `addtoscene-1`).
+- **The game board is a `FastBoard`, and its visibility test uses the camera position from the board's own last draw.** `FastBoard::IsLocationVisible` @ `0x10084cd0` takes the row distance `(board+0x334 − z)/wpt`, rejects it when below the float at `0x100ab3cc`, and compares `|board+0x32c − x|` with a per-row half-width table (`+0x3d4`, built by `CreateClippingOffsetsBuffer`). `board+0x32c..+0x334` is a copy of the camera's position. Only `FastBoard::AddToScene` @ `0x100848d0` writes it, so the copy is from this pass if the board drew earlier in this render, and from the previous pass otherwise. The order depends on the board's slot. A robot whose slot comes before the board's is culled against the previous pass's camera position; this matters only when the camera moved.
+- **A robot bought by a click is created after this pass's render.** The palette tool fires after `SpriteGame::PrivateUpdate` returns (see Main loop above and [player.md](player.md)). So the robot is updated, woken, and drawn no earlier than the next pass. In that pass it is drawn at the position its first update left it.
+
+**Unverified:** why the screen thread's clone misses the first draw of the Builder4 bought in `bullet-seeds-1` (first woken in pass 12170), and why it draws `play-1`'s builder bought at tick 15964 about 43 pixels away from the original. The rules above say both robots should be drawn at their positions from the same pass. A hooked replay of those passes is requested.
+
 ### The controller clock gives every entity the same delta
 
 `Controller::ChangeTime(now)` @ `0x1005d7d0`:
