@@ -346,16 +346,21 @@ function drawAtXY(ctx, img, left, top, w, h, flip) {
   ctx.restore();
 }
 
-// The Console art covers the window above the view; its black below row 134 is see-through.
+// The Console art covers the window above the view. Under it, the 640 × 36 strip from row 134 is
+// opaque too: the original copies ConsoleStrip.PICR (the Console's own rows there), the spring
+// ball and RobotNames.PICR over the view each pass (hacker-1 console-draws.jsonl). Below the
+// strip the Console's black is see-through.
+const STRIP_H = 36;
 function consoleOverlay(art) {
   if (art.consoleOverlay) return art.consoleOverlay;
   const c = document.createElement('canvas');
   c.width = W; c.height = H;
   const x = c.getContext('2d');
   x.drawImage(art.console, 0, 0);
-  const d = x.getImageData(0, VIEW_Y, W, H - VIEW_Y), p = d.data;
+  x.drawImage(art.robotNames, 501, VIEW_Y);
+  const top = VIEW_Y + STRIP_H, d = x.getImageData(0, top, W, H - top), p = d.data;
   for (let i = 0; i < p.length; i += 4) if (p[i] + p[i + 1] + p[i + 2] < 24) p[i + 3] = 0;
-  x.putImageData(d, 0, VIEW_Y);
+  x.putImageData(d, 0, top);
   return (art.consoleOverlay = c);
 }
 
@@ -439,7 +444,9 @@ function drawHud(ctx, game, art, ui) {
     g.pass = pass;
     g.frames = g.frames.map((f, i) => f + Math.sign(Math.trunc(Math.fround(game.gauges[i] * art.gauges.length)) - f));
   }
-  ctx.drawImage(art.spring[loopFrame(game, 'spring', SPRING, 1)], 242, 41);
+  // The spring's first-pass frame never shows, like the gauges': play-1 9660 has the Console's own.
+  const spring = loopFrame(game, 'spring', SPRING, 1);
+  if (pass >= 2) ctx.drawImage(art.spring[spring], 242, 41);
   ctx.drawImage(art.springBall[loopFrame(game, 'springBall', SPRING_BALL, 1)], 418, VIEW_Y);
   if (pass >= 2) GAUGES.forEach(([top, left], i) => {
     ctx.drawImage(art.gaugeBases[i], left, top);

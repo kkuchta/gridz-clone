@@ -194,6 +194,7 @@ export async function loadArt() {
   put(group('BaseGuage.PICR', 5, false), f => { art.gaugeBases = f; }); // the coil's five AnimGauges
   put(group('Guage.PICR', 7), f => { art.gauges = f; });
   put(group('Spring.PICR', 4, false), f => { art.spring = f; });
+  put(image(`${QUILT}/RobotNames.PICR/PICT/1000.png`, false), c => { art.robotNames = c; });
   put(group('SpringBall.PICR', 4, false), f => { art.springBall = f; });
   put(group('ButtonDoor.PICR', 9), f => { art.doors = f; });
   put(group('EnergyRings.PICR', 10), f => { art.rings = f; });
