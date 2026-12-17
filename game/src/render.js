@@ -9,7 +9,7 @@
 import { LOOKS, lookOf, mapColor, playerTexture, robotLists, tinted } from './assets.js';
 import { T, isRobot } from './engine/constants.js';
 import { BLADE_SCRIPT } from './engine/scripts.js';
-import { ArmController } from './engine/robots.js';
+import { ArmController, Hacker5Controller } from './engine/robots.js';
 import { toolType, TOOL_SELECT } from './engine/ui.js';
 import { world2Tile } from './engine/board.js';
 import { LABELS as MENU_LABELS, HELP_AT as MENU_HELP_AT, SETUP } from './menus.js';
@@ -132,6 +132,16 @@ function robotImage(sheet, frame, heading, cam) {
   }
   const i = sheet.frames[frame * sheet.stored + k] ? frame * sheet.stored + k : k;
   return { img: sheet.frames[i], flip };
+}
+
+// RotateBlades and RotateFlail (AnimWorld::ChangeFrame) turn an angle into one of the sheet's
+// headings; HeloBlades stores 4 of its 12 and repeats them.
+function flailParts(art, c) {
+  const heading = (sheet, angle) => sheet.frames[(((Math.round(angle / (360 / sheet.turn)) % sheet.turn) + sheet.turn) % sheet.turn) % sheet.stored];
+  return {
+    under: [{ img: heading(art.heloBlades, c.blades), place: art.heloBlades }],
+    over: [{ img: heading(art.flailChain, c.flail), place: art.flailChain }],
+  };
 }
 
 // Sprite_gdc::Project's view angle for a Thing at pos: half its bearing from the camera, in
@@ -260,7 +270,11 @@ function drawSprites(ctx, game, art, ui, cam) {
       if (!lists) continue;
       const anim = lists[c?.alst] ?? lists[1000];
       const { img, flip } = robotImage(anim.sheet, anim.frames[c?.idx] ?? 0, t.rot[1], viewAngle(cam, t.pos));
-      add(slot, t.pos, img, anim.sheet, t.owner, { flip, selected: t.selected }, true, t.woken);
+      // FlailPieceSprite::AddToScene (Hacker 5) draws HeloBlades.PICR under the robot and
+      // Hacker5Chain.PICR over it, in mode 0x24 (no player colour), with the frames RotateBlades and
+      // RotateFlail pick from the angles the controller turns each pass.
+      const parts = c instanceof Hacker5Controller && art.heloBlades && art.flailChain ? flailParts(art, c) : {};
+      add(slot, t.pos, img, anim.sheet, t.owner, { flip, selected: t.selected, ...parts }, true, t.woken);
     }
   }
   // The 3D cursor (TestCursor3dSprite), where the simulation put it while the mouse is in the
@@ -320,12 +334,16 @@ function drawSprites(ctx, game, art, ui, cam) {
       const sel = art.selector, ring = sel.frames[((game.lastTime - game.dt) >>> 3) % sel.frames.length];
       drawFrame(ctx, ring, ring, x, y, (ART_DEPTH * sel.scale) / d, true, 0, 0, false);
     }
+    for (const u of s.under ?? []) drawFrame(ctx, u.img, u.img, x, y, (ART_DEPTH * u.place.scale) / d, false, u.place.dx, u.place.dy, false);
     const img = s.owner ? tinted(s.img, s.owner) : s.img;
-    if (s.img.full) { drawFrame(ctx, img, s.img, x, y, k, s.center, dx, dy, s.flip); continue; }
-    const [ax, ay] = (s.center ? s.img.center : s.img.anchor) ?? [img.width / 2, img.height];
-    // Frames outside a sheet: anchored at their bottom centre (positioning mode 0x21), moved by
-    // the sheet's offset; a mirrored frame mirrors its anchor.
-    drawAt(ctx, img, x + (dx - (s.flip ? img.width - ax : ax)) * k, y + (dy - ay) * k, k, s.flip);
+    if (s.img.full) drawFrame(ctx, img, s.img, x, y, k, s.center, dx, dy, s.flip);
+    else {
+      const [ax, ay] = (s.center ? s.img.center : s.img.anchor) ?? [img.width / 2, img.height];
+      // Frames outside a sheet: anchored at their bottom centre (positioning mode 0x21), moved by
+      // the sheet's offset; a mirrored frame mirrors its anchor.
+      drawAt(ctx, img, x + (dx - (s.flip ? img.width - ax : ax)) * k, y + (dy - ay) * k, k, s.flip);
+    }
+    for (const o of s.over ?? []) drawFrame(ctx, o.img, o.img, x, y, (ART_DEPTH * o.place.scale) / d, false, o.place.dx, o.place.dy, false);
   }
   ctx.restore();
 }
