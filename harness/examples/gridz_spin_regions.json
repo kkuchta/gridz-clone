@@ -1,0 +1,7 @@
+{
+ "dt": {"addr": "r2+0x668c", "size": 4},
+ "lastTime": {"addr": "r2+0x6690", "size": 4},
+ "spinRateAndAxes": {"addr": "r3+0x76", "size": 7},
+ "thingPos": {"addr": "r4+0x64", "size": 12},
+ "thingRot": {"addr": "r4+0x74", "size": 12}
+}
