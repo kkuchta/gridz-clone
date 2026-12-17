@@ -5,11 +5,10 @@ import { parseLevels, LEVELS_PATH } from './engine/levels.js';
 import { Game, KEY } from './engine/game.js';
 import { Recorder, runReplay } from './engine/replay.js';
 import { Rng } from './engine/rng.js';
-import { TOOL_SELECT } from './engine/ui.js';
-import { GAME, isRobot } from './engine/constants.js';
+import { GAME } from './engine/constants.js';
 import { loadArt, loadLoadingPicture, loadTitleArt, robotLists } from './assets.js';
 import { Sound, loadSoundSets, SET, SOUND } from './sound.js';
-import { render, renderLoading, renderTitle, screenToWorld, summaryButtons, TitleSequence, W, H } from './render.js';
+import { render, renderLoading, renderTitle, summaryButtons, TitleSequence, W, H } from './render.js';
 
 const $ = s => document.querySelector(s);
 /** @type {HTMLCanvasElement} */
@@ -52,7 +51,7 @@ if (titleSeq) { sound.useSet(SET.TITLE); sound.play(SOUND.ROAR); }
 
 /** @type {{ selected: number | null, down?: boolean }} */
 const ui = { selected: null, down: false };
-let game, recorder, t0, pending = [], paused = false, replaying = null;
+let game, recorder, t0, paused = false, replaying = null;
 // The mouse in Mac screen pixels: the canvas is the 640 x 460 game window under the 20-pixel
 // menu bar. `click` is a mouseDown since the last pass and `down` whether the button is held.
 let mouse = [-1, -1], click = null, down = false;
@@ -104,13 +103,12 @@ function frame() {
       if (!input) { replaying = null; $('#message').textContent = 'Replay finished'; }
     } else {
       const now = ticks();
-      input = { now, mouse, cmds: pending };
+      input = { now, mouse };
       if (click) input.click = click;
       if (down) input.down = true;
       if (nextLevel) { input.nextLevel = {}; nextLevel = false; ui.selected = null; }
       const k = keys();
       if (k.length) input.keys = k;
-      pending = [];
       click = null;
       recorder.push(input);
     }
@@ -126,7 +124,7 @@ function frame() {
     }
   }
   if (game) {
-    ui.selected = engineSelection() ?? ui.selected;
+    ui.selected = engineSelection();
     ui.down = replaying ? !!replaying.frames[replaying.i - 1]?.down : down;
     // Until a level's first pass the original still shows the loading picture (level18-1 9690).
     if (game.frame === 0) renderLoading(ctx, loadingPicture);
@@ -148,8 +146,8 @@ addEventListener('mouseup', () => { down = false; });
 
 // The engine takes left clicks the way Gridz does: a palette button picks its tool, and a click
 // in the view fires the tool at the 3D cursor (a post on the nearest corner, or a robot on your
-// tile). With the Select tool, a click on one of your robots selects it, and a right-click then
-// steers it toward that point for two seconds (not yet the original's drag steering).
+// tile). With the Select tool, a drag from one of your robots steers it, and a drag from empty
+// ground draws the selection rectangle; holding still on a robot opens its command menu.
 canvas.addEventListener('mousedown', e => {
   sound.unlock();
   if (titleSeq) { endTitle(); return; }
@@ -165,19 +163,6 @@ canvas.addEventListener('mousedown', e => {
   }
   mouse = [Math.floor(sx), Math.floor(sy) + MENU_BAR];
   if (e.button === 0) { click = mouse; down = true; }
-  if (game.tool !== TOOL_SELECT) return;
-  const w = screenToWorld(game, sx, sy);
-  if (!w) return;
-  if (e.button === 2) {
-    const robot = ui.selected !== null && game.robotById(ui.selected);
-    if (robot) {
-      const angle = (Math.atan2(-(w[0] - robot.pos[0]), -(w[2] - robot.pos[2])) * 180) / Math.PI;
-      pending.push({ guide: { robot: ui.selected, angle: (angle + 360) % 360, ticks: 120 } });
-    }
-    return;
-  }
-  const hit = [...game.world.each()].find(t => isRobot(t.type) && t.type !== 0x37 && t.owner === 1 && Math.hypot(t.pos[0] - w[0], t.pos[2] - w[2]) < 2);
-  if (hit) ui.selected = hit.id;
 });
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 
