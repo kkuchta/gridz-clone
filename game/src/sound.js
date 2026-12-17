@@ -16,7 +16,7 @@
 // - Volume does nothing: SetEffectVolume stores the level, but ChangeSoundVolume @ 0x10012660,
 //   the only place that would apply it, is a bare blr. Every sound plays at full level.
 // - The sound and music-mode prefs only set check marks on menu 132, which 1.5.1 does not ship.
-import { ROOT, enc } from './assets.js';
+import { ROOT, enc, limited } from './assets.js';
 
 export const SET = { MAIN: 1000, TITLE: 1001 };
 export const SOUND = { ROAR: 30000 };
@@ -89,8 +89,8 @@ export class Sound {
     if (!this.buffers.has(id)) {
       const path = `${ROOT}/Sound/snd/${this.manifest[id]}`;
       this.buffers.set(id, Promise.all([
-        fetch(enc(path)).then(r => r.arrayBuffer()).then(b => this.ctx.decodeAudioData(b)),
-        fetch(enc(path.replace(/\.wav$/, '.json'))).then(r => r.json()),
+        limited(() => fetch(enc(path)).then(r => r.arrayBuffer())).then(b => this.ctx.decodeAudioData(b)),
+        limited(() => fetch(enc(path.replace(/\.wav$/, '.json'))).then(r => r.json())),
       ]).then(([audio, info]) => ({ audio, rate: info.sampleRateHz / info.wavSampleRate })));
     }
     return this.buffers.get(id);

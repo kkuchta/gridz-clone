@@ -33,14 +33,19 @@ fitCanvas();
 const loadingPicture = await loadLoadingPicture();
 renderLoading(ctx, loadingPicture);
 const levels = parseLevels(new Uint8Array(await (await fetch('../' + encodeURI(LEVELS_PATH))).arrayBuffer()));
-const [art, manifest, soundSets, title] = await Promise.all([loadArt(), fetch('src/sounds.json').then(r => r.json()), loadSoundSets(), loadTitleArt()]);
-const sound = new Sound(manifest, soundSets);
 const params = new URLSearchParams(location.search);
+const showTitle = !params.has('level') && !params.has('replay');
+// The game art loads behind the title, which needs only its own art; a level waits for both.
+const artLoad = loadArt();
+const [manifest, soundSets, title] = await Promise.all([fetch('src/sounds.json').then(r => r.json()), loadSoundSets(), showTitle ? loadTitleArt() : null]);
+let art = showTitle ? null : await artLoad;
+const sound = new Sound(manifest, soundSets);
 // The title runs on the same 60 Hz tick clock as the game: each animation frame advances it by
 // the ticks since the last one.
-let titleSeq = params.has('level') ? null : new TitleSequence(), titleT0 = performance.now(), titleLast = 0;
+let titleSeq = showTitle ? new TitleSequence() : null, titleT0 = performance.now(), titleLast = 0;
 const firstLevel = Number(params.get('level') ?? 1) - 1;
-function endTitle() { titleSeq = null; start(firstLevel); }
+// A title skipped before the game art is in shows the loading picture until it is.
+async function endTitle() { titleSeq = null; renderLoading(ctx, loadingPicture); art = await artLoad; start(firstLevel); }
 // The Presents screen before the title loads the title sound set and roars (PowerGridGame::DoMethod
 // 0x19d). A browser lets it sound only if the page may already play audio.
 if (titleSeq) { sound.useSet(SET.TITLE); sound.play(SOUND.ROAR); }
@@ -233,6 +238,6 @@ async function showCaptureTick(url, tick) {
   paused = true;
   $('#message').textContent = `Capture tick ${tick}`;
 }
-if (params.has('replay')) { titleSeq = null; await showCaptureTick(params.get('replay'), Number(params.get('tick') ?? Infinity)); }
+if (params.has('replay')) { await showCaptureTick(params.get('replay'), Number(params.get('tick') ?? Infinity)); }
 else if (!titleSeq) start(firstLevel);
 requestAnimationFrame(frame);

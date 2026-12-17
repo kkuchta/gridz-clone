@@ -6,13 +6,22 @@ export const ROOT = '../original/resources/Gridz f/GridzTM Data';
 const QUILT = `${ROOT}/GridzTM Bits/quilt`;
 const COMMON = `${ROOT}/Graphics/Common`;
 export const enc = p => p.split('/').map(encodeURIComponent).join('/');
-const json = async path => (await (await fetch(enc(path))).json()).decoded;
+// The portal proxy stalls some requests for seconds when hundreds share one HTTP/2 connection
+// (250 at once: slowest 24 s; 6 at a time: all in 2 s), so art and sound load 6 files at a time.
+// A finishing load hands its slot straight to the next one waiting.
+let active = 0;
+const waiting = [];
+export async function limited(f) {
+  if (active < 6) active++;
+  else await new Promise(r => waiting.push(r));
+  try { return await f(); } finally { const next = waiting.shift(); if (next) next(); else active--; }
+}
+const json = path => limited(async () => (await (await fetch(enc(path))).json()).decoded);
 
 /** @returns {Promise<HTMLCanvasElement>} */
 async function image(path, key = true) {
   const img = new Image();
-  img.src = enc(path);
-  await img.decode();
+  await limited(() => { img.src = enc(path); return img.decode(); });
   const c = document.createElement('canvas');
   c.width = img.width; c.height = img.height;
   const x = c.getContext('2d');
