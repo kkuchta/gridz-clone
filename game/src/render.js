@@ -134,9 +134,9 @@ function drawSprites(ctx, game, art, ui, cam) {
     }
   }
   // The 3D cursor (TestCursor3dSprite): Arrow.PICR on the ground under the mouse, cycling its six
-  // frames every 5 ticks (Cursor Control). Opponents' pieces draw nothing: EnemyAI.PICR is blank.
+  // 5-tick frames (Cursor Control). Opponents' pieces draw nothing: EnemyAI.PICR is blank.
   const ground = ui.mouse && screenToWorld(game, ui.mouse[0], ui.mouse[1]);
-  if (ground) add(ground, art.arrow.frames[Math.floor(game.lastTime / 5) % art.arrow.frames.length], art.arrow, 0);
+  if (ground) add(ground, art.arrow.frames[cycle(game, 'cursor', art.arrow.frames.length)], art.arrow, 0);
   list.sort((a, b) => b.p[2] - a.p[2]);
   ctx.save();
   ctx.beginPath(); ctx.rect(0, VIEW_Y, W, H - VIEW_Y); ctx.clip();
@@ -175,6 +175,42 @@ function consoleOverlay(art) {
   return (art.consoleOverlay = c);
 }
 
+// UI sprites step like Controller::CheckNextStep: each 5-tick step lasts until the first pass
+// at or after its end, at most one step per pass, and the next step's 5 ticks count from that
+// pass. So at the emulator's 14 ticks per pass they change on every pass. State is kept per game
+// and advances once per new game.frame, since the page draws more often than the game steps.
+const uiAnims = new WeakMap();
+function stepper(game, key, start) {
+  if (!uiAnims.has(game)) uiAnims.set(game, new Map());
+  const all = uiAnims.get(game);
+  if (game.frame < 1) return { a: { ...start }, due: false };
+  let a = all.get(key);
+  if (!a) all.set(key, a = { ...start, next: game.lastTime + 5, pass: game.frame });
+  const due = a.pass !== game.frame && game.lastTime >= a.next;
+  a.pass = game.frame;
+  if (due) a.next = game.lastTime + 5;
+  return { a, due };
+}
+function cycle(game, key, n) {
+  const { a, due } = stepper(game, key, { i: 0 });
+  if (due) a.i = (a.i + 1) % n;
+  return a.i;
+}
+// A palette door (Button Door Control): frame 0 is shut and 8 open. Alst 1001 opens it through
+// frames 0 to 8 and Alst 1002 shuts it through 8 to 0, 5 ticks a frame. The door's timer
+// (20 to 50 ticks) has always run out on a level's first pass, whose dt covers the level load,
+// so every door starts opening then. Once a list ends, the door shuts on that same pass if its
+// button is unaffordable or empty (CheckButtonDoor), or opens if a shut one became affordable;
+// a door in motion finishes first. Matches play-1 frames-level-start pass by pass.
+function doorFrame(game, i, want) {
+  const { a, due } = stepper(game, `door${i}`, { opening: true, k: 0 });
+  if (due) {
+    if (a.k < 8) a.k++;
+    else if (a.opening !== want) { a.opening = want; a.k = 0; }
+  }
+  return a.opening ? a.k : 8 - a.k;
+}
+
 // Tool palette on the console's lower pipe (MakePalette): Select, Post, then the level's robot of
 // each class, 32 pixels apart from x 82. A robot's button opens once its owner can afford it.
 const PALETTE_X = 82, PALETTE_Y = 137, PALETTE_SLOTS = 10;
@@ -196,19 +232,17 @@ export function paletteHit(game, sx, sy) {
 function drawHud(ctx, game, art, ui) {
   ctx.drawImage(consoleOverlay(art), 0, 0);
   // Palette (MakePalette): ten buttons, each under a door 3 pixels above it that slides up to
-  // open (Button Door Control, ButtonDoor.PICR frames 0 closed to 8 open). The engine keeps the
-  // doors in game.paletteDoors; until it does, a door is shut while its button is unaffordable
-  // (CheckButtonDoor) or empty. Over them the Green Dots highlight, 1 pixel below the chosen
-  // button, swaps its two frames every 5 ticks.
+  // open (doorFrame). Over them the Green Dots highlight, 1 pixel below the chosen button,
+  // alternates its two 5-tick frames.
   const tools = paletteTools(game), first = game.frame <= 1;
   for (let i = 0; i < PALETTE_SLOTS; i++) {
     const x = PALETTE_X + 32 * i, tool = tools[i];
     if (tool !== undefined && art.buttons[tool]) ctx.drawImage(art.buttons[tool], x, PALETTE_Y);
-    const door = game.paletteDoors?.[i]?.frame ?? (!first && tool !== undefined && toolOpen(game, tool) ? 8 : 0);
+    const door = doorFrame(game, i, tool !== undefined && toolOpen(game, tool));
     ctx.drawImage(art.doors[door], x, PALETTE_Y - 3);
   }
   const chosen = tools.indexOf(ui.tool);
-  if (chosen >= 0) ctx.drawImage(art.greenDots[Math.floor(game.lastTime / 5) % 2], PALETTE_X + 32 * chosen, PALETTE_Y + 1);
+  if (chosen >= 0) ctx.drawImage(art.greenDots[cycle(game, 'dots', 2)], PALETTE_X + 32 * chosen, PALETTE_Y + 1);
   // Radar (Board::DrawMap): one cell per tile in the owner's colour.
   const b = game.board, N = b.N, cell = Math.floor(128 / N);
   for (let tz = 0; tz < N; tz++) {
@@ -236,8 +270,8 @@ function drawHud(ctx, game, art, ui) {
   ctx.font = 'bold 10px Geneva, Verdana, sans-serif';
   ctx.fillStyle = '#ffff00';
   ctx.fillText(`Level ${game.level + 1}`, 38, 188); // ShowLevelSummery: (0x26, 0x2c) in the view
-  // On a level's first frame the token display (an EnergyBarDirect), the gauge digits and the
-  // ball have not drawn yet and every door is shut (captured at play-1 frame 9660), so the
+  // On a level's first pass the token display (an EnergyBarDirect), the gauge digits and the
+  // ball have not drawn yet (play-1 tick 9649), so the
   // console's ENERGY lettering shows, and the help line (MakeHelpLine at (50, 20) in the view,
   // bottom left) still holds "None" until CheckHelpLine first sets it to the empty default.
   drawTokens(ctx, game, art, !first);
