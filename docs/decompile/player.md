@@ -1,6 +1,6 @@
 # Human piece and camera
 
-The human's piece slides across the board without turning, and the camera sits 5 units above it, one frame behind. The arrow keys move the piece a fixed distance per frame, whatever the frame's `dt`. Shift and Caps Lock each double that distance. `LimitMotion` then clamps the piece to the board, with extra room in z. No key turns the piece or the camera in single-player play, so the camera's heading stays 0 for the whole game.
+The human's piece slides across the board without turning, and the camera sits 5 units above it in the same frame. The arrow keys move the piece a fixed distance per frame, whatever the frame's `dt`. Shift and Caps Lock each double that distance. `LimitMotion` then clamps the piece to the board, with extra room in z. No key turns the piece or the camera in single-player play, so the camera's heading stays 0 for the whole game.
 
 This page covers the per-frame order, the move rates, the clamp, the first-frame placement, and the camera. Unless marked otherwise, every value was read from the disassembly.
 
@@ -94,15 +94,15 @@ All of these are float32 multiply-adds (`fmadds`; use `fmadds()` from `re/refere
 ## The piece starts at a corner, then jumps to its home tile
 
 - **Created** at `(maxX − 3, 6, maxZ − 3)` offline (`NewPlayer`). In network play it starts at its starting tile's centre (`GetStartingPosition`), at y = 6.
-- **Moved once** by `PowerGridGame::MovePlayerToHomeTile` @ `0x10044310`, from `PrivateUpdate` after `UpdateThings` on the first frame it runs (flag `+0xbf5`). It moves x and z to the home tile's centre (`TileCenter2World`) and keeps y.
+- **Moved once** by `PowerGridGame::MovePlayerToHomeTile` @ `0x10044310`, from `PrivateUpdate` after `UpdateThings` on the first frame it runs (flag `+0xbf5`). It keeps y, sets x to the home tile centre's x, and sets z to the centre's z **plus world-per-tile twice** (two float32 `fadds` of `0x100b774c` at `0x10044398` and `0x100443a0`), so z = centre.z + 6 + 6. The piece starts two tiles toward +z from its home tile's centre, for example (39, 6, 51) for a home tile centred at (39, 39).
 
-The harness shows both: the camera is at (45, 11, 45) on the first game frame and (39, 11, 51) from the second on.
+The harness shows both: the camera is at (45, 11, 45) on the first game frame, which is the corner start (48 − 3, 6 + 5, 48 − 3) on an 8-tile board, and (39, 11, 51) from the second on.
 
 ## Mouse auto-scroll is dead code
 
 `CheckAutoScroll` @ `0x100782d0` would pull the piece toward the 3D cursor by 0.25 (0.5 with Shift) of the distance once that distance reaches 4.75. It runs only when `+0x96` and `+0x9a` are both set. Only `UIPGController`'s constructor writes those fields, and it writes 0, so the function always returns at once.
 
-## The camera copies the piece's position and rotation, one frame late
+## The camera copies the piece's position and rotation in the same frame
 
 `NewPlayer` gives the camera a `CameraController` that targets the piece, with `FollowTargetFacing(1)`, `RotateAroundTarget(1)`, and follow distance (0, 5, 0), and sets the camera to always update. `CameraController::PrivateChange` @ `0x1006fa90` runs each frame:
 
@@ -115,4 +115,4 @@ FollowController::PrivateChange:
 camera.rotation = (rot.x, rot.y, -(5.0 * piece.rotationMomentum.y))     // roll; the piece never spins, so -0.0
 ```
 
-The camera was created in `PowerGridGame::Setup`, before any level Thing, so it updates first in the `UpdateThings` pass and reads the piece's position from the previous frame. In single-player play the camera is therefore at `piece(previous frame) + (0, 5, 0)` with rotation (0, 0, −0.0). The emulator capture's (39, 11, 51) is home tile centre (39, 51) with the piece at y = 6. With this, a clone can compute the camera from the input and no longer needs it recorded.
+`UpdateThings` walks the in-use collection at `0x100b7660`, which is kept sorted by priority (`Thing::SetPriority` @ `0x100028d0` stores `+0x12` and re-inserts the Thing). The `Thing` constructor sets priority 0 and `Camera::Camera` sets 1, so the camera updates after the piece, which comes first in `camera-1`'s list. In single-player play the camera is therefore at `piece(this frame, after LimitMotion) + (0, 5, 0)` with rotation (0, 0, −0.0). `MovePlayerToHomeTile` runs after the update pass, so on the first frame the camera still sees the corner start, and it catches up on the second. The capture's (39, 11, 51) is the piece at (39, 6, 51). With this, a clone can compute the camera from the input and no longer needs it recorded. A capture with arrow keys held would confirm the same-frame order directly.
