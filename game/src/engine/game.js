@@ -42,7 +42,7 @@ import { levelSettings } from './levels.js';
 import { energyTick, fmadds } from '../../../re/reference/gridz.mjs';
 import {
   T, GAME, STATE, SND, START_ENERGY, ENERGY_ACCUM_RATE, ENERGY_MAX,
-  getRobotCost, getEnergyCost, getStartingPosition, isBuilder, isRobot, isHacker,
+  getRobotCost, getEnergyCost, getStartingPosition, isBuilder, isRobot, isHacker, robotLevel,
 } from './constants.js';
 
 // Player piece (PlayerPieceSprite). Its controller is the human's UIPGController or an AI.
@@ -251,8 +251,9 @@ export class Game {
 
   // MakeRobot @ 0x10030040: robots other than the home robot get a sensor (AttachSensorToRobot)
   // and draw GetRandom(360) for their heading. AttachSensorToRobot @ 0x10042660 sizes the
-  // sensor's box to +-(type - 0x26) * 4.5 in x and z (0.75 world-per-tile, 0x100b7744) and +-2
-  // in y (SetBLLnFUROffsets), so a level-1 builder senses 9 units around it.
+  // sensor's box to +-(level + 1) * 4.5 in x and z (0.75 world-per-tile, 0x100b7744) and +-2
+  // in y (SetBLLnFUROffsets): each class's case subtracts its own base (0x26 for builders, 0x2b
+  // for strikers, 0x30 for hackers), so every level-1 robot senses 9 units around it.
   makeRobot(type, owner, pos) {
     const r = new Robot(type, owner, pos);
     r.controller = controllerFor(type, r);
@@ -261,7 +262,7 @@ export class Game {
     r.controller.resetLimits?.(r, this);
     r.buildBox(this.world);
     if (type !== T.HOME) {
-      const k = f32(f32(4.5) * (type - 0x26));
+      const k = f32(f32(4.5) * (robotLevel(type) + 1));
       this.attachSensor(r, [[-k, -2, -k], [k, 2, k]]);
       r.rot[1] = Math.fround(this.rng.getRandom(360, 'MakeRobot heading'));
     }

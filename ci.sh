@@ -24,13 +24,9 @@ for r in game/test/replays/*.json; do
 done
 echo '== emulator captures'
 for c in harness/captures/*/; do
-  # The level and poked captures wait on the pokes (hacker-1 also on hackers). play-1 matches up to its first striker's first
-  # move (game frame 315); strikers are not ported yet.
-  args=
+  # The level and poked captures wait on the pokes (hacker-1 also on hackers).
   case "$c" in harness/captures/level18-1/|harness/captures/enslaver-1/|harness/captures/hacker-1/|harness/captures/level21-1/) continue ;; esac
-  [ "$c" = harness/captures/play-1/ ] && args='--frames 315'
-  # shellcheck disable=SC2086
-  if out=$(node game/tools/compare-capture.mjs "$c" $args 2>&1); then
+  if out=$(node game/tools/compare-capture.mjs "$c" 2>&1); then
     echo "ok   $c"
   else
     echo "FAIL $c: the engine no longer matches the original's capture"
