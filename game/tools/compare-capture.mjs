@@ -61,6 +61,14 @@ for (const r of clickLog.filter(h => h.hook === 'Board::PlantPost')) {
   while (k + 1 < passes.length && passes[k + 1].icount <= r.icount) k++;
   if (k >= 0) plantsIn[k].push(`${r.player}:${r.px},${r.py}`);
 }
+// Arrow states from CheckArrowKeys, by the pass they were logged in.
+const arrowsIn = passes.map(() => new Set());
+for (const h of clickLog) {
+  if (h.hook !== 'CheckState' || h.lr !== 'code+0x40ad8') continue;
+  let k = -1;
+  while (k + 1 < passes.length && passes[k + 1].icount <= h.icount) k++;
+  if (k >= 0) arrowsIn[k].add(h.r4);
+}
 // Selector drags: each StartDrag to the EndDrag(1) its mouse-up sends, by instruction count.
 const drags = [];
 for (const h of clickLog) {
@@ -91,8 +99,13 @@ function inputAt(i) {
   const drag = drags.find(d => d.start < r.icount && d.end >= r.icount);
   if (drag) { if (drag.end < nextIcount) delete input.down; else input.down = true; }
   const a = cam[i - 1]?.camera?.pos, b = cam[i]?.camera?.pos, keys = [];
+  // CheckArrowKeys (code+0x40ad8) logs ↑ as state 0x33b and ↓ as 0x33c late in the pass, from the
+  // same keyboard the piece read; the camera can't show them on a pass a radar click moves it.
+  const arrows = arrowsIn[i] ?? new Set();
   if (a && b && Math.abs(Math.abs(b[0] - a[0]) - 1.2) < 1e-3) keys.push(b[0] > a[0] ? KEY.RIGHT : KEY.LEFT);
-  if (a && b && Math.abs(Math.abs(b[2] - a[2]) - 1.2) < 1e-3) keys.push(b[2] > a[2] ? KEY.DOWN : KEY.UP);
+  if (arrows.has('0x33b')) keys.push(KEY.UP);
+  else if (arrows.has('0x33c')) keys.push(KEY.DOWN);
+  else if (a && b && Math.abs(Math.abs(b[2] - a[2]) - 1.2) < 1e-3) keys.push(b[2] > a[2] ? KEY.DOWN : KEY.UP);
   if (keys.length) input.keys = keys;
   return input;
 }
@@ -217,9 +230,10 @@ if (cam.length) {
   const theirTokens = [...new Set([...firstSeen].filter(([k, [x, z]]) => k.startsWith('0:') && !moving.has(k.slice(2)) && !pieces.has(k.slice(2)) &&
     (x - 3) % 6 === 0 && (z - 3) % 6 === 0 && !homes.has(key(x, z))).map(([, [x, z]]) => key(x, z)))].sort();
   // The camera logs only the Things inside its box (camera + (0, 0, -50), +-100), so on a big
-  // board compare only the engine's tokens there.
-  const c0 = game[0].cam?.camera?.pos ?? [0, 0, 0];
-  const seen = p => Math.abs(p[0] - c0[0]) <= 100 && Math.abs(p[2] - (c0[2] - 50)) <= 100;
+  // board compare only the engine's tokens inside some level-0 pass's box (the camera can move,
+  // as enslaver-1's radar click moves it).
+  const boxes = [...new Set(game.filter((f, i) => levelOf(i) === 0 && f.cam?.camera).map(f => f.cam.camera.pos.join()))].map(c => c.split(',').map(Number));
+  const seen = p => boxes.some(c => Math.abs(p[0] - c[0]) <= 100 && Math.abs(p[2] - (c[2] - 50)) <= 100);
   const ourTokens = [...g.world.each()].filter(t => t.token && seen(t.pos)).map(t => key(t.pos[0], t.pos[2])).sort();
   const same = theirTokens.join(' ') === ourTokens.join(' ');
   console.log(`tokens ${same ? 'match' : 'differ'}: capture ${theirTokens.join(' ')}; engine ${ourTokens.join(' ')}`);
