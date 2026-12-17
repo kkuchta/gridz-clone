@@ -231,7 +231,7 @@ function drawSprites(ctx, game, art, ui, cam) {
       if (!lists) continue;
       const anim = lists[c?.alst] ?? lists[1000];
       const { img, flip } = robotImage(anim.sheet, anim.frames[c?.idx] ?? 0, t.rot[1], viewAngle(cam, t.pos));
-      add(slot, t.pos, img, anim.sheet, t.owner, { flip, selected: ui.selected === t.id }, true, t.woken);
+      add(slot, t.pos, img, anim.sheet, t.owner, { flip, selected: t.selected }, true, t.woken);
     }
   }
   // The 3D cursor (TestCursor3dSprite), where the simulation put it while the mouse is in the
