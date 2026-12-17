@@ -32,6 +32,7 @@ export class Bullet extends Thing {
     this.priority = 1;
     this.alive = false;
     this.alwaysUpdates = true;
+    this.moves = true; // BulletController's constructor sets +0x12, so MoveBy(dt) integrates its velocity
     this.shooter = null; this.shooterId = -1; // +0x134, +0x138
     this.controller = new BulletController(seed);
   }

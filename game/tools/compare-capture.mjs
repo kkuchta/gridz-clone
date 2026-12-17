@@ -67,7 +67,10 @@ function inputAt(i) {
   if (keys.length) input.keys = keys;
   return input;
 }
-const draws = readJsonl('hooks.jsonl').filter(h => h.hook === 'Random');
+// GetRandomFromSeed calls Random on a bullet's own seed; the hook logs that call too, so the
+// Random entry right before each GetRandomFromSeed is not a draw from the global stream.
+const hookLog = readJsonl('hooks.jsonl');
+const draws = hookLog.filter((h, i) => h.hook === 'Random' && hookLog[i + 1]?.hook !== 'GetRandomFromSeed');
 let pre = [];
 if (frames.length) {
   // Assign each draw to the last ChangeTime before it, by instruction count.

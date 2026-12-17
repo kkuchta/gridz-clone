@@ -494,6 +494,7 @@ export class AttackerController extends WorkerController {
   defaultPriority() { return 0x867; }
   spread() { return false; }
   preScan(r, g) { this.checkTileObstacles(r, g); }
+  scanBoard() {} // ScanBoard @ 0x10071ba0 is empty: strikers ignore posts
   privateChange(r, g) { this.cooldown -= g.dt; return super.privateChange(r, g); }
   canAttack() { if (this.cooldown > 0) return false; this.cooldown = 30; return true; }
 

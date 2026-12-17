@@ -128,10 +128,24 @@ test('a cannon shot scatters from the last pooled bullet\'s seed, flies ahead, a
   assert.deepEqual(b.vel, [0, 0, -0.25]);
   assert.equal(g.rng.draws, draws); // the global stream is untouched
   let now = 100;
+  const z0 = b.pos[2];
+  g.step({ now: now += 2 }); g.step({ now: now += 2 }); // the first pass has dt 0
+  assert.equal(b.pos[2] < z0, true); // flies at its velocity (BulletController sets moves)
   for (let i = 0; i < 10 && enemy.alive; i++) g.step({ now: now += 2 });
   assert.ok(enemy.weapons < s.weapons && !enemy.alive); // destroyed by one shot
   g.step({ now: now + 2 });
   assert.ok(g.bullets.includes(b) && !b.alive); // recycled on its next pass
+});
+
+test('strikers do not scan their own posts, builders do', () => {
+  const g = new Game({ levels, level: 0, aiType: 1 });
+  const home = g.players[0].pos;
+  for (const [type, attracted] of [[0x28, true], [0x2d, false], [0x30, false]]) {
+    const r = g.makeRobot(type, 1, home.slice()), c = r.controller;
+    c.clearObstacles();
+    c.scanBoard(r, g); // AttackerRobotController::ScanBoard @ 0x10071ba0 is empty
+    assert.equal(c.attract.some(d => d < 999), attracted, type.toString(16));
+  }
 });
 
 test('computer players draw random numbers at setup only from difficulty 2 up', () => {
