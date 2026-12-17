@@ -518,14 +518,17 @@ function drawHud(ctx, game, art, ui) {
   if (game.target && art.line) ctx.drawImage(art.line, 0x36, 0x24 + Math.floor((89 * game.target) / 100));
   for (const p of game.players) {
     const x = hookX + 7 - (p.owner - 1) * step;
-    const bottom = 36 + Math.round((89 * Math.max(0, Math.min(100, p.pct))) / 100);
+    // VerticalGuageDirect::AddToScene slides the bar up by trunc(f32(89 · (100 − pct)) / 100) of its
+    // 89 rows, and DrawScore puts the digits 2 rows below what shows.
+    const pct = Math.max(0, Math.min(100, p.pct));
+    const bottom = 36 + 89 - Math.trunc(Math.fround(Math.fround(89 * (100 - pct)) / 100));
     const bar = art.bars[lookOf(p.owner).name];
     ctx.save(); ctx.beginPath(); ctx.rect(x, 36, 8, bottom - 36); ctx.clip();
     ctx.drawImage(bar, x, bottom - bar.height);
     ctx.restore();
     // A player out of the game keeps its digits: hacker-1's loser shows 16 through the summary.
     if (first) continue;
-    String(Math.min(p.gauge, 99999)).split('').forEach((ch, i) => ctx.drawImage(art.digits[+ch], x, bottom + 3 + 6 * i));
+    String(Math.min(p.gauge, 99999)).split('').forEach((ch, i) => ctx.drawImage(art.digits[+ch], x, bottom + 2 + 6 * i));
   }
   if (!first) drawBall(ctx, game, art);
   textLine(ctx, art, `Level ${game.level + 1}`, 0x26, VIEW_Y + 0x2c, 0, YELLOW); // ShowLevelSummery
@@ -644,16 +647,20 @@ function drawBall(ctx, game, art) {
     // ball reacts to it a pass later. CheckPaletteButtons runs before the ball draws, so when it
     // clicks Post itself because the tool's button closed, the ball reacts in the same pass
     // (bullet-seeds-1 12162: RedBall frames 5, 4, 3, 2 at 12178-12205). A click is a tool change
-    // in the pass that released a button pressed on an earlier one.
-    const clicked = game.tool !== b.next && b.wasPressed && !game.pressed;
-    const tool = clicked ? b.next : game.tool;
-    b.next = game.tool; b.wasPressed = !!game.pressed;
-    if (tool !== b.tool) {
+    // in the pass that released a button pressed on an earlier one. Both SetGuages calls can land
+    // before one draw, in order: level21-1's press on a closed button at 11259 picks a robot tool,
+    // and the next pass's CheckPaletteButtons puts Post back, so the ball opens on the post.
+    const react = tool => {
+      if (tool === b.tool) return;
       b.tool = tool;
       const next = toolType(tool) ?? null;
       b.scale = ballScale(next);
       if (next !== b.inside) { b.target = 0; b.pending = next; }
-    }
+    };
+    if (b.deferred !== undefined) { react(b.deferred); b.deferred = undefined; }
+    const clicked = game.tool !== b.next && b.wasPressed && !game.pressed;
+    if (clicked) b.deferred = game.tool; else react(game.tool);
+    b.next = game.tool; b.wasPressed = !!game.pressed;
     b.k += Math.sign(b.target - b.k);
     if (b.k === 0 && b.target === 0 && b.pending) {
       b.inside = b.pending; b.pending = null; b.frame = 0; b.up = false; b.target = BALL_OPEN;
@@ -664,10 +671,9 @@ function drawBall(ctx, game, art) {
       if (b.frame < 0) { b.frame = 0; b.up = true; } else if (b.frame >= n) { b.frame = n - 1; b.up = false; }
     }
   }
-  // RedBallDirect draws into its own 100 × 100 offscreen, 16 bits deep: each channel keeps its
-  // top 5 bits (palette red 17 shows as 16, 255 as 248; the whole ball rect in every capture),
-  // and the offscreen goes to the window whole. It is never cleared: a shut ball draws only its
-  // frame (mode 0x24), over what the last open pass left.
+  // RedBallDirect draws into its own 100 × 100 offscreen and copies it to the window whole. The
+  // offscreen is never cleared, so a shut ball draws its frame (mode 0x24) over what the last open
+  // pass left (hacker-1 13200).
   if (!b.off) {
     b.off = document.createElement('canvas'); b.off.width = b.off.height = 100;
     const o = b.off.getContext('2d'); o.fillStyle = '#000'; o.fillRect(0, 0, 100, 100);
@@ -684,9 +690,6 @@ function drawBall(ctx, game, art) {
     }
   }
   o.drawImage(tinted(art.ball[b.k], 1), 0, 0);
-  const d = o.getImageData(0, 0, 100, 100);
-  for (let i = 0; i < d.data.length; i += 4) { d.data[i] &= 0xf8; d.data[i + 1] &= 0xf8; d.data[i + 2] &= 0xf8; d.data[i + 3] = 255; }
-  o.putImageData(d, 0, 0);
   ctx.drawImage(b.off, BALL_X, BALL_Y);
 }
 
