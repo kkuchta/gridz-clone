@@ -240,11 +240,12 @@ export class WorkerController extends Controller {
   // pass 0, the turn amount, or 180, so their sector is taken against world north, not the heading.
   isDirectionSafe(r, dist, angle) { return dist <= this.repel[this.sector(addAngle(angle, -r.rot[1]))]; }
   isForwardClear(r, g, dist) {
+    // IsForwardClear @ 0x10066520: the side probes reuse the forward distance (f31).
     if (this.isDirectionClear(r, g, dist, 0)) return true;
-    const m30 = this.isDirectionClear(r, g, PROBE, -30), p30 = this.isDirectionClear(r, g, PROBE, 30);
+    const m30 = this.isDirectionClear(r, g, dist, -30), p30 = this.isDirectionClear(r, g, dist, 30);
     if (m30 !== p30) this.cc = m30 ? 1 : 0;
     else {
-      const m60 = this.isDirectionClear(r, g, PROBE, -60), p60 = this.isDirectionClear(r, g, PROBE, 60);
+      const m60 = this.isDirectionClear(r, g, dist, -60), p60 = this.isDirectionClear(r, g, dist, 60);
       if (m60 !== p60) this.cc = m60 ? 1 : 0;
     }
     return false;
