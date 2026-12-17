@@ -280,7 +280,8 @@ console.log(firstBad === null ? `all ${Math.min(game.length, maxFrames)} frames 
 const saveAt = args.indexOf('--save-replay');
 if (saveAt >= 0) {
   const header = { seed: 1, sound: true, level: LEVEL, aiType: Number(process.env.AI ?? 2), lastTime: game[0].lastTime,
-    menuDraws: SETUP_BEFORE, ...(energyPoke ? { p2Energy: parseInt(energyPoke.bytes, 16) } : {}) };
+    menuDraws: SETUP_BEFORE, ...(energyPoke ? { p2Energy: parseInt(energyPoke.bytes, 16) } : {}),
+    ...(typePokes.length ? { robotTypes: Object.fromEntries(typePokes.map(p => [p.hit, parseInt(p.bytes, 16)])) } : {}) };
   const out = game.map(f => ({ now: f.now, ...f.input, tick: f.cam?.tick }));
   writeFileSync(args[saveAt + 1], JSON.stringify({ header, frames: out }));
 }

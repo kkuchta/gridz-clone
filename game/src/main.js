@@ -215,6 +215,12 @@ async function showCaptureTick(url, tick) {
   for (let t = 0x28; t <= 0x36; t++) robotLists(art, t);
   await Promise.all(Object.values(art.robots));
   if (h.p2Energy !== undefined) game.players[1].energy = h.p2Energy;
+  // The capture's type pokes: purchase n (from 1) makes robotTypes[n] instead of the tool's robot.
+  if (h.robotTypes) {
+    const buy = game.playerMakeRobot.bind(game);
+    let n = 0;
+    game.playerMakeRobot = (type, ...rest) => buy(h.robotTypes[++n] ?? type, ...rest);
+  }
   // Render every pass, as the live loop does: the palette doors and Green Dots step once per draw.
   for (const [i, f] of rep.frames.entries()) {
     if (!(rep.frames[i + 1]?.tick <= tick)) break;

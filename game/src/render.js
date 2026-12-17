@@ -8,6 +8,7 @@
 // −z, and heading 90 down −x, the same convention robots use.
 import { LOOKS, lookOf, mapColor, playerTexture, robotLists, tinted } from './assets.js';
 import { T, isRobot } from './engine/constants.js';
+import { ArmController } from './engine/robots.js';
 import { toolType, TOOL_SELECT } from './engine/ui.js';
 import { world2Tile } from './engine/board.js';
 
@@ -27,7 +28,7 @@ const ART_DEPTH = 3;
 // controller's dt since level setup made it (4796 ticks in play-1): 3.75 × (lastTime − that time)
 // mod 360, where that time is the first pass's lastTime − dt (eye-spin-1, every frame).
 const EYES_HEIGHT = 3, EYES_SPIN = 3.75, EYES_FRAME = 1;
-const eyesStart = new WeakMap();
+const eyesStart = new WeakMap(), cursorIcons = new WeakMap();
 // The title's robots, which have scale 3, were measured at art size at depth 9.
 const SPRITE_DEPTH = 9;
 const BLACK = 0xff000000;
@@ -148,9 +149,14 @@ function drawSprites(ctx, game, art, ui, cam) {
       add(slots.get(post) ?? -1, [px * 6, 0, py * 6], f & 4 ? art.damaged : f & 1 ? poles.active : poles.planted, art.postPlace, b.owner[i], {}, true, post?.woken ?? true);
     }
   }
+  // MakeWhipPulse makes each of the Enslaver's nine whip pieces a PieceSprite showing Pulse.PICR,
+  // always in the scene and centred on its point (positioning mode 0x11).
+  const whip = new Set();
+  for (const t of game.world.each()) if (t.controller instanceof ArmController) for (const p of t.controller.pieces) whip.add(p);
   for (const t of game.world.each()) {
     const slot = slots.get(t);
-    if (t.token) add(slot, t.pos, art.token.frames[0], art.token, 0);
+    if (whip.has(t)) add(slot, t.pos, art.pulse.frames[0], art.pulse, t.owner, { center: true });
+    else if (t.token) add(slot, t.pos, art.token.frames[0], art.token, 0);
     else if (t.type === T.HOME) {
       if (!eyesStart.has(game)) eyesStart.set(game, game.lastTime - (game.frame <= 1 ? game.dt : 0));
       const spin = (EYES_SPIN * ((game.lastTime - eyesStart.get(game)) >>> 0)) % 360;
@@ -165,20 +171,29 @@ function drawSprites(ctx, game, art, ui, cam) {
       if (!lists) continue;
       const anim = lists[c?.alst] ?? lists[1000];
       const { img, flip } = robotImage(anim.sheet, anim.frames[c?.idx] ?? 0, t.rot[1], viewAngle(cam, t.pos));
-      add(slot, t.pos, img, anim.sheet, t.owner, { flip, selected: ui.selected === t.id });
+      add(slot, t.pos, img, anim.sheet, t.owner, { flip, selected: ui.selected === t.id }, true, t.woken);
     }
   }
   // The 3D cursor (TestCursor3dSprite), where the simulation put it while the mouse is in the
   // view: Arrow.PICR, cycling its six 5-tick frames (Cursor Control). Opponents' pieces draw
   // nothing: EnemyAI.PICR is blank.
   const cursor = game.cursor, arrow = art.arrow.frames[cycle(game, 'cursor', art.arrow.frames.length)];
+  // PrivateUpdate draws the scene before it runs CheckCursorIcon, so each pass shows the tool icon
+  // the previous pass chose (enslaver-1 13380 still shows the Saw just after the purchase put the
+  // post tool back), at the cursor's current position.
+  let icon = 0;
+  if (cursor) {
+    let st = cursorIcons.get(game);
+    if (!st) cursorIcons.set(game, (st = { frame: game.frame, shown: 0, next: toolIcon(game, ui, cursor.pos) }));
+    if (st.frame !== game.frame) Object.assign(st, { frame: game.frame, shown: st.next, next: toolIcon(game, ui, cursor.pos) });
+    icon = st.shown;
+  }
   if (cursor?.controller.visible) {
     add(slots.get(cursor), cursor.pos, arrow, art.arrow, 0, {}, false);
     // The tool icon (MakeToolDisplayIcon) follows the cursor 2 units up, facing heading 180.
     // CheckCursorIcon picks its picture each pass: none while the button or Option is down or
     // with Select; over your own tile the robot tool's (the post tool shows none); over an
     // unowned tile next to your post, player 1's post, unless you have no energy; else none.
-    const icon = toolIcon(game, ui, cursor.pos);
     const at = [cursor.pos[0], cursor.pos[1] + 2, cursor.pos[2]];
     // The icon is priority 3 (slots from 768), so it files after everything else.
     if (icon === 0x27) add(768, at, art.posts[lookOf(1).pole].planted, art.postPlace, 1);
@@ -213,7 +228,8 @@ function drawSprites(ctx, game, art, ui, cam) {
       const sel = art.selector, ring = sel.frames[(game.lastTime >>> 3) % sel.frames.length], kr = (ART_DEPTH * sel.scale) / d;
       ctx.drawImage(ring, x - (ring.width * kr) / 2, y - (ring.height * kr) / 2, ring.width * kr, ring.height * kr);
     }
-    const img = s.owner ? tinted(s.img, s.owner) : s.img, [ax, ay] = s.img.anchor ?? [img.width / 2, img.height];
+    const img = s.owner ? tinted(s.img, s.owner) : s.img;
+    const [ax, ay] = s.center ? [img.width / 2, img.height / 2] : s.img.anchor ?? [img.width / 2, img.height];
     // Anchored at the uncropped frame's bottom centre (positioning mode 0x21), moved by the
     // sheet's offset; a mirrored frame mirrors its anchor. Play-1's builders and the home eyes
     // land within 2 art pixels of this at 11340, 13290 and 16440.

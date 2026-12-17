@@ -170,6 +170,7 @@ export async function loadArt() {
   put(sheet('Arrow.PICR'), s => { art.arrow = s; });
   put(group('MapLocation.PICR', 1), f => { art.mapLocation = f[0]; });
   put(sheet('PieceSelector.PICR'), s => { art.selector = s; });
+  put(sheet('Pulse.PICR'), s => { art.pulse = s; }); // MakeWhipPulse's whip pieces
   put(group('GreenDots.PICR', 2), f => { art.greenDots = f; });
   put(group('ButtonDoor.PICR', 9), f => { art.doors = f; });
   put(group('EnergyRings.PICR', 10), f => { art.rings = f; });
