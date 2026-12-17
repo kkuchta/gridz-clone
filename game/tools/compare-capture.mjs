@@ -168,6 +168,10 @@ if (cam.length) {
   if (!same) process.exitCode = 1;
 }
 
+// An energy poke at the first AIPGController4::PrivateChange (code+0x613c0) sets player 2's
+// energy (+0x14e) as the first game pass begins.
+const energyPoke = (run.pokes ?? []).find(p => p.pc === Number(CODE + 0x613c0n) && p.addr === 'r4+0x14e');
+if (energyPoke) g.players[1].energy = parseInt(energyPoke.bytes, 16);
 let firstCam = null, firstUi = null, firstPlant = null;
 const ourPlants = [];
 const boardPlant = g.board.plantPost.bind(g.board);
