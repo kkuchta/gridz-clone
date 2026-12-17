@@ -213,7 +213,7 @@ $('#verify').onclick = () => {
 // the capture made whose drawing had finished by its tick T (the next pass had begun), and holds
 // that frame, to set beside frames/<T>.png.
 // The radar's window rect (25, 288, 153, 416), in the canvas, which starts below the menu bar.
-const RADAR = [288, 5, 128, 128];
+const RADAR = /** @type {[number, number, number, number]} */ ([288, 5, 128, 128]);
 async function showCaptureTick(url, tick) {
   const rep = await (await fetch(url)).json(), h = rep.header;
   const rng = new Rng(h.seed);
