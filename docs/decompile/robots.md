@@ -459,7 +459,36 @@ On frame 7 the tip sits (195 − (−3)) / 50 = 3.96 units out along the enslave
 
 ## Bullets damage enemy robots
 
-`PieceSprite::Bullet_Piece` @ `0x10089b90`: when the bullet's shooter is still valid and has a different owner from the robot hit, the robot takes `ApplyDamage(-shooter.weapons)`. A destroyed robot plays its destroy sound and is deleted. The bullet then gets state 0x452 and distance timer 0. Bullet scatter uses the bullet's own seed (gridz-reference.md, Seeding), and a bullet is recycled once its distance timer (`+0x76`, starting at 45 and reduced by `dt` each frame) drops below 0, or when it leaves the map or the scene.
+`PieceSprite::Bullet_Piece` @ `0x10089b90`: when the bullet's shooter is still valid and has a different owner from the robot hit, the robot takes `ApplyDamage(-shooter.weapons)`. A destroyed robot plays its destroy sound and is deleted. The bullet then gets state 0x452 and distance timer 0.
+
+### Firing takes a pooled bullet and lifts it by the speed
+
+`BulletSprite::FireBullet` @ `0x1008e2c0` takes the last bullet on the free list (`r2+0x6710`) and sets its `+0x14 = 10`, `+0x114 = 0`, and `+0x132 = 0`. It copies the shooter's position, then calls `MoveBy(0, speed, 0)` in the bullet's own frame, so the speed argument becomes a y offset. It copies the shooter's `+0x44..4c`, `+0x70..78`, and `+0xfe..106`, stores the shooter at `+0x134` and its id at `+0x138`, sets `+0x26 = 1`, and sends state 0x44d. Builder4 (`CheckFiring` @ `0x100697d0`) fires with speed 1.0 in bursts of 2, rearms its timer to 60, and plays sound 0x698a.
+
+### Each frame counts the distance timer down
+
+`BulletController::PrivateChange` @ `0x1006a170` subtracts `dt` from the timer at `+0x76`. It recycles the bullet (`DoMethod` slot 0x40, which resets the timer to 45) when any of these hold:
+
+- the bullet is out of the scene and `+0x79` is clear
+- it left the map (the timer is set to −1 first)
+- the timer is below 0
+- its y is at or below 0.0
+
+Otherwise it calls `SetVisible(1)`.
+
+### State methods scatter shots by ±0.15 units
+
+`BulletController::DoMethod` @ `0x1006a330` handles methods 700 to 712. All `MoveBy` and `ImpetusBy` calls below use the bullet's own frame except 0x2c4, which uses the world frame. Ghidra drops this frame flag (`r7`), so read it from the disassembly.
+
+| Method | Effect |
+| --- | --- |
+| 0x2bd (701) | `r1 = GetRandomFromSeed(31, +0x72)`, `r2 = GetRandomFromSeed(31, +0x72)`, then `MoveBy(0.01·(r1−15), 0.01·(r2−15) + 0.2, −0.6)`, `ImpetusBy(0, 0, −0.25)`, `BuildCollisionBox` |
+| 0x2c6 (710) | the same two draws, then `RotateTo(rx, AddAngle(rotY, 180), rz)`, then the same `MoveBy` and `ImpetusBy` |
+| 0x2c4 (708) | `MoveBy(0, 1.0, 0)` in world space |
+| 0x2be (702) | `ImpetusTo(0, −0.05, 0)`, then type 0x15 |
+| 0x2c8 (712), argument n ≠ 0 | `ImpetusBy(0, 0, −0.001·n)` |
+
+The constants come from the table at `0x100a4518`: 0.0, 0.01, 0.2, −0.6, −0.25, 0.001, 180, 0.025, −0.07, 0.37, −0.04, 0.6, −0.0625, 1.0, −0.0125, −0.1, −0.05. The draws come from the bullet's own seed (gridz-reference.md, Seeding), so they leave the global stream alone.
 
 ## Robots consume the global RNG in these places
 
