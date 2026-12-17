@@ -210,6 +210,13 @@ class TrailController extends Controller {
   doMethod(t, g, m) { if (m === 700) g.releaseTrail(t); }
 }
 
+const BLIP_SCRIPT = { stbl: { 1000: { method: 0, arg: 0, states: {} } },
+  alst: { 1000: [0, 1, 2, 3, 2, 1, 0].map((f, i) => [5, 0, 0, 1, i === 6 ? 700 : 0, 0, f]) } };
+class BlipController extends Controller {
+  constructor() { super(); this.script = BLIP_SCRIPT; }
+  doMethod(t, g, m) { if (m === 700) g.removeThing(t); }
+}
+
 class Post extends Thing {
   constructor(px, py, owner, armor) {
     // Board::PlantPost and ForcePlantPost move the (0, 0) corner's post to (0.01, 0.01), so it
@@ -217,6 +224,7 @@ class Post extends Thing {
     const c = px === 0 && py === 0 ? 0.01 : 0;
     super(T.POST, owner, [px * 6 + c, 0, py * 6 + c], BOX.piece);
     this.armor = this.maxArmor = armor; // set by Board::PlantPost; doubles on activation
+    /** @type {Game | null} */ this.game = null; // for the radar blip (makeHackerBlip)
     this.postActive = false;
     // Power Pole N Control: 0x7d1 (activated) loops Alst 1001's frames 0-9 then 4-9, 0x7d3 (hit)
     // holds Alst 1002, 0x7d4 (repaired) restarts Alst 1001. Posts do not always update, so the
@@ -224,6 +232,12 @@ class Post extends Thing {
     // differ only in Alst 1002's frame, so every post runs Pole 1's; see frame().
     this.controller = new Controller();
     this.controller.script = POST_SCRIPTS[0];
+  }
+  // PostSprite::ApplyDamage @ 0x1008bef0: with Hacker Blips on, damage to one of the human's
+  // posts first makes a blip on the radar at its map location.
+  applyDamage(n) {
+    if (n < 0 && this.game?.blips && this.owner === 1) this.game.makeHackerBlip(this);
+    return super.applyDamage(n);
   }
   // The picture of Power Pole `pole` (1-10) the post shows now.
   frame(pole = 1) { const c = this.controller; return POST_SCRIPTS[pole - 1].alst[c.alst][c.idx][6]; }
@@ -243,7 +257,7 @@ export class Game {
   /** @param {{ levels?: object[], [option: string]: any }} [options] */
   constructor({ levels, level = 0, seed = 1, sound = true, gameType = GAME.BASE, aiType = 2,
     timedTicks = 18000, rng = null, lastTime = 0, dt = 0, bulletSeeds = undefined, tokens = [0],
-    robotChoices = DEFAULT_ROBOT_CHOICES, timedPosts = false } = {}) {
+    robotChoices = DEFAULT_ROBOT_CHOICES, timedPosts = false, blips = false } = {}) {
     this.rng = rng ?? new Rng(seed);
     this.soundOn = sound;
     this.gameType = gameType;
@@ -251,6 +265,7 @@ export class Game {
     this.levels = levels;
     this.timedTicks = timedTicks;
     this.timedPosts = timedPosts; // the setup screen's Timed Nodes box (Board::SetTimedPosts)
+    this.blips = blips; // its Hacker Blips box (PostSprite::SetPostBlipState)
     // +0xa78, the token bank: item p - 1 is what player p carries into the next level. A new game
     // starts it at the player screen's token count (MakeTokenButtons adds 0 when it is empty).
     this.tokenBank = tokens.slice();
@@ -454,9 +469,23 @@ export class Game {
     return s;
   }
 
+  // MakeHackerBlip @ 0x1002fac0 at ComputeMapLocation's point: the post's tile scaled to the
+  // 128-pixel radar (128 · tile / board size). The blip always updates and plays Hacker Blip
+  // Control's one list, HackerBlip.PICR frames 0-3-0 at 5 ticks a step, whose last step's
+  // method 700 deletes it.
+  makeHackerBlip(post) {
+    const [tx, tz] = world2Tile(post.pos), N = this.settings.boardSize;
+    const b = this.world.add(new Thing(0, 0, [Math.trunc((128 * tx) / N), Math.trunc((128 * tz) / N), 0]));
+    b.blip = true;
+    b.alwaysUpdates = true;
+    b.controller = new BlipController();
+    b.controller.nextStep = (this.lastTime + BLIP_SCRIPT.alst[1000][0][0]) >>> 0;
+  }
+
   // ---- hooks the Board calls ----
   makePost(px, py, owner, timed, armor) {
     const post = this.world.add(new Post(px, py, owner, armor));
+    post.game = this;
     post.timed = timed;
     post.buildBox(this.world);
     const pl = this.players[owner - 1];

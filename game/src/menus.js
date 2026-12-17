@@ -57,7 +57,7 @@ export class MainMenu {
 // texture display's Next Texture button (0x351) steps the texture; the name button (0x334,
 // ChangePlayerName) asks for a new name and keeps the old one when the answer is empty.
 // Smarter Enemies picks AI type 3 instead of 2 (PowerGridGame +0xa60, commands 0xa2d/0xa2e) and
-// Timed Nodes calls Board::SetTimedPosts. Hacker Blips (SetPostBlipState) is kept but not read yet.
+// Timed Nodes calls Board::SetTimedPosts and Hacker Blips PostSprite::SetPostBlipState.
 export const SETUP = {
   overlay: [292, 11],
   color: [0x23, 0xa2], robot: [0x23 + 0x3d, 0xa2 - 3], texture: [0xd5 + 4, 0xb4 + 4], name: [0x209, 0xfe],

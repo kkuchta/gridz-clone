@@ -187,7 +187,7 @@ addEventListener('mouseup', e => {
   if (!setup) return;
   const [sx, sy] = canvasPoint(e);
   const b = setup.release(setupArt, [sx, sy]);
-  if (b === 'ok') { const { aiType, timedPosts, look, texture } = setup.options(); setup = null; start(0, { aiType, timedPosts, look, texture }); }
+  if (b === 'ok') { const { aiType, timedPosts, blips, look, texture } = setup.options(); setup = null; start(0, { aiType, timedPosts, blips, look, texture }); }
   else if (b === 'name') {
     // DoEnterStringDialog: an empty answer or Cancel keeps the name.
     const n = prompt('Enter your name:', setup.name);

@@ -551,6 +551,13 @@ function drawHud(ctx, game, art, ui) {
   const [mx, mz] = first ? [N - 1, N - 1] : world2Tile(game.human.pos), loc = art.mapLocation;
   ctx.save(); ctx.beginPath(); ctx.rect(288, 5, 127, 127); ctx.clip();
   ctx.drawImage(loc, 288 + Math.trunc((128 * mx) / N) - (loc.width >> 1), 5 + Math.trunc((128 * mz) / N) - (loc.height >> 1));
+  // Hacker blips (MakeHackerBlip) sit at the same kind of point, centred like the marker
+  // (inferred; no capture shows one), showing HackerBlip.PICR's frame for their step.
+  for (const t of game.world.each()) {
+    if (!t.blip || !art.blip) continue;
+    const img = art.blip[t.controller.step()[6]];
+    ctx.drawImage(img, 288 + t.pos[0] - (img.width >> 1), 5 + t.pos[1] - (img.height >> 1));
+  }
   ctx.restore();
   // One gauge per player (ComputeBarLocation): the bar hangs from row 36 by the percent owned,
   // with the energy below it in Tiny Monaco digits. MakePlayerHooks stamped each player's hook

@@ -195,6 +195,7 @@ export async function loadArt() {
   put(group('MapLocation.PICR', 1), f => { art.mapLocation = f[0]; });
   put(sheet('PieceSelector.PICR'), s => { art.selector = s; });
   put(sheet('Pulse.PICR'), s => { art.pulse = s; }); // MakeWhipPulse's whip pieces
+  put(Promise.all([1000, 1001, 1002, 1003].map(id => image(`${COMMON}/HackerBlip.PICR/PICT/${id}.png`))), f => { art.blip = f; });
   put(sheet('RectSelection.PICR'), s => { art.rectMark = s; }); // the selection rectangle's markers
   put(controlArt('Trail Control', Object.keys(TRAIL_SCRIPT.alst)), l => { art.trails = l; }); // sparks, fire, debris
   put(controlArt('Striker 1 Missile Control', Object.keys(BLADE_SCRIPT.alst)), l => { art.blade = l; }); // MakeBlade's blade
