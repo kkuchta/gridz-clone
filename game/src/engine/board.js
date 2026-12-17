@@ -24,8 +24,8 @@ export function world2Tile(pos) {
 }
 
 export class Board {
-  // game supplies: makePost(px, py, player, timed) -> Thing, removeThing(thing), sound(id, thing),
-  // addEnergy(player, n), takeEnergy(player, n, force), setGameLoser(player)
+  // game supplies: makePost(px, py, player, timed, armor) -> Thing, spark(thing), removeThing(thing),
+  // sound(id, thing), addEnergy(player, n), takeEnergy(player, n, force), setGameLoser(player)
   constructor(size, game) {
     this.N = size;                // +0x280
     this.stride = 2 * size + 1;   // +0x2c6
@@ -132,16 +132,17 @@ export class Board {
   // PlantPost @ 0x1007eac0. Ghidra drops the success path as unreachable; this follows the
   // disassembly: on success the post Thing is made (type 0x27, owner p), the cell gets the
   // Thing, flags 2 and owner p, and the post is returned. Player 1 hears Good Post (0x6986) on
-  // success and Bad Post (0x6985) otherwise.
-  plantPost(px, py, p, kind) {
+  // success and Bad Post (0x6985) otherwise. `armor` is the new post's armor (SetStats at
+  // 0x1007ecb4): 10 for a planted post, 0x14 for a home post, which also skips the adjacency test.
+  plantPost(px, py, p, armor) {
     let post = null;
     const i = this.postIdx(px, py);
     if (this.flags[i] === 0 && !this.postNextToEnemy(px, py, p)) {
       let ok = false;
-      if (kind === 0x14) ok = true;
+      if (armor === 0x14) ok = true;
       else if (this.ownedPostAdjacent(px, py, p) && !this.ownedTileAdjacent(px, py, p)) ok = true;
       if (ok) {
-        post = this.game.makePost(px, py, p, this.timedPosts);
+        post = this.game.makePost(px, py, p, this.timedPosts, armor);
         if (post) {
           this.thing[i] = post;
           this.flags[i] = 2;
@@ -268,7 +269,7 @@ export class Board {
     const s = this.stride, c = this.postIdx(px, py), cx = 2 * px, cy = 2 * py;
     if (this.flags[c] === 0) return;
     const t = this.thing[c];
-    if (t) this.game.removeThing(t, 'spark');
+    if (t) { this.game.spark(t); this.game.removeThing(t); }
     this.thing[c] = null; this.flags[c] = 0; this.owner[c] = 0;
     if (px > 0 && this.flags[c - 1] === 1) this.destroyWallX(cx - 1, cy, recompute);
     if (px < this.N - 1 && this.flags[c + 1] === 1) this.destroyWallX(cx + 1, cy, recompute);
@@ -375,7 +376,7 @@ export class Board {
   }
 
   // CreateHomeTile @ 0x10080910: the home tile is owned outright, then its four corner posts are
-  // force-planted (kind 0x14) and activated, which builds the four walls.
+  // force-planted (armor 0x14) and activated, which builds the four walls.
   createHomeTile(p, tx, ty) {
     const i = this.tileIdx(tx, ty);
     this.owner[i] = p; this.home[i] = p; this.flags[i] = 1;

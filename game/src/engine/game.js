@@ -125,12 +125,12 @@ class HumanController extends Controller {
 }
 
 class Post extends Thing {
-  constructor(px, py, owner) {
+  constructor(px, py, owner, armor) {
     // Board::PlantPost and ForcePlantPost move the (0, 0) corner's post to (0.01, 0.01), so it
     // still gets an area cell (a Thing at exactly x = 0, z = 0 never does).
     const c = px === 0 && py === 0 ? 0.01 : 0;
     super(T.POST, owner, [px * 6 + c, 0, py * 6 + c], BOX.piece);
-    this.armor = this.maxArmor = 1; // armor doubles on activation; base value not read yet
+    this.armor = this.maxArmor = armor; // set by Board::PlantPost; doubles on activation
     this.postActive = false;
   }
   // PostSprite::SetPostActive @ 0x1008b880: active posts have twice the armor, and the owner's
@@ -290,8 +290,8 @@ export class Game {
   }
 
   // ---- hooks the Board calls ----
-  makePost(px, py, owner, timed) {
-    const post = this.world.add(new Post(px, py, owner));
+  makePost(px, py, owner, timed, armor) {
+    const post = this.world.add(new Post(px, py, owner, armor));
     post.timed = timed;
     post.buildBox(this.world);
     const pl = this.players[owner - 1];
