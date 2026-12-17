@@ -162,9 +162,11 @@ function drawSprites(ctx, game, art, ui, cam) {
       const sel = art.selector, ring = sel.frames[(game.lastTime >>> 3) % sel.frames.length], kr = (ART_DEPTH * sel.scale) / d;
       ctx.drawImage(ring, x - (ring.width * kr) / 2, y - (ring.height * kr) / 2, ring.width * kr, ring.height * kr);
     }
-    const img = s.owner ? tinted(s.img, s.owner) : s.img;
-    // Anchored at its bottom centre (positioning mode 0x21), moved by the sheet's offset.
-    drawAt(ctx, img, x + (dx - img.width / 2) * k, y + (dy - img.height) * k, k, s.flip);
+    const img = s.owner ? tinted(s.img, s.owner) : s.img, [ax, ay] = s.img.anchor ?? [img.width / 2, img.height];
+    // Anchored at the uncropped frame's bottom centre (positioning mode 0x21), moved by the
+    // sheet's offset; a mirrored frame mirrors its anchor. Play-1's builders and the home eyes
+    // land within 2 art pixels of this at 11340, 13290 and 16440.
+    drawAt(ctx, img, x + (dx - (s.flip ? img.width - ax : ax)) * k, y + (dy - ay) * k, k, s.flip);
   }
   ctx.restore();
 }

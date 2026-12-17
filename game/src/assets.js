@@ -43,9 +43,16 @@ async function header(name) {
   const [stored, turn, , anims, , hi, lo, dy, dx] = await json(`${QUILT}/${name}/_Img/1000.json`);
   return { stored, turn, anims, scale: hi + (lo & 0xffff) / 65536, dx, dy };
 }
+// A sheet's frames were cropped to their pixels (AnimWorld::TrimPICTs), which left a PNT# of
+// where each crop sat in the uncropped frame, as Mac Points (v, h), and then the uncropped size
+// (height, width). A frame's anchor is the uncropped frame's bottom centre, so each frame gets
+// `anchor`, that point in its own pixels. Sheets without a PNT# anchor at their bottom centre.
 async function sheet(name) {
   const h = await header(name);
-  return { ...h, frames: await group(name, h.stored * h.anims) };
+  const [frames, pnt] = await Promise.all([group(name, h.stored * h.anims), json(`${QUILT}/${name}/PNT_/1000.json`).catch(() => null)]);
+  const [H, W] = pnt?.[pnt.length - 1] ?? [];
+  frames.forEach((f, i) => { f.anchor = pnt?.[i] ? [W / 2 - pnt[i][1], H - pnt[i][0]] : [f.width / 2, f.height]; });
+  return { ...h, frames };
 }
 
 // Player looks, from STR# 2000 (six strings per look: tile control, tile, bar, hook, post control,
