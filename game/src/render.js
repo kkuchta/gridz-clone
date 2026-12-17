@@ -227,6 +227,28 @@ function drawHud(ctx, game, art, ui) {
   ctx.font = 'bold 10px Geneva, Verdana, sans-serif';
   ctx.fillStyle = '#ffff00';
   ctx.fillText(`Level ${game.level + 1}`, 38, 188); // ShowLevelSummery: (0x26, 0x2c) in the view
+  drawTokens(ctx, game, art);
+}
+
+// Token display (NewPlayer's EnergyBarDirect, fed by UIPGController::PrivateChange): the
+// EnergyRingBase picture with TOKENS on the left pipe, and a yellow ring that slides up it. The
+// ring shows ⌊10 · tokens / 180⌋ of EnergyRings' frames, each moved down by RING_DROP, and its
+// shown frame steps one per draw toward that. Below it the count is yellow text centred at
+// (36, 20) in the view: the tokens, then " + " and the captured ones when there are any
+// (PlayerPieceSprite +0x184 and +0x186).
+const RING_X = 6, RING_Y = 36, RING_DROP = [66, 66, 56, 51, 41, 31, 21, 16, 6, 0], RING_RANGE = 180;
+const ringFrames = new WeakMap();
+function drawTokens(ctx, game, art) {
+  const pl = game.human, have = pl.tokens ?? 0, captured = pl.tokensCaptured ?? 0;
+  const n = art.rings.length, target = Math.max(0, Math.min(n - 1, Math.trunc((10 * (have + captured)) / RING_RANGE)));
+  let frame = ringFrames.get(game) ?? 0;
+  frame += Math.sign(target - frame);
+  ringFrames.set(game, frame);
+  ctx.drawImage(art.ringBase, RING_X, RING_Y);
+  ctx.drawImage(art.rings[frame], RING_X, RING_Y + RING_DROP[frame]);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(captured ? `${have} + ${captured}` : `${have}`, 36, VIEW_Y + 20);
+  ctx.textAlign = 'start'; ctx.textBaseline = 'alphabetic';
 }
 
 const buffers = new WeakMap();
