@@ -367,7 +367,7 @@ The result is stored as `+0xa5c = 1` and winner `+0xa5e` (1-based), then state 0
 
 These are not mapped yet. Each one names where to start.
 
-1. Robot and AI leftovers, listed at the end of [robots.md](robots.md) and [ai-players.md](ai-players.md): what sends the robot spin state 0x835, who calls `StartPush`, Builder3's best-direction functions, the whip timing, `FastSin`/`FastCos`, and the default AI difficulty.
+1. Robot and AI leftovers, listed at the end of [robots.md](robots.md) and [ai-players.md](ai-players.md): who calls `StartPush`, Builder3's best-direction functions, the whip timing, `FastSin`/`FastCos`, and the default AI difficulty.
 2. The camera's position and rotation each frame. Robot turns read the camera's heading, and its box wakes Things without the always-update flag ([collisions.md](collisions.md)). Robots themselves always update.
 3. The robot level shuffle's use in robot purchase.
 4. The state and animation scripts of non-robot controllers in `re/decomp/control_scripts.txt` (game, posts, UI), mapped to their `DoMethod` handlers.

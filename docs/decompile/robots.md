@@ -82,7 +82,7 @@ Each robot class has a "Control" script (`re/decomp/control_scripts.txt`). State
 | Stbl | Mode | `0x837` each frame runs | Leaves on |
 | --- | --- | --- | --- |
 | 1000 | normal | 0x7d3 `DoNormalMove` | 0x83c → 1003, 0x82b → 1004, 0x838 → 1002, 0x835 → 1001, 0x853 → 1007, hackers 0x839 → 1008 |
-| 1001 | stunned (inferred) | 0x7d4 `DoDistortedMove` (spin) | 0x836 → saved Stbl |
+| 1001 | spin (unreachable offline) | 0x7d4 `DoDistortedMove` (spin) | 0x836 → saved Stbl |
 | 1002 | guided by the player | 0x7d7 `DoDirectionMove` | 0x836 → 1000 with 0x7d6 `DoStandStill` |
 | 1003 | avoiding | 0x7d8 forward or turn | 0x83b (`tAvoid` ran out) → 1000 |
 | 1004 | bored: face the camera | 0x7c7 `DoTurnToDirection(0)` | 0x82c → 1005 |
@@ -92,6 +92,8 @@ Each robot class has a "Control" script (`re/decomp/control_scripts.txt`). State
 | 1008 | hacking (hackers) | animation 1003 | 0x83a → 1000 |
 
 Every robot script marks Stbl 1007 as its start table (first short = 1), so a new robot starts there and `MakeRobot`'s command 2 moves it to 1000. In every table, command states (0x85d-0x85f, 0x867-0x86c, 0x871-0x873) return to Stbl 1000 and run method 0x7e5 with the command id. Entering Stbl 1003 runs method 0x7d9, and entering 1004 runs 0x7c9 with argument 240 (builders, and Stbl 1007 for strikers) or 120 (Stbl 1000 for strikers). The default method 107 saves the current state; "saved Stbl" (999) restores it.
+
+**Nothing sends state 0x835 in offline play, so Stbl 1001 (the spin) is unreachable.** The value 0x835 (2101) appears in no instruction (`FindScalar`), nowhere in the initialized data or code-embedded tables (`re/scripts/FindDataValue.java`), and as no script method argument. No nearby base plus an offset builds it: 0x834 is only a cursor id in `UpdateMacCursor`. The only path that sends a state chosen at run time is `NetCheckState` @ `0x10068440`, which forwards ids that local code already sent to network peers. A clone can keep the Stbl 1001 entries but never needs to enter them.
 
 ### How scripts run
 
@@ -441,7 +443,7 @@ tip.BuildCollisionBox()
 | 12 | (−30,57) (−47,63) (−66,71) (−90,82) (−116,80) (−136,65) (−139,34) (−127,9) (−108,−10) |
 | 13 | (−59,−10) (−79,−25) (−100,−8) (−76,33) (−62,77) (−72,109) (−102,133) (−132,143) (−173,145) |
 
-On frame 7 the tip sits (195 − (−3)) / 50 = 3.96 units out along the enslaver's back-facing direction `rotY + 180`, at height `y + 5 − 0.24`. The arm segments are separate Things without the always-update flag, so the camera wake-up rule in [collisions.md](collisions.md) applies to them. Whether the Thing that carries the `ArmController` has the flag is not checked yet.
+On frame 7 the tip sits (195 − (−3)) / 50 = 3.96 units out along the enslaver's back-facing direction `rotY + 180`, at height `y + 5 − 0.24`. The arm segments are separate Things without the always-update flag, so the camera wake-up rule in [collisions.md](collisions.md) applies to them. The Thing that carries the `ArmController` lacks the flag too, so the arm and whip only update while the camera's box keeps the arm Thing awake ([collisions.md](collisions.md)). The camera box is ±100 units, so this matters only on boards larger than the box or when the camera looks away.
 
 ## Bullets damage enemy robots
 
@@ -460,9 +462,8 @@ On frame 7 the tip sits (195 − (−3)) / 50 = 3.96 units out along the enslave
 | `PlayGuideStartSound`, `PlayGuideEndSound` | `GetRandom(10)` | called only from `UIPGSelector::StartDrag` / `EndDrag` (the player starting and ending a drag on a builder, striker, or hacker), and only when the sound system exists (`0x100b7724 != 0`) |
 | `Whip_Piece` collision | `GetRandom(10)` | player 1's whip converts an enemy robot (offline) |
 
-**Sound settings can change the random stream.** If the sound system object is absent, the guide-sound draws do not happen; the emulator harness should record whether sound is on. Bullet scatter uses per-bullet seeds and leaves the global stream alone. No other robot or weapon class calls the RNG.
+**Sound settings can change the random stream.** If the sound system object (`0x100b7724`) is absent, the guide-sound draws do not happen. The emulator harness found it present from the first frame under Mac OS 9.2.2, even with no audio device, so the draws happen. `PlayGuideEndSound` also draws only when `IsSoundFinished` returns true; that returns true at once unless the sound system's `+0x12` and `+0x14` flags are both set. Bullet scatter uses per-bullet seeds and leaves the global stream alone. No other robot or weapon class calls the RNG.
 
 ## Open items
 
-- What sends 0x835 (Stbl 1001, the spin state).
 - `FastSinDegrees` and `FastCosDegrees`, which pushes use: lookup tables, not libm.

@@ -154,9 +154,14 @@ Camera_Thing(camera, T): T.woken(+0x26) = 1; T.countdown(+0x14) = 10
 
 **Robots always update.** Every case of `MakeRobot` @ `0x10030040` branches to a shared tail at `0x10030960`, which Ghidra's output leaves out. That tail calls `SetAlwaysUpdates(robot, 1)` at `0x100309d0`, so robots run their controllers every frame wherever the camera is. The computer players, the cursor, bullets, sensors, and pulses also have the flag.
 
-Things without the flag include posts, the Enslaver's whip segments (`ArmController::MakeWhip` @ `0x1007afe0`), and Hacker 5's flail ball (`MakeFlailBall` @ `0x10073250`). Neither function calls `SetAlwaysUpdates`. Those Things run their own controllers only while the camera wakes them.
+Things without the flag include posts, the Enslaver's whip segments (`ArmController::MakeWhip` @ `0x1007afe0`), Hacker 5's flail ball (`MakeFlailBall` @ `0x10073250`), and **the Enslaver's arm Thing itself**. Neither `MakeWhip` nor `MakeFlailBall` calls `SetAlwaysUpdates`. The arm is a `PieceSprite` (Maker class 0x9f, type 0x11) that `MakeRobot` creates with `Maker::Make(..., 0x9f, 0x33)` at `0x1003067c` and stores at `0x54(r1)`. The shared tail flags only the robot at `0x40(r1)`, `Maker::Make` @ `0x10007860` never touches `+0x28`, and the `Thing` constructor clears it (`stb r6=0, 0x28` at `0x10000088`). The only other stores to `+0x28` are in `SetAlwaysUpdates` and the sensor, text-background, and horizon sprite constructors. So **`ArmController::PrivateChange` runs only on frames when the arm Thing is awake**: the arm stops following the Enslaver, the whip stops advancing its frame timer, and the tip stops moving once the camera has not touched the arm for 10 updates. Those Things run their own controllers only while the camera wakes them.
 
-The camera is a `PGCamera`, the only one `PowerGridGame::Setup` creates. Its constructor sets the force-rebuild flag, so the camera joins the changed list every frame. Its type is 0xf, so it is tested against every Thing in slot order. Its box (`PGCamera::SetCollisionBox` @ `0x10004130`) reaches ±25 units on each axis around a point 12.5 units in front of the camera along its own −z (the `+0xa0` offset rotated by the camera's rotation).
+The camera is a `PGCamera`, the only one `PowerGridGame::Setup` creates. Its constructor sets the force-rebuild flag, so the camera joins the changed list every frame. Its type is 0xf, so it is tested against every Thing in slot order. **Its box is ±100 units in x and z and ±50 in y, around a point 50 units in front of the camera** along its own −z (the `+0xa0` offset rotated by the camera's rotation). The box does not depend on the board; it comes from constants:
+
+- `Camera::Camera` calls `SetCameraDistance`, which calls `SetCollisionBox` through vtable slot 0x80 (`0x10003c64`). The call runs inside the base constructor, while the object still has `Camera`'s vtable, so it reaches **`Camera::SetCollisionBox` @ `0x10003b80`**. That function reads the TOC table at `0x100a3250` (0, −0.2, −50, −100, 100, 50) and sets offset (0, 0, −50), low corner (−100, −50, −100), and high corner (100, 50, 100).
+- `PGCamera::SetCollisionBox` @ `0x10004130` (offset (0, 0, −12.5), ±25) is dead code: nothing calls it directly, and `SetCameraDistance` runs only from the `Camera` and `SpriteCamera` constructors, before `PGCamera`'s vtable is installed.
+
+The emulator harness measured the same box (`harness/captures/camera-1/camera.jsonl`). With no input the camera never moves, and on level 1 the box covers the whole board.
 
 - The camera wakes Things during the collision pass, after the update pass, so a Thing entering the box runs from the next frame on.
 - The countdown is in updates, not ticks: `UpdateThing` decrements it once per frame even when `dt` is 0.
@@ -228,5 +233,4 @@ Player 1 is always `(S−2, S−2)`. A player number with no case returns withou
 ## Open items
 
 - Where the camera sits each frame (its position, rotation, and how the arrow keys and home moves change them). Robot turns read its heading, and its box wakes Things without the always-update flag.
-- What sends robot state 0x835 (Stbl 1001, the spin state).
 - The exact `lo` and `hi` of the whip from `ArmController::MakeWhip`.
