@@ -1,0 +1,455 @@
+{
+ "t_0e16c540": {
+  "addr": "0x0e16c540",
+  "size": "0x140",
+  "at": [
+   "code+0x5d7d0",
+   "code+0x30040",
+   "code+0x328a0",
+   "code+0x30d00",
+   "code+0x34a20",
+   "code+0x34940",
+   "code+0x89390",
+   "code+0x8a4d0",
+   "code+0x8a5e0"
+  ]
+ },
+ "tr_0e16c540": {
+  "addr": "0x0e16c540",
+  "size": "0x140",
+  "at": [
+   "code+0x328a0",
+   "code+0x30d00",
+   "code+0x34a20",
+   "code+0x34940",
+   "code+0x89390",
+   "code+0x8a4d0",
+   "code+0x8a5e0"
+  ],
+  "ret": true
+ },
+ "t_0e16c840": {
+  "addr": "0x0e16c840",
+  "size": "0x140",
+  "at": [
+   "code+0x5d7d0",
+   "code+0x30040",
+   "code+0x328a0",
+   "code+0x30d00",
+   "code+0x34a20",
+   "code+0x34940",
+   "code+0x89390",
+   "code+0x8a4d0",
+   "code+0x8a5e0"
+  ]
+ },
+ "tr_0e16c840": {
+  "addr": "0x0e16c840",
+  "size": "0x140",
+  "at": [
+   "code+0x328a0",
+   "code+0x30d00",
+   "code+0x34a20",
+   "code+0x34940",
+   "code+0x89390",
+   "code+0x8a4d0",
+   "code+0x8a5e0"
+  ],
+  "ret": true
+ },
+ "t_0e171400": {
+  "addr": "0x0e171400",
+  "size": "0x140",
+  "at": [
+   "code+0x5d7d0",
+   "code+0x30040",
+   "code+0x328a0",
+   "code+0x30d00",
+   "code+0x34a20",
+   "code+0x34940",
+   "code+0x89390",
+   "code+0x8a4d0",
+   "code+0x8a5e0"
+  ]
+ },
+ "tr_0e171400": {
+  "addr": "0x0e171400",
+  "size": "0x140",
+  "at": [
+   "code+0x328a0",
+   "code+0x30d00",
+   "code+0x34a20",
+   "code+0x34940",
+   "code+0x89390",
+   "code+0x8a4d0",
+   "code+0x8a5e0"
+  ],
+  "ret": true
+ },
+ "t_0e1715d0": {
+  "addr": "0x0e1715d0",
+  "size": "0x140",
+  "at": [
+   "code+0x5d7d0",
+   "code+0x30040",
+   "code+0x328a0",
+   "code+0x30d00",
+   "code+0x34a20",
+   "code+0x34940",
+   "code+0x89390",
+   "code+0x8a4d0",
+   "code+0x8a5e0"
+  ]
+ },
+ "tr_0e1715d0": {
+  "addr": "0x0e1715d0",
+  "size": "0x140",
+  "at": [
+   "code+0x328a0",
+   "code+0x30d00",
+   "code+0x34a20",
+   "code+0x34940",
+   "code+0x89390",
+   "code+0x8a4d0",
+   "code+0x8a5e0"
+  ],
+  "ret": true
+ },
+ "t_0e168df0": {
+  "addr": "0x0e168df0",
+  "size": "0x140",
+  "at": [
+   "code+0x5d7d0",
+   "code+0x30040",
+   "code+0x328a0",
+   "code+0x30d00",
+   "code+0x34a20",
+   "code+0x34940",
+   "code+0x89390",
+   "code+0x8a4d0",
+   "code+0x8a5e0"
+  ]
+ },
+ "tr_0e168df0": {
+  "addr": "0x0e168df0",
+  "size": "0x140",
+  "at": [
+   "code+0x328a0",
+   "code+0x30d00",
+   "code+0x34a20",
+   "code+0x34940",
+   "code+0x89390",
+   "code+0x8a4d0",
+   "code+0x8a5e0"
+  ],
+  "ret": true
+ },
+ "t_0e16ca30": {
+  "addr": "0x0e16ca30",
+  "size": "0x140",
+  "at": [
+   "code+0x5d7d0",
+   "code+0x30040",
+   "code+0x328a0",
+   "code+0x30d00",
+   "code+0x34a20",
+   "code+0x34940",
+   "code+0x89390",
+   "code+0x8a4d0",
+   "code+0x8a5e0"
+  ]
+ },
+ "tr_0e16ca30": {
+  "addr": "0x0e16ca30",
+  "size": "0x140",
+  "at": [
+   "code+0x328a0",
+   "code+0x30d00",
+   "code+0x34a20",
+   "code+0x34940",
+   "code+0x89390",
+   "code+0x8a4d0",
+   "code+0x8a5e0"
+  ],
+  "ret": true
+ },
+ "t_0e16c2a0": {
+  "addr": "0x0e16c2a0",
+  "size": "0x140",
+  "at": [
+   "code+0x5d7d0",
+   "code+0x30040",
+   "code+0x328a0",
+   "code+0x30d00",
+   "code+0x34a20",
+   "code+0x34940",
+   "code+0x89390",
+   "code+0x8a4d0",
+   "code+0x8a5e0"
+  ]
+ },
+ "tr_0e16c2a0": {
+  "addr": "0x0e16c2a0",
+  "size": "0x140",
+  "at": [
+   "code+0x328a0",
+   "code+0x30d00",
+   "code+0x34a20",
+   "code+0x34940",
+   "code+0x89390",
+   "code+0x8a4d0",
+   "code+0x8a5e0"
+  ],
+  "ret": true
+ },
+ "t_0e1678c0": {
+  "addr": "0x0e1678c0",
+  "size": "0x140",
+  "at": [
+   "code+0x5d7d0",
+   "code+0x30040",
+   "code+0x328a0",
+   "code+0x30d00",
+   "code+0x34a20",
+   "code+0x34940",
+   "code+0x89390",
+   "code+0x8a4d0",
+   "code+0x8a5e0"
+  ]
+ },
+ "tr_0e1678c0": {
+  "addr": "0x0e1678c0",
+  "size": "0x140",
+  "at": [
+   "code+0x328a0",
+   "code+0x30d00",
+   "code+0x34a20",
+   "code+0x34940",
+   "code+0x89390",
+   "code+0x8a4d0",
+   "code+0x8a5e0"
+  ],
+  "ret": true
+ },
+ "t_0e16b5c0": {
+  "addr": "0x0e16b5c0",
+  "size": "0x140",
+  "at": [
+   "code+0x5d7d0",
+   "code+0x30040",
+   "code+0x328a0",
+   "code+0x30d00",
+   "code+0x34a20",
+   "code+0x34940",
+   "code+0x89390",
+   "code+0x8a4d0",
+   "code+0x8a5e0"
+  ]
+ },
+ "tr_0e16b5c0": {
+  "addr": "0x0e16b5c0",
+  "size": "0x140",
+  "at": [
+   "code+0x328a0",
+   "code+0x30d00",
+   "code+0x34a20",
+   "code+0x34940",
+   "code+0x89390",
+   "code+0x8a4d0",
+   "code+0x8a5e0"
+  ],
+  "ret": true
+ },
+ "t_0e16b8c0": {
+  "addr": "0x0e16b8c0",
+  "size": "0x140",
+  "at": [
+   "code+0x5d7d0",
+   "code+0x30040",
+   "code+0x328a0",
+   "code+0x30d00",
+   "code+0x34a20",
+   "code+0x34940",
+   "code+0x89390",
+   "code+0x8a4d0",
+   "code+0x8a5e0"
+  ]
+ },
+ "tr_0e16b8c0": {
+  "addr": "0x0e16b8c0",
+  "size": "0x140",
+  "at": [
+   "code+0x328a0",
+   "code+0x30d00",
+   "code+0x34a20",
+   "code+0x34940",
+   "code+0x89390",
+   "code+0x8a4d0",
+   "code+0x8a5e0"
+  ],
+  "ret": true
+ },
+ "t_0e127dd0": {
+  "addr": "0x0e127dd0",
+  "size": "0x140",
+  "at": [
+   "code+0x5d7d0",
+   "code+0x30040",
+   "code+0x328a0",
+   "code+0x30d00",
+   "code+0x34a20",
+   "code+0x34940",
+   "code+0x89390",
+   "code+0x8a4d0",
+   "code+0x8a5e0"
+  ]
+ },
+ "tr_0e127dd0": {
+  "addr": "0x0e127dd0",
+  "size": "0x140",
+  "at": [
+   "code+0x328a0",
+   "code+0x30d00",
+   "code+0x34a20",
+   "code+0x34940",
+   "code+0x89390",
+   "code+0x8a4d0",
+   "code+0x8a5e0"
+  ],
+  "ret": true
+ },
+ "t_0e128370": {
+  "addr": "0x0e128370",
+  "size": "0x140",
+  "at": [
+   "code+0x5d7d0",
+   "code+0x30040",
+   "code+0x328a0",
+   "code+0x30d00",
+   "code+0x34a20",
+   "code+0x34940",
+   "code+0x89390",
+   "code+0x8a4d0",
+   "code+0x8a5e0"
+  ]
+ },
+ "tr_0e128370": {
+  "addr": "0x0e128370",
+  "size": "0x140",
+  "at": [
+   "code+0x328a0",
+   "code+0x30d00",
+   "code+0x34a20",
+   "code+0x34940",
+   "code+0x89390",
+   "code+0x8a4d0",
+   "code+0x8a5e0"
+  ],
+  "ret": true
+ },
+ "bt1": {
+  "addr": "r1",
+  "deref": [
+   "0x8"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x13180",
+   "code+0xa2c88",
+   "code+0x2190",
+   "code+0x1e90",
+   "code+0x8a5e0",
+   "code+0x8a4d0",
+   "code+0x30d00",
+   "code+0x34a20",
+   "code+0x328a0",
+   "code+0x30040"
+  ]
+ },
+ "bt2": {
+  "addr": "r1",
+  "deref": [
+   "0x0",
+   "0x8"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x13180",
+   "code+0xa2c88",
+   "code+0x2190",
+   "code+0x1e90",
+   "code+0x8a5e0",
+   "code+0x8a4d0",
+   "code+0x30d00",
+   "code+0x34a20",
+   "code+0x328a0",
+   "code+0x30040"
+  ]
+ },
+ "bt3": {
+  "addr": "r1",
+  "deref": [
+   "0x0",
+   "0x0",
+   "0x8"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x13180",
+   "code+0xa2c88",
+   "code+0x2190",
+   "code+0x1e90",
+   "code+0x8a5e0",
+   "code+0x8a4d0",
+   "code+0x30d00",
+   "code+0x34a20",
+   "code+0x328a0",
+   "code+0x30040"
+  ]
+ },
+ "bt4": {
+  "addr": "r1",
+  "deref": [
+   "0x0",
+   "0x0",
+   "0x0",
+   "0x8"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x13180",
+   "code+0xa2c88",
+   "code+0x2190",
+   "code+0x1e90",
+   "code+0x8a5e0",
+   "code+0x8a4d0",
+   "code+0x30d00",
+   "code+0x34a20",
+   "code+0x328a0",
+   "code+0x30040"
+  ]
+ },
+ "bt5": {
+  "addr": "r1",
+  "deref": [
+   "0x0",
+   "0x0",
+   "0x0",
+   "0x0",
+   "0x8"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x13180",
+   "code+0xa2c88",
+   "code+0x2190",
+   "code+0x1e90",
+   "code+0x8a5e0",
+   "code+0x8a4d0",
+   "code+0x30d00",
+   "code+0x34a20",
+   "code+0x328a0",
+   "code+0x30040"
+  ]
+ }
+}
