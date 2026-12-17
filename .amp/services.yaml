@@ -1,0 +1,11 @@
+services:
+  # The browser game (game/README.md). serve.py serves the page under the current commit and
+  # asks the browser to check every file, so a page never runs files from before a push.
+  gridz-http:
+    command: python3 game/tools/serve.py "$PORT"
+    port: 32163
+    health: /game/
+    portal:
+      url: /game/
+      title: Gridz
+      description: The browser clone. Add ?level=N to start a level.

@@ -4,7 +4,7 @@ A JavaScript clone of Gridz 1.5.1, built to match the original tick for tick. Th
 
 ## Running it
 
-Serve the repository root with `game/tools/serve.py` and open `/game/`. It serves the page under the current commit (`/v/<commit>/game/`) and tells the browser to check every file, so a browser never runs files from before a push. A plain static server such as `python3 -m http.server` works too, but a browser may then keep running old files for hours after they change.
+Serve the repository root with `game/tools/serve.py` and open `/game/`. It serves the page under the current commit (`/v/<commit>/game/`) and tells the browser to check every file, so a browser never runs files from before a push. In an Amp orb, `.amp/services.yaml` declares it as the `gridz-http` service, so `amp orb services ensure` starts it with its portal at `/game/`. A plain static server such as `python3 -m http.server` works too, but a browser may then keep running old files for hours after they change.
 
 ```sh
 python3 game/tools/serve.py 8000  # then open http://localhost:8000/game/?level=1
