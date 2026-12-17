@@ -1,0 +1,148 @@
+// Replays an emulator capture (harness/captures/<name>/) through the engine and reports where the
+// two first disagree: the random calls each game frame makes, and robot positions.
+// Usage: node game/tools/compare-capture.mjs [capture dir] [--frames N] [--trace]
+//
+// The capture gives each frame's `now` (Controller::ChangeTime's argument) and every Random()
+// result with its instruction count, so each draw is assigned to the frame it ran in. The engine
+// starts from the capture's own `lastTime` and RNG position at the first game frame.
+import { readFileSync, existsSync } from 'node:fs';
+import { Game } from '../src/engine/game.js';
+import { Rng } from '../src/engine/rng.js';
+import { parseLevels, LEVELS_PATH } from '../src/engine/levels.js';
+import { isRobot } from '../src/engine/constants.js';
+
+const root = new URL('../../', import.meta.url).pathname;
+const args = process.argv.slice(2);
+const dir = root + (args.find(a => !a.startsWith('--') && Number.isNaN(Number(a))) ?? 'harness/captures/new-game-1').replace(/\/$/, '') + '/';
+const maxFrames = Number(args[args.indexOf('--frames') + 1]) || Infinity;
+const trace = args.includes('--trace');
+const showAi = args.includes('--ai');
+const readJsonl = f => (existsSync(dir + f) ? readFileSync(dir + f, 'utf8').trim().split('\n').map(l => JSON.parse(l)) : []);
+
+const CODE = BigInt(JSON.parse(readFileSync(dir + 'run.json', 'utf8')).code_base ?? '0x3e2cdc40');
+const CHANGE_TIME = Number(CODE + 0x5d7d0n);
+// camera-1 logs ChangeTime in camera.jsonl instead of frames.jsonl.
+/** @typedef {{ icount?: number, now: number, lastTime: number, draws: number[], cam?: any, dup?: boolean }} Frame */
+/** @type {Frame[]} */
+let frames = readJsonl('frames.jsonl').filter(f => f.pc === CHANGE_TIME)
+  .map(f => ({ icount: f.icount, now: f.now ?? f.r3, lastTime: parseInt(f.regions.lastTime, 16), draws: [] }));
+const cam = readJsonl('camera.jsonl');
+const draws = readJsonl('hooks.jsonl').filter(h => h.hook === 'Random');
+let pre = [];
+if (frames.length) {
+  // Assign each draw to the last ChangeTime before it, by instruction count.
+  let k = -1;
+  for (const d of draws) {
+    while (k + 1 < frames.length && frames[k + 1].icount <= d.icount) k++;
+    (k < 0 ? pre : frames[k].draws).push(d.short);
+  }
+} else {
+  // camera-1 logs no instruction counts. A hook's `frame` counts every breakpoint hit: one per
+  // ChangeTime record, then one per Camera_Thing call (each entry in `woken`).
+  frames = cam.map(c => ({ now: c.now, lastTime: c.lastTime, cam: c, draws: [] }));
+  const start = []; let hits = 0;
+  for (const c of cam) { start.push(hits); hits += 1 + c.woken.length; }
+  let k = -1;
+  for (const d of draws) {
+    while (k + 1 < cam.length && start[k + 1] <= d.frame) k++;
+    (k < 0 || d.frame < 0 ? pre : frames[k].draws).push(d.short);
+  }
+}
+// A breakpoint sometimes reports one ChangeTime call twice: the second record has the same now
+// and the same entry lastTime, so ChangeTime had not returned in between. Merge it into the first.
+frames = frames.filter((f, i) => {
+  const p = frames[i - 1];
+  if (i === 0 || f.now !== p.now || f.lastTime !== p.lastTime) return true;
+  let j = i - 1; while (frames[j].dup) j--;
+  frames[j].draws.push(...f.draws); f.dup = true;
+  if (!frames[j].cam?.camera) frames[j].cam = f.cam;
+  return false;
+});
+
+// Game frames start at the first ChangeTime after the level loads (the clock jumps).
+const g0 = frames.findIndex((f, i) => i > 0 && f.now - frames[i - 1].now > 600);
+const game = frames.slice(g0);
+const before = pre.length + frames.slice(0, g0).reduce((n, f) => n + f.draws.length, 0);
+const per = game.map(f => f.draws);
+
+const levels = parseLevels(readFileSync(root + LEVELS_PATH));
+const SETUP_BEFORE = 4; // draws on the title screen and menus before PopulateLevel1
+const rng = new Rng(1);
+for (let i = 0; i < SETUP_BEFORE; i++) rng.random('menus');
+rng.trace = [];
+const g = new Game({ levels, level: 0, aiType: Number(process.env.AI ?? 2), sound: true, rng,
+  lastTime: game[0].lastTime, camPos: [39, 11, 51] });
+const setup = rng.trace.length;
+console.log(`capture: ${frames.length} ChangeTime calls, game from #${g0} (now ${game[0].now}, lastTime ${game[0].lastTime}),`,
+  `${before} draws before it; engine setup made ${SETUP_BEFORE + setup}`);
+// Level setup must reproduce the capture's draws in order.
+const allPre = [...pre, ...frames.slice(0, g0).flatMap(f => f.draws)];
+const setupRaw = rng.trace.map(t => t[3]);
+const setupOk = setupRaw.every((v, i) => v === allPre[SETUP_BEFORE + i]);
+console.log(`setup draws ${setupOk ? 'match' : 'differ'}:`, rng.trace.map(t => `${t[0]}(${t[1]})=${t[2]}`).join(', '));
+if (!setupOk) process.exitCode = 1;
+// Catch the engine up on draws the original makes before the first frame that it does not model.
+const unmodelled = before - SETUP_BEFORE - setup;
+for (let i = 0; i < unmodelled; i++) rng.random('pre-game (unmodelled)');
+if (unmodelled) console.log(`${unmodelled} draws between setup and the first game frame are not modelled; skipped`);
+
+let firstBad = null, firstPos = null;
+// Ground-level Things (y = 0) that move: those present on the first game frame are computer
+// player pieces, and those that appear later are robots. Sensors and shadows sit higher up.
+const firstSeen = new Map(), moving = new Set(), pieces = new Set();
+game.forEach((f, i) => { for (const [ptr, x, y, z] of f.cam?.woken ?? []) {
+  if (y !== 0) continue;
+  const p = firstSeen.get(ptr);
+  if (!p) firstSeen.set(ptr, [x, z, i]); else if (p[0] !== x || p[1] !== z) (p[2] === 0 ? pieces : moving).add(ptr);
+} });
+for (let i = 0; i < game.length && i < maxFrames; i++) {
+  const f = game[i];
+  rng.trace = [];
+  g.step({ now: f.now });
+  const mine = rng.trace.map(t => t[2]);
+  const raw = rng.trace.map(t => t[3]);
+  const theirs = per[i];
+  const same = raw.length === theirs.length && raw.every((v, j) => v === theirs[j]);
+  if (trace || (!same && firstBad === null)) {
+    console.log(`frame ${i} now ${f.now} dt ${g.dt}: capture ${theirs.length} draws, engine ${raw.length}`,
+      rng.trace.map(t => `${t[0]}(${t[1]})=${t[2]}`).join(', '));
+  }
+  if (!same && firstBad === null) {
+    firstBad = i;
+    if (firstPos !== null && !trace) break;
+    console.log('robots:', [...g.world.each()].filter(t => isRobot(t.type)).map(r =>
+      `${r.type.toString(16)}/${r.owner} (${r.pos.map(v => v.toFixed(2)).join(',')}) stbl ${r.controller.stbl}`).join('; '));
+    if (!trace && !f.cam) break;
+  }
+  if (showAi) {
+    const c = g.players[1].controller;
+    console.log(`  ai: timer ${c.moveTimer}/${c.moveTime} stbl ${c.stbl} need ${[...c.need]} rect ${c.haveRect} cur ${c.cur} dir ${c.rectWalkDir} e ${g.players[1].energy} wait ${c.waitEnergyTimer}`);
+  }
+  if (f.cam?.camera) {
+    // Robots in the capture are the woken Things that move during the game. Pair each with the
+    // nearest engine robot (home robots stand still and are left out on both sides).
+    const theirs = [...new Map(f.cam.woken.filter(w => moving.has(w[0])).map(w => [w[0], [w[1], w[3]]])).values()];
+    const ours = [...g.world.each()].filter(t => isRobot(t.type) && t.type !== 0x37).map(r => [r.pos[0], r.pos[2]]);
+    const near = (list, mine) => {
+      let e = list.length === mine.length ? 0 : Infinity;
+      for (const [x, z] of list) e = Math.max(e, Math.min(Infinity, ...mine.map(([a, c]) => Math.hypot(a - x, c - z))));
+      return e;
+    };
+    // A piece and its sensor share a position, so compare unique positions, and check only that
+    // each engine AI piece sits where some capture piece does (the capture has extra movers).
+    const uniq = l => [...new Map(l.map(p => [p.join(','), p])).values()];
+    const theirPieces = uniq(f.cam.woken.filter(w => pieces.has(w[0])).map(w => [w[1], w[3]]));
+    const ourPieces = g.players.slice(1).map(p => [p.pos[0], p.pos[2]]);
+    const pieceErr = Math.max(0, ...ourPieces.map(([a, c]) => Math.min(Infinity, ...theirPieces.map(([x, z]) => Math.hypot(a - x, c - z)))));
+    const err = Math.max(near(uniq(theirs), ours), theirPieces.length ? pieceErr : 0);
+    if (trace) console.log(`  positions: capture ${JSON.stringify(theirs)} ${JSON.stringify(theirPieces)} engine ${JSON.stringify(ours.map(p => p.map(v => +v.toFixed(4))))} ${JSON.stringify(ourPieces)}`);
+    if (err > 0.01 && firstPos === null) {
+      firstPos = i;
+      console.log(`positions differ at frame ${i} by ${err.toFixed(4)}: capture robots ${JSON.stringify(theirs)} pieces ${JSON.stringify(theirPieces)}; engine robots ${JSON.stringify(ours)} pieces ${JSON.stringify(ourPieces)}`);
+    }
+  }
+  void mine;
+}
+if (cam.length) console.log(firstPos === null ? 'robot positions match' : `robot positions first differ at game frame ${firstPos}`);
+if (firstBad !== null || firstPos !== null) process.exitCode = 1;
+console.log(firstBad === null ? `all ${Math.min(game.length, maxFrames)} frames match` : `first divergence at game frame ${firstBad}`);

@@ -22,4 +22,14 @@ for r in game/test/replays/*.json; do
     fail=1
   fi
 done
+echo '== emulator captures'
+for c in harness/captures/*/; do
+  if out=$(node game/tools/compare-capture.mjs "$c" 2>&1); then
+    echo "ok   $c"
+  else
+    echo "FAIL $c: the engine no longer matches the original's capture"
+    echo "$out" | tail -4 | cut -c1-400
+    fail=1
+  fi
+done
 exit $fail

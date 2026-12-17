@@ -73,7 +73,10 @@ class HumanController extends Controller {
 
 class Post extends Thing {
   constructor(px, py, owner) {
-    super(T.POST, owner, [px * 6, 0, py * 6], BOX.piece);
+    // Board::PlantPost and ForcePlantPost move the (0, 0) corner's post to (0.01, 0.01), so it
+    // still gets an area cell (a Thing at exactly x = 0, z = 0 never does).
+    const c = px === 0 && py === 0 ? 0.01 : 0;
+    super(T.POST, owner, [px * 6 + c, 0, py * 6 + c], BOX.piece);
     this.armor = this.maxArmor = 1; // armor doubles on activation; base value not read yet
     this.postActive = false;
   }
@@ -120,7 +123,7 @@ export class Game {
     // PowerGridGame::Setup creates the camera before any level Thing, so it takes slot 256.
     this.camera = new Thing(0x0f, 0, [0, 0, 0], BOX.camera);
     this.camera.priority = 1;
-    this.camera.offset = [0, 0, -12.5];
+    this.camera.offset = [0, 0, -50];
     this.camera.force = true;
     this.camera.alwaysUpdates = true;
     this.camera.controller = new CameraController();
@@ -150,9 +153,10 @@ export class Game {
     this.makeTokens(s.tokens);
     this.board.tallyOwnedTiles();
     this.human = p1;
-    // Provisional: the camera starts 3 units above the human's home (MakeExtraCamera's follow
-    // height). Where the original puts it is not mapped yet.
-    this.camPos ??= [p1.pos[0], Math.fround(p1.pos[1] + 9), p1.pos[2]];
+    // Provisional: level 1's capture shows the camera 11 up and 12 behind the human's home
+    // centre, at (39, 11, 51). How the original places it on other boards is not mapped yet.
+    const [hx, , hz] = tileCenter2World(...p1.home);
+    this.camPos ??= [hx, 11, Math.fround(hz + 12)];
   }
 
   addPlayer(n, controller) {

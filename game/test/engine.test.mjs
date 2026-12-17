@@ -97,8 +97,9 @@ test('an AI sees an enemy hacker through its sensor and raises its striker bonus
 });
 
 test('robots keep running outside the camera box, because MakeRobot sets always-update', () => {
-  const g = new Game({ levels, level: 4, aiType: 1, camPos: [60, 9, 72] });
-  const far = g.makeRobot(0x2d, 1, [30, 0, 40]); // outside the box (x 35..85, z 34.5..84.5)
+  // The camera's box spans x 400..600 and z 350..550, far off the 96-unit board.
+  const g = new Game({ levels, level: 4, aiType: 1, camPos: [500, 11, 500] });
+  const far = g.makeRobot(0x2d, 1, [30, 0, 40]);
   const p0 = far.pos.join(',');
   let now = 100;
   for (let i = 0; i < 120; i++) g.step({ now: now += 1 });

@@ -9,7 +9,7 @@ export const BOX = {
   thing: [[-0.75, -0.75, -0.75], [0.75, 0.75, 0.75]],
   piece: [[-1, -0.1, -1], [1, 3.5, 1]],          // robots, posts
   sensor: [[-20, -5, -20], [20, 5, 20]],
-  camera: [[-25, -25, -25], [25, 25, 25]],     // PGCamera::SetCollisionBox @ 0x10004130
+  camera: [[-100, -50, -100], [100, 50, 100]], // Camera::SetCollisionBox (PGCamera's ±25 override is dead code)
 };
 
 export class Thing {

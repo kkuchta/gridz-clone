@@ -15,7 +15,7 @@ import { T, SND, isBuilder, isStriker, isHacker, isRobot, robotLevel } from './c
 const f32 = Math.fround;
 const PROBE = 3.0;       // 0.5 * world-per-tile
 const WPT = 6.0;
-const DEG = f32(Math.PI / 180);
+const DEG = f32(0.017453); // 0x3c8ef998, the literal FastSin/FastCosDegrees use, not pi/180
 
 // AddAngle @ 0x10013990: f32(a+b) wrapped into [0, 360) with fused multiply-adds.
 export function addAngle(a, b) {

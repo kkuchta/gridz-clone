@@ -36,6 +36,12 @@ The game has no fixed tick. Each pass of the loop advances the world by the tick
 
 `--full` adds every board cell. In the browser, **Save replay** downloads the session and **Verify replay** re-runs it headless against the live state.
 
+## Checking against the original
+
+`node game/tools/compare-capture.mjs harness/captures/<name>` replays an emulator capture through the engine, using the capture's own frame times, and stops at the first frame where the random calls differ. For captures that log the camera (`camera-1`), it also compares robot and computer-player positions. `--trace` prints every frame, and `--ai` adds the computer player's timer and needs. `ci.sh` runs it on every committed capture.
+
+Both level 1 captures match from the first game frame to the end: all random calls, in order and per frame, and every position the capture logs. The engine skips 14 random calls the original makes after building the level and before its first frame (ticks 9601–9675 in `new-game-1`), which are not mapped yet.
+
 ## What matches the original and what does not yet
 
 Transcribed from the decompile (`docs/decompile/`):
