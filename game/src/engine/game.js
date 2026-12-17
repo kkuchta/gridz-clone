@@ -133,6 +133,7 @@ class Trail extends Thing {
   constructor(id) {
     super(1, 0, [0, 0, 0]);
     this.trailId = id;
+    this.throwOwner = 0; // owner whose colour a thrown spark or part takes, for drawing
     this.priority = 1;
     this.alive = false;
     this.moves = true; // TrailController's constructor sets +0x12
@@ -648,6 +649,7 @@ export class Game {
     const trail = this.useTrail(), c = trail.controller;
     this.scatter(trail, t);
     c.ticks = 0x10; c.gravity = false;
+    trail.throwOwner = t.owner; // drawn in the owner's colour (+0xf6, AdjustTransferMode(0x24))
     const a = this.rng.getRandom(41, 'ThrowSpark'), b = this.rng.getRandom(41, 'ThrowSpark');
     trail.vel = [f32(f32(0.0025) * (a - 20)), 0, f32(f32(0.0025) * (b - 20))];
     trail.buildBox(this.world);
@@ -659,6 +661,7 @@ export class Game {
     const trail = this.useTrail(), c = trail.controller;
     this.scatter(trail, t);
     c.ticks = 4 + this.rng.getRandom(16, 'ThrowPart'); c.gravity = true;
+    trail.throwOwner = t.owner;
     const a = this.rng.getRandom(41, 'ThrowPart'), b = this.rng.getRandom(21, 'ThrowPart'), d = this.rng.getRandom(41, 'ThrowPart');
     const k = f32(0.003);
     trail.vel = [f32(k * (a - 20)), f32(k * (b + 30)), f32(k * (d - 20))];
@@ -670,7 +673,7 @@ export class Game {
   releaseTrail(trail) {
     const c = trail.controller;
     c.stbl = c.savedStbl = 1000; c.changeAnimList(1000, 0); c.savedAlst = 1000; c.savedIdx = 0;
-    c.target = null;
+    c.target = null; trail.throwOwner = 0;
     this.world.remove(trail);
     this.trails.push(trail);
   }
