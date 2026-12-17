@@ -69,13 +69,20 @@ export function render(ctx, game, art, ui) {
     ctx.fillStyle = playerColor(t.owner);
     ctx.globalAlpha = 0.6;
     ctx.beginPath(); ctx.ellipse(t.pos[0], t.pos[2], 1.6, 1.6, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.globalAlpha = 1;
+    // Robots the camera has not woken are frozen; draw them faded.
+    ctx.globalAlpha = t.woken ? 1 : 0.35;
     if (Array.isArray(frames)) sprite(ctx, frames[k], t.pos, size, game.cam);
+    ctx.globalAlpha = 1;
     if (ui.selected === t.id) {
       ctx.strokeStyle = '#fff'; ctx.lineWidth = 0.3;
       ctx.beginPath(); ctx.arc(t.pos[0], t.pos[2], 2.6, 0, Math.PI * 2); ctx.stroke();
     }
   }
+  // The camera's wake box: robots inside it run.
+  const c = game.camera;
+  ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 0.4; ctx.setLineDash([1.5, 1]);
+  ctx.strokeRect(c.min[0], c.min[2], c.max[0] - c.min[0], c.max[2] - c.min[2]);
+  ctx.setLineDash([]);
   ctx.restore();
 }
 

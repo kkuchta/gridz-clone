@@ -9,6 +9,7 @@ export const BOX = {
   thing: [[-0.75, -0.75, -0.75], [0.75, 0.75, 0.75]],
   piece: [[-1, -0.1, -1], [1, 3.5, 1]],          // robots, posts
   sensor: [[-20, -5, -20], [20, 5, 20]],
+  camera: [[-25, -25, -25], [25, 25, 25]],     // PGCamera::SetCollisionBox @ 0x10004130
 };
 
 export class Thing {
@@ -31,13 +32,25 @@ export class Thing {
     this.lo = box[0]; this.hi = box[1];
     this.min = [0, 0, 0]; this.max = [0, 0, 0];
     this.cell = -1;
+    this.offset = null;        // +0xa0, box centre offset rotated by the heading (camera only)
+    this.force = false;        // +0x25: rebuild the box and join the changed list every update
+    this.woken = false;        // +0x26: set by the camera's box for `countdown` updates
+    this.alwaysUpdates = false;// +0x28: SetAlwaysUpdates; robots, posts, and home robots lack it
+    this.countdown = 0;        // +0x14
     this.armor = 0; this.maxArmor = 0; this.weapons = 0; this.gears = 0;
   }
 
   // Thing::BuildCollisionBox @ 0x100015b0: axis-aligned, no rotation. Moves the Thing between
   // area cells (Area::ChangeAreas) when its type is 0x10 or above.
+  // Inferred: the offset turns with the heading the way MoveByZ moves (only the camera has one).
   buildBox(world) {
-    for (let i = 0; i < 3; i++) { this.min[i] = f32(this.pos[i] + this.lo[i]); this.max[i] = f32(this.pos[i] + this.hi[i]); }
+    let c = this.pos;
+    if (this.offset) {
+      const a = (this.rot[1] * Math.PI) / 180, [ox, oy, oz] = this.offset;
+      c = [f32(this.pos[0] + f32(ox * Math.cos(a) + oz * Math.sin(a))), f32(this.pos[1] + oy),
+        f32(this.pos[2] + f32(oz * Math.cos(a) - ox * Math.sin(a)))];
+    }
+    for (let i = 0; i < 3; i++) { this.min[i] = f32(c[i] + this.lo[i]); this.max[i] = f32(c[i] + this.hi[i]); }
     world.grid?.change(this);
   }
 

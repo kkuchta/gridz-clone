@@ -1,18 +1,30 @@
 // PowerGridGame: level setup and the per-frame simulation step. Rendering never writes here.
 //
 // A replay is a session header plus one record per pass of the original event loop:
-//   header: { seed, sound, level, gameType, aiType, timedTicks, gridWpt }
-//   frame:  { now, cam?, keys?, cmds? }
+//   header: { seed, sound, level, gameType, aiType, timedTicks, gridWpt, camPos }
+//   frame:  { now, cam?, camPos?, keys?, cmds? }
 // `now` is TickCount() for the pass. The controller clock (Controller::ChangeTime @ 0x1005d7d0)
 // sets dt = now - lastTime, except on the first pass, where lastTime is 0 and dt keeps its
 // previous value, which starts at 0. A frame may give `dt` instead of `now` for synthetic runs.
-// `sound` and `cam` are simulation inputs: guide sounds draw random numbers only with sound on,
-// and bored robots turn relative to the camera's heading (docs/decompile/robots.md). `gridWpt`
+// `sound` and the camera (`cam` heading, `camPos` position) are simulation inputs: guide sounds
+// draw random numbers only with sound on, bored robots turn relative to the camera's heading
+// (docs/decompile/robots.md), and only Things the camera's box touched in the last 10 updates
+// run their controllers (docs/decompile/collisions.md). How the original moves its camera is not
+// mapped yet, so replays carry the pose; without one it starts over the human's home. `gridWpt`
 // is the world-per-tile value left from before the board (25 on the first board of a session,
 // 6 after), which sizes the collision area grid and so the order pairs are tested in.
 import { Rng } from './rng.js';
 import { Board, tileCenter2World, world2Tile } from './board.js';
 import { World, Thing, Controller, AreaGrid, SensorController, BOX } from './thing.js';
+
+// PGCamera, the Thing whose box wakes the Things near it (Thing::Camera_Thing). Its pose is input.
+class CameraController extends Controller {
+  privateChange(cam, g) {
+    cam.pos = g.camPos.map(Math.fround);
+    cam.rot[1] = g.cam;
+    return true;
+  }
+}
 import { Robot, controllerFor, angleToTarget, addAngle, distance } from './robots.js';
 import { AIController } from './ai.js';
 import { levelSettings } from './levels.js';
@@ -81,7 +93,7 @@ class Post extends Thing {
 
 export class Game {
   constructor({ levels, level = 0, seed = 1, sound = true, gameType = GAME.BASE, aiType = 2,
-    timedTicks = 18000, gridWpt = 25, rng = null, lastTime = 0, dt = 0 } = {}) {
+    timedTicks = 18000, gridWpt = 25, rng = null, lastTime = 0, dt = 0, camPos = null } = {}) {
     this.gridWpt = gridWpt;
     this.rng = rng ?? new Rng(seed);
     this.soundOn = sound;
@@ -93,6 +105,7 @@ export class Game {
     this.dt = dt;               // global 0x100b8a5c
     this.frame = 0;
     this.cam = 0;               // camera heading (degrees), an input
+    this.camPos = camPos?.map(Math.fround) ?? null; // camera position, an input
     this.keys = new Set();
     this.events = [];           // sounds and effects for the front end, drained each frame
     this.result = null;         // { winner } once +0xa5c is set
@@ -106,6 +119,14 @@ export class Game {
   populate() {
     const s = this.settings, size = s.boardSize;
     this.world = new World();
+    // PowerGridGame::Setup creates the camera before any level Thing, so it takes slot 256.
+    this.camera = new Thing(0x0f, 0, [0, 0, 0], BOX.camera);
+    this.camera.priority = 1;
+    this.camera.offset = [0, 0, -12.5];
+    this.camera.force = true;
+    this.camera.alwaysUpdates = true;
+    this.camera.controller = new CameraController();
+    this.world.add(this.camera);
     // Board::InitNewBoard: n = size/4 cells per side, sized with the previous world-per-tile.
     const cells = Math.trunc(size / 4);
     this.world.grid = new AreaGrid(cells, Math.fround(Math.fround(size * this.gridWpt) / cells));
@@ -131,6 +152,9 @@ export class Game {
     this.makeTokens(s.tokens);
     this.board.tallyOwnedTiles();
     this.human = p1;
+    // Provisional: the camera starts 3 units above the human's home (MakeExtraCamera's follow
+    // height). Where the original puts it is not mapped yet.
+    this.camPos ??= [p1.pos[0], Math.fround(p1.pos[1] + 9), p1.pos[2]];
   }
 
   addPlayer(n, controller) {
@@ -139,6 +163,7 @@ export class Game {
     const pl = new Player(n, tileCenter2World(home[0], home[1]));
     pl.home = home;
     pl.controller = controller;
+    pl.alwaysUpdates = true; // NewPlayer, CreateOtherPlayer
     this.world.add(pl);
     pl.buildBox(this.world);
     this.players.push(pl);
@@ -179,8 +204,10 @@ export class Game {
   }
 
   attachSensor(target) {
-    const s = new Thing(T.SENSOR2, target.owner, target.pos, BOX.sensor);
+    // SensorSprite's constructor and PrivateUseThing set type 0x16 and the always-update flag.
+    const s = new Thing(T.SENSOR, target.owner, target.pos, BOX.sensor);
     s.priority = 1;
+    s.alwaysUpdates = true;
     s.controller = new SensorController(target);
     this.world.add(s);
     s.buildBox(this.world);
@@ -221,6 +248,7 @@ export class Game {
     this.frame++;
     this.keys = new Set(input.keys ?? []);
     if (input.cam !== undefined) this.cam = Math.fround(input.cam);
+    if (input.camPos !== undefined) this.camPos = input.camPos.map(Math.fround);
     // Controller::ChangeTime
     let now = input.now;
     if (now === undefined) now = (this.lastTime + (input.dt ?? 0)) >>> 0;
@@ -228,13 +256,19 @@ export class Game {
     this.lastTime = now >>> 0;
 
     // Thing::UpdateThings: slot order, empty slots skipped. A Thing created during the pass is
-    // updated this pass only if it lands in a slot after the current one. Things whose controller
-    // reports a change rebuild their box and join the changed list (Thing::UpdateThing).
+    // updated this pass only if it lands in a slot after the current one.
+    // Thing::UpdateThing @ 0x100012d0: the controller runs only while the camera has the Thing
+    // woken or it always updates. Things that changed, or force it, rebuild their box and join
+    // the changed list. The wake countdown drops once per update, even when dt is 0.
     const list = this.world.things, changed = [];
     for (let i = 0; i < list.length; i++) {
       const t = list[i];
-      if (!t || !t.alive || !t.controller) continue;
-      if (t.controller.change(t, this) && t.alive) { t.buildBox(this.world); changed.push(t); }
+      if (!t || !t.alive) continue;
+      const ran = t.controller && (t.woken || t.alwaysUpdates) ? t.controller.change(t, this) : false;
+      if (!t.alive) continue;
+      if (ran || t.force) { t.buildBox(this.world); changed.push(t); }
+      t.countdown = (t.countdown - 1) << 16 >> 16;
+      if (t.countdown < 1) t.woken = false;
     }
     this.checkForCollisions(changed);
     this.board.tallyOwnedTiles(); // DrawMap during the scene build
@@ -287,6 +321,7 @@ export class Game {
     for (const A of changed) {
       if (A.id === -1) continue;
       if (A.type === 0x0f || A.type === 0x12 || A.type === T.SENSOR2) {
+        // The camera tests every Thing, in slot order; Things created meanwhile are seen too.
         for (const B of this.world.things.slice()) if (B) this.testPair(A, B);
         grid.remove(A);
         continue;
@@ -313,6 +348,9 @@ export class Game {
   // whip, bullets, cursor and flail ball are not in the game yet, so their rows are left out.
   handler(a, b) {
     const robot = t => t >= 0x28 && t <= 0x36;
+    if (a === 0x0f) return b >= 1 && b <= 127 ? this.cameraThing : null;
+    if (a === T.PULSE_RING && b === T.POST) return this.pulseRingPost;
+    if (a === T.FLAIL_BALL && b === T.POST) return this.flailBallPost;
     if (isBuilder(a) && b === T.POST) return this.workerPost;
     if ((a === T.SENSOR || a === T.SENSOR2) && robot(b)) return this.sensorSprite;
     if (!robot(a) || !robot(b) || b < a) return null;
@@ -333,6 +371,9 @@ export class Game {
     if (a === 0x2f) return same ? this.boomerBoomer : (A, B) => this.robotBoomer(B, A);
     return same ? sameType(this.robotRobot) : this.robotRobot;
   }
+
+  // Thing::Camera_Thing @ 0x10001720: wake the Thing for its next 10 updates.
+  cameraThing(_cam, t) { t.woken = true; t.countdown = 10; }
 
   // SensorSprite::Sensor_Sprite @ 0x1008f4f0: report the robot to the sensor's target.
   sensorSprite(sensor, robot) {
@@ -405,6 +446,40 @@ export class Game {
     if (ok) this.sound(robot.owner === 1 ? SND.ACTIVATE_POST : SND.ENEMY_ACTIVATE_POST, robot);
   }
 
+  // PulseRing_Post @ 0x1008ba50 (Builder4's pulses): repairs an own post like Worker_Post, and
+  // stops only if that activates it. An enemy post absorbs the ring without damage.
+  pulseRingPost(ring, post) {
+    const shooter = ring.shooter;
+    if (!shooter || !shooter.alive) return;
+    if (shooter.owner !== post.owner) { ring.controller?.checkState?.(ring, this, 0x44f); return; }
+    post.applyDamage(shooter.weapons);
+    this.postAffected(post.owner, post, shooter);
+    const [px, py] = world2Tile(post.pos);
+    const ok = this.board.activatePost(px, py, shooter.owner);
+    this.board.repairPost(px, py);
+    if (ok) {
+      this.sound(shooter.owner === 1 ? SND.ACTIVATE_POST : SND.ENEMY_ACTIVATE_POST, shooter);
+      ring.controller?.checkState?.(ring, this, 0x44f);
+    }
+  }
+
+  // FlailBall_Post @ 0x1008bcd0 (Hacker5's flail): damages an enemy post, then switches itself
+  // off (type 0) until Hacker5 restores it. No damaged flag and no PostSpotAvailable.
+  flailBallPost(ball, post) {
+    if (ball.owner === post.owner) return;
+    ball.type = 0;
+    const dead = post.applyDamage(-ball.weapons);
+    this.postAffected2(post.owner, post, 0x36);
+    const [px, py] = world2Tile(post.pos);
+    if (!dead) post.controller?.checkState?.(post, this, 0x7d3);
+    else {
+      post.controller?.checkState?.(post, this, 0x83a);
+      this.board.destroyPost(px, py, true);
+    }
+    this.sound(0x697f, ball);
+    this.sound(post.owner === 1 ? SND.ENEMY_HACKER_ATTACK : SND.HACKER_ATTACK, ball);
+  }
+
   // PostAffected @ 0x10035e60: below difficulty 3 an AI owner hears about the actor three times.
   postAffected(owner, post, actor) {
     if (this.aiType === 3 || owner <= 1) return;
@@ -474,7 +549,8 @@ export class Game {
         tiles: this.board.getOwnedTiles(p.owner), pct: p.pct, inGame: p.inGame })),
       robots: [...this.world.each()].filter(t => isRobot(t.type)).map(r => ({
         id: r.id, type: r.type, owner: r.owner, x: r.pos[0], y: r.pos[1], z: r.pos[2], rotY: r.rot[1],
-        armor: r.armor, stbl: r.controller.stbl ?? null })),
+        armor: r.armor, stbl: r.controller.stbl ?? null, awake: r.woken })),
+      camera: { x: this.camera.pos[0], y: this.camera.pos[1], z: this.camera.pos[2], rotY: this.camera.rot[1] },
       board: boardHash(this.board),
       result: this.result,
     };

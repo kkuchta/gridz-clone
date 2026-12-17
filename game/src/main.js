@@ -24,11 +24,12 @@ const audio = new Audio(manifest);
 const params = new URLSearchParams(location.search);
 
 const ui = { tool: 0x28, selected: null, texture: 0 };
-let game, recorder, t0, pending = [], cam = 0, paused = false, replaying = null;
+let game, recorder, t0, pending = [], cam = 0, camPos = null, camMoved = false, paused = false, replaying = null;
 
 function start(level) {
   const header = { seed: 1, sound: audio.enabled, level, gameType: Number(params.get('type') ?? GAME.BASE), aiType: 2 };
   game = new Game({ levels, ...header });
+  camPos = game.camPos.slice(); camMoved = true;
   recorder = new Recorder(header);
   t0 = performance.now();
   replaying = null;
@@ -47,6 +48,7 @@ function frame() {
       if (!input) { replaying = null; $('#message').textContent = 'Replay finished'; }
     } else {
       input = { now: ticks(), cam, cmds: pending };
+      if (camMoved) { input.camPos = camPos.slice(); camMoved = false; }
       pending = [];
       recorder.push(input);
     }
@@ -110,6 +112,15 @@ canvas.addEventListener('contextmenu', e => e.preventDefault());
 addEventListener('keydown', e => {
   if (e.key === 'ArrowLeft') cam = (cam + 345) % 360;
   if (e.key === 'ArrowRight') cam = (cam + 15) % 360;
+  // The camera only wakes robots near it, so the player moves it to watch other parts of the board.
+  const step = { ArrowUp: [0, -6], ArrowDown: [0, 6], a: [-6, 0], d: [6, 0] }[e.key];
+  if (step && camPos) {
+    const r = (cam * Math.PI) / 180, m = game.settings.boardSize * 6;
+    camPos[0] = Math.min(Math.max(camPos[0] + step[0] * Math.cos(r) + step[1] * Math.sin(r), 0), m);
+    camPos[2] = Math.min(Math.max(camPos[2] + step[1] * Math.cos(r) - step[0] * Math.sin(r), 0), m);
+    camMoved = true;
+    e.preventDefault();
+  }
   if (e.key === 'p') paused = !paused;
   const n = Number(e.key);
   if (n >= 1 && n <= TOOLS.length) { ui.tool = TOOLS[n - 1][1]; paint(); }

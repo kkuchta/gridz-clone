@@ -12,7 +12,7 @@ node --test game/test            # engine tests
 node game/tools/replay.mjs run.json [--full] [--out frames.jsonl]
 ```
 
-`?level=N` starts campaign level N, and `?type=2|3|4` picks the percent, timed, or flag game. Click an empty post corner to plant a post. Click one of your own tiles to buy the chosen robot there. To steer a robot, click it, then right-click where it should go. The arrow keys turn the camera.
+`?level=N` starts campaign level N, and `?type=2|3|4` picks the percent, timed, or flag game. Click an empty post corner to plant a post. Click one of your own tiles to buy the chosen robot there. To steer a robot, click it, then right-click where it should go. Robots only run inside the camera's box, drawn dashed: Up and Down move the camera, A and D slide it, and Left and Right turn it.
 
 ## Replays
 
@@ -46,11 +46,12 @@ Transcribed from the decompile (`docs/decompile/`):
 - energy income and unit costs;
 - the percent, timed, and elimination win checks;
 - the robot steering core, `LimitMotion`, `IsPinned`, and pushes from `robots.md`;
-- collisions from `collisions.md`: box sizes, the area grid, slot order, the handler table, and the AI sensors;
+- collisions from `collisions.md`: box sizes, the area grid, slot order, the handler table, the AI sensors, the camera wake-up, and the pulse ring and flail ball handlers;
 - the computer players from `ai-players.md`: difficulty 1 (`AIPGController3`), the difficulty 2 needs and state machine (`AIPGController4`), and the difficulty 3 event queue (`AIPGController5`), including the original's bugs.
 
 Provisional, each marked in the code:
-- the camera, cursor, pulse ring, flail ball, and cursor shadow collision handlers, which are not documented yet;
+- the camera's pose: robots only run inside its box, but how the original moves the camera is not mapped, so replays carry the pose and the browser starts it over your home;
+- the cursor and cursor-shadow handlers, which only select robots with the mouse;
 - `AIPGController5::CheckAggression`, which follows the decompiler output and has not been checked against the disassembly;
 - the level-specific robot subclasses, which run their base class;
 - the Control File animation scripts, except the hacker's hack cycle;

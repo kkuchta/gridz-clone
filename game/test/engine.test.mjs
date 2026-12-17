@@ -95,3 +95,22 @@ test('an AI sees an enemy hacker through its sensor and raises its striker bonus
   assert.equal(ai.controller.underHackerAttack, true);
   assert.equal(ai.controller.waitEnergyTimer, 1);
 });
+
+test('only robots near the camera run, and they keep running for 10 updates after it leaves', () => {
+  const g = new Game({ levels, level: 4, aiType: 1, camPos: [60, 9, 72] });
+  // Looking towards -z, the box spans x 35..85 and z 34.5..84.5. A robot in the corner is outside.
+  const near = g.makeRobot(0x2d, 1, [62, 0, 60]);
+  const far = g.makeRobot(0x2d, 1, [9, 0, 9]);
+  const at = r => r.pos.join(',');
+  const [n0, f0] = [at(near), at(far)];
+  let now = 100;
+  for (let i = 0; i < 120; i++) g.step({ now: now += 1 });
+  assert.notEqual(at(near), n0);
+  assert.equal(at(far), f0);
+  // Move the camera away. The robot runs on this frame and 9 more (countdown 10 down to 1), then stops.
+  g.step({ now: now += 1, camPos: [9, 9, 30] });
+  const moved = [];
+  for (let i = 0; i < 14; i++) { const p = at(near); g.step({ now: now += 1 }); moved.push(at(near) !== p); }
+  assert.deepEqual(moved.slice(9), [false, false, false, false, false]);
+  assert.ok(moved.slice(0, 9).some(Boolean));
+});
