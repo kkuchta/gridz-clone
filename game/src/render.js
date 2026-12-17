@@ -200,8 +200,9 @@ function drawSprites(ctx, game, art, ui, cam) {
       const { pole } = lookOf(b.owner[i]), poles = art.posts[pole];
       const post = b.thing[i];
       // The post's Power Pole script picks the frame (Post.frame): 0 while planted, then the
-      // activation loop and a hit's frame.
-      const img = f & 4 ? art.damaged : post ? poles.frames[post.frame(pole)] : f & 1 ? poles.active : poles.planted;
+      // activation loop, and a hit's frame, whose Alst 1002 names Damaged Posts.PICR (enslaver-2
+      // 13800, a flail's hit on the home corner post).
+      const img = f & 4 ? art.damaged : post ? (post.controller.alst === 1002 ? art.damagedPosts : poles.frames)[post.frame(pole)] : f & 1 ? poles.active : poles.planted;
       add(slots.get(post) ?? -1, [px * 6, 0, py * 6], img, art.postPlace, b.owner[i], {}, true, post?.woken ?? true);
     }
   }

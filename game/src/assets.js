@@ -183,7 +183,7 @@ export async function loadArt() {
     put(sheet(`Power Pole ${pole}.PICR`), ({ frames }) => { art.posts[pole] = { planted: frames[0], active: frames[9], frames }; });
   }
   put(header('Power Pole 1.PICR'), h => { art.postPlace = h; });
-  put(sheet('Damaged Posts.PICR'), s => { art.damaged = s.frames[0]; });
+  put(sheet('Damaged Posts.PICR'), s => { art.damaged = s.frames[0]; art.damagedPosts = s.frames; });
   put(sheet('Token.PICR'), s => { art.token = s; });
   put(sheet('SecurityTowerBase.PICR'), s => { art.towerBase = s; });
   put(sheet('SecurityTowerEyes.PICR'), s => { art.towerEyes = s; });
