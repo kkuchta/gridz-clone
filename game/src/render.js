@@ -254,33 +254,37 @@ function drawSprites(ctx, game, art, ui, cam) {
     if (s.selected) {
       // PieceSprite::AddToScene draws the selection image under the robot, centred on its ground
       // point (mode 0x11): PieceSelector.PICR, frame (lastTime >> 3) mod 3 (SetSelectionFrame).
-      const sel = art.selector, ring = sel.frames[(game.lastTime >>> 3) % sel.frames.length], kr = (ART_DEPTH * sel.scale) / d;
-      ctx.drawImage(ring, x - (ring.width * kr) / 2, y - (ring.height * kr) / 2, ring.width * kr, ring.height * kr);
+      const sel = art.selector, ring = sel.frames[(game.lastTime >>> 3) % sel.frames.length];
+      drawFrame(ctx, ring, ring, x, y, (ART_DEPTH * sel.scale) / d, true, 0, 0, false);
     }
     const img = s.owner ? tinted(s.img, s.owner) : s.img;
-    if (s.center && s.img.full) {
-      // MultiWorld::CopyFrame lays a centred (mode 0x11) frame out in whole pixels: the uncropped
-      // frame is trunc(size · k) across, its left edge h − (w >> 1) and top v − (h >> 1) from the
-      // screen point, and the crop is scaled on its own to trunc(crop size · k) and placed
-      // trunc(crop offset · k) inside it. Sprite_gdc::AddToScene puts the point's h at the
-      // centre plus (int)(x · F / scale), truncated toward zero, and its v at the projection
-      // truncated plus 1. The hooked draws of bullet-seeds-1 (draws.jsonl) give every pulse-ring
-      // rect at 12185-12209, right of centre, and the cannonball at 10923, left of it, by this rule.
-      const [fw, fh] = s.img.full, [cx, cy] = s.img.crop;
-      const left = CX + Math.trunc(x - CX) - (Math.trunc(fw * k) >> 1) + Math.trunc(cx * k);
-      const top = Math.trunc(y) + 1 - (Math.trunc(fh * k) >> 1) + Math.trunc(cy * k);
-      const w = Math.trunc(img.width * k), h = Math.trunc(img.height * k);
-      const bottom = VIEW_Y + VIEW_H, sh = w > 0 && h > 0 && top < bottom ? shrunk(img, w, h, Math.min(h, bottom - top)) : null;
-      if (sh) drawAtXY(ctx, sh, left, top, sh.width, sh.height, s.flip);
-      continue;
-    }
+    if (s.img.full) { drawFrame(ctx, img, s.img, x, y, k, s.center, dx, dy, s.flip); continue; }
     const [ax, ay] = (s.center ? s.img.center : s.img.anchor) ?? [img.width / 2, img.height];
-    // Anchored at the uncropped frame's bottom centre (positioning mode 0x21), moved by the
-    // sheet's offset; a mirrored frame mirrors its anchor. Play-1's builders and the home eyes
-    // land within 2 art pixels of this at 11340, 13290 and 16440.
+    // Frames outside a sheet: anchored at their bottom centre (positioning mode 0x21), moved by
+    // the sheet's offset; a mirrored frame mirrors its anchor.
     drawAt(ctx, img, x + (dx - (s.flip ? img.width - ax : ax)) * k, y + (dy - ay) * k, k, s.flip);
   }
   ctx.restore();
+}
+
+// MultiWorld::CopyFrame lays a frame out in whole pixels. The uncropped frame is trunc(size · k)
+// across, its left edge h − (w >> 1) from the screen point, and its top v − (h >> 1) when centred
+// (mode 0x11) or v − h when it stands on the point (mode 0x21). The crop (`frame`'s PNT# place)
+// is scaled on its own to trunc(crop size · k) and placed trunc((crop offset + #Img offset) · k)
+// inside it; a mirrored frame mirrors its crop's place across the frame. Sprite_gdc::AddToScene
+// puts the point's h at the centre plus (int)(x · F / scale), truncated toward zero, and its v at
+// the projection truncated plus 1. The hooked draws of bullet-seeds-1 (draws.jsonl) give every
+// pulse ring at 12185-12209, the cannonball at 10923, and the posts, the Builder4 and its
+// PieceSelector ring at 12185 by this rule. `img` is the frame's pixels, tinted or not.
+function drawFrame(ctx, img, frame, x, y, k, center, dx, dy, flip) {
+  const [fw, fh] = frame.full, [cx0, cy] = frame.crop, w = Math.trunc(img.width * k), h = Math.trunc(img.height * k);
+  const cx = flip ? fw - cx0 - img.width : cx0, ox = center ? 0 : dx, oy = center ? 0 : dy;
+  const left = CX + Math.trunc(x - CX) - (Math.trunc(fw * k) >> 1) + Math.trunc((cx + ox) * k);
+  const top = Math.trunc(y) + 1 - (center ? Math.trunc(fh * k) >> 1 : Math.trunc(fh * k)) + Math.trunc((cy + oy) * k);
+  const bottom = VIEW_Y + VIEW_H;
+  if (w <= 0 || h <= 0 || top >= bottom) return;
+  const sh = shrunk(img, w, h, Math.min(h, bottom - top));
+  drawAtXY(ctx, sh, left, top, sh.width, sh.height, flip);
 }
 
 // A frame shrunk to w × h the way the original's scalers (ScalePixMapTransparent and its

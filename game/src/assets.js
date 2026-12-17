@@ -171,10 +171,10 @@ export async function loadArt() {
   TEXTURES.forEach((n, i) => put(image(IN_COMMON.has(n) ? `${COMMON}/${n}/PICT/1000 ${n}.png` : `${QUILT}/${n}/PICT/1000.png`, false),
     c => { art.textures[i] = c; }));
   for (let pole = 1; pole <= 10; pole++) {
-    put(group(`Power Pole ${pole}.PICR`, 10), frames => { art.posts[pole] = { planted: frames[0], active: frames[9], frames }; });
+    put(sheet(`Power Pole ${pole}.PICR`), ({ frames }) => { art.posts[pole] = { planted: frames[0], active: frames[9], frames }; });
   }
   put(header('Power Pole 1.PICR'), h => { art.postPlace = h; });
-  put(group('Damaged Posts.PICR', 1), f => { art.damaged = f[0]; });
+  put(sheet('Damaged Posts.PICR'), s => { art.damaged = s.frames[0]; });
   put(sheet('Token.PICR'), s => { art.token = s; });
   put(sheet('SecurityTowerBase.PICR'), s => { art.towerBase = s; });
   put(sheet('SecurityTowerEyes.PICR'), s => { art.towerEyes = s; });
