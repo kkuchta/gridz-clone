@@ -421,6 +421,42 @@ export function render(ctx, game, art, ui) {
   drawGround(ctx, game, art, cam, buf);
   drawSprites(ctx, game, art, ui, cam);
   drawHud(ctx, game, art, ui);
+  if (game.result) drawSummary(ctx, game, art);
+}
+
+// ShowGameSummery runs in the pass the game ends (Game Control state 0x359, method 0x1b0) and
+// leaves the scene running behind it. Points are in the view, x from its middle (320): signs
+// centred on y 0xff, done at −100 and next level (a win) or try again at +100; the message
+// centred on y 0x4b in red Geneva 12 bold; on a win, labels at −100 in Geneva and values at +100
+// in Monaco (font 4), both 12 bold, on rows 0x73, 0x9b and 0xc3. Text's baseline sits 3 pixels under
+// its point (hacker-1 13200, enslaver-2 15330). Values: GetTokens' collected (+0x186) with what is
+// left of the level's tokens, collected plus carried (+0x184), and GetPercentOwned (+0xa6).
+export function summaryButtons(game, art) {
+  const s = art.summary, y = VIEW_Y + 0xff;
+  return [['done', s.done, CX - 100, y], game.result.winner === 1 ? ['next', s.next, CX + 100, y] : ['again', s.again, CX + 100, y]]
+    .map(([name, img, x]) => ({ name, img, left: x - (img.width >> 1), top: y - (img.height >> 1) }));
+}
+
+function drawSummary(ctx, game, art) {
+  const text = art.summary.text, win = game.result.winner === 1, line = y => VIEW_Y + y + 3;
+  for (const b of summaryButtons(game, art)) ctx.drawImage(b.img, b.left, b.top);
+  ctx.font = 'bold 12px Geneva, Verdana, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#ff0000';
+  ctx.fillText(text[win ? 0 : 1], CX, line(0x4b));
+  ctx.textAlign = 'start';
+  if (!win) return;
+  const pl = game.human, collected = pl.tokensCaptured ?? 0, carried = pl.tokens ?? 0, total = game.settings.tokens;
+  const values = [collected === total ? `${collected}` : `${collected}  (${total - collected} left on board)`, `${carried + collected}`, `${Math.trunc(pl.pct)}`];
+  ctx.fillStyle = '#ffff00';
+  [0x73, 0x9b, 0xc3].forEach((y, i) => {
+    ctx.font = 'bold 12px Geneva, Verdana, sans-serif';
+    ctx.fillText(text[2 + i], CX - 100, line(y));
+    ctx.font = 'bold 12px Monaco, Menlo, monospace';
+    ctx.letterSpacing = `${8 - ctx.measureText('0').width}px`; // bold Monaco 12 steps 8 pixels a character
+    ctx.fillText(values[i], CX + 100, line(y));
+    ctx.letterSpacing = '0px';
+  });
 }
 
 // The Toolbots loading picture (StartGame shows it while a level is set up).

@@ -8,7 +8,7 @@ import { Rng } from './engine/rng.js';
 import { GAME, isRobot } from './engine/constants.js';
 import { loadArt, loadLoadingPicture, loadTitleArt, robotLists } from './assets.js';
 import { Sound, loadSoundSets, SET, SOUND } from './sound.js';
-import { render, renderLoading, renderTitle, screenToWorld, TitleSequence, W, H } from './render.js';
+import { render, renderLoading, renderTitle, screenToWorld, summaryButtons, TitleSequence, W, H } from './render.js';
 
 const $ = s => document.querySelector(s);
 /** @type {HTMLCanvasElement} */
@@ -110,7 +110,6 @@ function frame() {
       for (const e of game.events) {
         // inScene is false for a StartSoundEffectIfInScene whose Thing the camera has not woken.
         if (e.type === 'sound' && e.inScene !== false) sound.play(e.id);
-        if (e.type === 'gameover') $('#message').textContent = e.winner === 1 ? 'You win!' : `Player ${e.winner} wins`;
       }
       game.events.length = 0;
     }
@@ -145,6 +144,14 @@ canvas.addEventListener('mousedown', e => {
   if (titleSeq) { endTitle(); return; }
   if (replaying || !game) return;
   const [sx, sy] = canvasPoint(e);
+  // The summary's signs (Game Control 0x353 done, 0x354 next level, 0x355 try again): done goes
+  // back to the title, try again replays the level and next level starts the one after.
+  if (game.result && e.button === 0) {
+    const b = summaryButtons(game, art).find(b => sx >= b.left && sx < b.left + b.img.width && sy >= b.top && sy < b.top + b.img.height);
+    if (b?.name === 'done') { game = null; titleSeq = new TitleSequence(); titleT0 = performance.now(); titleLast = 0; }
+    else if (b) start(Math.min(game.level + (b.name === 'next' ? 1 : 0), levels.length - 1));
+    if (b) return;
+  }
   mouse = [Math.floor(sx), Math.floor(sy) + MENU_BAR];
   if (e.button === 0) { click = mouse; down = true; }
   if (game.tool !== 0) return;

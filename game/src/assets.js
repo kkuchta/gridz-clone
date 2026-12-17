@@ -179,6 +179,12 @@ export async function loadArt() {
   for (const [tool, name] of Object.entries(BUTTONS)) {
     put(group(`${name}.PICR`, 1).catch(() => null), f => { art.buttons[tool] = f?.[0]; });
   }
+  // ShowGameSummery's sign buttons (frame 0 up, 1 down) and its lines, STR# 1022.
+  art.summary = {};
+  for (const [key, name] of [['done', 'EndGameButton'], ['next', 'NextLevelButton'], ['again', 'TryAgainButton']]) {
+    put(group(`${name}.PICR`, 1), f => { art.summary[key] = f[0]; });
+  }
+  put(fetch(enc('../original/resources/Gridz f/GridzTM/STR_/1022 Win Lose Messages.json')).then(r => r.json()), s => { art.summary.text = s.decoded; });
   await Promise.all(jobs);
   return art;
 }
