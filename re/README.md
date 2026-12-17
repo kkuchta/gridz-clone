@@ -13,3 +13,5 @@ The findings are in [docs/decompile/gridz-reference.md](../docs/decompile/gridz-
 ```sh
 GHIDRA=/path/to/ghidra_12.2_PUBLIC JAVA_HOME=/path/to/jdk-25 re/scripts/rebuild.sh
 ```
+
+`scripts/dis.py` disassembles a range of the PEF without Ghidra: `python3 re/scripts/dis.py re/bin/Gridz.pef 10067540 10067730` (needs `pip install capstone`). Words capstone can't decode, such as `fcmpo`, print as `.word` and the listing continues. Ghidra's decompiler sometimes drops arguments and float ops, so check a finding against this listing.
