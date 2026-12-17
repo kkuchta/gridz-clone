@@ -3,11 +3,13 @@
 // Exact as documented: the frame step, the state tables, obstacle sectors, FindClearDirection,
 // DoRandomMove, the forward/turn/backward moves, HomeIn, TurnToBestDirection, both board scans,
 // targets, boredom (which turns relative to the camera heading), guiding, hacking, pushes, and
-// motion limits. Not yet ported: the level-specific subclasses (Builder3-5, Striker4, Boomer,
+// motion limits. The state tables and animation lists run from the original's Control scripts
+// (scripts.js). Not yet ported: the level-specific subclasses (Builder3-5, Striker4, Boomer,
 // Enslaver, Hacker2, Hacker5), which run their base class here.
 import { Thing, Controller, BOX } from './thing.js';
 import { fmadds } from '../../../re/reference/gridz.mjs';
 import { world2Tile } from './board.js';
+import { ROBOT_SCRIPTS } from './scripts.js';
 import { T, SND, isBuilder, isStriker, isHacker, isRobot, robotLevel } from './constants.js';
 
 const f32 = Math.fround;
@@ -67,7 +69,6 @@ const SELECT_SND = { 0x28: 28001, 0x29: 28002, 0x2a: 28003, 0x2b: 28004, 0x2d: 2
 const COMMAND_SND = { 0x29: 28022, 0x2a: 28023, 0x2c: 28025, 0x2d: 28026, 0x2e: 28027, 0x2f: 28028,
   0x30: 28029, 0x31: 28030, 0x33: 28032, 0x34: 28033, 0x35: 28034 };
 
-const COMMAND_STATES = new Set([0x85d, 0x85e, 0x85f, 0x867, 0x868, 0x869, 0x86a, 0x86b, 0x86c, 0x871, 0x872, 0x873]);
 
 // RobotWorkerController (builders), the base of every robot class.
 export class WorkerController extends Controller {
@@ -84,7 +85,12 @@ export class WorkerController extends Controller {
     this.c0 = 0;                           // +0xc0
     this.minW = 20;                        // +0x168
     this.target = null; this.lock = 0; this.blacklist = null;
-    this.stbl = 1000; this.savedStbl = 1000;
+    // Control script (STR# 1014 order): every robot starts in Stbl 1007 on Alst 1000, step 0.
+    this.script = robot && robot.type >= 0x28 && robot.type <= 0x36 ? ROBOT_SCRIPTS[robot.type - 0x28] : null;
+    this.stbl = 1007; this.savedStbl = 1007;              // +0x3e, +0x68
+    this.alst = 1000; this.idx = 0; this.repeat = 0;      // +0x1e, +0x20, +0x26
+    this.nextStep = 0;                                    // +0x22
+    this.savedAlst = 1000; this.savedIdx = 0;             // +0x6a, +0x6c
     this.priority = this.defaultPriority();
     this.saved = robot ? robot.pos.slice() : [0, 0, 0]; // +0x15c
     this.guideSound = 0;                   // +0x16a
@@ -182,43 +188,77 @@ export class WorkerController extends Controller {
     if (this.pushSpeed <= 0) { this.pushSpeed = 0; this.pushing = false; }
   }
 
-  // ---- state tables (control_scripts.txt), shared layout ----
+  // ---- state scripts (robots.md, "How scripts run") ----
+  // Controller::CheckState @ 0x1005e8c0. The method comes from the record in the table that was
+  // current when the state arrived; a state missing from it runs that table's default method.
   checkState(r, g, id) {
-    const s = this.stbl;
-    if (id === 0x837) return this.tick(r, g);
-    if (COMMAND_STATES.has(id)) { this.stbl = 1000; this.setTargetPriority(r, g, id); return; }
-    if (id === 0x853) { this.stbl = 1007; return; }
-    switch (s) {
-      case 1000:
-        if (id === 0x83c) { this.stbl = 1003; this.tAvoid = 11 + g.rng.getRandom(20, 'robot 0x7d9'); }
-        else if (id === 0x82b) { this.savedStbl = s; this.stbl = 1004; this.c0 = r.rot[1]; this.stopAndSetTimer(r, this.boredStop()); }
-        else if (id === 0x838) { this.stbl = 1002; this.target = null; }
-        else if (id === 0x835) { this.savedStbl = s; this.stbl = 1001; }
-        else if (id === 0x839 && isHacker(r.type)) this.startHack(r, g);
-        break;
-      case 1001: if (id === 0x836) this.stbl = this.savedStbl; break;
-      case 1002:
-        if (id === 0x836) { this.stbl = 1000; this.playGuideEndSound(r, g); }
-        break;
-      case 1003: if (id === 0x83b) this.stbl = 1000; break;
-      case 1004: if (id === 0x82c) this.stbl = 1005; break;
-      case 1005: if (id === 0x836) this.stbl = 1006; break;
-      case 1006: if (id === 0x82d) this.stbl = this.savedStbl; break;
-      case 1008: if (id === 0x83a) { this.stbl = 1000; this.anim = null; } break;
+    if (!this.script) return;
+    id = Math.abs(id);
+    const tab = this.script.stbl[this.stbl], rec = tab.states[id];
+    let m = tab.method, arg = tab.arg;
+    if (rec) {
+      const [next, anim, idx] = rec;
+      m = rec[3]; arg = rec[4];
+      if (anim !== 0) {
+        if (anim === 999) this.changeAnimList(this.savedAlst, this.savedIdx);
+        else this.changeAnimList(anim, idx);
+        this.getStepInfo();
+        this.nextStep = (g.lastTime + this.step()[0]) >>> 0; // ChangeSteps
+      }
+      if (next !== 0) this.stbl = next === 999 ? this.savedStbl : next;
     }
+    if (m) this.doMethod(r, g, m, arg);
   }
-  boredStop() { return 240; }
+  step() { return this.script.alst[this.alst][this.idx]; }
+  changeAnimList(list, idx) { // @ 0x1005eb60
+    this.alst = list; this.idx = idx;
+    const n = this.script.alst[list].length;
+    while (this.idx >= n) this.idx -= n;
+  }
+  getStepInfo() { // @ 0x1005ec80
+    const n = this.script.alst[this.alst].length;
+    while (this.idx >= n) this.idx -= n;
+    this.repeat = this.step()[1];
+  }
+  // Controller::CheckNextStep @ 0x1005dee0: a step's method fires when the step ends, at most one
+  // step per frame, and the next deadline counts from this frame.
+  checkNextStep(r, g) {
+    if (!this.script || g.lastTime < this.nextStep) return;
+    const [, , , , m, arg] = this.step();
+    this.repeat = (this.repeat - 1) << 16 >> 16;
+    if (this.repeat < 1) {
+      const [, , jump, adv] = this.step();
+      if (jump === 0) this.idx = (this.idx + adv) << 16 >> 16;
+      else this.changeAnimList(jump, adv);
+      this.getStepInfo();
+    }
+    this.nextStep = (g.lastTime + this.step()[0]) >>> 0;
+    if (m) this.doMethod(r, g, m, arg);
+  }
 
-  tick(r, g) {
-    switch (this.stbl) {
-      case 1000: return this.doNormalMove(r, g);
-      case 1001: this.tBored = 900; r.rot[1] = addAngle(r.rot[1], f32(10 * r.gears)); return; // spin
-      case 1002: return this.doDirectionMove(r, g);
-      case 1003: return this.c4 === 0 ? this.doForward(r, g) : this.cd === 0 ? this.doForwardTurn(r, g) : this.doBackwardTurn(r, g);
-      case 1004: return this.doTurnToDirection(r, g, false);
-      case 1006: return this.doTurnToDirection(r, g, true);
+  // RobotWorkerController::DoMethod @ 0x100657d0, falling back to Controller::DoMethod.
+  doMethod(r, g, m, arg) {
+    switch (m) {
+      case 0x65: return this.checkState(r, g, arg << 16 >> 16);
+      case 0x6a: return g.sound(arg, r); // StartSoundEffectIfInScene: no random numbers
+      case 0x6b: case 0x6c: this.savedStbl = this.stbl; this.savedAlst = this.alst; this.savedIdx = this.idx; return;
+      case 0x1f5: return; // trail puff: cosmetic, but it takes a Thing slot (not modelled yet)
+      case 0x7c7: return this.doTurnToDirection(r, g, arg !== 0);
+      case 0x7c8: case 0x7c9: this.c0 = r.rot[1]; return this.stopAndSetTimer(r, arg);
+      case 0x7d1: return this.stopAndSetTimer(r, arg);
+      case 0x7d2: return this.endHack(r, g);
+      case 0x7d3: return this.doNormalMove(r, g);
+      case 0x7d4: this.tBored = 900; this.target = null; r.rot[1] = addAngle(r.rot[1], f32(10 * r.gears)); return; // spin
+      case 0x7d5: this.target = null; return;
+      case 0x7d6: return; // DoStandStill is empty
+      case 0x7d7: return this.doDirectionMove(r, g);
+      case 0x7d8: return this.c4 === 0 ? this.doForward(r, g) : this.cd === 0 ? this.doForwardTurn(r, g) : this.doBackwardTurn(r, g);
+      case 0x7d9: this.tAvoid = 11 + g.rng.getRandom(20, 'robot 0x7d9'); return;
+      case 0x7e4: return this.doHitPost?.(r, g);
+      case 0x7e5: return this.setTargetPriority(r, g, arg);
     }
   }
+  endHack() {} // Hacker2 and Hacker4 start their back-off here (not ported)
 
   stopAndSetTimer(r, arg) { this.tStop = arg ? arg : 120; r.vel = [0, 0, 0]; }
 
@@ -361,6 +401,7 @@ export class WorkerController extends Controller {
     r.vel = [0, 0, 0];
     this.playGuideStartSound(r, g);
     this.checkState(r, g, 0x838);
+    this.playGuideEndSound(r, g);
   }
   doDirectionMove(r, g) {
     if (this.tStop > 1) {
@@ -371,7 +412,8 @@ export class WorkerController extends Controller {
     if (this.tStop > 0) this.tBored = 900;
   }
   // PlayGuideStartSound @ 0x10066b70 and PlayGuideEndSound @ 0x10066c60 draw only with sound on.
-  // Inferred: start runs on GuideRobot, end when the guided move ends. IsSoundFinished is
+  // UIPGSelector::StartDrag and EndDrag play them. Inferred: one guide command is one drag, so
+  // both run around GuideRobot. IsSoundFinished is
   // assumed true, since the simulation has no audio clock.
   playGuideStartSound(r, g) {
     if (!g.soundOn) return;
@@ -444,7 +486,6 @@ export class WorkerController extends Controller {
 export class AttackerController extends WorkerController {
   constructor(robot) { super(robot); this.cooldown = 0; this.bored = robot?.type === 0x2f ? 210 : 150; this.guard = null; }
   defaultPriority() { return 0x867; }
-  boredStop() { return 120; }
   spread() { return false; }
   preScan(r, g) { this.checkTileObstacles(r, g); }
   privateChange(r, g) { this.cooldown -= g.dt; return super.privateChange(r, g); }
@@ -499,7 +540,7 @@ export class AttackerController extends WorkerController {
 
 // RobotBreakerController (hackers).
 export class BreakerController extends WorkerController {
-  constructor(robot) { super(robot); this.minW = 100; this.reach = robot?.type === 0x36 ? 3.0 : 2.5; this.anim = null; }
+  constructor(robot) { super(robot); this.minW = 100; this.reach = robot?.type === 0x36 ? 3.0 : 2.5; }
   defaultPriority() { return 0x871; }
   setTargetPriority(r, g, id) { this.hackPriority = id; }
 
@@ -570,18 +611,6 @@ export class BreakerController extends WorkerController {
       else { this.cc = turn <= 0 ? 1 : 0; this.cd = 0; this.checkState(r, g, 0x83c); }
     }
     return found;
-  }
-
-  // State 0x839: Stbl 1008 and animation list 1003 (steps of 5, 5, 5, 5, 10 ticks).
-  startHack(r, g) { this.stbl = 1008; this.anim = { step: 0, next: g.lastTime + 5 }; }
-  checkNextStep(r, g) {
-    const DUR = [5, 5, 5, 5, 10];
-    while (this.anim && g.lastTime >= this.anim.next) {
-      this.anim.step = (this.anim.step + 1) % 5;
-      this.anim.next = g.lastTime + DUR[this.anim.step];
-      if (this.anim.step === 2) this.doHitPost(r, g);
-      else if (this.anim.step === 4) this.checkState(r, g, 0x83a);
-    }
   }
 
   doHitPost(r, g) { // @ 0x10072430

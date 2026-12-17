@@ -96,21 +96,30 @@ test('an AI sees an enemy hacker through its sensor and raises its striker bonus
   assert.equal(ai.controller.waitEnergyTimer, 1);
 });
 
-test('only robots near the camera run, and they keep running for 10 updates after it leaves', () => {
+test('robots keep running outside the camera box, because MakeRobot sets always-update', () => {
   const g = new Game({ levels, level: 4, aiType: 1, camPos: [60, 9, 72] });
-  // Looking towards -z, the box spans x 35..85 and z 34.5..84.5. A robot in the corner is outside.
-  const near = g.makeRobot(0x2d, 1, [62, 0, 60]);
-  const far = g.makeRobot(0x2d, 1, [9, 0, 9]);
-  const at = r => r.pos.join(',');
-  const [n0, f0] = [at(near), at(far)];
+  const far = g.makeRobot(0x2d, 1, [30, 0, 40]); // outside the box (x 35..85, z 34.5..84.5)
+  const p0 = far.pos.join(',');
   let now = 100;
   for (let i = 0; i < 120; i++) g.step({ now: now += 1 });
-  assert.notEqual(at(near), n0);
-  assert.equal(at(far), f0);
-  // Move the camera away. The robot runs on this frame and 9 more (countdown 10 down to 1), then stops.
-  g.step({ now: now += 1, camPos: [9, 9, 30] });
-  const moved = [];
-  for (let i = 0; i < 14; i++) { const p = at(near); g.step({ now: now += 1 }); moved.push(at(near) !== p); }
-  assert.deepEqual(moved.slice(9), [false, false, false, false, false]);
-  assert.ok(moved.slice(0, 9).some(Boolean));
+  assert.notEqual(far.pos.join(','), p0);
+  assert.equal(far.woken, false);
+});
+
+test('a hacker 1 hits its post when the third hack step ends, counted from each frame', () => {
+  // Alst 1003 steps of 5 ticks; each deadline restarts from the frame that crossed the last one.
+  const hitAt = delta => {
+    const g = new Game({ levels, level: 4, aiType: 1 });
+    const h = g.makeRobot(0x32, 1, [9, 0, 9]), c = h.controller;
+    let hit = null;
+    c.doHitPost = () => { hit = g.lastTime; };
+    g.lastTime = 1000;
+    c.checkState(h, g, 0x839);
+    assert.equal(c.stbl, 1008);
+    while (hit === null) { g.lastTime += delta; c.checkNextStep(h, g); }
+    return hit - 1000;
+  };
+  assert.equal(hitAt(1), 15);
+  assert.equal(hitAt(2), 18);
+  assert.equal(hitAt(4), 24);
 });

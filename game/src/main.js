@@ -112,7 +112,7 @@ canvas.addEventListener('contextmenu', e => e.preventDefault());
 addEventListener('keydown', e => {
   if (e.key === 'ArrowLeft') cam = (cam + 345) % 360;
   if (e.key === 'ArrowRight') cam = (cam + 15) % 360;
-  // The camera only wakes robots near it, so the player moves it to watch other parts of the board.
+  // The camera's position is a simulation input (it wakes Things without the always-update flag).
   const step = { ArrowUp: [0, -6], ArrowDown: [0, 6], a: [-6, 0], d: [6, 0] }[e.key];
   if (step && camPos) {
     const r = (cam * Math.PI) / 180, m = game.settings.boardSize * 6;

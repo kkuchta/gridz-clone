@@ -12,7 +12,7 @@ node --test game/test            # engine tests
 node game/tools/replay.mjs run.json [--full] [--out frames.jsonl]
 ```
 
-`?level=N` starts campaign level N, and `?type=2|3|4` picks the percent, timed, or flag game. Click an empty post corner to plant a post. Click one of your own tiles to buy the chosen robot there. To steer a robot, click it, then right-click where it should go. Robots only run inside the camera's box, drawn dashed: Up and Down move the camera, A and D slide it, and Left and Right turn it.
+`?level=N` starts campaign level N, and `?type=2|3|4` picks the percent, timed, or flag game. Click an empty post corner to plant a post. Click one of your own tiles to buy the chosen robot there. To steer a robot, click it, then right-click where it should go. Up and Down move the camera, A and D slide it, and Left and Right turn it.
 
 ## Replays
 
@@ -45,14 +45,14 @@ Transcribed from the decompile (`docs/decompile/`):
 - planting, activation, walls, the flood-fill capture, and wall and post destruction;
 - energy income and unit costs;
 - the percent, timed, and elimination win checks;
-- the robot steering core, `LimitMotion`, `IsPinned`, and pushes from `robots.md`;
+- the robot steering core, `LimitMotion`, `IsPinned`, and pushes from `robots.md`, and every robot's state tables and animation steps, run from the original Control scripts (`game/tools/build-scripts.mjs` generates `src/engine/scripts.js`);
 - collisions from `collisions.md`: box sizes, the area grid, slot order, the handler table, the AI sensors, the camera wake-up, and the pulse ring and flail ball handlers;
 - the computer players from `ai-players.md`: difficulty 1 (`AIPGController3`), the difficulty 2 needs and state machine (`AIPGController4`), and the difficulty 3 event queue (`AIPGController5`), including the original's bugs.
 
 Provisional, each marked in the code:
-- the camera's pose: robots only run inside its box, but how the original moves the camera is not mapped, so replays carry the pose and the browser starts it over your home;
+- the camera's pose, which bored robots turn towards and which wakes Things that lack the always-update flag; how the original moves it is not mapped, so replays carry it;
 - the cursor and cursor-shadow handlers, which only select robots with the mouse;
-- the level-specific robot subclasses, which run their base class;
-- the Control File animation scripts, except the hacker's hack cycle;
+- the level-specific robot subclasses (whip, flail, pulses, cannon, hover, back-off), which run their base class;
+- the trail puff that Builder 4's boredom script spawns, which takes a Thing slot;
 - the flag game, and the timed game's starting time;
 - rendering, which is a flat top-down map rather than the original's 3D camera.

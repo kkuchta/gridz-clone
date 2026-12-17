@@ -8,8 +8,8 @@
 // previous value, which starts at 0. A frame may give `dt` instead of `now` for synthetic runs.
 // `sound` and the camera (`cam` heading, `camPos` position) are simulation inputs: guide sounds
 // draw random numbers only with sound on, bored robots turn relative to the camera's heading
-// (docs/decompile/robots.md), and only Things the camera's box touched in the last 10 updates
-// run their controllers (docs/decompile/collisions.md). How the original moves its camera is not
+// (docs/decompile/robots.md), and Things without the always-update flag run their controllers
+// only while the camera's box wakes them (docs/decompile/collisions.md); robots have the flag. How the original moves its camera is not
 // mapped yet, so replays carry the pose; without one it starts over the human's home.
 import { Rng } from './rng.js';
 import { Board, tileCenter2World, world2Tile } from './board.js';
@@ -24,7 +24,7 @@ class CameraController extends Controller {
   }
 }
 import { Robot, controllerFor, angleToTarget, addAngle, distance } from './robots.js';
-import { AIController } from './ai.js';
+import { AIController, ROBOT_COMMANDS } from './ai.js';
 import { levelSettings } from './levels.js';
 import { energyTick } from '../../../re/reference/gridz.mjs';
 import {
@@ -183,8 +183,8 @@ export class Game {
     }
   }
 
-  // MakeRobot @ 0x10030040: every robot but the home robot draws GetRandom(360) for its heading.
-  // Robots other than the home robot get a sensor (AttachSensorToRobot).
+  // MakeRobot @ 0x10030040: robots other than the home robot get a sensor (AttachSensorToRobot)
+  // and draw GetRandom(360) for their heading.
   makeRobot(type, owner, pos) {
     const r = new Robot(type, owner, pos);
     r.controller = controllerFor(type, r);
@@ -192,11 +192,16 @@ export class Game {
     r.controller.resetLimits?.(r, this);
     r.buildBox(this.world);
     if (type !== T.HOME) {
-      r.rot[1] = Math.fround(this.rng.getRandom(360, 'MakeRobot heading'));
       this.attachSensor(r);
+      r.rot[1] = Math.fround(this.rng.getRandom(360, 'MakeRobot heading'));
     }
+    // The shared tail at 0x10030960 sets the always-update flag on every robot, so robots run
+    // wherever the camera is. Robots other than the home robot then get command number 2 and its
+    // state (SetRobotCommands stores 2 for every type), which takes them out of Stbl 1007.
+    r.alwaysUpdates = true;
     const pl = this.players[owner - 1];
     if (pl) pl.robots[type]++; // AddRobotToPlayer
+    if (type !== T.HOME) r.controller.checkState?.(r, this, ROBOT_COMMANDS[type][1]);
     return r;
   }
 
