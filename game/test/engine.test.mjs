@@ -73,6 +73,24 @@ test('a new Thing takes the slot of a destroyed one, so it updates in that posit
   assert.ok(g.world.things.indexOf(c) < g.world.things.indexOf(b));
 });
 
+test('a spark trail holds a priority-1 slot until its animation ends, so a sensor made meanwhile goes after it', () => {
+  const g = new Game({ levels, level: 0 });
+  const r = g.makeRobot(0x28, 1, [39, 0, 39]);
+  const free = g.world.things.findIndex((t, i) => i >= 256 && !t);
+  g.spark(r);
+  const trail = g.world.things[free];
+  assert.equal(trail?.type, 1);
+  const s = g.makeRobot(0x28, 1, [39, 0, 39]);
+  assert.ok([...g.world.each()].some(t => t.controller?.target === s && g.world.things.indexOf(t) > free));
+  // Pass 1 the camera wakes it, pass 2 starts Alst 1001, and at 10 ticks a pass each pass ends
+  // one of its 8 steps: the last one's method 700 frees it on pass 10.
+  let now = 100, passes = 0;
+  g.step({ now });
+  while (trail.alive && passes < 50) { g.step({ now: now += 10 }); passes++; }
+  assert.equal(passes + 1, 10);
+  assert.equal(g.world.things[free], null);
+});
+
 test('computer players draw random numbers at setup only from difficulty 2 up', () => {
   const draws = aiType => {
     const g = new Game({ levels, level: 4, aiType, rng: Object.assign(new Rng(1), { trace: [] }) });

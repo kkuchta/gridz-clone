@@ -39,6 +39,7 @@ class CameraController extends Controller {
 import { Robot, controllerFor, angleToTarget, addAngle, distance } from './robots.js';
 import { AIController, ROBOT_COMMANDS } from './ai.js';
 import { levelSettings } from './levels.js';
+import { TRAIL_SCRIPT } from './scripts.js';
 import { energyTick, fmadds } from '../../../re/reference/gridz.mjs';
 import {
   T, GAME, STATE, SND, START_ENERGY, ENERGY_ACCUM_RATE, ENERGY_MAX,
@@ -124,6 +125,41 @@ class HumanController extends Controller {
   }
 }
 
+// A pooled TrailSprite (SpriteGame::BuildTrails @ 0x1002a290): Thing type 1 at priority 1,
+// so while in use it holds a slot from 256 up, where sensors and bullets also go. It does not
+// always update, so it plays only while the camera wakes it. Pool trails were made at start and
+// keep their GDCObject id; the ids here are out of the robots' range and never compared.
+class Trail extends Thing {
+  constructor(id) {
+    super(1, 0, [0, 0, 0]);
+    this.trailId = id;
+    this.priority = 1;
+    this.alive = false;
+    this.controller = new TrailController();
+  }
+}
+
+// TrailController::PrivateChange @ 0x1006bcf0. A trail at or below y = 0 takes state 0x6ad and
+// does not count as changed. Otherwise it follows its target while that still exists
+// (FollowController::PrivateChange; the offset is not turned with the target), counts down its
+// ticks, and at 0 takes state 0x6a5, which starts its animation.
+class TrailController extends Controller {
+  constructor() {
+    super();
+    this.script = TRAIL_SCRIPT;
+    this.target = null; this.targetId = -1; this.follow = [0, 0, 0]; this.ticks = 0;
+  }
+  privateChange(t, g) {
+    if (!(t.pos[1] > 0)) { this.checkState(t, g, 0x6ad); return false; }
+    if (this.target && this.target.id !== this.targetId) this.target = null; // CheckTarget
+    if (this.target) t.pos = this.target.pos.map((v, i) => f32(v + this.follow[i]));
+    if (this.ticks > 0) this.ticks = (this.ticks - g.dt) << 16 >> 16;
+    if (this.ticks < 1) { this.ticks = 0; this.checkState(t, g, 0x6a5); }
+    return true;
+  }
+  doMethod(t, g, m) { if (m === 700) g.releaseTrail(t); }
+}
+
 class Post extends Thing {
   constructor(px, py, owner, armor) {
     // Board::PlantPost and ForcePlantPost move the (0, 0) corner's post to (0.01, 0.01), so it
@@ -177,6 +213,7 @@ export class Game {
   populate() {
     const s = this.settings, size = s.boardSize;
     this.world = new World();
+    this.trails = []; this.trailsMade = 0; // TrailSprite's pool, last in first out
     // PowerGridGame::Setup creates the camera before any level Thing, so it takes slot 256.
     this.camera = new Thing(0x0f, 0, [0, 0, 0], BOX.camera);
     this.camera.priority = 1;
@@ -557,12 +594,29 @@ export class Game {
     if (whip.owner === 1 && this.rng.getRandom(10, 'Whip_Piece') < 3) this.soundIfInScene(0x697d, robot);
   }
 
-  // TrailSprite::Spark @ 0x10088460 takes a trail from the pool and scatters it with three
-  // GetRandom(6) draws. The trail itself is cosmetic and not modelled; the pool is assumed to
-  // have a free trail.
+  // TrailSprite::Spark @ 0x10088460 (state 0x6a4 from Spark(Thing) @ 0x10087c90): the last
+  // trail in the pool joins the Thing list, then sits 0.1 x GetRandom(6) from t in x and z and
+  // 2 + 0.1 x GetRandom(6) above it, following t. Its own pass plays Alst 1001 (36 ticks of
+  // Sparks frames) and returns it to the pool.
   spark(t) {
-    for (let i = 0; i < 3; i++) this.rng.getRandom(6, 'Spark');
-    this.emit('effect', { kind: 'spark', pos: t.pos.slice() });
+    const trail = this.trails.pop() ?? new Trail(0x10000 + this.trailsMade++);
+    this.world.add(trail, trail.trailId); // UseThing(1)
+    const rx = this.rng.getRandom(6, 'Spark'), ry = this.rng.getRandom(6, 'Spark'), rz = this.rng.getRandom(6, 'Spark');
+    const c = trail.controller;
+    c.follow = [f32(0.1 * rx), f32(fmadds(f32(0.1), ry, 2)), f32(0.1 * rz)];
+    trail.pos = t.pos.map((v, i) => f32(v + c.follow[i]));
+    c.target = t; c.targetId = t.id; c.ticks = 0;
+    trail.buildBox(this.world);
+    c.checkState(trail, this, 0x6a4);
+  }
+  // TrailController::DoMethod 700: ResetStateAndAnim, NilTarget, UseThing(0); the trail goes
+  // back on the end of the pool (TrailSprite::PrivateUseThing).
+  releaseTrail(trail) {
+    const c = trail.controller;
+    c.stbl = c.savedStbl = 1000; c.changeAnimList(1000, 0); c.savedAlst = 1000; c.savedIdx = 0;
+    c.target = null;
+    this.world.remove(trail);
+    this.trails.push(trail);
   }
 
   // Thing::Camera_Thing @ 0x10001720: wake the Thing for its next 10 updates.

@@ -101,8 +101,10 @@ export class AreaGrid {
 // or above priority * 256, which is often one a destroyed Thing freed (OrderedCollection::Add).
 export class World {
   constructor() { this.things = []; this.nextId = 0; this.grid = null; }
-  add(thing) {
-    thing.id = this.nextId++;
+  // `id` is a new GDCObject id unless a pooled Thing (a trail) comes back with its own.
+  add(thing, id = this.nextId++) {
+    thing.id = id;
+    thing.alive = true;
     let i = thing.priority * 256;
     while (i < this.things.length && this.things[i]) i++;
     while (this.things.length < i) this.things.push(null);
