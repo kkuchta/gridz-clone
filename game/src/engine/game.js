@@ -42,7 +42,7 @@ class CameraController extends Controller {
 import { Robot, controllerFor, angleToTarget, addAngle, distance } from './robots.js';
 import { AIController, ROBOT_COMMANDS } from './ai.js';
 import { levelSettings } from './levels.js';
-import { TRAIL_SCRIPT, POST_SCRIPTS, TOKEN_SCRIPT } from './scripts.js';
+import { TRAIL_SCRIPT, POST_SCRIPTS, TOKEN_SCRIPT, BLADE_SCRIPT } from './scripts.js';
 import { makeBulletPool } from './bullets.js';
 import { RobotOptions } from './robot-options.js';
 import { energyTick, fmadds } from '../../../re/reference/gridz.mjs';
@@ -112,6 +112,21 @@ class Player extends Thing {
 
 // UIPGController::PrivateChange @ 0x10077930 for the human's piece (docs/decompile/player.md).
 // AI controllers run CheckEnergy after their decision instead.
+// BladeController @ 0x1006fbc0 (a SpinController that moves): each update it turns the blade
+// 2.5 x (dt + 3) degrees, sets its velocity to (0, 0.03, -0.2) in its own frame, and deletes it
+// once more than 45 ticks have passed (+0x7e). Like any Thing without the always-update flag it
+// updates only while the camera wakes it, so an off-screen blade stays where MakeBlade left it.
+class BladeController extends Controller {
+  constructor() { super(); this.script = BLADE_SCRIPT; this.ticks = 0; }
+  privateChange(t, g) {
+    t.rot[1] = addAngle(t.rot[1], f32(f32(2.5) * (g.dt + 3)));
+    t.impetusTo([0, 0.03, -0.2]);
+    this.ticks = (this.ticks + g.dt) >>> 0;
+    if (this.ticks > 45) g.removeThing(t);
+    return false;
+  }
+}
+
 class HumanController extends Controller {
   constructor() {
     super();
@@ -864,16 +879,24 @@ export class Game {
     else { B.limMax[1] = A.min[2]; A.limMin[1] = B.max[2]; }
   }
 
-  // Striker_Robot @ 0x10030d00
+  // Striker_Robot @ 0x10030d00: a hit that does not destroy the robot leaves the pair to
+  // Robot_Robot; one that does explodes it and drops the striker's target.
   strikerRobot(S, R) {
     if (S.owner === R.owner) { this.robotRobot(S, R); return; }
-    this.strike(S, R);
+    if (!this.hit(S, R)) { this.robotRobot(S, R); return; }
+    this.destroy(R);
+    S.controller.setTarget?.(null, this);
   }
-  // Striker_Striker @ 0x10034a20: A hits B, then B hits A.
+  // Striker_Striker @ 0x10034a20: A hits B, then B hits A (even if A's hit destroyed it). Then A
+  // is exploded if destroyed (its own target dropped), then B (A's target is not touched), and
+  // only then is A removed. Robot_Robot runs only when neither was destroyed.
   strikerStriker(A, B) {
     if (A.owner === B.owner) { this.robotRobot(A, B); return; }
-    this.strike(A, B);
-    this.strike(B, A);
+    const bDead = this.hit(A, B), aDead = this.hit(B, A);
+    if (aDead) { this.explode(A); A.controller.setTarget?.(null, this); }
+    if (bDead) { this.explode(B); B.controller.setTarget?.(null, this); this.removeThing(B); }
+    if (aDead) this.removeThing(A);
+    if (!aDead && !bDead) this.robotRobot(A, B);
   }
   robotBoomer(R, B) { if (R.owner !== B.owner) B.controller.doBoom = true; this.robotRobot(R, B); }
   strikerBoomer(S, B) { if (S.owner !== B.owner) B.controller.doBoom = true; this.strikerRobot(S, B); }
@@ -884,17 +907,33 @@ export class Game {
     this.robotRobot(A, B);
   }
 
-  strike(a, b) {
-    if (a.id === -1 || b.id === -1 || !a.controller.canAttack?.(a)) return false;
-    if (b.applyDamage(-a.weapons)) {
-      this.explodePiece(b);
-      this.soundIfInScene(isHacker(b.type) ? SND.HACKER_DEATH : SND.BUILDER_DEATH, b);
-      this.removeThing(b);
-      return true;
-    }
-    return false;
+  // A striker's attack in Striker_Robot and Striker_Striker: if its controller CanAttack, a
+  // level-1 striker throws a blade, then the target takes the striker's weapons as damage.
+  // Returns whether that destroyed it.
+  hit(a, b) {
+    if (!a.controller.canAttack?.(a)) return false;
+    if (a.type === T.STRIKER1) this.makeBlade(a);
+    return b.applyDamage(-a.weapons);
   }
+  explode(b) {
+    this.explodePiece(b);
+    this.soundIfInScene(isHacker(b.type) ? SND.HACKER_DEATH : SND.BUILDER_DEATH, b);
+  }
+  destroy(b) { this.explode(b); this.removeThing(b); }
 
+  // MakeBlade @ 0x100328a0: a Sprite_gdc (Maker class 0x9c, so type 0x11, which no collision
+  // handler takes) with a BladeController (0x27), made on the striker, turned to its heading,
+  // moved (0, 0.5, -1.5) and given velocity (0, 0.03, -0.3), both in its own frame. Sound 27003.
+  makeBlade(s) {
+    const b = this.world.add(new Thing(0x11, s.owner, s.pos));
+    b.controller = new BladeController();
+    b.moves = true;
+    b.buildBox(this.world);
+    b.rot = s.rot.slice();
+    b.moveRel([0, 0.5, -1.5]);
+    b.impetusTo([0, 0.03, -0.3]);
+    this.soundIfInScene(0x697b, s);
+  }
   // Worker_Post @ 0x10030ac0: a builder touching its owner's post repairs and activates it.
   workerPost(robot, post) {
     if (robot.owner !== post.owner) return;

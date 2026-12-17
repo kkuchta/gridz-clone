@@ -1,6 +1,6 @@
 // Loads the extracted art from original/. Palette index 0 (white) is the sprite
 // background, which the original draws as transparent, so pure white is keyed out here.
-import { BULLET_SCRIPT, ROBOT_SCRIPTS, TRAIL_SCRIPT } from './engine/scripts.js';
+import { BLADE_SCRIPT, BULLET_SCRIPT, ROBOT_SCRIPTS, TRAIL_SCRIPT } from './engine/scripts.js';
 
 export const ROOT = '../original/resources/Gridz f/GridzTM Data';
 const QUILT = `${ROOT}/GridzTM Bits/quilt`;
@@ -188,6 +188,7 @@ export async function loadArt() {
   put(sheet('Pulse.PICR'), s => { art.pulse = s; }); // MakeWhipPulse's whip pieces
   put(sheet('RectSelection.PICR'), s => { art.rectMark = s; }); // the selection rectangle's markers
   put(controlArt('Trail Control', Object.keys(TRAIL_SCRIPT.alst)), l => { art.trails = l; }); // sparks, fire, debris
+  put(controlArt('Striker 1 Missile Control', Object.keys(BLADE_SCRIPT.alst)), l => { art.blade = l; }); // MakeBlade's blade
   // Bullet Control's lists, less 1005 (EyeBall.PICR, the missile, which nothing fires offline and
   // whose art was not extracted).
   put(controlArt('Bullet Control', Object.keys(BULLET_SCRIPT.alst).filter(id => id !== '1005')), l => { art.bullets = l; });

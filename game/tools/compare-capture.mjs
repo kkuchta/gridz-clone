@@ -222,6 +222,15 @@ game.forEach((f, i) => { for (const [ptr, x, y, z] of f.cam?.woken ?? []) {
   const key = `${levelOf(i)}:${ptr}`, p = firstSeen.get(key);
   if (!p) firstSeen.set(key, [x, z, i]); else if (p[0] !== x || p[1] !== z) (levelStarts.includes(p[2]) ? pieces : moving).add(ptr);
 } });
+// A robot made near the end of the capture may never move in it (level21-1's last robot, 758).
+// So a ground Thing that first shows up after its level starts, off the tile centres (tokens) and
+// post corners, is a robot too. A level's last pass is left out: the end of a level brings up
+// still Things of its own (bullet-seeds-1 967, play-1 338).
+for (const [key, [x, z, i]] of firstSeen) {
+  if (levelStarts.includes(i) || i === game.length - 1 || levelStarts.includes(i + 1) || ((x - 3) % 6 === 0 && (z - 3) % 6 === 0) || (x % 6 === 0 && z % 6 === 0)) continue;
+  const ptr = key.slice(key.indexOf(':') + 1);
+  if (!pieces.has(ptr)) moving.add(ptr);
+}
 // Tokens: Things the camera wakes that never move, on the ground at a tile centre, other than the
 // home robots. Only captures with camera.jsonl list them.
 if (cam.length) {
@@ -300,8 +309,9 @@ for (let i = 0; i < game.length && i < maxFrames; i++) {
     // nearest engine robot (home robots stand still and are left out on both sides).
     // The original reuses a deleted Thing's memory, so an address that moves later can be a post
     // now: drop entries on a post corner (multiples of 6, or Board::PlantPost's 0.01 nudge at 0, 0).
+    // Only ground Things count: a striker's blade (MakeBlade, 0.5 up) can take a dead robot's memory.
     const onCorner = w => (w[1] % 6 === 0 && w[3] % 6 === 0) || (w[1] === 0.01 && w[3] === 0.01);
-    const theirs = [...new Map(f.cam.woken.filter(w => moving.has(w[0]) && !onCorner(w)).map(w => [w[0], [w[1], w[3]]])).values()];
+    const theirs = [...new Map(f.cam.woken.filter(w => w[2] === 0 && moving.has(w[0]) && !onCorner(w)).map(w => [w[0], [w[1], w[3]]])).values()];
     // A robot the player bought this pass is made after the camera wakes Things, so the capture
     // lists it from the next pass.
     const bought = new Set(g.events.filter(e => e.type === 'built' && e.frame === g.frame).map(e => e.id));

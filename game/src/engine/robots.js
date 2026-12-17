@@ -416,9 +416,10 @@ export class WorkerController extends Controller {
   }
 
   // ---- targets ----
-  // SetTarget @ 0x10067b90: the blacklisted Thing only counts down its blacklisting; any other
+  // SetTarget @ 0x10067b90: null drops the target (the lock and blacklist stay); the blacklisted Thing only counts down its blacklisting; any other
   // Thing, the current target too, becomes the target with a fresh 300-tick lock.
   setTarget(t, g) {
+    if (!t) { this.target = null; return; }
     if (t === this.blacklist) {
       this.lock = (this.lock + g.dt) << 16 >> 16;
       if (this.lock > 0) { this.lock = 0; this.blacklist = null; }

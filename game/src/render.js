@@ -8,6 +8,7 @@
 // −z, and heading 90 down −x, the same convention robots use.
 import { LOOKS, lookOf, mapColor, playerTexture, robotLists, tinted } from './assets.js';
 import { T, isRobot } from './engine/constants.js';
+import { BLADE_SCRIPT } from './engine/scripts.js';
 import { ArmController } from './engine/robots.js';
 import { toolType, TOOL_SELECT } from './engine/ui.js';
 import { world2Tile } from './engine/board.js';
@@ -204,6 +205,14 @@ function drawSprites(ctx, game, art, ui, cam) {
       const idx = t.controller.idx, owner = anim.modes[idx] === -1 ? t.throwOwner ?? 0 : 0;
       const { img, flip } = robotImage(anim.sheet, anim.frames[idx] ?? 0, t.rot[1], viewAngle(cam, t.pos));
       add(slot, t.pos, img, anim.sheet, owner, { center: true, flip }, false, t.woken);
+    }
+    // A level-1 striker's blade (MakeBlade) is a Sprite_gdc too, centred on its point, showing
+    // Striker 1 Missile Control's step; it lacks the always-update flag, so it shows while woken.
+    else if (t.controller?.script === BLADE_SCRIPT) {
+      const anim = art.blade?.[t.controller.alst];
+      if (!anim) continue;
+      const { img, flip } = robotImage(anim.sheet, anim.frames[t.controller.idx] ?? 0, t.rot[1], viewAngle(cam, t.pos));
+      add(slot, t.pos, img, anim.sheet, 0, { center: true, flip }, false, t.woken);
     }
     // A bullet (BulletSprite: pulse rings, cannonballs, Boomer parts and their explosions) is also
     // a pooled Sprite_gdc centred on its point (mode 0x11) showing Bullet Control's current step.
