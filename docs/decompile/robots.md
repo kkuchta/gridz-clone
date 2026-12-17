@@ -184,7 +184,7 @@ else:          attract[sector] (+0x11a, f32) = min(attract, dist)
 | attacker, boomer, enslaver | −25 | +10k | +20k if mine is at least as high, else −20k | +40k | none |
 | Striker4 | −25 | +10k + 20 | +20k + 20 | +40k + 20 | none |
 
-"Spread" means the obstacle is added three times, at the angle and at ±30°. An attacker that adds a positive weight also cuts `tStop` to 4 if it was above 4. Non-robot Things weigh 0 and are skipped. Own robots, including the home robot, weigh −25.
+"Spread" means the obstacle is added three times: at full weight at the angle, and at **half weight** at ±30°. The half is `w >> 1`, an arithmetic shift (`srawi r31, r0, 1` at `0x10067040` for workers and `0x100728d0` for breakers), so it rounds toward −∞: −20 gives −10 and −25 gives −13. Ghidra's output drops that argument. The harness's `enslaver-1` `workers.jsonl` shows it: an enemy level-1 builder enters a worker's sensor as w = −10, −20, −10. An attacker that adds a positive weight also cuts `tStop` to 4 if it was above 4. Non-robot Things weigh 0 and are skipped. Own robots, including the home robot, weigh −25.
 
 **Board scans** add weights for posts. `Board::ScanBoardBuilder(planted, damaged)` @ `0x10082fe0` visits the robot's **own** post cells from tile·2−8 to tile·2+8 (clamped to the map) in steps of 2. Its weight is `damaged` if flag 4 is set, else `planted` if flag 2, else 0.1 if flag 1. When `16 − d > 0` it calls `AddObstacle(d, angle, trunc(w·(16−d)))`. Builders pass `(2, 1)` with priority 0x85d (build) and `(1, 2)` otherwise (repair).
 
