@@ -9,8 +9,10 @@ import { T } from './constants.js';
 const f32 = Math.fround;
 
 // The scatter seeds (+0x72) nothing initializes offline: leftover heap words, the same for every
-// level a session starts on (gridz-reference.md, Seeding). Indices 16 and 41 vary between runs;
-// these are bullet-seeds-1's. A level reached by winning the one before inherits that level's
+// level a session starts on (gridz-reference.md, Seeding). These are the harness snapshot's, which
+// every harness capture starts from; a cold boot leaves different words (only 27 of 50 agree), so
+// a real machine's scatter can't be reproduced. Indices 16 and 41 vary even between snapshot
+// runs; these are bullet-seeds-1's. A level reached by winning the one before inherits that level's
 // heap, so its seeds are unknown unless a capture supplies them (Game's `bulletSeeds`).
 export const START_SEEDS = `
   49494848 6d6d6c6c 73737272 55555454 00000008 00000008 654f7665 000040f9 00000000 00000000
