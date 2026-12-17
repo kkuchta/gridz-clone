@@ -4,7 +4,7 @@ This harness runs the original Gridz 1.5.1 under Mac OS 9.2.2 on QEMU's emulated
 
 Gridz 1.5.1 is a PowerPC Carbon app: a PEF binary that imports only CarbonLib. Mini vMac and Basilisk II emulate 68k Macs and can't run it, so the harness uses QEMU.
 
-Two captures are committed. [`captures/new-game-1/`](captures/new-game-1/) launches Gridz, starts a new game, and plays four minutes of level 1 with no player input. [`captures/camera-1/`](captures/camera-1/) repeats that game, logging the camera and the Things it wakes each frame.
+Three captures are committed. [`captures/new-game-1/`](captures/new-game-1/) launches Gridz, starts a new game, and plays four minutes of level 1 with no player input. [`captures/camera-1/`](captures/camera-1/) repeats that game, logging the camera and the Things it wakes each frame. [`input-captures/play-1/`](input-captures/play-1/) is played by hand: it buys builders, plants posts, captures tiles, steers robots, and pans the camera, and it keeps the title and loading screens. Captures with player input live in `input-captures/` so that `ci.sh`, which checks every directory in `captures/`, skips them until the clone replays player input.
 
 ## What it uses and what you need
 
@@ -137,7 +137,7 @@ Addresses are offsets into PEF section 0 (code), as the decompile gives them (Gh
 
 Both example region files also log Gridz's sound settings:
 
-| Region | Address | Value in a hand-played level 1 |
+| Region | Address | Value throughout `play-1` |
 |---|---|---|
 | `soundSystem` | `r2+0x5354`, the global at `0x100b7724` | non-null (`0x0dbaf6d0`). Gridz draws extra random numbers for robot voice lines only when it is non-null. |
 | `soundSystemBytes12` | `*soundSystem + 0x12`, 4 bytes | `01 01 01 01` |
