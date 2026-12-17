@@ -460,8 +460,10 @@ export class Game {
 
   attachSensor(target, box = BOX.sensor, offset = [0, 0, 0]) {
     // SensorSprite's constructor and PrivateUseThing set type 0x16 and the always-update flag.
+    // The sensor keeps priority 0, so it takes a robot-range slot: level21-1's camera log (slot
+    // order) has c540's sensor c840 between robots, and it reports bfa0 before bfa0's own
+    // collisions kill it in pass 247.
     const s = new Thing(T.SENSOR, target.owner, target.pos.map((v, i) => v + offset[i]), box);
-    s.priority = 1;
     s.alwaysUpdates = true;
     s.controller = new SensorController(target, offset);
     this.world.add(s);

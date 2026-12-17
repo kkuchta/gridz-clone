@@ -243,7 +243,9 @@ export class Controller {
 export class SensorController extends Controller {
   constructor(target, offset = [0, 0, 0]) { super(); this.target = target; this.offset = offset; }
   privateChange(sensor, game) {
-    if (!this.target.alive) { game.world.remove(sensor); return false; }
+    // FollowController::PrivateChange @ 0x10076850 only returns false once the target is gone: the
+    // sensor stays in its slot, frozen, for the rest of the level (bullet-seeds-1's 0xe124860).
+    if (!this.target.alive) return false;
     sensor.pos = this.target.pos.map((v, i) => f32(v + this.offset[i]));
     return true;
   }
