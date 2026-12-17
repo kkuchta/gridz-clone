@@ -172,6 +172,17 @@ function drawSprites(ctx, game, art, ui, cam) {
       const { img, flip } = robotImage(anim.sheet, anim.frames[idx] ?? 0, t.rot[1], viewAngle(cam, t.pos));
       add(slot, t.pos, img, anim.sheet, owner, { center: true, flip }, false, t.woken);
     }
+    // A bullet (BulletSprite: pulse rings, cannonballs, Boomer parts and their explosions) is also
+    // a pooled Sprite_gdc centred on its point (mode 0x11) showing Bullet Control's current step.
+    // Every step says transfer mode 0x24 through Sprite_gdc::SetFrame, so no bullet takes its
+    // shooter's colour. It always updates, and is in the scene while the camera's countdown or
+    // wake holds (Thing::IsInScene).
+    else if (t.bulletId !== undefined) {
+      const anim = art.bullets[t.controller.alst];
+      if (!anim) continue;
+      const { img, flip } = robotImage(anim.sheet, anim.frames[t.controller.idx] ?? 0, t.rot[1], viewAngle(cam, t.pos));
+      add(slot, t.pos, img, anim.sheet, 0, { center: true, flip }, false, t.countdown > 0 || t.woken);
+    }
     else if (t.type === T.HOME) {
       if (!eyesStart.has(game)) eyesStart.set(game, game.lastTime - (game.frame <= 1 ? game.dt : 0));
       const spin = (EYES_SPIN * ((game.lastTime - eyesStart.get(game)) >>> 0)) % 360;
