@@ -6,7 +6,7 @@ import { Game, KEY } from './engine/game.js';
 import { Recorder, runReplay } from './engine/replay.js';
 import { GAME, isRobot } from './engine/constants.js';
 import { loadArt, loadLoadingPicture, loadTitleArt, Audio } from './assets.js';
-import { render, renderLoading, renderTitle, screenToWorld, paletteHit, paletteTools, TITLE_TICKS, W, H } from './render.js';
+import { render, renderLoading, renderTitle, screenToWorld, paletteHit, paletteTools, TitleSequence, W, H } from './render.js';
 
 const $ = s => document.querySelector(s);
 /** @type {HTMLCanvasElement} */
@@ -20,9 +20,11 @@ const levels = parseLevels(new Uint8Array(await (await fetch('../' + encodeURI(L
 const [art, manifest, title] = await Promise.all([loadArt(), fetch('src/sounds.json').then(r => r.json()), loadTitleArt()]);
 const audio = new Audio(manifest);
 const params = new URLSearchParams(location.search);
-let titleStart = params.has('level') ? null : performance.now();
+// The title runs on the same 60 Hz tick clock as the game: each animation frame advances it by
+// the ticks since the last one.
+let titleSeq = params.has('level') ? null : new TitleSequence(), titleT0 = performance.now(), titleLast = 0;
 const firstLevel = Number(params.get('level') ?? 1) - 1;
-function endTitle() { titleStart = null; start(firstLevel); }
+function endTitle() { titleSeq = null; start(firstLevel); }
 
 /** @type {{ tool: number | string, selected: number | null }} */
 const ui = { tool: 0x27, selected: null };
@@ -52,10 +54,12 @@ function keys() {
 }
 
 function frame() {
-  if (titleStart !== null) {
-    const t = Math.floor(((performance.now() - titleStart) * 60) / 1000);
-    if (t >= TITLE_TICKS) endTitle();
-    else { renderTitle(ctx, title, t); requestAnimationFrame(frame); return; }
+  if (titleSeq) {
+    const now = Math.floor(((performance.now() - titleT0) * 60) / 1000);
+    titleSeq.advance(now - titleLast);
+    titleLast = now;
+    if (titleSeq.done) endTitle();
+    else { renderTitle(ctx, title, titleSeq); requestAnimationFrame(frame); return; }
   }
   if (game && !paused) {
     let input;
@@ -91,7 +95,7 @@ function frame() {
 // a post at the nearest corner, and a robot tool buys that robot on your tile.
 canvas.addEventListener('mousedown', e => {
   audio.unlock();
-  if (titleStart !== null) { endTitle(); return; }
+  if (titleSeq) { endTitle(); return; }
   if (replaying || !game) return;
   const r = canvas.getBoundingClientRect();
   const sx = (e.clientX - r.left) * (W / r.width), sy = (e.clientY - r.top) * (H / r.height);
@@ -115,7 +119,7 @@ canvas.addEventListener('mousedown', e => {
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 
 addEventListener('keydown', e => {
-  if (titleStart !== null) { endTitle(); return; }
+  if (titleSeq) { endTitle(); return; }
   capsLock = e.getModifierState('CapsLock');
   if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Shift'].includes(e.key)) { held.add(e.key); e.preventDefault(); }
   if (e.key === 'p') paused = !paused;
@@ -146,5 +150,5 @@ $('#verify').onclick = () => {
   $('#message').textContent = same ? `Replay matches at frame ${a.frame}` : 'Replay diverged';
 };
 
-if (titleStart === null) start(firstLevel);
+if (!titleSeq) start(firstLevel);
 requestAnimationFrame(frame);

@@ -247,27 +247,54 @@ export function renderLoading(ctx, picture) {
 // Title screen (ShowAbout, NextTitleStep). The camera is the stationary player's, at (24, 15, −6.4)
 // facing heading 180. The letters G R I D Z hang at x 33, z 2.4, from y 10.2 down in steps of 3.2.
 // Each robot spins at its rate in degrees per tick, recoloured by its transfer mode's colour
-// number. Timing is fitted to the play-1 capture (every 30 ticks, grid first seen at tick 1170):
-// the version, copyright, and red robot appear by 1320, pink by 1350, yellow by 1410, and purple
-// by 1470, and the title leaves NextTitleStep's 300 ticks after that. The robots draw about 10%
-// larger than the in-game sprite scale, measured on the same frames.
-export const TITLE_TICKS = 600;
-const TITLE_STEPS = [150, 180, 240, 300], TITLE_SCALE = 1.1;
+// number, and draws about 10% larger than the in-game sprite scale (measured on play-1).
+const TITLE_SCALE = 1.1;
 const TITLE_ROBOTS = [
   { pos: [20, 7.5, 1.4], rate: 5, color: 0 },
   { pos: [25.8, -12.5, 9.1], rate: -5, color: 5 },
   { pos: [31.6, 4.25, 9.1], rate: -2.5, color: 3 },
   { pos: [13.4, -7, 9.1], rate: -5, color: 2 },
 ];
-export function renderTitle(ctx, title, t) {
+// The step after each NextTitleStep: steps 1-3 wait 60 ticks, step 4 waits 300, step 5 leaves.
+const TITLE_WAITS = [60, 60, 60, 300];
+
+// The title's timer (PowerGridGameController::PrivateChange): ShowAbout starts it at 1. Each
+// frame with the timer positive subtracts that frame's dt; at ≤ 0 it is set to 0 and the next
+// step runs, which restarts it, so the overshoot is lost. A step's sprite is first drawn on the
+// next frame, when the camera wakes it. Driving it with a capture's frame times reproduces the
+// capture's arrival ticks.
+export class TitleSequence {
+  constructor() {
+    this.timer = 1;
+    this.step = 0;       // +0xa68: items added so far
+    this.frame = 0;
+    this.shown = [];     // per robot: { frame it was added, its heading }
+    this.done = false;   // step 5 sent state 0x321
+  }
+  advance(dt) {
+    this.frame++;
+    for (const [i, r] of this.shown.entries()) if (r.frame < this.frame) r.heading += TITLE_ROBOTS[i].rate * dt;
+    if (this.done || this.timer <= 0) return;
+    this.timer -= dt;
+    if (this.timer > 0) return;
+    this.timer = 0;
+    this.step++;
+    if (this.step > TITLE_WAITS.length) { this.done = true; return; }
+    this.shown.push({ frame: this.frame, heading: 0 });
+    this.timer = TITLE_WAITS[this.step - 1];
+  }
+}
+
+export function renderTitle(ctx, title, seq) {
   ctx.imageSmoothingEnabled = false;
   ctx.drawImage(title.bg, 0, 0);
   const cam = { pos: [24, 15, -6.4], fx: 0, fz: 1, rx: -1, rz: 0 };
   const list = [];
   title.letters.forEach((img, i) => list.push({ p: project(cam, 33, 10.2 - 3.2 * i, 2.4, -1), img, flip: false }));
-  TITLE_ROBOTS.forEach((r, i) => {
-    if (t < TITLE_STEPS[i]) return;
-    const { img, flip } = robotImage(title.robots[i], 0, r.rate * (t - TITLE_STEPS[i]), 180);
+  const visible = seq.shown.filter(r => r.frame < seq.frame);
+  visible.forEach((s, i) => {
+    const r = TITLE_ROBOTS[i];
+    const { img, flip } = robotImage(title.robots[i], 0, s.heading, 180);
     const look = LOOKS.find(l => l.number === r.color);
     list.push({ p: project(cam, ...r.pos, -1), img: tinted(img, 0, look), flip, scale: TITLE_SCALE });
   });
@@ -276,9 +303,9 @@ export function renderTitle(ctx, title, t) {
     const k = (SPRITE_DEPTH * scale) / d;
     drawAt(ctx, img, x - (img.width * k) / 2, y - img.height * k, k, flip);
   }
-  if (t >= TITLE_STEPS[0]) {
-    // QuickDraw styles 0x11 (bold, shadow) and 0x10 (shadow), in green.
-    // Positions measured on the capture (the decompile gives 225 and 210 for the pen).
+  if (visible.length) {
+    // Step 1 adds these with Builder 1: QuickDraw styles 0x11 (bold, shadow) and 0x10 (shadow), in
+    // green. Positions measured on the capture (the decompile gives 225 and 210 for the pen).
     for (const [text, x, y] of [[title.version, 211, 389], ['© 1997, 1998 Green Dragon Creations, Inc.', 209, 432]]) {
       ctx.font = 'bold 10px Geneva, Verdana, sans-serif';
       ctx.fillStyle = '#004400'; ctx.fillText(text, x + 1, y + 1);
