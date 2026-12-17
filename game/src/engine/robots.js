@@ -127,8 +127,7 @@ export class WorkerController extends Controller {
   checkTileOwner(r, g) {
     const o = g.board.getTileOwnerAt(r.pos);
     if (o !== 0 && o !== 0xfe && o !== r.owner) {
-      g.removeThing(r, 'fire');
-      g.sound(isHacker(r.type) ? SND.HACKER_DEATH : SND.BUILDER_DEATH, r);
+      g.removeThing(r, 'fire'); // no sound: the original only fires the trail and deletes it
       return true;
     }
     return false;
@@ -240,7 +239,7 @@ export class WorkerController extends Controller {
   doMethod(r, g, m, arg) {
     switch (m) {
       case 0x65: return this.checkState(r, g, arg << 16 >> 16);
-      case 0x6a: return g.sound(arg, r); // StartSoundEffectIfInScene: no random numbers
+      case 0x6a: return g.soundIfInScene(arg, r); // no random numbers
       case 0x6b: case 0x6c: this.savedStbl = this.stbl; this.savedAlst = this.alst; this.savedIdx = this.idx; return;
       case 0x1f5: return; // trail puff: cosmetic, but it takes a Thing slot (not modelled yet)
       case 0x7c7: return this.doTurnToDirection(r, g, arg !== 0);
@@ -628,7 +627,8 @@ export class BreakerController extends WorkerController {
       this.checkState(r, g, 0x83a);
       if (r.owner > 1) g.players[r.owner - 1]?.controller.postSpotAvailable?.(px, py);
     }
-    g.sound(post.owner === 1 ? SND.ENEMY_HACKER_ATTACK : SND.HACKER_ATTACK, r);
+    if (post.owner === 1) g.sound(SND.ENEMY_HACKER_ATTACK, r);
+    else g.soundIfInScene(SND.HACKER_ATTACK, r);
   }
 }
 

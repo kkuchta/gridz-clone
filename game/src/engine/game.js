@@ -305,6 +305,11 @@ export class Game {
     if (effect) this.emit('effect', { kind: effect, pos: t.pos });
   }
   sound(id, thing) { this.emit('sound', { id, pos: thing?.pos ?? null }); }
+  // SoundSystem::StartSoundEffectIfInScene @ 0x10012040 plays only while Thing::IsInScene
+  // @ 0x100018f0 holds for the Thing (+0x14 > 0 || +0x26), read at the call.
+  soundIfInScene(id, thing) {
+    this.emit('sound', { id, pos: thing.pos, inScene: thing.countdown > 0 || thing.woken });
+  }
   addEnergy(p, n) { this.players[p - 1]?.addEnergyUnits(n * ENERGY_ACCUM_RATE); } // PowerGridGame::AddEnergy
   takeEnergy(p, n, force) { return this.players[p - 1]?.takeEnergy(n, force) ?? false; }
   setGameLoser(p) { const pl = this.players[p - 1]; if (pl) pl.inGame = false; }
@@ -588,7 +593,7 @@ export class Game {
     if (a.id === -1 || b.id === -1 || !a.controller.canAttack?.(a)) return false;
     if (b.applyDamage(-a.weapons)) {
       this.emit('effect', { kind: 'explode', pos: b.pos });
-      this.sound(isHacker(b.type) ? SND.HACKER_DEATH : SND.BUILDER_DEATH, b);
+      this.soundIfInScene(isHacker(b.type) ? SND.HACKER_DEATH : SND.BUILDER_DEATH, b);
       this.removeThing(b);
       return true;
     }
@@ -603,7 +608,7 @@ export class Game {
     const [px, py] = world2Tile(post.pos);
     const ok = this.board.activatePost(px, py, robot.owner);
     this.board.repairPost(px, py);
-    if (ok) this.sound(robot.owner === 1 ? SND.ACTIVATE_POST : SND.ENEMY_ACTIVATE_POST, robot);
+    if (ok) this.soundIfInScene(robot.owner === 1 ? SND.ACTIVATE_POST : SND.ENEMY_ACTIVATE_POST, robot);
   }
 
   // PulseRing_Post @ 0x1008ba50 (Builder4's pulses): repairs an own post like Worker_Post, and
@@ -618,7 +623,7 @@ export class Game {
     const ok = this.board.activatePost(px, py, shooter.owner);
     this.board.repairPost(px, py);
     if (ok) {
-      this.sound(shooter.owner === 1 ? SND.ACTIVATE_POST : SND.ENEMY_ACTIVATE_POST, shooter);
+      this.soundIfInScene(shooter.owner === 1 ? SND.ACTIVATE_POST : SND.ENEMY_ACTIVATE_POST, shooter);
       ring.controller?.checkState?.(ring, this, 0x44f);
     }
   }
@@ -636,8 +641,10 @@ export class Game {
       post.controller?.checkState?.(post, this, 0x83a);
       this.board.destroyPost(px, py, true);
     }
-    this.sound(0x697f, ball);
-    this.sound(post.owner === 1 ? SND.ENEMY_HACKER_ATTACK : SND.HACKER_ATTACK, ball);
+    this.soundIfInScene(0x697f, ball);
+    // Your own post's alarm plays wherever it happens; the attack sound only in the scene.
+    if (post.owner === 1) this.sound(SND.ENEMY_HACKER_ATTACK, ball);
+    else this.soundIfInScene(SND.HACKER_ATTACK, ball);
   }
 
   // PostAffected @ 0x10035e60: below difficulty 3 an AI owner hears about the actor three times.
