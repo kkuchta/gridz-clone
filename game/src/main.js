@@ -4,6 +4,7 @@
 import { parseLevels, LEVELS_PATH } from './engine/levels.js';
 import { Game, KEY } from './engine/game.js';
 import { Recorder, runReplay } from './engine/replay.js';
+import { Rng } from './engine/rng.js';
 import { GAME, isRobot } from './engine/constants.js';
 import { toolType } from './engine/ui.js';
 import { loadArt, loadLoadingPicture, loadTitleArt } from './assets.js';
@@ -194,5 +195,27 @@ $('#verify').onclick = () => {
   $('#message').textContent = same ? `Replay matches at frame ${a.frame}` : 'Replay diverged';
 };
 
-if (!titleSeq) start(firstLevel);
+// ?replay=<url>&tick=<T> loads a replay saved by compare-capture --save-replay, runs the passes
+// the capture made whose drawing had finished by its tick T (the next pass had begun), and holds
+// that frame, to set beside frames/<T>.png.
+async function showCaptureTick(url, tick) {
+  const rep = await (await fetch(url)).json(), h = rep.header;
+  const rng = new Rng(h.seed);
+  for (let i = 0; i < (h.menuDraws ?? 0); i++) rng.random('menus');
+  game = new Game({ levels, ...h, rng });
+  if (h.p2Energy !== undefined) game.players[1].energy = h.p2Energy;
+  // Render every pass, as the live loop does: the palette doors and Green Dots step once per draw.
+  for (const [i, f] of rep.frames.entries()) {
+    if (!(rep.frames[i + 1]?.tick <= tick)) break;
+    game.step(f);
+    game.events.length = 0;
+    ui.tool = game.tool === 0 ? 'select' : toolType(game.tool);
+    ui.mouse = f.mouse ? [f.mouse[0], f.mouse[1] - MENU_BAR] : null;
+    render(ctx, game, art, ui);
+  }
+  paused = true;
+  $('#message').textContent = `Capture tick ${tick}`;
+}
+if (params.has('replay')) { titleSeq = null; await showCaptureTick(params.get('replay'), Number(params.get('tick') ?? Infinity)); }
+else if (!titleSeq) start(firstLevel);
 requestAnimationFrame(frame);

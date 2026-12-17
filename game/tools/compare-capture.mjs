@@ -3,12 +3,12 @@
 // lie, and the positions of robots and of the camera. When the capture logs the click path
 // (clicks.jsonl), the player's mouse, clicks and keys are replayed too, and the tool and the 3D
 // cursor are checked after every frame.
-// Usage: node game/tools/compare-capture.mjs [capture dir] [--frames N] [--trace]
+// Usage: node game/tools/compare-capture.mjs [capture dir] [--frames N] [--trace] [--save-replay file]
 //
 // The capture gives each frame's `now` (Controller::ChangeTime's argument) and every Random()
 // result with its instruction count, so each draw is assigned to the frame it ran in. The engine
 // starts from the capture's own `lastTime` and RNG position at the first game frame.
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { Game } from '../src/engine/game.js';
 import { Rng } from '../src/engine/rng.js';
 import { parseLevels, LEVELS_PATH } from '../src/engine/levels.js';
@@ -253,3 +253,13 @@ if (passes.length) console.log(firstUi === null ? 'tool and cursor match' : `too
 if (passes.length) console.log(firstPlant === null ? 'planted posts match' : `planted posts first differ at game frame ${firstPlant}`);
 if (firstBad !== null || firstPos !== null || firstCam !== null || firstUi !== null || firstPlant !== null) process.exitCode = 1;
 console.log(firstBad === null ? `all ${Math.min(game.length, maxFrames)} frames match` : `first divergence at game frame ${firstBad}`);
+// --save-replay <file> writes the capture's game passes as a replay the browser can load
+// (game/?replay=<file>&tick=<T>), each tagged with the capture tick it ran at, so the clone can
+// be drawn at the moment of any screenshot in frames/.
+const saveAt = args.indexOf('--save-replay');
+if (saveAt >= 0) {
+  const header = { seed: 1, sound: true, level: LEVEL, aiType: Number(process.env.AI ?? 2), lastTime: game[0].lastTime,
+    menuDraws: SETUP_BEFORE, ...(energyPoke ? { p2Energy: parseInt(energyPoke.bytes, 16) } : {}) };
+  const out = game.map(f => ({ now: f.now, ...f.input, tick: f.cam?.tick }));
+  writeFileSync(args[saveAt + 1], JSON.stringify({ header, frames: out }));
+}
