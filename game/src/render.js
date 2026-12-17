@@ -345,15 +345,63 @@ function drawHud(ctx, game, art, ui) {
     String(Math.min(p.gauge, 99999)).split('').forEach((ch, i) => ctx.drawImage(art.digits[+ch], x, bottom + 3 + 6 * i));
   }
   if (!first) drawBall(ctx, game, art);
-  ctx.font = 'bold 10px Geneva, Verdana, sans-serif';
-  ctx.fillStyle = '#ffff00';
-  ctx.fillText(`Level ${game.level + 1}`, 38, 188); // ShowLevelSummery: (0x26, 0x2c) in the view
+  textLine(ctx, art, `Level ${game.level + 1}`, 0x26, VIEW_Y + 0x2c, 0, YELLOW); // ShowLevelSummery
   // On a level's first pass the token display (an EnergyBarDirect), the gauge digits and the
   // ball have not drawn yet (play-1 tick 9649), so the
   // console's ENERGY lettering shows, and the help line (MakeHelpLine at (50, 20) in the view,
-  // bottom left) still holds "None" until CheckHelpLine first sets it to the empty default.
+  // mode 0x20: bottom left) still holds "None" until CheckHelpLine first sets it to the empty default.
   drawTokens(ctx, game, art, !first);
-  if (first) { ctx.textBaseline = 'bottom'; ctx.fillText('None', 50, VIEW_Y + 20); ctx.textBaseline = 'alphabetic'; }
+  if (first) textLine(ctx, art, 'None', 50, VIEW_Y + 20, 0x20, YELLOW);
+}
+
+// Text (TextBackground::SetText). A line draws into its own offscreen, ⌊size · (length + 1) · 2/3⌋
+// wide and size + ⌊(size + 1)/2⌋ tall, with its baseline ⌊size/2⌋ above the bottom and its pen at
+// the left, or, in positioning mode 0x11, at ⌊width/2⌋ − ⌊StringWidth/2⌋. It draws the string at
+// (+1, +1) in black first, then in its colour. The offscreen sits at the point by the mode: its
+// low digit 0 puts the left edge there and 1 the middle; its high digit 0 the top, 1 the middle
+// and 2 the bottom. Lines are Geneva 9 bold (TextBackground's default) unless SetTextTraits says
+// otherwise. The glyphs are measured from captures (game/tools/extract-glyphs.py); a character no
+// capture shows yet falls back to a browser font.
+const YELLOW = '#ffff00', RED = '#ff0000';
+const FONT_SIZE = { geneva9b: 9, geneva12b: 12, monaco12b: 12 };
+const glyphCanvases = new Map();
+function glyphCanvas(g, color) {
+  const key = `${color}${g.rows.join('/')}`;
+  let c = glyphCanvases.get(key);
+  if (!c) {
+    c = document.createElement('canvas');
+    c.width = g.rows[0]?.length || 1; c.height = g.rows.length || 1;
+    const x = c.getContext('2d');
+    x.fillStyle = color;
+    g.rows.forEach((row, y) => [...row].forEach((v, i) => { if (v === '#') x.fillRect(i, y, 1, 1); }));
+    glyphCanvases.set(key, c);
+  }
+  return c;
+}
+function textLine(ctx, art, text, x, y, mode, color, font = 'geneva9b') {
+  const size = FONT_SIZE[font], glyphs = art.glyphs[font];
+  const fallback = `bold ${size}px ${font.startsWith('monaco') ? 'Monaco, Menlo, monospace' : 'Geneva, Verdana, sans-serif'}`;
+  ctx.font = fallback;
+  const advance = ch => {
+    const g = glyphs[ch];
+    return g ? g.adv ?? g.lb + (g.rows[0]?.length ?? 0) + 1 : Math.round(ctx.measureText(ch).width);
+  };
+  const w = Math.trunc((size * (text.length + 1) * 2) / 3), h = size + Math.trunc((size + 1) / 2);
+  const left = x - ((mode & 0xf) === 1 ? w >> 1 : 0), top = y - [0, h >> 1, h][mode >> 4];
+  const width = [...text].reduce((n, ch) => n + advance(ch), 0);
+  const pen = left + (mode === 0x11 ? (w >> 1) - (width >> 1) : 0), base = top + h - (size >> 1);
+  ctx.save();
+  ctx.beginPath(); ctx.rect(left, top, w, h); ctx.clip();
+  for (const [dx, c] of [[1, '#000000'], [0, color]]) {
+    let px = pen + dx;
+    for (const ch of text) {
+      const g = glyphs[ch];
+      if (g?.rows.length) ctx.drawImage(glyphCanvas(g, c), px + g.lb, base + dx + g.top);
+      else if (!g) { ctx.fillStyle = c; ctx.fillText(ch, px, base + dx); }
+      px += advance(ch);
+    }
+  }
+  ctx.restore();
 }
 
 // The scanner ball (RedBallDirect, an AnimGauge at (524, 19)) shows the tool. When the tool
@@ -433,9 +481,7 @@ function drawTokens(ctx, game, art, ring) {
     ctx.drawImage(art.ringBase, RING_X, RING_Y);
     ctx.drawImage(art.rings[frame], RING_X, RING_Y + RING_DROP[frame]);
   }
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText(captured ? `${have} + ${captured}` : `${have}`, 36, VIEW_Y + 20);
-  ctx.textAlign = 'start'; ctx.textBaseline = 'alphabetic';
+  textLine(ctx, art, captured ? `${have} + ${captured}` : `${have}`, 36, VIEW_Y + 20, 0x11, YELLOW);
 }
 
 const buffers = new WeakMap();
@@ -459,8 +505,8 @@ export function render(ctx, game, art, ui) {
 // leaves the scene running behind it. Points are in the view, x from its middle (320): signs
 // centred on y 0xff, done at −100 and next level (a win) or try again at +100; the message
 // centred on y 0x4b in red Geneva 12 bold; on a win, labels at −100 in Geneva and values at +100
-// in Monaco (font 4), both 12 bold, on rows 0x73, 0x9b and 0xc3. Text's baseline sits 3 pixels under
-// its point (hacker-1 13200, enslaver-2 15330). Values: GetTokens' collected (+0x186) with what is
+// in Monaco (font 4), both 12 bold, on rows 0x73, 0x9b and 0xc3 (hacker-1 13200, enslaver-2
+// 15330). Values: GetTokens' collected (+0x186) with what is
 // left of the level's tokens, collected plus carried (+0x184), and GetPercentOwned (+0xa6).
 export function summaryButtons(game, art) {
   const s = art.summary, y = VIEW_Y + 0xff;
@@ -469,24 +515,15 @@ export function summaryButtons(game, art) {
 }
 
 function drawSummary(ctx, game, art) {
-  const text = art.summary.text, win = game.result.winner === 1, line = y => VIEW_Y + y + 3;
+  const text = art.summary.text, win = game.result.winner === 1;
   for (const b of summaryButtons(game, art)) ctx.drawImage(b.img, b.left, b.top);
-  ctx.font = 'bold 12px Geneva, Verdana, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillStyle = '#ff0000';
-  ctx.fillText(text[win ? 0 : 1], CX, line(0x4b));
-  ctx.textAlign = 'start';
+  textLine(ctx, art, text[win ? 0 : 1], CX, VIEW_Y + 0x4b, 0x11, RED, 'geneva12b');
   if (!win) return;
   const pl = game.human, collected = pl.tokensCaptured ?? 0, carried = pl.tokens ?? 0, total = game.settings.tokens;
   const values = [collected === total ? `${collected}` : `${collected}  (${total - collected} left on board)`, `${carried + collected}`, `${Math.trunc(pl.pct)}`];
-  ctx.fillStyle = '#ffff00';
   [0x73, 0x9b, 0xc3].forEach((y, i) => {
-    ctx.font = 'bold 12px Geneva, Verdana, sans-serif';
-    ctx.fillText(text[2 + i], CX - 100, line(y));
-    ctx.font = 'bold 12px Monaco, Menlo, monospace';
-    ctx.letterSpacing = `${8 - ctx.measureText('0').width}px`; // bold Monaco 12 steps 8 pixels a character
-    ctx.fillText(values[i], CX + 100, line(y));
-    ctx.letterSpacing = '0px';
+    textLine(ctx, art, text[2 + i], CX - 100, VIEW_Y + y, 0x10, YELLOW, 'geneva12b');
+    textLine(ctx, art, values[i], CX + 100, VIEW_Y + y, 0x10, YELLOW, 'monaco12b');
   });
 }
 

@@ -1,0 +1,153 @@
+# Measures the original's bitmap text from capture screenshots and writes game/src/glyphs.json.
+# No Apple font file is read: every glyph is the ink a capture shows for a line whose string and
+# pen are known, so only characters some capture shows are available.
+#
+# QuickDraw draws each line in one exact colour (the captures' 16-bit f8f800 and f80000), glyph
+# by glyph: a glyph's ink starts lb pixels after the pen and the pen then moves by its advance.
+# Glyphs here never touch, so the ink splits into one run of columns per character. Every pair
+# of neighbouring characters gives ink(next) - ink(this) = advances between + lb(next) - lb(this),
+# and a left-aligned line also pins ink(first) - pen. Exact elimination solves for every
+# character's lb and advance, with any bearing the lines leave free at 0; the script then checks
+# that every equation holds and that most occurrences of a character agree on its bitmap.
+#
+# Usage (needs Pillow): python3 game/tools/extract-glyphs.py
+import json, os, sys
+from fractions import Fraction
+from collections import defaultdict
+import numpy as np
+from PIL import Image
+
+ROOT = os.path.join(os.path.dirname(__file__), '..', '..')
+CAP = lambda name, tick: os.path.join(ROOT, 'harness', 'captures', name, 'frames', f'{tick:06d}.png')
+YELLOW, RED = (248, 248, 0), (248, 0, 0)
+
+# Font, capture, colour, string, pen x (or ('centre', x) for mode 0x11), baseline row: QuickDraw's, the row under
+# the ink of letters without descenders, on the screen with its menu bar. The summary's are
+# ShowGameSummery's y (view) + 134 (view top) + 20 (menu bar) + 3 (TextBackground::SetText puts the
+# baseline at an 18-row offscreen's row 12, the offscreen centred on the point).
+LINES = [
+    ('geneva12b', CAP('hacker-1', 13200), RED, 'This grid has been cleared. All enemy domains have been destroyed.', ('centre', 320), 0x4b + 157),
+    ('geneva12b', CAP('enslaver-2', 15330), RED, 'Your domain has been destroyed.', ('centre', 320), 0x4b + 157),
+    ('geneva12b', CAP('hacker-1', 13200), YELLOW, 'Tokens Collected:', 220, 0x73 + 157),
+    ('geneva12b', CAP('hacker-1', 13200), YELLOW, 'Total Tokens:', 220, 0x9b + 157),
+    ('geneva12b', CAP('hacker-1', 13200), YELLOW, 'Percent of Gridz Owned:', 220, 0xc3 + 157),
+    ('monaco12b', CAP('hacker-1', 13200), YELLOW, '0  (3 left on board)', 420, 0x73 + 157),
+    ('monaco12b', CAP('hacker-1', 13200), YELLOW, '0', 420, 0x9b + 157),
+    ('monaco12b', CAP('hacker-1', 13200), YELLOW, '1', 420, 0xc3 + 157),
+    # Default lines are Geneva 9 bold (TextBackground's constructor). ShowLevelSummery's label
+    # sits top left at view (0x26, 0x2c): its 14-row offscreen puts the baseline 10 rows down.
+    ('geneva9b', CAP('play-1', 10470), YELLOW, 'Level 1', 0x26, 134 + 0x2c + 10 + 20),
+    ('geneva9b', CAP('hacker-1', 14700), YELLOW, 'Level 2', 0x26, 134 + 0x2c + 10 + 20),
+    ('geneva9b', CAP('level18-1', 12060), YELLOW, 'Level 18', 0x26, 134 + 0x2c + 10 + 20),
+    ('geneva9b', CAP('level21-1', 10830), YELLOW, 'Level 21', 0x26, 134 + 0x2c + 10 + 20),
+    # The help line's first text and the token count on a level's first pass (play-1 9649).
+    ('geneva9b', os.path.join(ROOT, 'harness/captures/play-1/frames-level-start/009649.png'), YELLOW, 'None', 50, 170),
+    ('geneva9b', os.path.join(ROOT, 'harness/captures/play-1/frames-level-start/009649.png'), YELLOW, '0', ('centre', 36), 177),
+]
+ABOVE, BELOW = 12, 4  # rows kept above and below the baseline
+# Constraints the lines alone cannot give. Monaco is monospaced, and in these Mac fonts every
+# digit has the same advance so that numbers line up (an assumption until a capture shows all
+# ten digits with a glyph after each).
+MONOSPACED = {'monaco12b'}
+DIGITS_SHARE = {'geneva9b', 'geneva12b', 'monaco12b'}
+
+
+def runs(mask):
+    cols = mask.any(0)
+    out, start = [], None
+    for x, on in enumerate(list(cols) + [False]):
+        if on and start is None: start = x
+        if not on and start is not None: out.append((start, x)); start = None
+    return out
+
+
+def main():
+    occurrences = defaultdict(list)  # (font, char) -> bitmaps
+    equations = defaultdict(list)    # font -> (coefficients {(kind, char): k}, value)
+    for font, path, colour, text, pen, base in LINES:
+        a = np.asarray(Image.open(path).convert('RGB')).astype(int)
+        band = a[base - ABOVE:base + BELOW + 1]
+        mask = (band == colour).all(-1)
+        chars = [c for c in text if c != ' ']
+        found = runs(mask)
+        if isinstance(pen, int): found = [r for r in found if r[0] >= pen - 2]
+        if len(found) < len(chars): sys.exit(f'{text!r}: {len(found)} ink runs for {len(chars)} characters')
+        found = found[:len(chars)]
+        for c, (x0, x1) in zip(chars, found):
+            occurrences[font, c].append(mask[:, x0:x1])
+        # Neighbouring inks, with the spaces between them.
+        idx = [i for i, c in enumerate(text) if c != ' ']
+        for k in range(len(idx) - 1):
+            coef = defaultdict(int)
+            for j in range(idx[k], idx[k + 1]): coef['adv', text[j]] += 1
+            coef['lb', text[idx[k + 1]]] += 1
+            coef['lb', text[idx[k]]] -= 1
+            equations[font].append((dict(coef), found[k + 1][0] - found[k][0]))
+        if isinstance(pen, int): equations[font].append(({('lb', text[idx[0]]): 1}, found[0][0] - pen))
+        else: equations[font + ':centred'].append((text, found[0][0], pen[1]))
+
+    fonts = {}
+    for font in sorted({f for f, _ in occurrences}):
+        eqs = equations[font]
+        chars = sorted({c for f, c in occurrences if f == font})
+        same = chars + [' '] if font in MONOSPACED else [c for c in chars if c.isdigit()] if font in DIGITS_SHARE else []
+        eqs += [({('adv', c): 1, ('adv', same[0]): -1}, 0) for c in same[1:]]
+        ink = {c: occurrences[font, c][0].shape[1] for c in chars}
+        # Exact elimination over fractions, the space's advance first and bearings last. Whatever
+        # the lines leave free is then a bearing, set to 0, or a glyph's advance, set to its ink
+        # width + bearing + 1 as most Geneva 12 glyphs have it (such as "l", only ever seen before
+        # a space in Geneva 9, where only the two advances' sum shows).
+        keys = sorted({k for coef, _ in eqs for k in coef}, key=lambda k: (k[0] != 'adv', k[1] != ' ', k))
+        rows = [[Fraction(coef.get(k, 0)) for k in keys] + [Fraction(v)] for coef, v in eqs]
+        pivots, r = [], 0
+        for c in range(len(keys)):
+            p = next((i for i in range(r, len(rows)) if rows[i][c]), None)
+            if p is None: continue
+            rows[r], rows[p] = rows[p], rows[r]
+            rows[r] = [x / rows[r][c] for x in rows[r]]
+            for i in range(len(rows)):
+                if i != r and rows[i][c]: rows[i] = [x - rows[i][c] * y for x, y in zip(rows[i], rows[r])]
+            pivots.append(c); r += 1
+        if any(row[-1] for row in rows[r:]): sys.exit(f'{font}: the lines contradict each other')
+        free = {k: Fraction(ink.get(k[1], 0) + 1) if k[0] == 'adv' else Fraction(0)
+                for i, k in enumerate(keys) if i not in pivots}
+        for k in free:
+            if k[0] == 'adv': free[k] += free.get(('lb', k[1]), 0)
+        sol = dict(free)
+        for i, c in enumerate(pivots):
+            sol[keys[c]] = rows[i][-1] - sum(rows[i][keys.index(k)] * v for k, v in free.items())
+        if any(v.denominator != 1 for v in sol.values() if isinstance(v, Fraction)): sys.exit(f'{font}: no whole-number solution with free bearings at 0')
+        sol = {k: int(v) for k, v in sol.items()}
+        bad = [(coef, v) for coef, v in eqs if sum(sol[k] * n for k, n in coef.items()) != v]
+        if bad: sys.exit(f'{font}: {len(bad)} equations fail, first {bad[0]}')
+        # A character only ever seen last on its line has no measured advance (None).
+        glyphs = {}
+        for (f, c), maps in sorted(occurrences.items()):
+            if f != font: continue
+            # The most common bitmap wins: a copy can be covered, such as by the Mac's mouse
+            # pointer over "has" at hacker-1 13200.
+            keyed = defaultdict(list)
+            for m in maps: keyed[m.shape, m.tobytes()].append(m)
+            ranked = sorted(keyed.values(), key=len, reverse=True)
+            if len(ranked) > 1:
+                if len(ranked[0]) == len(ranked[1]): sys.exit(f'{font} {c!r}: no majority among {len(maps)} copies')
+                print(f'{font} {c!r}: {len(maps) - len(ranked[0])} of {len(maps)} copies differ and are ignored')
+            first = ranked[0][0]
+            rows = [y for y in range(first.shape[0]) if first[y].any()]
+            glyphs[c] = {'lb': sol.get(('lb', c), 0), 'adv': sol.get(('adv', c)), 'top': rows[0] - ABOVE,
+                         'rows': [''.join('#' if v else '.' for v in first[y]) for y in range(rows[0], rows[-1] + 1)]}
+        if ('adv', ' ') in sol: glyphs[' '] = {'lb': 0, 'adv': int(sol['adv', ' ']), 'top': 0, 'rows': []}
+        # A centred line's pen should be its centre − ⌊StringWidth/2⌋ (SetText in mode 0x11). The
+        # summary's messages land right of that, by more on the longer one, so StringWidth there
+        # is less than the drawn advances add up to; this reports by how much.
+        for text, ink, centre in equations[font + ':centred']:
+            if any(glyphs[c]['adv'] is None for c in text): continue
+            off = ink - glyphs[text[0]]['lb'] - (centre - (sum(glyphs[c]['adv'] for c in text) >> 1))
+            if off: print(f'{font} {text[:24]!r}...: {off} right of where centre - StringWidth/2 puts it')
+        fonts[font] = glyphs
+    with open(os.path.join(ROOT, 'game', 'src', 'glyphs.json'), 'w') as f:
+        json.dump(fonts, f, indent=1)
+    for font, g in fonts.items(): print(font, ''.join(sorted(g)))
+
+
+main()

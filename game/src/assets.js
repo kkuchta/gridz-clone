@@ -190,6 +190,7 @@ export async function loadArt() {
     put(group(`${name}.PICR`, 1), f => { art.summary[key] = f[0]; });
   }
   put(fetch(enc('../original/resources/Gridz f/GridzTM/STR_/1022 Win Lose Messages.json')).then(r => r.json()), s => { art.summary.text = s.decoded; });
+  put(fetch('src/glyphs.json').then(r => r.json()), g => { art.glyphs = g; }); // game/tools/extract-glyphs.py
   await Promise.all(jobs);
   return art;
 }
