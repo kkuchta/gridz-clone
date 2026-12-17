@@ -104,6 +104,16 @@ test('an exploding robot draws 42 random numbers and takes 7 trail slots, and it
   assert.equal(slots(), 0);
 });
 
+test('the 65-trail pool runs dry, and effects past it draw no random numbers', () => {
+  const g = new Game({ levels, level: 0 });
+  const r = g.makeRobot(0x28, 1, [39, 0, 39]);
+  for (let i = 0; i < 9; i++) g.explodePiece(r); // 63 trails
+  const draws = g.rng.draws;
+  g.explodePiece(r); // only the spark and the first thrown spark get a trail
+  assert.equal(g.rng.draws - draws, 3 + 5);
+  assert.equal(g.world.things.filter(t => t?.alive && t.type === 1).length, 65);
+});
+
 test('computer players draw random numbers at setup only from difficulty 2 up', () => {
   const draws = aiType => {
     const g = new Game({ levels, level: 4, aiType, rng: Object.assign(new Rng(1), { trace: [] }) });

@@ -219,7 +219,8 @@ export class Game {
   populate() {
     const s = this.settings, size = s.boardSize;
     this.world = new World();
-    this.trails = []; this.trailsMade = 0; // TrailSprite's pool, last in first out
+    // TrailSprite's pool (0x100b8ac4), last in first out: BuildTrails(0x40) makes 1 + 64 trails.
+    this.trails = Array.from({ length: 65 }, (_, i) => new Trail(0x10000 + i));
     // PowerGridGame::Setup creates the camera before any level Thing, so it takes slot 256.
     this.camera = new Thing(0x0f, 0, [0, 0, 0], BOX.camera);
     this.camera.priority = 1;
@@ -601,8 +602,10 @@ export class Game {
 
   // ---- TrailSprite effects (0x100875b0-0x10088460). Each takes the last trail in the pool and
   // adds it to the Thing list (UseThing(1)), so it holds a slot from 256 until it is released.
+  // With the pool empty the effect does nothing, and draws no random numbers.
   useTrail() {
-    const trail = this.trails.pop() ?? new Trail(0x10000 + this.trailsMade++);
+    const trail = this.trails.pop();
+    if (!trail) return null;
     this.world.add(trail, trail.trailId);
     return trail;
   }
@@ -619,7 +622,9 @@ export class Game {
   // destroyed post, the whip tip, an explosion) differ only in Spark's colour remap: both sit
   // still and play Alst 1001, 36 ticks of Sparks frames, from their first pass.
   fire(t) {
-    const trail = this.useTrail(), c = trail.controller;
+    const trail = this.useTrail();
+    if (!trail) return;
+    const c = trail.controller;
     this.scatter(trail, t);
     trail.vel = [0, 0, 0]; c.ticks = 0; c.gravity = false;
     trail.buildBox(this.world);
@@ -630,7 +635,9 @@ export class Game {
   // drifting -0.02 in z a tick, Alst 1004 (54 ticks). It sets no target, offset, or gravity, so
   // those stay as the trail's last user left them.
   floatUp(t) {
-    const trail = this.useTrail(), c = trail.controller;
+    const trail = this.useTrail();
+    if (!trail) return;
+    const c = trail.controller;
     trail.pos = [t.pos[0], f32(3 + t.pos[1]), t.pos[2]];
     trail.vel = [0, f32(0.1), f32(-0.02)];
     trail.buildBox(this.world);
@@ -646,7 +653,9 @@ export class Game {
   // ThrowSpark @ 0x10087cf0: waits 16 ticks, flying 0.0025 x (GetRandom(41) - 20) a tick in x
   // and z, then plays Alst 1002.
   throwSpark(t) {
-    const trail = this.useTrail(), c = trail.controller;
+    const trail = this.useTrail();
+    if (!trail) return;
+    const c = trail.controller;
     this.scatter(trail, t);
     c.ticks = 0x10; c.gravity = false;
     trail.throwOwner = t.owner; // drawn in the owner's colour (+0xf6, AdjustTransferMode(0x24))
@@ -658,7 +667,9 @@ export class Game {
   // ThrowPart @ 0x10087fb0: a falling part that flies for 4 + GetRandom(16) ticks before its
   // animation starts, and is released when it reaches the ground (state 0x6ad).
   throwPart(t) {
-    const trail = this.useTrail(), c = trail.controller;
+    const trail = this.useTrail();
+    if (!trail) return;
+    const c = trail.controller;
     this.scatter(trail, t);
     c.ticks = 4 + this.rng.getRandom(16, 'ThrowPart'); c.gravity = true;
     trail.throwOwner = t.owner;
