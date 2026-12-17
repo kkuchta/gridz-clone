@@ -14,6 +14,9 @@ import { world2Tile } from './engine/board.js';
 
 export const W = 640, H = 460;
 const VIEW_Y = 134, CX = 320, CY = 133, F = 192;
+// The 3D view is 324 rows tall (the offscreen's bottom edge, v 324); the two rows under it stay
+// black in every capture.
+const VIEW_H = 324;
 // FastBoard draws a window of the board: up to 378/128 tiles to either side of the camera
 // (BuildRectangleOffsets) and about 42.5 units ahead (fitted to the screenshots).
 // IsLocationVisible hides Things outside it.
@@ -76,7 +79,7 @@ function drawGround(ctx, game, art, cam, buf) {
   for (let row = 0; row < rows; row++) {
     const dy = VIEW_Y + row - CY;
     let o = row * w;
-    if (dy <= 0 || h <= 0) { out.fill(BLACK, o, o + w); continue; }
+    if (dy <= 0 || h <= 0 || row >= VIEW_H) { out.fill(BLACK, o, o + w); continue; }
     const d = (h * F) / dy, k = d / F;
     let X = (cam.pos[0] + cam.fx * d + cam.rx * k * -CX) / 6, Z = (cam.pos[2] + cam.fz * d + cam.rz * k * -CX) / 6;
     const sx = (cam.rx * k) / 6, sz = (cam.rz * k) / 6;
@@ -245,7 +248,7 @@ function drawSprites(ctx, game, art, ui, cam) {
   }
   list.sort((a, b) => a.at - b.at);
   ctx.save();
-  ctx.beginPath(); ctx.rect(0, VIEW_Y, W, H - VIEW_Y); ctx.clip();
+  ctx.beginPath(); ctx.rect(0, VIEW_Y, W, VIEW_H); ctx.clip();
   for (const s of list) {
     const [x, y, d] = s.p, { scale, dx, dy } = s.place, k = (ART_DEPTH * scale) / d;
     if (s.selected) {
@@ -256,14 +259,19 @@ function drawSprites(ctx, game, art, ui, cam) {
     }
     const img = s.owner ? tinted(s.img, s.owner) : s.img;
     if (s.center && s.img.full) {
-      // AnimWorld::DrawFrame lays a centred (mode 0x11) frame out in whole pixels: the frame is
-      // trunc(size · k) across, its left edge h − (w >> 1) and top v − (h >> 1) from the screen
-      // point. That point is the projection truncated, plus 1 (bullet-seeds-1's cannonball at
-      // 10921 and 10927 lands there to the pixel; it is 1-2 px left of and above the exact one).
-      const [fw, fh] = s.img.full, w = Math.trunc(fw * k), h = Math.trunc(fh * k);
-      const left = Math.trunc(x) + 1 - (w >> 1), top = Math.trunc(y) + 1 - (h >> 1);
-      const sh = shrunk(img, s.img, w, h);
-      if (sh) drawAtXY(ctx, sh, left + sh.at[0], top + sh.at[1], sh.width, sh.height, s.flip);
+      // MultiWorld::CopyFrame lays a centred (mode 0x11) frame out in whole pixels: the uncropped
+      // frame is trunc(size · k) across, its left edge h − (w >> 1) and top v − (h >> 1) from the
+      // screen point, and the crop is scaled on its own to trunc(crop size · k) and placed
+      // trunc(crop offset · k) inside it. Sprite_gdc::AddToScene puts the point's h at the
+      // centre plus (int)(x · F / scale), truncated toward zero, and its v at the projection
+      // truncated plus 1. The hooked draws of bullet-seeds-1 (draws.jsonl) give every pulse-ring
+      // rect at 12185-12209, right of centre, and the cannonball at 10923, left of it, by this rule.
+      const [fw, fh] = s.img.full, [cx, cy] = s.img.crop;
+      const left = CX + Math.trunc(x - CX) - (Math.trunc(fw * k) >> 1) + Math.trunc(cx * k);
+      const top = Math.trunc(y) + 1 - (Math.trunc(fh * k) >> 1) + Math.trunc(cy * k);
+      const w = Math.trunc(img.width * k), h = Math.trunc(img.height * k);
+      const bottom = VIEW_Y + VIEW_H, sh = w > 0 && h > 0 && top < bottom ? shrunk(img, w, h, Math.min(h, bottom - top)) : null;
+      if (sh) drawAtXY(ctx, sh, left, top, sh.width, sh.height, s.flip);
       continue;
     }
     const [ax, ay] = (s.center ? s.img.center : s.img.anchor) ?? [img.width / 2, img.height];
@@ -275,33 +283,32 @@ function drawSprites(ctx, game, art, ui, cam) {
   ctx.restore();
 }
 
-// A frame shrunk the way the original's CopyBits does it: the uncropped frame becomes w × h,
-// and its pixel (i, j) takes source pixel (⌊i · width / w⌋, ⌊j · height / h⌋); a canvas samples pixel
-// centres instead and picks other ones (bullet-seeds-1's cannonball is exact only this way).
-// The result covers the part of the w × h frame that the crop fills, from `at` in it.
+// A frame shrunk to w × h the way the original's scalers (ScalePixMapTransparent and its
+// variants) do it: they step through the source in 16.16 fixed point, step = X2Fix(src / dst),
+// and pixel i reads source pixel (i · step) >> 16. A canvas samples pixel centres and picks
+// other ones. When the view's bottom edge leaves only `vis` of the h rows, the scaler gets
+// proportionally fewer source rows and spreads them over those (bullet-seeds-1 at 12201: 22 of
+// the frame's 90 rows for the 11 of 46 rows left).
 const shrinks = new WeakMap();
-function shrunk(img, frame, w, h) {
+function shrunk(img, w, h, vis) {
   let m = shrinks.get(img);
   if (!m) shrinks.set(img, (m = new Map()));
-  const key = `${w}x${h}`;
+  const key = `${w}x${h}x${vis}`;
   if (m.has(key)) return m.get(key);
-  const [fw, fh] = frame.full, [cx, cy] = frame.crop;
-  const cols = [], rows = [];
-  for (let i = 0; i < w; i++) { const sx = Math.floor((i * fw) / w) - cx; if (sx >= 0 && sx < img.width) cols.push([i, sx]); }
-  for (let j = 0; j < h; j++) { const sy = Math.floor((j * fh) / h) - cy; if (sy >= 0 && sy < img.height) rows.push([j, sy]); }
-  let out = null;
-  if (cols.length && rows.length) {
-    const src = img.getContext('2d').getImageData(0, 0, img.width, img.height).data;
-    out = document.createElement('canvas');
-    out.width = cols.length; out.height = rows.length;
-    const x = out.getContext('2d'), d = x.createImageData(out.width, out.height);
-    rows.forEach(([, sy], r) => cols.forEach(([, sx], c) => {
-      const a = (sy * img.width + sx) * 4, b = (r * out.width + c) * 4;
+  const srcH = vis < h ? Math.min(img.height, Math.round((vis * img.height) / h)) : img.height;
+  const sx = Math.round((img.width / w) * 65536), sy = Math.round((srcH / vis) * 65536);
+  const src = img.getContext('2d').getImageData(0, 0, img.width, img.height).data;
+  const out = document.createElement('canvas');
+  out.width = w; out.height = vis;
+  const x = out.getContext('2d'), d = x.createImageData(w, vis);
+  for (let j = 0; j < vis; j++) {
+    const r = Math.min(img.height - 1, (j * sy) >>> 16);
+    for (let i = 0; i < w; i++) {
+      const a = (r * img.width + Math.min(img.width - 1, (i * sx) >>> 16)) * 4, b = (j * w + i) * 4;
       for (let q = 0; q < 4; q++) d.data[b + q] = src[a + q];
-    }));
-    x.putImageData(d, 0, 0);
-    out.at = [cols[0][0], rows[0][0]];
+    }
   }
+  x.putImageData(d, 0, 0);
   m.set(key, out);
   return out;
 }
