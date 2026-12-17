@@ -34,7 +34,7 @@ const ART_DEPTH = 3;
 // controller's dt since level setup made it (4796 ticks in play-1): 3.75 × (lastTime − that time)
 // mod 360, where that time is the first pass's lastTime − dt (eye-spin-1, every frame).
 const EYES_HEIGHT = 3, EYES_SPIN = 3.75, EYES_FRAME = 1;
-const eyesStart = new WeakMap(), cursorIcons = new WeakMap();
+const eyesStart = new WeakMap(), cursorIcons = new WeakMap(), spriteZ = new WeakMap(), blades = new WeakMap();
 // Each level builds a new board (Game.loadLevel), and the console sprites, the home robot's eyes
 // and the cursor icon start over with it, so their state is kept per board. levelPass counts the
 // passes since the level was loaded: game.frame keeps counting across levels.
@@ -162,10 +162,25 @@ function drawSprites(ctx, game, art, ui, cam) {
   // always in the scene (+0x27, the cursor's case), so a post planted this pass shows from the
   // next (play-1 10470, nine ticks after the plant at 10461). Only posts are gated: the engine
   // leaves tokens unwoken that the original draws (play-1 11340).
+  // A Sprite_gdc (`sprite`: its Thing) files by the camera-relative z its last Project left at
+  // Thing+0x84, from the last pass that drew it, and projects afresh only once filed: the blade
+  // MakeBlade reuses keeps its first throw's far z, so at striker-blade-1 18295 the hacker it
+  // hit, farther off, still draws over it.
   const add = (slot, pos, img, place, owner, extra = {}, piece = true, woken = true) => {
     if (!woken || (piece && !locationVisible(cam, pos[0], pos[2]))) return;
     const p = project(cam, pos[0], pos[1], pos[2]);
-    if (p && img) list.push({ slot, p, img, place, owner, ...extra });
+    if (!p || !img) return;
+    let z = p[2];
+    if (extra.sprite) {
+      const e = spriteZ.get(extra.sprite);
+      if (!e) spriteZ.set(extra.sprite, { frame: game.frame, z, prev: z });
+      else {
+        if (e.frame !== game.frame) Object.assign(e, { frame: game.frame, prev: e.z });
+        e.z = z;
+        z = e.prev;
+      }
+    }
+    list.push({ slot, p, z, img, place, owner, ...extra });
   };
   const b = game.board, N = b.N;
   for (let py = 0; py <= N; py++) {
@@ -207,13 +222,16 @@ function drawSprites(ctx, game, art, ui, cam) {
       const { img, flip } = robotImage(anim.sheet, anim.frames[idx] ?? 0, t.rot[1], viewAngle(cam, t.pos));
       add(slot, t.pos, img, anim.sheet, owner, { center: true, flip }, false, t.woken);
     }
-    // A level-1 striker's blade (MakeBlade) is a Sprite_gdc too, centred on its point, showing
-    // Striker 1 Missile Control's step; it lacks the always-update flag, so it shows while woken.
+    // A level-1 striker's blade (MakeBlade) is a Sprite_gdc too, standing on its point (mode
+    // 0x21, striker-blade-1 at 18234 and 18295), showing Striker 1 Missile Control's step; it
+    // lacks the always-update flag, so it shows while woken.
     else if (t.controller?.script === BLADE_SCRIPT) {
       const anim = art.blade?.[t.controller.alst];
       if (!anim) continue;
       const { img, flip } = robotImage(anim.sheet, anim.frames[t.controller.idx] ?? 0, t.rot[1], viewAngle(cam, t.pos));
-      add(slot, t.pos, img, anim.sheet, 0, { center: true, flip }, false, t.woken);
+      // MakeBlade keeps one blade Thing for the game and reuses it for every throw.
+      if (!blades.has(game.board)) blades.set(game.board, {});
+      add(slot, t.pos, img, anim.sheet, 0, { flip, sprite: blades.get(game.board) }, false, t.woken);
     }
     // A bullet (BulletSprite: pulse rings, cannonballs, Boomer parts and their explosions) is also
     // a pooled Sprite_gdc centred on its point (mode 0x11) showing Bullet Control's current step.
@@ -283,7 +301,7 @@ function drawSprites(ctx, game, art, ui, cam) {
   list.sort((a, b) => a.slot - b.slot);
   const used = new Set();
   for (const s of list) {
-    let i = ((((Math.trunc(Math.fround(65536 * Math.fround(-s.p[2]))) + 0x40000001) >>> 0) >>> 14) & 0x7ff);
+    let i = ((((Math.trunc(Math.fround(65536 * Math.fround(-s.z))) + 0x40000001) >>> 0) >>> 14) & 0x7ff);
     while (used.has(i)) i++;
     used.add(i);
     s.at = i;
