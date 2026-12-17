@@ -517,7 +517,7 @@ class Session:
         r3 = regs["r3"]
         rec = {"hook": name, "frame": self.frame, "tick": self.tick, "icount": self.icount(),
                "r3": r3, "short": (r3 & 0xFFFF) - 0x10000 if r3 & 0x8000 else r3 & 0xFFFF,
-               "entry_r3": entry["r3"], "entry_lr": entry["lr"]}
+               "entry_r3": entry["r3"], "entry_r4": entry["r4"], "entry_r5": entry["r5"], "entry_lr": entry["lr"]}
         regions = self.read_regions(entry, entry["pc"], True)
         if regions:
             rec["regions"] = regions

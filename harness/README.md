@@ -121,7 +121,7 @@ An input script is JSON with `ticks` (how many to capture) and `events`. Each ev
 - `frames/NNNNNN.png`: the screen at each captured tick.
 - `state.jsonl`: one record per captured tick, with `tick`, `guest_ticks`, `icount`, `mouse`, `button_down`, raw `lowmem`, `regs`, absolute `regions`, and `screen_sha1`.
 - `frames.jsonl`: one record per `--frame-pc` hit, with `frame`, `tick`, `pc`, `lr` (return address), `r3`, and `regions`. Its `dt` field is the change in Ticks between hook hits, not the game's dt.
-- `hooks.jsonl`: one record per `--ret-hook` call, with the result in `r3` and as a signed 16-bit `short`, plus `entry_r3` and `entry_lr` (r3 and the return address at entry). Regions marked `ret` add `regions`.
+- `hooks.jsonl`: one record per `--ret-hook` call, with the result in `r3` and as a signed 16-bit `short`, plus `entry_r3`, `entry_r4`, `entry_r5` and `entry_lr` (the first three arguments and the return address at entry). Regions marked `ret` add `regions`.
 - `inputs_applied.jsonl`: the input sent on each tick, with its instruction count.
 - `replay.bin`: QEMU's replay log. `qemu_args.json` holds the exact command line, and `run.json` holds the settings.
 
