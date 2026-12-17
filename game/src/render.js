@@ -364,17 +364,32 @@ function consoleOverlay(art) {
 // pass. So at the emulator's 14 ticks per pass they change on every pass. State is kept per level
 // and advances once per new game.frame, since the page draws more often than the game steps.
 const uiAnims = new WeakMap();
-function stepper(game, key, start) {
+function stepper(game, key, start, ticks = 5) {
   if (!uiAnims.has(game.board)) uiAnims.set(game.board, new Map());
   const all = uiAnims.get(game.board);
   if (levelPass(game) < 1) return { a: { ...start }, due: false };
   let a = all.get(key);
-  if (!a) all.set(key, a = { ...start, next: game.lastTime + 5, pass: game.frame });
+  if (!a) all.set(key, a = { ...start, next: game.lastTime + ticks, pass: game.frame });
   const due = a.pass !== game.frame && game.lastTime >= a.next;
   a.pass = game.frame;
   if (due) a.next = game.lastTime + 5;
   return { a, due };
 }
+
+// A looping UI animation list, as [ticks, frame] steps, stepped like the sprites above: the
+// frame it shows this pass.
+function loopFrame(game, key, steps, start = 0) {
+  const { a, due } = stepper(game, key, { i: start }, steps[start][0]);
+  if (due) { a.i = (a.i + 1) % steps.length; a.next = game.lastTime + steps[a.i][0]; }
+  return steps[a.i][1];
+}
+// Spring Controller and Spring Ball Controller's Alst 1000. The spring sits at screen (61, 242),
+// under the red pipe; the spring ball fills x 418-501 of the 640 × 36 strip under the Console,
+// between ConsoleStrip and RobotNames (hacker-1 console-draws.jsonl). Both copy opaque (mode 0).
+// Both are one step in when a level's first pass draws: from there they step once a pass and
+// match play-1's and hacker-1's frames and bullet-seeds-1's run of 200.
+const SPRING = [[5, 0], [5, 1], [5, 2], [5, 3], [5, 2], [5, 1]];
+const SPRING_BALL = [[8, 0], [8, 1], [8, 2], [6, 3], [6, 2], [8, 1]];
 // The cursor and Green Dots are made at level setup, so their first 5-tick step is already due on
 // the level's first pass, whose dt covers the load: they show frame 1 there (Green Dots at play-1
 // 9649; the cursor's frame matches at all six play-1 game ticks). Both step on every pass, drawn
@@ -424,6 +439,8 @@ function drawHud(ctx, game, art, ui) {
     g.pass = pass;
     g.frames = g.frames.map((f, i) => f + Math.sign(Math.trunc(Math.fround(game.gauges[i] * art.gauges.length)) - f));
   }
+  ctx.drawImage(art.spring[loopFrame(game, 'spring', SPRING, 1)], 242, 41);
+  ctx.drawImage(art.springBall[loopFrame(game, 'springBall', SPRING_BALL, 1)], 418, VIEW_Y);
   if (pass >= 2) GAUGES.forEach(([top, left], i) => {
     ctx.drawImage(art.gaugeBases[i], left, top);
     ctx.drawImage(art.gauges[Math.min(g.frames[i], art.gauges.length - 1)], left, top);
