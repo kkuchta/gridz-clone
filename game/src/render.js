@@ -159,9 +159,12 @@ function drawSprites(ctx, game, art, ui, cam) {
     for (let px = 0; px <= N; px++) {
       const i = b.postIdx(px, py), f = b.flags[i];
       if (!f) continue;
-      const poles = art.posts[lookOf(b.owner[i]).pole];
+      const { pole } = lookOf(b.owner[i]), poles = art.posts[pole];
       const post = b.thing[i];
-      add(slots.get(post) ?? -1, [px * 6, 0, py * 6], f & 4 ? art.damaged : f & 1 ? poles.active : poles.planted, art.postPlace, b.owner[i], {}, true, post?.woken ?? true);
+      // The post's Power Pole script picks the frame (Post.frame): 0 while planted, then the
+      // activation loop and a hit's frame.
+      const img = f & 4 ? art.damaged : post ? poles.frames[post.frame(pole)] : f & 1 ? poles.active : poles.planted;
+      add(slots.get(post) ?? -1, [px * 6, 0, py * 6], img, art.postPlace, b.owner[i], {}, true, post?.woken ?? true);
     }
   }
   // MakeWhipPulse makes each of the Enslaver's nine whip pieces a PieceSprite showing Pulse.PICR,
@@ -267,8 +270,11 @@ function drawSprites(ctx, game, art, ui, cam) {
     const [x, y, d] = s.p, { scale, dx, dy } = s.place, k = (ART_DEPTH * scale) / d;
     if (s.selected) {
       // PieceSprite::AddToScene draws the selection image under the robot, centred on its ground
-      // point (mode 0x11): PieceSelector.PICR, frame (lastTime >> 3) mod 3 (SetSelectionFrame).
-      const sel = art.selector, ring = sel.frames[(game.lastTime >>> 3) % sel.frames.length];
+      // point (mode 0x11): PieceSelector.PICR. PrivateUpdate's SetSelectionFrame picks frame
+      // (time >> 3) mod 3 (AnimWorld::ChangeFrame, shift and count from the #Img header) from the
+      // time it was passed, the previous pass's; the ring's source rows in bullet-seeds-1's
+      // draws.jsonl give frames 1, 0, 1, 2, 0 at 10923, 12185, 12194, 12201, 12208.
+      const sel = art.selector, ring = sel.frames[((game.lastTime - game.dt) >>> 3) % sel.frames.length];
       drawFrame(ctx, ring, ring, x, y, (ART_DEPTH * sel.scale) / d, true, 0, 0, false);
     }
     const img = s.owner ? tinted(s.img, s.owner) : s.img;
@@ -401,7 +407,7 @@ const buttonTool = b => (b.tool === TOOL_SELECT ? 'select' : b.tool === null ? u
 
 // The gauges' top left corners: their rects in hacker-1 console-draws.jsonl, which are in screen
 // coordinates, less the 20-pixel menu bar.
-const GAUGES = [[5, 454], [29, 443], [55, 436], [81, 437], [108, 446]], GAUGE_RATIO = 0.5;
+const GAUGES = [[5, 454], [29, 443], [55, 436], [81, 437], [108, 446]], gaugeFrames = new WeakMap();
 function drawHud(ctx, game, art, ui) {
   ctx.drawImage(consoleOverlay(art), 0, 0);
   // The coil left of the red ball is five AnimGauges (PowerGridGame::MakeGuages) over the
@@ -409,12 +415,18 @@ function drawHud(ctx, game, art, ui) {
   // Guage.PICR's current frame over it (transparent), and copies that to the window. The Guage
   // frame steps once per pass toward trunc(ratio · 7), drawing 1, 2, 3 on a level's first three
   // passes (hacker-1 gauges.jsonl), but like the rest of the first pass's console, frame 1 never
-  // shows: the Console's own blue tubes do (play-1 9660). CheckGuages sets the ratio from
-  // RelativeRobotCount, which the engine does not keep; every capture holds it at 0.5.
+  // shows: the Console's own blue tubes do (play-1 9660). CheckGuages sets the ratios
+  // (game.gauges); with the post or select tool they are 0.5.
   const pass = levelPass(game);
+  let g = gaugeFrames.get(game.board);
+  if (!g) gaugeFrames.set(game.board, g = { pass: 0, frames: GAUGES.map(() => 0) });
+  if (pass >= 1 && g.pass !== pass) {
+    g.pass = pass;
+    g.frames = g.frames.map((f, i) => f + Math.sign(Math.trunc(Math.fround(game.gauges[i] * art.gauges.length)) - f));
+  }
   if (pass >= 2) GAUGES.forEach(([top, left], i) => {
     ctx.drawImage(art.gaugeBases[i], left, top);
-    ctx.drawImage(art.gauges[Math.min(pass, Math.trunc(GAUGE_RATIO * art.gauges.length))], left, top);
+    ctx.drawImage(art.gauges[Math.min(g.frames[i], art.gauges.length - 1)], left, top);
   });
   // Palette (MakePalette): ten buttons, each under a door 3 pixels above it that slides up to
   // open (doorFrame). Over them the Green Dots highlight, 1 pixel below the chosen button,
