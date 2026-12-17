@@ -6,6 +6,7 @@ import { parseLevels, LEVELS_PATH } from '../src/engine/levels.js';
 import { Game, KEY } from '../src/engine/game.js';
 import { runReplay } from '../src/engine/replay.js';
 import { Rng } from '../src/engine/rng.js';
+import { fireObject } from '../src/engine/bullets.js';
 
 const levels = parseLevels(readFileSync(LEVELS_PATH));
 
@@ -112,6 +113,25 @@ test('the 65-trail pool runs dry, and effects past it draw no random numbers', (
   g.explodePiece(r); // only the spark and the first thrown spark get a trail
   assert.equal(g.rng.draws - draws, 3 + 5);
   assert.equal(g.world.things.filter(t => t?.alive && t.type === 1).length, 65);
+});
+
+test('a cannon shot scatters from the last pooled bullet\'s seed, flies ahead, and destroys an enemy', () => {
+  const g = new Game({ levels, level: 0, aiType: 1 });
+  const s = g.makeRobot(0x30, 1, [20, 0, 20]), enemy = g.makeRobot(0x28, 2, [20, 0, 16.5]);
+  s.rot = [0, 0, 0];
+  const draws = g.rng.draws;
+  const b = fireObject(g, s, [0, 3, -0.2], 0x456);
+  // Index 49 starts at 0xb7b80dd8 and draws 15, then 28 (bullet-seeds-1, tick 10893).
+  assert.equal(b.controller.scatter.seed, 1377990243);
+  assert.deepEqual(b.pos, [20, Math.fround(3 + Math.fround(0.13 + 0.2)),
+    Math.fround(Math.fround(20 + Math.fround(-0.2)) + Math.fround(-0.6))]);
+  assert.deepEqual(b.vel, [0, 0, -0.25]);
+  assert.equal(g.rng.draws, draws); // the global stream is untouched
+  let now = 100;
+  for (let i = 0; i < 10 && enemy.alive; i++) g.step({ now: now += 2 });
+  assert.ok(enemy.weapons < s.weapons && !enemy.alive); // destroyed by one shot
+  g.step({ now: now + 2 });
+  assert.ok(g.bullets.includes(b) && !b.alive); // recycled on its next pass
 });
 
 test('computer players draw random numbers at setup only from difficulty 2 up', () => {

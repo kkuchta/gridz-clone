@@ -4,18 +4,18 @@
 // DoRandomMove, the forward/turn/backward moves, HomeIn, TurnToBestDirection, both board scans,
 // targets, boredom (which turns relative to the camera heading), guiding, hacking, pushes, and
 // motion limits. The state tables and animation lists run from the original's Control scripts
-// (scripts.js). Level-specific subclasses: Builder3, Builder5, Hacker2 (L2 and L4), and Hacker5
-// are ported. Builder4, Striker4, Boomer, and the Enslaver still run their base class.
-import { Thing, Controller, BOX } from './thing.js';
+// (scripts.js). Every level-specific subclass is ported: Builder3, Builder4, Builder5, the Boomer,
+// Striker4, the Enslaver, Hacker2 (L2 and L4), and Hacker5.
+import { Thing, Controller, BOX, fastSin, fastCos } from './thing.js';
 import { fmadds } from '../../../re/reference/gridz.mjs';
 import { world2Tile } from './board.js';
 import { ROBOT_SCRIPTS } from './scripts.js';
+import { fireBullet, fireObject, firePartInDirection } from './bullets.js';
 import { T, SND, isBuilder, isStriker, isHacker, isRobot, robotLevel } from './constants.js';
 
 const f32 = Math.fround;
 const PROBE = 3.0;       // 0.5 * world-per-tile
 const WPT = 6.0;
-const DEG = f32(0.017453); // 0x3c8ef998, the literal FastSin/FastCosDegrees use, not pi/180
 
 // AddAngle @ 0x10013990: f32(a+b) wrapped into [0, 360) with fused multiply-adds.
 export function addAngle(a, b) {
@@ -24,8 +24,7 @@ export function addAngle(a, b) {
   if (s >= 360) return fmadds(-360, Math.trunc(f32(s / 360)), s); // fnmsubs
   return s;
 }
-export const fastSin = a => f32(Math.sin(f32(a * DEG))); // FastSinDegrees @ 0x10014320
-export const fastCos = a => f32(Math.cos(f32(a * DEG)));
+export { fastSin, fastCos }; // FastSinDegrees, FastCosDegrees (thing.js)
 
 // AngleToTarget @ 0x10013d00
 export function angleToTarget(from, to) {
@@ -893,8 +892,100 @@ function flight(r, delta, top) {
   r.pos[1] = y;
 }
 
+// Builder4 (pulses) @ 0x10069590: CheckFiring @ 0x100697d0 before each FindClearDirection.
+// Between bursts the timer +0x174 counts down; once it expires, something attractive within a
+// tile ahead starts a burst: one pulse now and two more on the next two calls, then 60 ticks.
+// Every shot is retyped 0x22, a pulse ring, which repairs own posts (PulseRing_Post).
+export class Builder4Controller extends WorkerController {
+  constructor(robot) { super(robot); this.burst = 0; this.fireTimer = 0; } // +0x172, +0x174
+  checkFiring(r, g) {
+    let b = null;
+    if (this.burst < 1) {
+      this.fireTimer = (this.fireTimer - g.dt) | 0;
+      if (this.fireTimer >= 1) return;
+      if (this.w[0] > 0 && this.attract[0] <= WPT) {
+        b = fireBullet(g, r, 1);
+        this.burst = 2; this.fireTimer = 60;
+        g.soundIfInScene(0x698a, r);
+      } else this.fireTimer = 0;
+    } else {
+      this.burst = (this.burst - 1) << 16 >> 16;
+      b = fireBullet(g, r, 1);
+    }
+    if (b) b.type = T.PULSE_RING;
+  }
+  findClearDirection(r, g) { this.checkFiring(r, g); return super.findClearDirection(r, g); }
+}
+
+// Striker4 @ 0x1006d0a0: fires its cannon at range 3·wpt = 18 and chases to 1.5·wpt = 9.
+export class Striker4Controller extends AttackerController {
+  constructor(robot) { super(robot); this.fireTimer = 0; } // +0x19a
+  // AddObstacleThing @ 0x1006d340: enemies weigh 10, 20, or 40 per level (builders, strikers,
+  // hackers) plus 20; own robots -25. No ±30° copies.
+  contactWeight(r, o) {
+    if (o.owner === r.owner) return -25;
+    const t = o.type;
+    const w = t >= 0x28 && t < 0x2d ? (t - 0x27) * 10 : t >= 0x2d && t < 0x32 ? (t - 0x2c) * 20
+      : t >= 0x32 && t < 0x37 ? (t - 0x31) * 40 : 0;
+    return w > 0 ? w + 20 : w;
+  }
+  // CheckFiring @ 0x1006d270 and FireCannon @ 0x1006d6c0.
+  checkFiring(r, g) {
+    this.fireTimer = (this.fireTimer - g.dt) | 0;
+    if (this.fireTimer >= 1) return;
+    if (this.minW + 5 < this.w[0] && this.attract[0] <= 18) {
+      fireObject(g, r, [0, 3, -0.2], 0x456);
+      this.fireTimer = 120;
+      g.soundIfInScene(0x698b, r);
+    } else this.fireTimer = 0;
+  }
+  doNormalMove(r, g) { // @ 0x1006d4c0
+    r.vel = [0, 0, 0];
+    if (this.isPinned(r, g)) return;
+    this.tBored = 900;
+    this.checkTarget(r, g);
+    this.checkFiring(r, g);
+    if (this.target) this.homeInTarget(r, g, 9);
+    else if (this.guard?.alive) this.homeIn(r, g, this.guard.pos, WPT);
+    // Slot 0x74 here is TurnToBestDirection, which returns false for strikers.
+    else if (this.priority === 0x86c) this.homeIn(r, g, this.saved, 0.5);
+    else this.doRandomMove(r, g);
+  }
+}
+
+// BoomerRobotController @ 0x1006ca20. Every enemy its sensor reports joins a collection, kept
+// with duplicates and cleared at the end of each PrivateChange. DoNormalMove booms once the
+// timer +0x196 is out and the collection holds 5 or more, or a collision set the boom flag:
+// a spark, then one part fired at each entry. A failed check leaves the timer at 0.
+export class BoomerController extends AttackerController {
+  constructor(robot) { super(robot); this.targets = []; this.boomTimer = 0; this.doBoom = false; } // +0x192, +0x196, +0x19a
+  possibleTarget(r, o, g) {
+    super.possibleTarget(r, o, g);
+    if (o.owner !== r.owner) this.targets.push(o);
+  }
+  doNormalMove(r, g) { // @ 0x1006cdb0
+    super.doNormalMove(r, g);
+    this.boomTimer = (this.boomTimer - g.dt) | 0;
+    if (this.boomTimer < 1) {
+      if (!this.doBoom && this.targets.length < 5) this.boomTimer = 0;
+      else {
+        g.soundIfInScene(0x698c, r);
+        g.spark(r);
+        // ShootAtPiece @ 0x1006ced0
+        for (const t of this.targets) firePartInDirection(g, r, 1, angleToTarget(r.pos, t.pos));
+        this.boomTimer = 120;
+      }
+    }
+    this.doBoom = false;
+  }
+  privateChange(r, g) { const changed = super.privateChange(r, g); this.targets.length = 0; return changed; }
+}
+
 export function controllerFor(type, robot) {
   if (type === 0x2a) return new Builder3Controller(robot);
+  if (type === 0x2b) return new Builder4Controller(robot);
+  if (type === 0x2f) return new BoomerController(robot);
+  if (type === 0x30) return new Striker4Controller(robot);
   if (type === 0x2c) return new Builder5Controller(robot);
   if (type === 0x33 || type === 0x35) return new Hacker2Controller(robot);
   if (type === 0x36) return new Hacker5Controller(robot);

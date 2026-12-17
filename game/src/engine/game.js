@@ -40,6 +40,7 @@ import { Robot, controllerFor, angleToTarget, addAngle, distance } from './robot
 import { AIController, ROBOT_COMMANDS } from './ai.js';
 import { levelSettings } from './levels.js';
 import { TRAIL_SCRIPT } from './scripts.js';
+import { makeBulletPool } from './bullets.js';
 import { energyTick, fmadds } from '../../../re/reference/gridz.mjs';
 import {
   T, GAME, STATE, SND, START_ENERGY, ENERGY_ACCUM_RATE, ENERGY_MAX,
@@ -221,6 +222,8 @@ export class Game {
     this.world = new World();
     // TrailSprite's pool (0x100b8ac4), last in first out: BuildTrails(0x40) makes 1 + 64 trails.
     this.trails = Array.from({ length: 65 }, (_, i) => new Trail(0x10000 + i));
+    // BulletSprite's pool (0x100b8ae0), rebuilt each level; shots take the last one.
+    this.bullets = makeBulletPool(this.level);
     // PowerGridGame::Setup creates the camera before any level Thing, so it takes slot 256.
     this.camera = new Thing(0x0f, 0, [0, 0, 0], BOX.camera);
     this.camera.priority = 1;
@@ -560,11 +563,12 @@ export class Game {
     h.call(this, A, B);
   }
 
-  // SetupCollider @ 0x1002e4e0 and AddRobotCollisions @ 0x1003a0f0. Walls are not Things, the
-  // bullets are not in the game yet, so their rows are left out.
+  // SetupCollider @ 0x1002e4e0 and AddRobotCollisions @ 0x1003a0f0. Walls are not Things, so
+  // their rows are left out.
   handler(a, b) {
     const robot = t => t >= 0x28 && t <= 0x36;
     if (a === 0x0f) return b >= 1 && b <= 127 ? this.cameraThing : null;
+    if (a === T.BULLET && robot(b)) return this.bulletPiece;
     if (a === T.PULSE_RING && b === T.POST) return this.pulseRingPost;
     if (a === T.WHIP && robot(b)) return this.whipPiece;
     if (a === T.FLAIL_BALL && b === T.POST) return this.flailBallPost;
@@ -766,7 +770,7 @@ export class Game {
   // PulseRing_Post @ 0x1008ba50 (Builder4's pulses): repairs an own post like Worker_Post, and
   // stops only if that activates it. An enemy post absorbs the ring without damage.
   pulseRingPost(ring, post) {
-    const shooter = ring.shooter;
+    const shooter = ring.getShooter();
     if (!shooter || !shooter.alive) return;
     if (shooter.owner !== post.owner) { ring.controller?.checkState?.(ring, this, 0x44f); return; }
     post.applyDamage(shooter.weapons);
@@ -778,6 +782,21 @@ export class Game {
       this.soundIfInScene(shooter.owner === 1 ? SND.ACTIVATE_POST : SND.ENEMY_ACTIVATE_POST, shooter);
       ring.controller?.checkState?.(ring, this, 0x44f);
     }
+  }
+
+  // PieceSprite::Bullet_Piece @ 0x10089b90: an enemy robot takes the shooter's weapons as damage
+  // and explodes if destroyed; the bullet then gets state 0x452 and distance timer 0, so it is
+  // recycled on its next update with dt > 0.
+  bulletPiece(bullet, robot) {
+    const shooter = bullet.getShooter();
+    if (!shooter || shooter.owner === robot.owner) return;
+    if (robot.applyDamage(-shooter.weapons)) {
+      this.explodePiece(robot);
+      this.soundIfInScene(isHacker(robot.type) ? SND.HACKER_DEATH : SND.BUILDER_DEATH, robot);
+      this.removeThing(robot);
+    }
+    bullet.controller.checkState(bullet, this, 0x452);
+    bullet.controller.timer = 0;
   }
 
   // FlailBall_Post @ 0x1008bcd0 (Hacker5's flail): damages an enemy post, then switches itself

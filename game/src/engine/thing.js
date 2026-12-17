@@ -1,8 +1,29 @@
 // Things, the global Thing list, the area grid, and the per-frame update.
 // See docs/decompile/collisions.md for slot order, boxes, and the grid.
-import { integrate } from '../../../re/reference/gridz.mjs';
+import { integrate, fmadds } from '../../../re/reference/gridz.mjs';
 
 const f32 = Math.fround;
+const DEG = f32(0.017453); // 0x3c8ef998, the literal FastSin/FastCosDegrees use, not pi/180
+export const fastSin = a => f32(Math.sin(f32(a * DEG))); // FastSinDegrees @ 0x10014320
+export const fastCos = a => f32(Math.cos(f32(a * DEG))); // FastCosDegrees @ 0x10014380
+
+// ComputeRelativeVector @ 0x100019f0: v turned into world axes by the Thing's rotation, with
+// BuildRotationMatrix @ 0x10008510 (a, b, c = -rx, -ry, -rz) and RwTransformPoint @ 0x10008150
+// (gridz-reference.md, "Moves in a Thing's own frame"). The matrix's w is exactly 1.
+/** @param {number[]} rot @param {number[]} v */
+export function relativeVector(rot, v) {
+  const [rx, ry, rz] = rot, [x, y, z] = v;
+  const sa = fastSin(-rx), ca = fastCos(-rx), sb = fastSin(-ry), cb = fastCos(-ry), sc = fastSin(-rz), cc = fastCos(-rz);
+  const m0 = f32(cb * cc), m1 = f32(cb * sc), m2 = sb;
+  const m4 = fmadds(sa, f32(sb * cc), f32(ca * sc));
+  const m5 = fmadds(ca, cc, -f32(sb * f32(sa * sc)));
+  const m6 = -f32(sa * cb);
+  const m8 = -fmadds(ca, f32(sb * cc), -f32(sa * sc));
+  const m9 = fmadds(sb, f32(ca * sc), f32(sa * cc));
+  const m10 = f32(ca * cb);
+  return [f32(fmadds(z, m8, fmadds(y, m4, f32(x * m0))) + 0), f32(fmadds(z, m9, fmadds(y, m5, f32(x * m1))) + 0),
+    f32(fmadds(z, m10, fmadds(y, m6, f32(x * m2))) + 0)];
+}
 
 // Collision boxes (lo, hi) per class, from the constructors listed in collisions.md.
 export const BOX = {
@@ -53,6 +74,18 @@ export class Thing {
     for (let i = 0; i < 3; i++) { this.min[i] = f32(c[i] + this.lo[i]); this.max[i] = f32(c[i] + this.hi[i]); }
     world.grid?.change(this);
   }
+
+  // Thing::MoveBy(x, y, z, flag) @ 0x10000460 and ImpetusBy/ImpetusTo: `local` (flag 0) turns
+  // the vector by the Thing's rotation first; flag 1 is world axes.
+  moveRel(v, local = true) {
+    const d = local ? relativeVector(this.rot, v) : v;
+    for (let i = 0; i < 3; i++) this.pos[i] = f32(this.pos[i] + d[i]);
+  }
+  impetusBy(v, local = true) {
+    const d = local ? relativeVector(this.rot, v) : v;
+    for (let i = 0; i < 3; i++) this.vel[i] = f32(this.vel[i] + d[i]);
+  }
+  impetusTo(v, local = true) { this.vel = local ? relativeVector(this.rot, v) : v.map(f32); }
 
   moveBy(dt) { // Thing::MoveBy(dt) @ 0x10000780, through the checked integrate()
     const d = integrate(this.accel, this.vel, dt);
