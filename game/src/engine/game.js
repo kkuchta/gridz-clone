@@ -3,7 +3,7 @@
 // A replay is a session header plus one record per pass of the original event loop:
 //   header: { seed, sound, level, gameType, aiType, timedTicks, bulletSeeds? }
 //   (bulletSeeds: the bullet pool's 50 starting seeds, for a level a capture reached by winning)
-//   frame:  { now, keys?, mouse?, click?, down?, cmds? }
+//   frame:  { now, keys?, mouse?, click?, down?, cmds?, nextLevel? }
 // `now` is TickCount() for the pass. The controller clock (Controller::ChangeTime @ 0x1005d7d0)
 // sets dt = now - lastTime, except on the first pass, where lastTime is 0 and dt keeps its
 // previous value, which starts at 0. A frame may give `dt` instead of `now` for synthetic runs.
@@ -14,6 +14,8 @@
 // put until a frame gives a new one. `click` is the point of a mouseDown that DoClick handled
 // before this pass, and `down` says whether the button is still held (StillDown) when the pass
 // ends; it defaults to false.
+// `nextLevel: { bulletSeeds? }` leaves the ended level through its summary screen's button before
+// the pass (see nextLevel).
 // `sound` is an input too: guide sounds draw random numbers only with sound on.
 import { Rng } from './rng.js';
 import { Board, tileCenter2World, world2Tile } from './board.js';
@@ -197,25 +199,42 @@ export class Game {
     this.soundOn = sound;
     this.gameType = gameType;
     this.aiType = aiType;
-    this.settings = levelSettings(levels, level);
-    this.level = level;
+    this.levels = levels;
+    this.timedTicks = timedTicks;
     this.lastTime = lastTime;   // global 0x100b8a60, kept across levels
     this.dt = dt;               // global 0x100b8a5c
     this.frame = 0;
     this.keys = new Set();      // Mac key codes held this pass, an input
     this.mouse = [-1, -1];      // +0x30, the mouse point [h, v] the pass sees, an input
+    this.events = [];           // sounds and effects for the front end, drained each frame
+    this.loadLevel(level, bulletSeeds);
+  }
+
+  // LoadNextLevel @ 0x1003f070 reads the level's record; PopulateLevel1 then builds a new board,
+  // players, palette and pools. The clock (lastTime, dt) and the random stream carry over.
+  loadLevel(level, bulletSeeds) {
+    this.settings = levelSettings(this.levels, level);
+    this.level = level;
     this.tool = TOOL_POST;      // +0x2f8, the palette tool's state
     this.pressed = null;        // +0x26, the palette button the mouse went down on
     this.pressedFrame = 0;
     this.dragFlag = false;      // +0x368, a selector drag is under way
     this.movedHome = false;     // +0xbf5, MovePlayerToHomeTile has run
-    this.events = [];           // sounds and effects for the front end, drained each frame
     this.result = null;         // { winner } once +0xa5c is set
     this.warning = false;       // +0x369
-    this.timer = gameType === GAME.TIMED ? timedTicks : 0; // GetGameTimer; start value not read yet
+    this.timer = this.gameType === GAME.TIMED ? this.timedTicks : 0; // GetGameTimer; start value not read yet
     this.state = STATE.PLAYING;
     this.bulletSeeds = bulletSeeds; // the pool's 50 starting seeds, when a capture gives them
     this.populate();
+  }
+
+  // The summary screen's button once a level ends: after a win, ShowGameSummery @ 0x1003f2d0 has
+  // advanced the saved level (SavedGameFile::NextLevel) and offers Next Level (state 0x354);
+  // after a loss it offers Try Again (0x355) on the same level. A later level's bullet seeds
+  // depend on the heap the earlier levels left, so a replay supplies them.
+  nextLevel(bulletSeeds) {
+    // AnotherLevel @ 0x10040290 ends the campaign after the last record; stay on it.
+    this.loadLevel(Math.min(this.level + (this.result?.winner === 1 ? 1 : 0), this.levels.length - 1), bulletSeeds);
   }
 
   // PowerGridGame::PopulateLevel1 @ 0x1002c420, in order. Steps 4-6 consume random numbers.
@@ -377,6 +396,8 @@ export class Game {
 
   // ---- one pass of the event loop ----
   step(input = {}) {
+    // A level change happens between passes, on the summary screen.
+    if (input.nextLevel) this.nextLevel(input.nextLevel.bulletSeeds);
     this.frame++;
     this.keys = new Set(input.keys ?? []);
     if (input.mouse) this.mouse = input.mouse;

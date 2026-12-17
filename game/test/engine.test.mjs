@@ -163,6 +163,27 @@ test('a player who loses its home tile leaves the board at the next game-over ch
   assert.equal(r.controller.stbl, 1007);
 });
 
+test('Next Level after a win loads the next level and Try Again after a loss reloads the same one', () => {
+  const won = new Game({ levels, level: 0, aiType: 1 });
+  won.setGameLoser(2);
+  won.step({ now: 100 });
+  won.step({ now: 115, nextLevel: {} });
+  // Level 2 has two computer players, a fresh board, and no result; the clock carries on.
+  assert.equal(won.level, 1);
+  assert.equal(won.players.length, 3);
+  assert.equal(won.result, null);
+  assert.equal(won.dt, 15);
+
+  const lost = new Game({ levels, level: 0, aiType: 1 });
+  lost.setGameLoser(1);
+  lost.step({ now: 100 });
+  assert.deepEqual(lost.result, { winner: 2 });
+  lost.step({ now: 115, nextLevel: {} });
+  assert.equal(lost.level, 0);
+  assert.equal(lost.players.length, 2);
+  assert.equal(lost.result, null);
+});
+
 test('computer players draw random numbers at setup only from difficulty 2 up', () => {
   const draws = aiType => {
     const g = new Game({ levels, level: 4, aiType, rng: Object.assign(new Rng(1), { trace: [] }) });

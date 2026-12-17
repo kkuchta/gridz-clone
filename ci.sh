@@ -24,8 +24,8 @@ for r in game/test/replays/*.json; do
 done
 echo '== emulator captures'
 for c in harness/captures/*/; do
-  # The level and poked captures wait on the pokes (hacker-1 also on hackers).
-  case "$c" in harness/captures/level18-1/|harness/captures/enslaver-1/|harness/captures/hacker-1/|harness/captures/level21-1/|harness/captures/enslaver-2/|harness/captures/scanner-1/|harness/captures/energy-gauge-1/|harness/captures/eye-spin-1/|harness/captures/addtoscene-1/|harness/captures/digits-1/|harness/captures/bullet-seeds-1/) continue ;; esac
+  # The captures listed here do not match end to end yet.
+  case "$c" in harness/captures/level18-1/|harness/captures/enslaver-1/|harness/captures/level21-1/|harness/captures/enslaver-2/|harness/captures/scanner-1/|harness/captures/energy-gauge-1/|harness/captures/eye-spin-1/|harness/captures/addtoscene-1/|harness/captures/digits-1/|harness/captures/bullet-seeds-1/) continue ;; esac
   if out=$(node game/tools/compare-capture.mjs "$c" 2>&1); then
     echo "ok   $c"
   else

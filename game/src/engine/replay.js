@@ -9,7 +9,8 @@
 // not used). `mouse`, `click` and `down` are the player's mouse (see game.js). Commands, for
 // scripted runs: { click: [x, y, z], tool: type } plants or buys at a world point like a click on the
 // board, { guide: { robot, angle, ticks } } steers a robot, { order: { robot, state } } gives it
-// a command state.
+// a command state. `nextLevel: { bulletSeeds? }` leaves an ended level through its summary
+// screen before the pass, as the Next Level or Try Again button does.
 import { Game } from './game.js';
 
 /**

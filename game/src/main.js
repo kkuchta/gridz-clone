@@ -56,6 +56,8 @@ let game, recorder, t0, pending = [], paused = false, replaying = null;
 // The mouse in Mac screen pixels: the canvas is the 640 x 460 game window under the 20-pixel
 // menu bar. `click` is a mouseDown since the last pass and `down` whether the button is held.
 let mouse = [-1, -1], click = null, down = false;
+// A summary button pressed since the last pass: the engine leaves the level before the next pass.
+let nextLevel = false;
 const MENU_BAR = 20;
 const held = new Set();
 let capsLock = false;
@@ -105,6 +107,7 @@ function frame() {
       input = { now, mouse, cmds: pending };
       if (click) input.click = click;
       if (down) input.down = true;
+      if (nextLevel) { input.nextLevel = {}; nextLevel = false; ui.selected = null; }
       const k = keys();
       if (k.length) input.keys = k;
       pending = [];
@@ -112,6 +115,7 @@ function frame() {
       recorder.push(input);
     }
     if (input) {
+      if (input.nextLevel) sound.useSet(SET.MAIN); // StartGame
       game.step(input);
       for (const e of game.events) {
         // inScene is false for a StartSoundEffectIfInScene whose Thing the camera has not woken.
@@ -156,7 +160,7 @@ canvas.addEventListener('mousedown', e => {
   if (game.result && e.button === 0) {
     const b = summaryButtons(game, art).find(b => sx >= b.left && sx < b.left + b.img.width && sy >= b.top && sy < b.top + b.img.height);
     if (b?.name === 'done') { game = null; titleSeq = new TitleSequence(); titleT0 = performance.now(); titleLast = 0; }
-    else if (b) start(Math.min(game.level + (b.name === 'next' ? 1 : 0), levels.length - 1));
+    else if (b) nextLevel = true;
     if (b) return;
   }
   mouse = [Math.floor(sx), Math.floor(sy) + MENU_BAR];

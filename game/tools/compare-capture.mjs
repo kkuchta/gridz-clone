@@ -114,6 +114,31 @@ frames = frames.filter((f, i) => {
 const g0 = frames.findIndex((f, i) => i > 0 && f.now - frames[i - 1].now > 600);
 const game = frames.slice(g0);
 const before = pre.length + frames.slice(0, g0).reduce((n, f) => n + f.draws.length, 0);
+// A later level starts where the clock jumps again: the summary screen's button (state 0x354
+// Next Level, 0x355 Try Again) clears the level, and the next one loads before its first pass.
+// That setup's draws come after the button's CheckState, so they belong to the new level's first
+// pass, where the engine makes them. Its bullet pool is the seed snapshot taken at TestBullets.
+const levelStarts = [0];
+const seedSnaps = readJsonl('seed-snapshots.jsonl');
+for (let i = 1; i < game.length; i++) {
+  if (game[i].now - game[i - 1].now <= 600) continue;
+  levelStarts.push(i);
+  const prev = game[i - 1], f = game[i];
+  const button = clickLog.find(r => r.hook === 'CheckState' && (r.r4 === '0x354' || r.r4 === '0x355') &&
+    r.icount > (prev.icount ?? 0) && r.icount < (f.icount ?? Infinity));
+  if (button) {
+    const k = draws.filter(d => d.icount > prev.icount && d.icount < f.icount && d.icount > button.icount).length;
+    f.draws.unshift(...prev.draws.splice(prev.draws.length - k, k));
+    // So do the new level's home posts.
+    if (prev.idx !== undefined) {
+      const n = clickLog.filter(r => r.hook === 'Board::PlantPost' && r.icount > button.icount && r.icount < f.icount).length;
+      plantsIn[f.idx].unshift(...plantsIn[prev.idx].splice(plantsIn[prev.idx].length - n, n));
+    }
+  }
+  const snap = seedSnaps.find(s => s.label.includes('TestBullets') && s.icount > (prev.icount ?? 0) && s.icount < (f.icount ?? Infinity));
+  f.input = { ...f.input, nextLevel: snap ? { bulletSeeds: snap.seeds.map(x => parseInt(x.seed, 16)) } : {} };
+}
+const levelOf = i => levelStarts.filter(s => s <= i).length - 1;
 const per = game.map(f => f.draws);
 
 const levels = parseLevels(readFileSync(root + LEVELS_PATH));
@@ -148,18 +173,19 @@ for (const f of game) {
 }
 // Ground-level Things (y = 0) that move: those present on the first game frame are computer
 // player pieces, and those that appear later are robots. Sensors and shadows sit higher up.
+// Each level is a new world, so a Thing is first seen per level.
 const firstSeen = new Map(), moving = new Set(), pieces = new Set();
 game.forEach((f, i) => { for (const [ptr, x, y, z] of f.cam?.woken ?? []) {
   if (y !== 0) continue;
-  const p = firstSeen.get(ptr);
-  if (!p) firstSeen.set(ptr, [x, z, i]); else if (p[0] !== x || p[1] !== z) (p[2] === 0 ? pieces : moving).add(ptr);
+  const key = `${levelOf(i)}:${ptr}`, p = firstSeen.get(key);
+  if (!p) firstSeen.set(key, [x, z, i]); else if (p[0] !== x || p[1] !== z) (levelStarts.includes(p[2]) ? pieces : moving).add(ptr);
 } });
 // Tokens: Things the camera wakes that never move, on the ground at a tile centre, other than the
 // home robots. Only captures with camera.jsonl list them.
 if (cam.length) {
   const key = (x, z) => `${x},${z}`;
   const homes = new Set([...g.world.each()].filter(t => t.type === 0x37).map(t => key(t.pos[0], t.pos[2])));
-  const theirTokens = [...new Set([...firstSeen].filter(([ptr, [x, z]]) => !moving.has(ptr) && !pieces.has(ptr) &&
+  const theirTokens = [...new Set([...firstSeen].filter(([k, [x, z]]) => k.startsWith('0:') && !moving.has(k.slice(2)) && !pieces.has(k.slice(2)) &&
     (x - 3) % 6 === 0 && (z - 3) % 6 === 0 && !homes.has(key(x, z))).map(([, [x, z]]) => key(x, z)))].sort();
   // The camera logs only the Things inside its box (camera + (0, 0, -50), +-100), so on a big
   // board compare only the engine's tokens there.
@@ -189,8 +215,9 @@ if (typePokes.length) {
 }
 let firstCam = null, firstUi = null, firstPlant = null;
 const ourPlants = [];
-const boardPlant = g.board.plantPost.bind(g.board);
-g.board.plantPost = (px, py, p, kind) => { ourPlants.push(`${p}:${px},${py}`); return boardPlant(px, py, p, kind); };
+// Every level builds a new Board, so watch the class.
+const BoardProto = Object.getPrototypeOf(g.board), boardPlant = BoardProto.plantPost;
+BoardProto.plantPost = function (px, py, p, kind) { ourPlants.push(`${p}:${px},${py}`); return boardPlant.call(this, px, py, p, kind); };
 for (let i = 0; i < game.length && i < maxFrames; i++) {
   const f = game[i];
   rng.trace = [];
@@ -265,7 +292,9 @@ for (let i = 0; i < game.length && i < maxFrames; i++) {
     console.log(`posts planted differ at frame ${i}: capture ${plantsIn[f.idx].join(' ') || 'none'}, engine ${ourPlants.join(' ') || 'none'}`);
   }
   // The next pass's record shows the tool and the cursor this pass left.
-  const next = passes.length && game[i + 1] ? passes[game[i + 1].idx] : null;
+  // Before a level change it shows the new level's start instead, which the engine checks after
+  // the change.
+  const next = passes.length && game[i + 1] && !levelStarts.includes(i + 1) ? passes[game[i + 1].idx] : null;
   if (next && firstUi === null) {
     const cur = f32s(next.cursorPos), tool = parseInt(next.gameTool, 16);
     if (tool !== g.tool || cur.some((v, j) => v !== g.cursor.pos[j])) {
