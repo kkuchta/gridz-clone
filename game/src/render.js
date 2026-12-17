@@ -255,6 +255,17 @@ function drawSprites(ctx, game, art, ui, cam) {
       ctx.drawImage(ring, x - (ring.width * kr) / 2, y - (ring.height * kr) / 2, ring.width * kr, ring.height * kr);
     }
     const img = s.owner ? tinted(s.img, s.owner) : s.img;
+    if (s.center && s.img.full) {
+      // AnimWorld::DrawFrame lays a centred (mode 0x11) frame out in whole pixels: the frame is
+      // trunc(size · k) across, its left edge h − (w >> 1) and top v − (h >> 1) from the screen
+      // point. That point is the projection truncated, plus 1 (bullet-seeds-1's cannonball at
+      // 10921 and 10927 lands there to the pixel; it is 1-2 px left of and above the exact one).
+      const [fw, fh] = s.img.full, w = Math.trunc(fw * k), h = Math.trunc(fh * k);
+      const left = Math.trunc(x) + 1 - (w >> 1), top = Math.trunc(y) + 1 - (h >> 1);
+      const sh = shrunk(img, s.img, w, h);
+      if (sh) drawAtXY(ctx, sh, left + sh.at[0], top + sh.at[1], sh.width, sh.height, s.flip);
+      continue;
+    }
     const [ax, ay] = (s.center ? s.img.center : s.img.anchor) ?? [img.width / 2, img.height];
     // Anchored at the uncropped frame's bottom centre (positioning mode 0x21), moved by the
     // sheet's offset; a mirrored frame mirrors its anchor. Play-1's builders and the home eyes
@@ -264,9 +275,40 @@ function drawSprites(ctx, game, art, ui, cam) {
   ctx.restore();
 }
 
+// A frame shrunk the way the original's CopyBits does it: the uncropped frame becomes w × h,
+// and its pixel (i, j) takes source pixel (⌊i · width / w⌋, ⌊j · height / h⌋); a canvas samples pixel
+// centres instead and picks other ones (bullet-seeds-1's cannonball is exact only this way).
+// The result covers the part of the w × h frame that the crop fills, from `at` in it.
+const shrinks = new WeakMap();
+function shrunk(img, frame, w, h) {
+  let m = shrinks.get(img);
+  if (!m) shrinks.set(img, (m = new Map()));
+  const key = `${w}x${h}`;
+  if (m.has(key)) return m.get(key);
+  const [fw, fh] = frame.full, [cx, cy] = frame.crop;
+  const cols = [], rows = [];
+  for (let i = 0; i < w; i++) { const sx = Math.floor((i * fw) / w) - cx; if (sx >= 0 && sx < img.width) cols.push([i, sx]); }
+  for (let j = 0; j < h; j++) { const sy = Math.floor((j * fh) / h) - cy; if (sy >= 0 && sy < img.height) rows.push([j, sy]); }
+  let out = null;
+  if (cols.length && rows.length) {
+    const src = img.getContext('2d').getImageData(0, 0, img.width, img.height).data;
+    out = document.createElement('canvas');
+    out.width = cols.length; out.height = rows.length;
+    const x = out.getContext('2d'), d = x.createImageData(out.width, out.height);
+    rows.forEach(([, sy], r) => cols.forEach(([, sx], c) => {
+      const a = (sy * img.width + sx) * 4, b = (r * out.width + c) * 4;
+      for (let q = 0; q < 4; q++) d.data[b + q] = src[a + q];
+    }));
+    x.putImageData(d, 0, 0);
+    out.at = [cols[0][0], rows[0][0]];
+  }
+  m.set(key, out);
+  return out;
+}
+
 // Draws an image scaled by k with its top left at (left, top), mirrored when flip is set.
-function drawAt(ctx, img, left, top, k, flip) {
-  const w = img.width * k, h = img.height * k;
+function drawAt(ctx, img, left, top, k, flip) { drawAtXY(ctx, img, left, top, img.width * k, img.height * k, flip); }
+function drawAtXY(ctx, img, left, top, w, h, flip) {
   if (!flip) { ctx.drawImage(img, left, top, w, h); return; }
   ctx.save(); ctx.translate(left + w, top); ctx.scale(-1, 1);
   ctx.drawImage(img, 0, 0, w, h);

@@ -63,6 +63,7 @@ async function sheet(name) {
   frames.forEach((f, i) => {
     f.anchor = pnt?.[i] ? [W / 2 - pnt[i][1], H - pnt[i][0]] : [f.width / 2, f.height];
     f.center = pnt?.[i] ? [W / 2 - pnt[i][1], H / 2 - pnt[i][0]] : [f.width / 2, f.height / 2]; // mode 0x11
+    f.full = pnt?.[i] ? [W, H] : [f.width, f.height]; f.crop = pnt?.[i] ? [pnt[i][1], pnt[i][0]] : [0, 0];
   });
   return { ...h, frames };
 }
