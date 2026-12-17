@@ -30,7 +30,7 @@ export { fastSin, fastCos }; // FastSinDegrees, FastCosDegrees (thing.js)
 export function angleToTarget(from, to) {
   const dx = f32(to[0] - from[0]), dz = f32(to[2] - from[2]);
   if (dz === 0) return dx > 0 ? 0 : 180;
-  const a = addAngle(f32(f32(Math.atan(f32(dx / dz))) * f32(57.2958)), 0);
+  const a = addAngle(f32(f32(Math.atan(f32(dx / dz))) * f32(57.29578)), 0); // 0x42652ee1 at 0x100a3374
   return dz > 0 ? addAngle(a, 180) : a; // a negative a wraps to f32(360 + a) first, dropping low bits
 }
 // GetDistanceTo @ 0x10013bb0: fused single-precision sums; with dy != 0 the last add is a double fadd.
@@ -251,7 +251,8 @@ export class WorkerController extends Controller {
   }
 
   // ---- motion ----
-  cmd(r, g, base) { return f32(f32(r.gears * base) * f32(g.dt)); }
+  // The step constants are singles (lfs), so -0.15 is f32(-0.15), not the double (enslaver-2, pass 3).
+  cmd(r, g, base) { return f32(f32(r.gears * f32(base)) * f32(g.dt)); }
   moveByZ(r, d) {
     const a = r.rot[1];
     r.pos[0] = f32(r.pos[0] + f32(d * fastSin(a)));
