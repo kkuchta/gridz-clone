@@ -789,7 +789,7 @@ void ComputeNeeds() {                                     // 0x100950f0
 Territory and energy needs are not recomputed by AIPG5; they only change through bonuses.
 
 ```c
-void CheckAggression() {                                  // 0x10095c50 (from the decompiler; signed ints)
+void CheckAggression() {                                  // 0x10095c50 (checked against the disassembly)
   long e = energy;
   if      (e < 101) { hackerAggr = 125; builderAggr = 15; strikerAggr = 10; }
   else if (e < 201) { hackerAggr = 100; builderAggr = 13; strikerAggr = 8; }
@@ -809,7 +809,7 @@ void CheckAggression() {                                  // 0x10095c50 (from th
 }
 ```
 
-OPEN: CheckAggression @ 0x10095c50 was not disassembled. Its signedness is taken from the decompiler's `(int)` casts.
+The disassembly matches this form on every step. Energy (`+0x16c`) is a long and every compare is signed. N comes from `GetNumberOfPlayers` (0x10035240); a player counts when `GetPlayer(p)` (0x100351b0) is non-null, `IsInGame` (0x1008c770) is true, and it is not this AI's own piece (`this+0xc`). Both divides are signed `divw`, so `sum/k` and `e/avg` truncate toward zero. Each `x*n/10` sign-extends the short, multiplies, then divides by 10 with truncation toward zero (`mulhw` by 0x66666667, `srawi` 2, add the sign bit), and stores the result back as a short. builderAggr is never scaled.
 
 ```c
 void CheckNeeds() {                                       // 0x10095380
@@ -946,7 +946,6 @@ Notes:
 ## 6. OPEN items
 
 - `PowerGridGame+0xa60` default and whether difficulty 1 (AIPG3) can occur; what `AddStateResources("AI Player 1 Control")` does when the resource is missing (0x1005e670; it may `ErrorTerminate` when `Count1Resources < 1`).
-- `CheckAggression` @ 0x10095c50: disassemble to confirm the signed compares and `/10` rounding (the decompiled form is used above).
 - The type of the sensor Thing from `Maker::Make(0xad, 0x49)` in CreateOtherPlayer (assumed sensor 0x16/0x19). Also check whether `Cursor_Robot` can reach an AI controller.
 - Board helpers used as black boxes:
   - `GetPostOwner` 0x10082d80, `OwnedTileAdjacent` 0x100812e0, `OwnedPostAdjacent` 0x10082810;

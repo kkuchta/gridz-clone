@@ -65,7 +65,12 @@ cellW = maxX / n;  cellD = maxZ / n
 
 `MakeAreas` keeps the old grid when the width, depth, and `n` are unchanged.
 
-**The grid uses the world-per-tile value left over from before the board.** `InitNewBoard` calls `SetMapSize` at `0x100814a4` and only then `SetWorldPerTile(6.0)` at `0x10081518`. `SetWorldPerTile` updates the world limits but does not rebuild the grid. The last caller before a board is either the previous board (6.0) or `PowerGridGame::ShowAbout` (25.0, the title and "You Win" screens). So the first game of a session builds 100-unit cells (about 17 tiles), and later boards build 24-unit cells (4 tiles). This only changes the order in which pairs are tested, not which pairs touch. Inferred: no other `SetWorldPerTile` caller runs between the title screen and `InitNewBoard`; the harness can confirm by reading `0x100b774c` when `MakeAreas` runs.
+**The grid is built twice per board, and the second build uses 6.0.** Boards come from `Board::InitFromFile` @ `0x1007e460`, which calls `Ground::LoadMap(path)` and then `Ground::LoadMap()` @ `0x1007ce90`. Gridz has no `tilm` 1000 resource, so `ReadMap` returns −1 and `LoadMap` runs:
+
+1. `InitDefaultMap` (slot 0x90), which for a `Board` is `InitNewBoard`. That calls `SetMapSize(boardSize)` at `0x100814a4` while world-per-tile still holds the previous screen's value (25.0 after the title screen), and then `SetWorldPerTile(6.0)`.
+2. `SetMapSize(1 << map[+2])` (slot 0xa4) at `0x1007cf38`. `InitNewBoard` sets `map[+2]` to log2 of the board size, and board sizes are 8, 16, or 32, so the size is the same. This time world-per-tile is 6.0.
+
+So the grid every game plays on has 24-unit cells (4 tiles), whatever ran before. `Board::SetMapSize` also calls `CreatePieces`, which frees and re-clears the post and wall lattice; nothing has been planted by then, so the second call loses nothing. The emulator harness saw exactly these two `MakeAreas` calls on level 1, with world-per-tile 25.0 and then 6.0.
 
 `Area::ChangeAreas` @ `0x10088b70`, called from `BuildCollisionBox` for every Thing of type 0x10 or above:
 

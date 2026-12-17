@@ -173,7 +173,7 @@ Three functions call `Random()` directly and use its sign or raw value: `RobotWo
 
 ### Seeding
 
-- **The global seed is never set by the game.** `SetQDGlobalsRandomSeed` appears only inside `GetRandomFromSeed`, which restores the old value. The global stream therefore starts at `InitGraf`'s default of **1** and continues for the whole session, across menus and levels. Every `GetRandom` call anywhere advances it, including level setup, AI decisions, token placement, and robot behavior. **Unverified:** that CarbonLib and Mac OS X also start `randSeed` at 1, and that no system code calls `Random()` in the game's process. The emulator harness should log the seed at launch and at the first level start.
+- **The global seed is never set by the game.** `SetQDGlobalsRandomSeed` appears only inside `GetRandomFromSeed`, which restores the old value. The global stream therefore starts at `InitGraf`'s default of **1** and continues for the whole session, across menus and levels. Every `GetRandom` call anywhere advances it, including level setup, AI decisions, token placement, and robot behavior. **Confirmed in the emulator under Mac OS 9.2.2:** the first results are 16807, 15089, −21287, 3114, −18558, −9528, −28968, 2558, 12099, 1101. The first two are drawn on the title screen, the rest during new-game setup and level 1 (`harness/captures/new-game-1/hooks.jsonl` lists all calls with their frames). Still unverified: that CarbonLib on Mac OS X also starts at 1.
 - **Per-object streams.** `Controller::SetObjectID(id)` @ `0x1005fb30` sets the controller's private seed `+0x72 = id`. `BulletController::DoMethod` @ `0x1006a390` draws twice from it with `GetRandomFromSeed(31, &seed)` to scatter shots by ±15 units times the spread factor. These streams depend only on object id and draw count.
 
 There are 42 `GetRandom` call sites. The ones that shape a level are listed with each mechanic below. The full list is `grep -n "_GetRandom(" re/decomp/raw/all.c`.
@@ -367,9 +367,9 @@ The result is stored as `+0xa5c = 1` and winner `+0xa5e` (1-based), then state 0
 
 These are not mapped yet. Each one names where to start.
 
-1. Robot and AI leftovers, listed at the end of [robots.md](robots.md) and [ai-players.md](ai-players.md): what sends the robot spin state 0x835, who calls `StartPush`, Builder3's best-direction functions, the whip timing, `FastSin`/`FastCos`, `CheckAggression`, and the default AI difficulty.
+1. Robot and AI leftovers, listed at the end of [robots.md](robots.md) and [ai-players.md](ai-players.md): what sends the robot spin state 0x835, who calls `StartPush`, Builder3's best-direction functions, the whip timing, `FastSin`/`FastCos`, and the default AI difficulty.
 2. The camera's position and rotation each frame. Robots only run while the camera's box wakes them ([collisions.md](collisions.md)), so the clone needs the camera exactly.
 3. The robot level shuffle's use in robot purchase.
 4. The state and animation scripts of non-robot controllers in `re/decomp/control_scripts.txt` (game, posts, UI), mapped to their `DoMethod` handlers.
 5. The `Board+0x118` per-tile array that `ChangeOwner` reads for energy bonuses and penalties.
-6. Tick deltas for a reference run, from the emulator harness: launch seed, per-frame `TickCount`, and input. These would let a JS port be checked frame for frame.
+6. Checking a JS port frame for frame against the harness capture `harness/captures/new-game-1/` (level 1, no input). The launch seed is confirmed as 1; the capture also has per-frame `now` values, which step by 6 or 7 ticks on the emulated machine.
