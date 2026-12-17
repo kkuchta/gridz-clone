@@ -131,13 +131,14 @@ Other `play` options: `--every N` captures every Nth tick, `--no-screens` skips 
 
 ## Which pass each screenshot shows (`captures/*/passes.jsonl`)
 
-Gridz draws each pass into two offscreens and copies them to the window with `DuplicateToWindow` (code+0x54390): the 3D view to rect (154, 0, 478, 640) and the radar to (25, 288, 153, 416). Everything else, Console included, is drawn into offscreens. A screenshot can fall between the two copies, so the view and the radar can come from different passes.
+Each pass reaches the screen through several copies, at different times. `DuplicateToWindow` (code+0x54390) copies the 3D view to rect (154, 0, 478, 640) and the radar to (25, 288, 153, 416). The Console's pieces (the scanner ball at (39, 524, 139, 624), the five gauges, the energy bars, and the tool icons) are each copied straight to the screen device by `OffScreen::CopyTo(GrafPtr, s, Rect*, s)` (code+0x50c60) with a null port, which copies through `GetCurrentScreenDevice` if a global flag and the Thing's visibility check allow it. The ball's copy runs right after `DrawInsideRobot`, before that pass's view copy. So one screenshot can show the Console, the view and the radar from different passes.
 
 Each capture except `digits-1` and `gauges-1`, whose recordings are gone, has a `passes.jsonl` with one row per `frames/T.png`. It comes from a replay of the capture's recording with ChangeTime and every window copy hooked (`examples/gridz_window_blit_regions.json`); every screenshot in that replay matched the capture's byte for byte.
 
 - `tick`, `icount`: the screenshot.
 - `blits`: the last window copy to each rect before the screenshot, in order: `fn`, `rect` (top, left, bottom, right), `src` (the offscreen's GrafPort), `tick`, `icount`, and `pass`, the ChangeTime it followed (`tick`, `guest_ticks` as the game's `now`, `dt`, `icount`).
-- `pass`: the pass of the last copy.
+- `console`: the last null-port `CopyTo` to each Console rect before the screenshot, in order: `rect`, `src` (the OffScreen), `tick`, `icount`, and `pass` (the ChangeTime tick it followed). It logs entry to `CopyTo`, so a copy the visibility check skips would still appear.
+- `pass`: the pass of the last `DuplicateToWindow`.
 - `next_pass_started`: present when a later ChangeTime had already run but its copies hadn't reached the window yet.
 - `render_return`: the last return from `HalfScene::Render` (code+0x4fd0) before the screenshot.
 

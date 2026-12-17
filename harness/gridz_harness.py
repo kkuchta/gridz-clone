@@ -835,29 +835,33 @@ def cmd_live(a):
     try:
         while True:
             conn, _ = srv.accept()
-            with conn, conn.makefile("rw") as f:
-                req = json.loads(f.readline())
-                cmd = req.pop("cmd")
-                reply = {}
-                if cmd == "run":
-                    run_ticks(sess, int(req["ticks"]), by_tick, a.every, targets)
-                elif cmd == "event":
-                    req["tick"] = sess.tick + 1
-                    events.append(req)
-                    by_tick.setdefault(req["tick"], []).append(req)
-                elif cmd == "hmp":
-                    reply["out"] = sess.qmp.hmp(req["line"])
-                elif cmd == "read":
-                    reply["hex"] = sess.gdb.read(int(str(req["addr"]), 0), int(str(req["size"]), 0)).hex()
-                elif cmd == "sample":
-                    reply["regs"] = sess.sample(float(req.get("ms", 10)) / 1000)
-                elif cmd == "shot":
-                    sess.qmp.cmd("screendump", filename=os.path.abspath(req["path"]), format="png")
-                elif cmd != "state" and cmd != "stop":
-                    reply["error"] = f"unknown cmd {cmd}"
-                reply.update(tick=sess.tick, guest_ticks=sess.last_ticks, mouse=sess.mouse(),
-                             pending_mouse=len(targets))
-                f.write(json.dumps(reply) + "\n")
+            cmd = None
+            try:
+                with conn, conn.makefile("rw") as f:
+                    req = json.loads(f.readline())
+                    cmd = req.pop("cmd")
+                    reply = {}
+                    if cmd == "run":
+                        run_ticks(sess, int(req["ticks"]), by_tick, a.every, targets)
+                    elif cmd == "event":
+                        req["tick"] = sess.tick + 1
+                        events.append(req)
+                        by_tick.setdefault(req["tick"], []).append(req)
+                    elif cmd == "hmp":
+                        reply["out"] = sess.qmp.hmp(req["line"])
+                    elif cmd == "read":
+                        reply["hex"] = sess.gdb.read(int(str(req["addr"]), 0), int(str(req["size"]), 0)).hex()
+                    elif cmd == "sample":
+                        reply["regs"] = sess.sample(float(req.get("ms", 10)) / 1000)
+                    elif cmd == "shot":
+                        sess.qmp.cmd("screendump", filename=os.path.abspath(req["path"]), format="png")
+                    elif cmd != "state" and cmd != "stop":
+                        reply["error"] = f"unknown cmd {cmd}"
+                    reply.update(tick=sess.tick, guest_ticks=sess.last_ticks, mouse=sess.mouse(),
+                                 pending_mouse=len(targets))
+                    f.write(json.dumps(reply) + "\n")
+            except (BrokenPipeError, ConnectionResetError):
+                pass  # The client left before reading the reply; its command still ran.
             if cmd == "stop":
                 break
     except BaseException:
