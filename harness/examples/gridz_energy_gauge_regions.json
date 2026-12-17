@@ -1,0 +1,6 @@
+{
+ "l15a": {"addr": "r3+0x15a", "size": 4},
+ "l14e": {"addr": "r3+0x14e", "size": 4},
+ "human": {"addr": "r3+0x306", "size": 4},
+ "humanEnergy": {"addr": "r3+0x306", "deref": ["0x14e"], "size": 4}
+}

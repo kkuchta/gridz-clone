@@ -651,11 +651,11 @@ def load_inputs(path):
     return spec, by_tick
 
 
-def run_ticks(sess, n_ticks, by_tick, capture_every, mouse_targets=None):
+def run_ticks(sess, n_ticks, by_tick, capture_every, mouse_targets=None, window=None):
     mouse_targets = [] if mouse_targets is None else mouse_targets
     for _ in range(n_ticks):
         sess.step()
-        if sess.tick % capture_every == 0:
+        if sess.tick % capture_every == 0 or (window and window[0] <= sess.tick <= window[1]):
             sess.capture()
         for ev in by_tick.get(sess.tick, []):
             sess.apply(ev, mouse_targets)
@@ -830,6 +830,9 @@ def cmd_replay(a):
         meta["ticks"] = min(a.ticks, meta["ticks"])
     if a.every:
         meta["capture_every"] = a.every
+    window = [int(t) for t in a.window.split(":")] if a.window else None
+    if window:
+        meta["capture_window"] = window
     with open(os.path.join(run_dir, "run.json"), "w") as f:
         json.dump(meta, f, indent=1)
     ret_hooks = {int(k): v for k, v in meta.get("ret_hooks", {}).items()}
@@ -837,7 +840,7 @@ def cmd_replay(a):
                               meta.get("pokes", []))
     try:
         # Inputs come from the replay log; the harness only steps and captures.
-        run_ticks(sess, meta["ticks"], {}, meta["capture_every"])
+        run_ticks(sess, meta["ticks"], {}, meta["capture_every"], window=window)
     finally:
         stop_qemu(proc, sess)
     os.unlink(os.path.join(run_dir, "machine.qcow2"))
@@ -970,6 +973,7 @@ def main():
     rp.add_argument("--regions", help="replace the recording's regions")
     rp.add_argument("--ticks", type=int, help="stop after this many ticks")
     rp.add_argument("--every", type=int, help="capture every Nth tick instead of the recording's rate")
+    rp.add_argument("--window", metavar="FROM:TO", help="also capture every tick from FROM to TO")
     rp.set_defaults(func=cmd_replay)
 
     st = sub.add_parser("settle", help="re-save snapshot 'start' once guest input works (prepare runs this)")
