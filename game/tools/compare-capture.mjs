@@ -77,7 +77,10 @@ function inputAt(i) {
   if (!r) return {};
   const end = passes[i + 1]?.tick ?? r.tick;
   const input = { mouse: pt(r.gameMouse) };
+  // gameClickFlags is +0xc (a click in the view) then +0xd (on the radar); gameLastClick is
+  // relative to the view's or the radar port's corner (0x120, 5 in the window).
   if (r.gameClickFlags.startsWith('01')) { const [h, v] = pt(r.gameLastClick); input.click = [h, v + VIEW_TOP]; }
+  else if (r.gameClickFlags.slice(2, 4) === '01') { const [h, v] = pt(r.gameLastClick); input.click = [h + 0x120, v + 25]; }
   const button = events.filter(e => e.type === 'button' && e.tick < end).pop();
   if (button?.down) input.down = true;
   // While a selector drag is on, Gridz polls StillDown at the end of each pass and ends the drag

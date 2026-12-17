@@ -20,7 +20,7 @@
 import { Rng } from './rng.js';
 import { Board, tileCenter2World, world2Tile } from './board.js';
 import { World, Thing, Controller, AreaGrid, SensorController, BOX } from './thing.js';
-import { makeCursor, makePalette, paletteButtonAt, inView, toolType, TOOL_POST, TOOL_SELECT, DEFAULT_ROBOT_CHOICES, VIEW } from './ui.js';
+import { makeCursor, makePalette, paletteButtonAt, inView, radarPoint, toolType, TOOL_POST, TOOL_SELECT, DEFAULT_ROBOT_CHOICES, VIEW } from './ui.js';
 
 const f32 = Math.fround;
 
@@ -505,6 +505,7 @@ export class Game {
       t.countdown = (t.countdown - 1) << 16 >> 16;
       if (t.countdown < 1) t.woken = false;
     }
+    this.radarClick(input.click);
     this.movePlayerToHomeTile();
     this.checkForCollisions(changed);
     this.board.tallyOwnedTiles(); // DrawMap during the scene build
@@ -532,6 +533,19 @@ export class Game {
     }
     // Commands from scripted replays and the front end's robot steering.
     for (const c of input.cmds ?? []) this.command(c);
+  }
+
+  // PowerGridGame::PrivateUpdate, after the scene build and before MovePlayerToHomeTile: with no
+  // palette button down, a click on the radar (flag +0xd) moves your piece over that tile's centre
+  // at its own height. Board::MapToTile @ 0x10080ee0 scales each coordinate by board size over the
+  // port's width, in integer division (enslaver-1 17513: (10, 14) on 32 tiles is tile (2, 3)).
+  radarClick(click) {
+    const p = click && !this.pressed && !inView(click) ? radarPoint(click) : null;
+    if (!p) return;
+    const N = this.settings.boardSize, tx = Math.trunc((N * p[0]) / 128), ty = Math.trunc((N * p[1]) / 128);
+    const [cx, , cz] = tileCenter2World(tx, ty);
+    this.human.pos[0] = cx;
+    this.human.pos[2] = cz;
   }
 
   // PowerGridGame::MovePlayerToHomeTile @ 0x10044310, once, after the first pass's updates: x is

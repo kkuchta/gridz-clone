@@ -30,6 +30,13 @@ export function inView([h, v]) {
   return v >= VIEW.top && v < VIEW.bottom && h >= VIEW.left && h < VIEW.right;
 }
 
+// The radar map's 128 x 128 port, (0x120, 5) in the window under the 20-pixel menu bar. DoClick's
+// IsPointInRadar keeps a click there relative to the port's corner: [h, v], or null outside it.
+export function radarPoint([h, v]) {
+  const x = h - 0x120, y = v - 25;
+  return x >= 0 && x < 128 && y >= 0 && y < 128 ? [x, y] : null;
+}
+
 // Tool states (+0x2f8). PowerGridGame::DoMethod maps state 0x73b + k to method 0x51f + k: 0x51f
 // is the post tool, and each robot class takes ten states, its five levels first: builders
 // 0x73c-0x740, strikers 0x746-0x74a, hackers 0x750-0x754 (methods 0x520, 0x52a, 0x534 + level,
