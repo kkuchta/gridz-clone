@@ -35,7 +35,7 @@ const eyesStart = new WeakMap(), cursorIcons = new WeakMap();
 // Each level builds a new board (Game.loadLevel), and the console sprites, the home robot's eyes
 // and the cursor icon start over with it, so their state is kept per board. levelPass counts the
 // passes since the level was loaded: game.frame keeps counting across levels.
-const boardStart = new WeakMap(), seenGames = new WeakSet();
+const boardStart = new WeakMap(), seenGames = new WeakSet(), firstSeen = new WeakMap();
 function levelPass(game) {
   let start = boardStart.get(game.board);
   if (start === undefined) {
@@ -43,6 +43,16 @@ function levelPass(game) {
     seenGames.add(game); boardStart.set(game.board, start);
   }
   return game.frame - start;
+}
+// Whether `now` (a state the pass just set) has held since an earlier pass of this level. The
+// console and summary draw before the pass that changes them catches up, so they show such a
+// change one pass late (hacker-1's level end: see drawSummary).
+function sincePass(game, key, now) {
+  if (!firstSeen.has(game.board)) firstSeen.set(game.board, new Map());
+  const seen = firstSeen.get(game.board), pass = levelPass(game);
+  if (!now) { seen.delete(key); return false; }
+  if (!seen.has(key)) seen.set(key, pass);
+  return seen.get(key) < pass;
 }
 // The title's robots, which have scale 3, were measured at art size at depth 9.
 const SPRITE_DEPTH = 9;
@@ -448,6 +458,13 @@ function drawHud(ctx, game, art, ui) {
   const spring = loopFrame(game, 'spring', SPRING, 1);
   if (pass >= 2) ctx.drawImage(art.spring[spring], 242, 41);
   ctx.drawImage(art.springBall[loopFrame(game, 'springBall', SPRING_BALL, 1)], 418, VIEW_Y);
+  // The yellow ring round the red ball goes over the spring ball (mode 0x24): its bottom piece 36
+  // rows into the strip's offscreen at x 502, and its top piece straight to the window at screen
+  // (-36, 471), so only its last row shows. Its right-hand pieces fall past x 640. What goes to
+  // the window directly (the spring, the gauges, this top piece) is not on screen after a level's
+  // first pass, while the strip is (play-1 9660).
+  ctx.drawImage(art.yellowRingBottom, 502, VIEW_Y + 36);
+  if (pass >= 2) ctx.drawImage(art.yellowRingTop, 471, -56);
   if (pass >= 2) GAUGES.forEach(([top, left], i) => {
     ctx.drawImage(art.gaugeBases[i], left, top);
     ctx.drawImage(art.gauges[Math.min(g.frames[i], art.gauges.length - 1)], left, top);
@@ -501,7 +518,8 @@ function drawHud(ctx, game, art, ui) {
     ctx.save(); ctx.beginPath(); ctx.rect(x, 36, 8, bottom - 36); ctx.clip();
     ctx.drawImage(bar, x, bottom - bar.height);
     ctx.restore();
-    if (!p.inGame || first) continue;
+    // A player out of the game keeps its digits: hacker-1's loser shows 16 through the summary.
+    if (first) continue;
     String(Math.min(p.gauge, 99999)).split('').forEach((ch, i) => ctx.drawImage(art.digits[+ch], x, bottom + 3 + 6 * i));
   }
   if (!first) drawBall(ctx, game, art);
@@ -661,11 +679,13 @@ export function render(ctx, game, art, ui) {
   drawGround(ctx, game, art, cam, buf);
   drawSprites(ctx, game, art, ui, cam);
   drawHud(ctx, game, art, ui);
-  if (game.result) drawSummary(ctx, game, art);
+  if (sincePass(game, 'result', !!game.result)) drawSummary(ctx, game, art);
 }
 
-// ShowGameSummery runs in the pass the game ends (Game Control state 0x359, method 0x1b0) and
-// leaves the scene running behind it. Points are in the view, x from its middle (320): signs
+// ShowGameSummery (Game Control state 0x359, method 0x1b0) first draws in the pass after the one
+// whose CheckGameOver ends the game, and leaves the scene running behind it. hacker-1 ends in its
+// 12866 pass: frame 12900 still shows the running board and the loser's gauge digits (its radar
+// square is already gone), and the summary and the digits change with the 13093 pass. Points are in the view, x from its middle (320): signs
 // centred on y 0xff, done at −100 and next level (a win) or try again at +100; the message
 // centred on y 0x4b in red Geneva 12 bold; on a win, labels at −100 in Geneva and values at +100
 // in Monaco (font 4), both 12 bold, on rows 0x73, 0x9b and 0xc3 (hacker-1 13200, enslaver-2
