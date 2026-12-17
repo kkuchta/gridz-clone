@@ -411,7 +411,7 @@ These are not mapped yet. Each one names where to start.
 
 1. Robot and AI leftovers, listed at the end of [robots.md](robots.md) and [ai-players.md](ai-players.md): who calls `StartPush`, Builder3's best-direction functions, the whip timing, `FastSin`/`FastCos`, and the default AI difficulty.
 2. The camera's position and rotation each frame. Robot turns read the camera's heading, and its box wakes Things without the always-update flag ([collisions.md](collisions.md)). Robots themselves always update.
-3. The robot level shuffle's use in robot purchase.
+3. The robot level shuffle's use in robot purchase: settled for AIPG4 in [ai-players.md](ai-players.md), "What gates higher-level robots".
 4. The state and animation scripts of non-robot controllers in `re/decomp/control_scripts.txt` (game, posts, UI), mapped to their `DoMethod` handlers.
 5. The `Board+0x118` per-tile array that `ChangeOwner` reads for energy bonuses and penalties.
 6. Checking a JS port frame for frame against the harness capture `harness/captures/new-game-1/` (level 1, no input). The launch seed is confirmed as 1; the capture also has per-frame `now` values, which step by 6 or 7 ticks on the emulated machine.

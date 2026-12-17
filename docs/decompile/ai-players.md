@@ -15,7 +15,7 @@ Sources: `re/decomp/by_class/AIPGController*.c`, `re/decomp/vtables.tsv`, and Po
   - Other values call `ErrorTerminate`.
   - After that it calls virtual `SetTileLocation(startTileX, startTileZ)` (slot 0x54), `SetController`, `AddAnimationResources`, and `AddStateResources`.
   - When `+0xa5b` is set (the reward level), types 2 and 3 also get `KillPlayer()` and `SetInGame(0)`.
-  - The game's `DoMethod` sets `+0xa60` to 2 (method 0xa2e) or 3 (method 0xa2d); saved games restore it from `PGSavedGameFile+0x18c`. No code path found sets it to 1, and no "AI Player 1 Control" resource exists in the quilt or in `control_scripts.txt` (OPEN: PowerGridGame constructor default of `+0xa60`).
+  - The game's `DoMethod` sets `+0xa60` to 2 (method 0xa2e) or 3 (method 0xa2d); saved games restore it from `PGSavedGameFile+0x18c`. No code path found sets it to 1, and no "AI Player 1 Control" resource exists in the quilt or in `control_scripts.txt`. The `PowerGridGame` constructor sets `+0xa60 = 2` (`li r0, 2` at `0x1002bea8`, stored at `0x1002bee4`), so a new game uses `AIPGController4` unless the player picks the other difficulty. `ShowGameSummery` saves `+0xa60` into the campaign file.
 - **AIPGController3 does nothing that affects the game.** Its state methods go to `AIPGController2::DoMethod` @ `0x10060460`, which is a single `blr`. It consumes no random numbers. It only earns energy (`CheckEnergy`) and clamps its position (`LimitMotion`).
 - **AIPGController4** (normal) is a utility AI. On each "move tick" it recomputes five need scores and picks the largest need over a threshold of 500 that it can afford. It then runs the matching state of the "AI Player 2 Control" script, which calls one of BuildPosts, BuildBuilders, BuildStrikers, BuildHackers, SaveEnergy, DoNothing, or DoRandomMove.
 - **AIPGController5** (hard) uses AIPGController4's frame loop and helpers. It replaces the need logic: needs grow from aggression ratios and threats, and a need reaching 500 queues a build event at a tile. A ≤6-entry event queue is then executed by `HandleNextAIEvent`.
@@ -758,6 +758,19 @@ if (hackerLo  > hackerHi)  swap;  hackerCost  = GetRobotCost((hackerLo  ? hacker
 ```
 
 The probe loop increments `s` and checks `n` after the step, exactly as written. With any zero in the level array, builderLo becomes 0 and the AI only ever builds level-1 builders. The `*Cost` fields are only CheckNeeds affordability gates; the actual price is `GetEnergyCost(type)`.
+
+#### What gates higher-level robots (AIPG4)
+
+Only the level record and energy decide which robots an AIPG4 player buys. Tokens never enter the AI code, and elapsed time matters only through income.
+- **Builders.** With no zero in the level's robot array, `builderLo` is forced to 1 and `builderHi` is the larger value of its pair. `BuildBuilders` buys `builderHi` only when energy covers its full price, for example 101 for level 5. Otherwise it waits on the shared 300-tick timer, planting posts meanwhile, and then buys a level-1 builder (20).
+- **Strikers.** Bought only when CheckNeeds picks one, which takes energy ≥ the cost of `strikerLo` and `needStriker − 500` above the other needs. `BuildStrikers` makes `strikerHi` (the Enslaver, 0x31, needs `strikerHi` = 5) only when energy ≥ that robot's full cost (203 for the Enslaver). Otherwise it waits out the timer and buys `strikerLo`.
+- **Hackers.** The same rule, with the hacker prices.
+
+The striker need gains `energy >> 6` on every decision, so it hardly moves while energy is under 64. The hacker need grows with `claimedPercent − 25` and with rectangle changes.
+
+Income is `sqrt((floor(2·pct/3) + 1)·dt)` units per frame, with 35 units per energy point, where `pct` is the percent of the whole board owned. A tile is about 1.6% of an 8-tile board but only 0.1% of a 32-tile one, so on 32-tile boards the AIs stay poor for a long time. That is why level 18 (32 tiles, levels 3 4 2 5 2 5) produced only level-1 builders in 11,000 ticks.
+
+Level 21 (record 20: an 8-tile board, nine computer players, robot levels 1 5 1 5 1 5, move time 15) is the best unmodified candidate. Every pair is (1, 5), so every AI has striker and hacker levels 1 and 5. Each striker purchase is either an Enslaver (energy ≥ 203 at that moment) or a level-1 striker, and hackers are level 5 (304) or level 1 (60). Whether an AI ever holds 203 at a striker decision depends on play, so an Enslaver isn't guaranteed. Level 14 (8 tiles, levels 1 3 1 4 1 5) works the same way for the AIs that draw the (1, 5) striker pair.
 
 ### 3.5 AIPGController5 decision logic
 
