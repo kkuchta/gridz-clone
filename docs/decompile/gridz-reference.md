@@ -134,6 +134,25 @@ else per axis i:
 
 The code uses PowerPC single-precision instructions (`fadds`, `fmuls`, `fmadds`, `fsubs`), so every intermediate result rounds to float32. In JS, wrap every float operation in `Math.fround`, and use `fmadds()` wherever the disassembly shows `fmadds`/`fmsubs`. Integer-to-float conversion uses the `0x43300000_00000000` magic double, unsigned for `UInt32` and with `^0x80000000` for signed values. Both give exact results for ticks.
 
+**Angles convert with the literal 0.017453, not π/180.** The degree-to-radian factor is the float `0x3c8ef998` (0.017453), stored at `0x100a3378` next to its inverse 57.29578 (`0x42652ee1`), and again at `0x100a4364`. In JS use `Math.fround(0.017453)`; `Math.PI / 180` rounds to a different float (`0x3c8efa35`).
+
+### Title, loading, and level-summary screens
+
+- **Title.** `PowerGridGame::ShowAbout(picr)` @ `0x100393f0` sets the background to the given PICR (`0TitleScreen.PICR`) through the scene's slot 0x4c. It also creates the stationary player (slot 0xf8, `CreateStationaryPlayer`) at (24, 10, −6.4) with rotation (0, 180, 0); the harness logs the camera at (24, 15, −6.4) on the title screen. It adds a sprite (Maker class 0x88, template 6) at (320, 230, 49407), and shows the game name. It then turns the radar off and the scene on, enters real-time mode, sets world-per-tile to 25.0, and starts the game controller's timer at 1 tick. No direct call path from it reaches the RNG.
+- **Title steps.** Each time that timer fires, `NextTitleStep` @ `0x100395d0` advances `+0xa68` and adds one item. Each item is a `SpinController` sprite (class 0x9c, template 0x25) unless noted:
+
+| Step | Adds | Spin rate | Then waits |
+| --- | --- | --- | --- |
+| 1 | the `vers` 1 string at (225, 385), style 0x11; "© 1997, 1998 Green Dragon Creations, Inc." at (210, 429), style 0x10, both green (`SetForeColor(0, 0xffff, 0)`); `Builder1.PICR` at (20, 7.5, 1.4) | 5 | 60 ticks |
+| 2 | `Striker1.PICR` at (25.8, −12.5, 9.1), always in scene and always updating, transfer mode 0x524 | −5 | 60 ticks |
+| 3 | `Hacker2.PICR` at (31.6, 4.25, 9.1), same flags, mode 0x324 | −2.5 | 60 ticks |
+| 4 | `Striker3.PICR` at (13.4, −7, 9.1), same flags, mode 0x224 | −5 | 300 ticks |
+| 5 | sends state 0x321 to the game (leaves the title) | | |
+
+  The two title-screen draws in the capture (ticks 355 and 386) come before the first `ChangeTime` (tick 1237), so they come from launch code, not from these steps. The two menu draws come at ticks 1757 and 2536. Their callers are part of the harness request above.
+- **Loading.** `StartGame` @ `0x1002c000` shows `Loading2.PICR` (the Toolbots loading screen) through the scene's slot 0x4c before `PopulateLevel1`. The board appears only after setup ends.
+- **Level summary.** `ShowLevelSummery` @ `0x10041030` (called from `PopulateLevel1` before the tokens) only adds text. In a saved campaign (`+0xbc6` set), it adds "Level N" at (horizontal shift + 0x26, 0x2c), with N = `GetLastLevel() + 1`. In a network game, it adds chat lines and a text line at (shift + 0x26, 0x3a). It makes no RNG calls. `ShowGameSummery` @ `0x1003f2d0` (the end-of-game screen) reaches no RNG call through direct calls.
+
 ## Input
 
 - **Keyboard events.** `HandleEvent` @ `0x10010bd0` sends key-down and auto-key events without Command to `HandleKeyDown` @ `0x10010b50`, which calls the game's virtual `HandleKeyDown(keyCode, charCode)` (slot 0x78). In `PowerGridGame` @ `0x100432f0`, that handler only edits the network chat line. Gameplay keys are polled instead.
@@ -268,6 +287,8 @@ hackerCost  = robotCost[0x31 + (hackerLo ? hackerLo : hackerHi)];
 
 Note the probe counter is checked after the step, exactly as written. Copy the loop as is.
 
+**14 more draws follow before the first game frame, and their source is not mapped yet.** In the `new-game-1` capture, `PopulateLevel1` runs inside the menu frame that handled the OK click (the last `ChangeTime` before it is at tick 4907, with dt = 5). After the tokens, 14 `Random()` results follow in that same frame: 2 at tick 9601 and 12 at ticks 9670-9675. The next `ChangeTime` (tick 9706, the first game frame) comes after them. They are not the AI: an extra AI update at that time draws nothing in the engine. They are not the remaining `PopulateLevel1` or `StartGame` calls either: `MakeHelpLine`, `StartReward` (last level only, `+0xa5b`), `SetCursorTool`, `FadeGammaOut`, the scene, radar, and real-time calls, and `WaitForAllNodes` reach no RNG call through direct calls. They must come through a virtual call. The remaining `Random()` callers that are not tied to gameplay are `RandomController::PrivateChange` @ `0x1006da00` (one raw draw per update) and `MakePaletteButton` @ `0x10035f70`. That function draws one raw `Random()` for each button with a controller and passes `20 + trunc(r*30/65536)`, from 6 to 34, to `PGButtonController::SetTimer`. The palette's 8 buttons are built before the tokens, though, and the engine's setup draws match without them. The `GetRandom` callers in this group are `PGSoundSystem::InitSoundSet` @ `0x10012bb0`, which draws `GetRandom(6)` when the `Slst` resource's second short is −2, and `Board::SetTexture` @ `0x10082a90`, which draws once or twice for each animated texture. The emulator harness is logging each draw's caller to settle this.
+
 ### Starting tiles
 
 `GetStartingPosition(player)` @ `0x10039980`: player 1 starts at tile `(size-2, size-2)`. Other players start at corners and edge midpoints, chosen by a jump table keyed by player count and player number. The full table is in [collisions.md](collisions.md), under "Starting positions".
@@ -292,7 +313,7 @@ Owned-tile counts per player live at `Board+0x2d8 + 4*player` (`GetOwnedTiles`).
 
 ### Building
 
-- **Planting** (`Board::PlantPost(px, py, player, kind)` @ `0x1007eac0`) succeeds when the post site is empty and not next to an enemy (`PostNextToEnemy`). Kind 0x14 always qualifies. Otherwise the player needs an adjacent owned post (`OwnedPostAdjacent`) and no adjacent owned tile (`OwnedTileAdjacent`). It creates the post Thing from the player's post template; timed posts use template flag 0x24 instead of 6. Player 1 hears sound 0x6985.
+- **Planting** (`Board::PlantPost(px, py, player, kind)` @ `0x1007eac0`) succeeds when the post site is empty and not next to an enemy (`PostNextToEnemy`). Kind 0x14 always qualifies. Otherwise the player needs an adjacent owned post (`OwnedPostAdjacent`) and no adjacent owned tile (`OwnedTileAdjacent`). A post whose world position is exactly (0, 0), the corner post (0, 0), is created at (0.01, 0.01) instead (the 0.0 and 0.01 constants at `0x100a494c` and `0x100a4950`). `Area::ChangeAreas` never files a Thing at (0, 0) into the area grid ([collisions.md](collisions.md)), so without the nudge that post would never collide. It creates the post Thing from the player's post template; timed posts use template flag 0x24 instead of 6. Player 1 hears sound 0x6985.
 - **Activation** (`Board::ActivatePost(px, py, player)` @ `0x1007ed80`) happens when a builder reaches a planted (flag 2) post that the player owns. The post gets state 0x7d1, flag 1, and `PostSprite::SetPostActive`. For each of the four neighbour posts that is active, owned by the same player, and has no wall between, it creates a wall (`CreateWallX` / `CreateWallZ`).
 - **Capture** (`Board::ChangeOwner(player)` @ `0x1007f4a0`) scans every tile cell whose capture mark (`+10`) equals the player. It also reads a second per-tile array (`Board+0x118`, 8-byte records, byte `+0xb`, indexed by tile): value 3 gives **+500 energy** (`PowerGridGame::AddEnergy` multiplies by the accumulation rate of 35, so 17,500 units), value 2 takes **250 energy** with `force` set. Both reset the byte to 0. What sets those values is not traced yet (open item 5). The tile becomes owned (`+8 = player`, `+9 = 1`), and `CheckAdjacentPosts` destroys enemy posts on its four corners. Player 1 hears sound 0x6984. It returns the number of tiles captured. The marks come from `FindTileOwner` and `CheckTileOwner` @ `0x10081fa0` / `0x10081d00`, recursive flood fills over tiles in steps of 2 cells that stop at walls.
 - **Destroying a post** (`Board::DestroyPost(px, py)` @ `0x1007f740`) frees the post's Thing and destroys the walls on all four sides.
