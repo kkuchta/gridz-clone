@@ -1,0 +1,121 @@
+{
+ "dt": {
+  "addr": "r2+0x668c",
+  "size": 4,
+  "at": [
+   "code+0x5d7d0"
+  ]
+ },
+ "r3Pos": {
+  "addr": "r3+0x64",
+  "size": 12,
+  "at": [
+   "code+0x89390"
+  ]
+ },
+ "r3Prior": {
+  "addr": "r3+0x88",
+  "size": 12,
+  "at": [
+   "code+0x89390"
+  ]
+ },
+ "r3Box": {
+  "addr": "r3+0xc4",
+  "size": 24,
+  "at": [
+   "code+0x89390"
+  ]
+ },
+ "r3Type": {
+  "addr": "r3+0x10",
+  "size": 2,
+  "at": [
+   "code+0x89390"
+  ]
+ },
+ "r4Pos": {
+  "addr": "r4+0x64",
+  "size": 12,
+  "at": [
+   "code+0x89390"
+  ]
+ },
+ "r4Prior": {
+  "addr": "r4+0x88",
+  "size": 12,
+  "at": [
+   "code+0x89390"
+  ]
+ },
+ "r4Box": {
+  "addr": "r4+0xc4",
+  "size": 24,
+  "at": [
+   "code+0x89390"
+  ]
+ },
+ "r4Type": {
+  "addr": "r4+0x10",
+  "size": 2,
+  "at": [
+   "code+0x89390"
+  ]
+ },
+ "pushThing": {
+  "addr": "r3+0xc",
+  "size": 4,
+  "at": [
+   "code+0x67770",
+   "code+0x67540"
+  ]
+ },
+ "f1": {
+  "fpr": 1,
+  "at": [
+   "code+0x67770"
+  ]
+ },
+ "f2": {
+  "fpr": 2,
+  "at": [
+   "code+0x67770"
+  ]
+ },
+ "push": {
+  "addr": "r3+0x14a",
+  "size": "0x10",
+  "at": [
+   "code+0x67540"
+  ]
+ },
+ "pushAfter": {
+  "addr": "r3+0x14a",
+  "size": "0x10",
+  "at": [
+   "code+0x67540"
+  ],
+  "ret": true
+ },
+ "pushPos": {
+  "addr": "r3+0xc",
+  "deref": [
+   "0x64"
+  ],
+  "size": 12,
+  "at": [
+   "code+0x67540"
+  ]
+ },
+ "pushPosAfter": {
+  "addr": "r3+0xc",
+  "deref": [
+   "0x64"
+  ],
+  "size": 12,
+  "at": [
+   "code+0x67540"
+  ],
+  "ret": true
+ }
+}
