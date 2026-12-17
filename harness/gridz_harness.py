@@ -381,6 +381,8 @@ def gprs(regs):
 def region_addr(expr, regs):
     """Region addresses may be relative to a register at the stop, such as "r2+0x668c" (r2 = the TOC)."""
     expr = str(expr)
+    if expr in regs:
+        return regs[expr]
     for sign in "+-":
         reg, _, off = expr.partition(sign)
         if off and reg in regs:

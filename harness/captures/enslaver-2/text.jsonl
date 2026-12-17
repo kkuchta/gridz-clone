@@ -1,0 +1,141 @@
+{"hook":"StringWidth","tick":1259,"icount":43269835866,"text":"","width":0,"portRect":{"top":0,"left":0,"bottom":14,"right":6},"font":3,"size":9,"style":1,"moveToH":4}
+{"hook":"StringWidth","tick":1259,"icount":43269841510,"text":"","width":0,"portRect":{"top":0,"left":0,"bottom":14,"right":6},"font":3,"size":9,"style":1,"moveToH":4}
+{"hook":"StringWidth","tick":1264,"icount":43272348065,"text":"This is a long string to make sure","width":184,"portRect":{"top":0,"left":0,"bottom":14,"right":210},"font":3,"size":9,"style":1,"moveToH":14}
+{"hook":"StringWidth","tick":1264,"icount":43272417469,"text":"This is a long string to make sure","width":184,"portRect":{"top":0,"left":0,"bottom":14,"right":210},"font":3,"size":9,"style":1,"moveToH":14}
+{"hook":"StringWidth","tick":1264,"icount":43272471211,"text":"1.5.1","width":29,"portRect":{"top":0,"left":0,"bottom":14,"right":210},"font":3,"size":9,"style":1,"moveToH":92}
+{"hook":"StringWidth","tick":1264,"icount":43272502546,"text":"1.5.1","width":29,"portRect":{"top":0,"left":0,"bottom":14,"right":210},"font":3,"size":9,"style":1,"moveToH":92}
+{"hook":"StringWidth","tick":1269,"icount":43275055480,"text":"","width":0,"portRect":{"top":0,"left":0,"bottom":14,"right":6},"font":3,"size":9,"style":1,"moveToH":4}
+{"hook":"StringWidth","tick":1269,"icount":43275061124,"text":"","width":0,"portRect":{"top":0,"left":0,"bottom":14,"right":6},"font":3,"size":9,"style":1,"moveToH":4}
+{"hook":"StringWidth","tick":1274,"icount":43277549349,"text":"This is a long string to make sure","width":184,"portRect":{"top":0,"left":0,"bottom":14,"right":210},"font":3,"size":9,"style":1,"moveToH":14}
+{"hook":"StringWidth","tick":1274,"icount":43277605051,"text":"This is a long string to make sure","width":184,"portRect":{"top":0,"left":0,"bottom":14,"right":210},"font":3,"size":9,"style":1,"moveToH":14}
+{"hook":"StringWidth","tick":1775,"icount":43474675027,"text":"","width":0,"portRect":{"top":0,"left":0,"bottom":14,"right":6},"font":3,"size":9,"style":1,"moveToH":4}
+{"hook":"StringWidth","tick":1775,"icount":43474680671,"text":"","width":0,"portRect":{"top":0,"left":0,"bottom":14,"right":6},"font":3,"size":9,"style":1,"moveToH":4}
+{"hook":"StringWidth","tick":1780,"icount":43477170025,"text":"This is a long string to make sure","width":184,"portRect":{"top":0,"left":0,"bottom":14,"right":210},"font":3,"size":9,"style":1,"moveToH":14}
+{"hook":"StringWidth","tick":1780,"icount":43477225727,"text":"This is a long string to make sure","width":184,"portRect":{"top":0,"left":0,"bottom":14,"right":210},"font":3,"size":9,"style":1,"moveToH":14}
+{"hook":"StringWidth","tick":1780,"icount":43477279492,"text":"New Game","width":54,"portRect":{"top":0,"left":0,"bottom":14,"right":210},"font":3,"size":9,"style":1,"moveToH":79}
+{"hook":"StringWidth","tick":1785,"icount":43479777045,"text":"","width":0,"portRect":{"top":0,"left":0,"bottom":14,"right":6},"font":3,"size":9,"style":1,"moveToH":4}
+{"hook":"StringWidth","tick":1785,"icount":43479782689,"text":"","width":0,"portRect":{"top":0,"left":0,"bottom":14,"right":6},"font":3,"size":9,"style":1,"moveToH":4}
+{"hook":"StringWidth","tick":1790,"icount":43482241514,"text":"This is a long string to make sure","width":184,"portRect":{"top":0,"left":0,"bottom":14,"right":210},"font":3,"size":9,"style":1,"moveToH":14}
+{"hook":"StringWidth","tick":1790,"icount":43482297216,"text":"This is a long string to make sure","width":184,"portRect":{"top":0,"left":0,"bottom":14,"right":210},"font":3,"size":9,"style":1,"moveToH":14}
+{"hook":"StringWidth","tick":1791,"icount":43482366229,"text":"Saved Game","width":64,"portRect":{"top":0,"left":0,"bottom":14,"right":210},"font":3,"size":9,"style":1,"moveToH":74}
+{"hook":"StringWidth","tick":1796,"icount":43484889146,"text":"","width":0,"portRect":{"top":0,"left":0,"bottom":14,"right":6},"font":3,"size":9,"style":1,"moveToH":4}
+{"hook":"StringWidth","tick":1796,"icount":43484894790,"text":"","width":0,"portRect":{"top":0,"left":0,"bottom":14,"right":6},"font":3,"size":9,"style":1,"moveToH":4}
+{"hook":"StringWidth","tick":1801,"icount":43487394858,"text":"This is a long string to make sure","width":184,"portRect":{"top":0,"left":0,"bottom":14,"right":210},"font":3,"size":9,"style":1,"moveToH":14}
+{"hook":"StringWidth","tick":1801,"icount":43487450560,"text":"This is a long string to make sure","width":184,"portRect":{"top":0,"left":0,"bottom":14,"right":210},"font":3,"size":9,"style":1,"moveToH":14}
+{"hook":"StringWidth","tick":1801,"icount":43487504357,"text":"Custom Level","width":72,"portRect":{"top":0,"left":0,"bottom":14,"right":210},"font":3,"size":9,"style":1,"moveToH":70}
+{"hook":"StringWidth","tick":2106,"icount":43641502962,"text":"","width":0,"portRect":{"top":0,"left":0,"bottom":14,"right":6},"font":3,"size":9,"style":1,"moveToH":4}
+{"hook":"StringWidth","tick":2106,"icount":43641508606,"text":"","width":0,"portRect":{"top":0,"left":0,"bottom":14,"right":6},"font":3,"size":9,"style":1,"moveToH":4}
+{"hook":"StringWidth","tick":2111,"icount":43643983870,"text":"None","width":25,"portRect":{"top":0,"left":0,"bottom":14,"right":30},"font":3,"size":9,"style":1,"moveToH":4}
+{"hook":"StringWidth","tick":2500,"icount":43834418247,"text":"","width":0,"portRect":{"top":0,"left":0,"bottom":14,"right":6},"font":3,"size":9,"style":1,"moveToH":4}
+{"hook":"StringWidth","tick":2501,"icount":43834476150,"text":"","width":0,"portRect":{"top":0,"left":0,"bottom":14,"right":6},"font":3,"size":9,"style":1,"moveToH":4}
+{"hook":"StringWidth","tick":2505,"icount":43836942630,"text":"This is a long string to make sure","width":184,"portRect":{"top":0,"left":0,"bottom":14,"right":210},"font":3,"size":9,"style":1,"moveToH":14}
+{"hook":"StringWidth","tick":2511,"icount":43839541222,"text":"This is a long string to make sure","width":326,"portRect":{"top":0,"left":0,"bottom":27,"right":420},"font":3,"size":18,"style":1,"moveToH":48}
+{"hook":"StringWidth","tick":2511,"icount":43839914723,"text":"This is a long string to make sure","width":326,"portRect":{"top":0,"left":0,"bottom":27,"right":420},"font":3,"size":18,"style":1,"moveToH":48}
+{"hook":"StringWidth","tick":2512,"icount":43840054389,"text":"Harness","width":77,"portRect":{"top":0,"left":0,"bottom":27,"right":420},"font":3,"size":18,"style":1,"moveToH":173}
+{"hook":"StringWidth","tick":2573,"icount":43870888742,"text":"","width":0,"portRect":{"top":0,"left":0,"bottom":14,"right":6},"font":3,"size":9,"style":1,"moveToH":4}
+{"hook":"StringWidth","tick":2573,"icount":43870894386,"text":"","width":0,"portRect":{"top":0,"left":0,"bottom":14,"right":6},"font":3,"size":9,"style":1,"moveToH":4}
+{"hook":"StringWidth","tick":2578,"icount":43873342794,"text":"None","width":25,"portRect":{"top":0,"left":0,"bottom":14,"right":30},"font":3,"size":9,"style":1,"moveToH":4}
+{"hook":"StringWidth","tick":5690,"icount":45270210532,"text":"","width":0,"portRect":{"top":0,"left":0,"bottom":14,"right":6},"font":3,"size":9,"style":1,"moveToH":4}
+{"hook":"StringWidth","tick":5690,"icount":45270216176,"text":"","width":0,"portRect":{"top":0,"left":0,"bottom":14,"right":6},"font":3,"size":9,"style":1,"moveToH":4}
+{"hook":"StringWidth","tick":5695,"icount":45272732889,"text":"12345678","width":56,"portRect":{"top":0,"left":0,"bottom":14,"right":54},"font":3,"size":9,"style":1,"moveToH":0}
+{"hook":"StringWidth","tick":5695,"icount":45272783531,"text":"12345678","width":56,"portRect":{"top":0,"left":0,"bottom":14,"right":54},"font":3,"size":9,"style":1,"moveToH":0}
+{"hook":"StringWidth","tick":5696,"icount":45272845012,"text":"12345678","width":56,"portRect":{"top":0,"left":0,"bottom":14,"right":54},"font":3,"size":9,"style":1,"moveToH":0}
+{"hook":"StringWidth","tick":5696,"icount":45272877528,"text":"Stop","width":24,"portRect":{"top":0,"left":0,"bottom":14,"right":54},"font":3,"size":9,"style":1,"moveToH":16}
+{"hook":"StringWidth","tick":5701,"icount":45275416351,"text":"","width":0,"portRect":{"top":0,"left":0,"bottom":14,"right":6},"font":3,"size":9,"style":1,"moveToH":4}
+{"hook":"StringWidth","tick":5701,"icount":45275421995,"text":"","width":0,"portRect":{"top":0,"left":0,"bottom":14,"right":6},"font":3,"size":9,"style":1,"moveToH":4}
+{"hook":"StringWidth","tick":5706,"icount":45277950739,"text":"12345678","width":56,"portRect":{"top":0,"left":0,"bottom":14,"right":54},"font":3,"size":9,"style":1,"moveToH":0}
+{"hook":"StringWidth","tick":5706,"icount":45277984040,"text":"12345678","width":56,"portRect":{"top":0,"left":0,"bottom":14,"right":54},"font":3,"size":9,"style":1,"moveToH":0}
+{"hook":"StringWidth","tick":5706,"icount":45278016594,"text":"12345678","width":56,"portRect":{"top":0,"left":0,"bottom":14,"right":54},"font":3,"size":9,"style":1,"moveToH":0}
+{"hook":"StringWidth","tick":5706,"icount":45278049110,"text":"Work","width":27,"portRect":{"top":0,"left":0,"bottom":14,"right":54},"font":3,"size":9,"style":1,"moveToH":15}
+{"hook":"StringWidth","tick":5711,"icount":45280593716,"text":"","width":0,"portRect":{"top":0,"left":0,"bottom":14,"right":6},"font":3,"size":9,"style":1,"moveToH":4}
+{"hook":"StringWidth","tick":5711,"icount":45280599360,"text":"","width":0,"portRect":{"top":0,"left":0,"bottom":14,"right":6},"font":3,"size":9,"style":1,"moveToH":4}
+{"hook":"StringWidth","tick":5716,"icount":45283101431,"text":"12345678","width":56,"portRect":{"top":0,"left":0,"bottom":14,"right":54},"font":3,"size":9,"style":1,"moveToH":0}
+{"hook":"StringWidth","tick":5716,"icount":45283134732,"text":"12345678","width":56,"portRect":{"top":0,"left":0,"bottom":14,"right":54},"font":3,"size":9,"style":1,"moveToH":0}
+{"hook":"StringWidth","tick":5716,"icount":45283167286,"text":"12345678","width":56,"portRect":{"top":0,"left":0,"bottom":14,"right":54},"font":3,"size":9,"style":1,"moveToH":0}
+{"hook":"StringWidth","tick":5716,"icount":45283199818,"text":"Repair","width":35,"portRect":{"top":0,"left":0,"bottom":14,"right":54},"font":3,"size":9,"style":1,"moveToH":11}
+{"hook":"StringWidth","tick":5721,"icount":45285742303,"text":"","width":0,"portRect":{"top":0,"left":0,"bottom":14,"right":6},"font":3,"size":9,"style":1,"moveToH":4}
+{"hook":"StringWidth","tick":5721,"icount":45285747947,"text":"","width":0,"portRect":{"top":0,"left":0,"bottom":14,"right":6},"font":3,"size":9,"style":1,"moveToH":4}
+{"hook":"StringWidth","tick":5726,"icount":45288234751,"text":"12345678","width":56,"portRect":{"top":0,"left":0,"bottom":14,"right":54},"font":3,"size":9,"style":1,"moveToH":0}
+{"hook":"StringWidth","tick":5726,"icount":45288268052,"text":"12345678","width":56,"portRect":{"top":0,"left":0,"bottom":14,"right":54},"font":3,"size":9,"style":1,"moveToH":0}
+{"hook":"StringWidth","tick":5726,"icount":45288300606,"text":"12345678","width":56,"portRect":{"top":0,"left":0,"bottom":14,"right":54},"font":3,"size":9,"style":1,"moveToH":0}
+{"hook":"StringWidth","tick":5726,"icount":45288362482,"text":"Maintain","width":46,"portRect":{"top":0,"left":0,"bottom":14,"right":54},"font":3,"size":9,"style":1,"moveToH":5}
+{"hook":"StringWidth","tick":5732,"icount":45291013846,"text":"","width":0,"portRect":{"top":0,"left":0,"bottom":14,"right":6},"font":3,"size":9,"style":1,"moveToH":4}
+{"hook":"StringWidth","tick":5732,"icount":45291019490,"text":"","width":0,"portRect":{"top":0,"left":0,"bottom":14,"right":6},"font":3,"size":9,"style":1,"moveToH":4}
+{"hook":"StringWidth","tick":5736,"icount":45293483730,"text":"123456789012","width":84,"portRect":{"top":0,"left":0,"bottom":14,"right":78},"font":3,"size":9,"style":1,"moveToH":-2}
+{"hook":"StringWidth","tick":5737,"icount":45293538539,"text":"123456789012","width":84,"portRect":{"top":0,"left":0,"bottom":14,"right":78},"font":3,"size":9,"style":1,"moveToH":-2}
+{"hook":"StringWidth","tick":5737,"icount":45293576819,"text":"123456789012","width":84,"portRect":{"top":0,"left":0,"bottom":14,"right":78},"font":3,"size":9,"style":1,"moveToH":-2}
+{"hook":"StringWidth","tick":5737,"icount":45293614452,"text":"Stop","width":24,"portRect":{"top":0,"left":0,"bottom":14,"right":78},"font":3,"size":9,"style":1,"moveToH":28}
+{"hook":"StringWidth","tick":5742,"icount":45296190634,"text":"","width":0,"portRect":{"top":0,"left":0,"bottom":14,"right":6},"font":3,"size":9,"style":1,"moveToH":4}
+{"hook":"StringWidth","tick":5742,"icount":45296196278,"text":"","width":0,"portRect":{"top":0,"left":0,"bottom":14,"right":6},"font":3,"size":9,"style":1,"moveToH":4}
+{"hook":"StringWidth","tick":5747,"icount":45298706644,"text":"123456789012","width":84,"portRect":{"top":0,"left":0,"bottom":14,"right":78},"font":3,"size":9,"style":1,"moveToH":-2}
+{"hook":"StringWidth","tick":5747,"icount":45298761153,"text":"123456789012","width":84,"portRect":{"top":0,"left":0,"bottom":14,"right":78},"font":3,"size":9,"style":1,"moveToH":-2}
+{"hook":"StringWidth","tick":5747,"icount":45298813921,"text":"123456789012","width":84,"portRect":{"top":0,"left":0,"bottom":14,"right":78},"font":3,"size":9,"style":1,"moveToH":-2}
+{"hook":"StringWidth","tick":5747,"icount":45298851554,"text":"Hunt","width":24,"portRect":{"top":0,"left":0,"bottom":14,"right":78},"font":3,"size":9,"style":1,"moveToH":28}
+{"hook":"StringWidth","tick":5752,"icount":45301390052,"text":"","width":0,"portRect":{"top":0,"left":0,"bottom":14,"right":6},"font":3,"size":9,"style":1,"moveToH":4}
+{"hook":"StringWidth","tick":5752,"icount":45301395696,"text":"","width":0,"portRect":{"top":0,"left":0,"bottom":14,"right":6},"font":3,"size":9,"style":1,"moveToH":4}
+{"hook":"StringWidth","tick":5757,"icount":45303897934,"text":"123456789012","width":84,"portRect":{"top":0,"left":0,"bottom":14,"right":78},"font":3,"size":9,"style":1,"moveToH":-2}
+{"hook":"StringWidth","tick":5757,"icount":45303971633,"text":"123456789012","width":84,"portRect":{"top":0,"left":0,"bottom":14,"right":78},"font":3,"size":9,"style":1,"moveToH":-2}
+{"hook":"StringWidth","tick":5757,"icount":45304009481,"text":"123456789012","width":84,"portRect":{"top":0,"left":0,"bottom":14,"right":78},"font":3,"size":9,"style":1,"moveToH":-2}
+{"hook":"StringWidth","tick":5757,"icount":45304047122,"text":"Guard","width":31,"portRect":{"top":0,"left":0,"bottom":14,"right":78},"font":3,"size":9,"style":1,"moveToH":25}
+{"hook":"StringWidth","tick":5762,"icount":45306522173,"text":"","width":0,"portRect":{"top":0,"left":0,"bottom":14,"right":6},"font":3,"size":9,"style":1,"moveToH":4}
+{"hook":"StringWidth","tick":5762,"icount":45306527817,"text":"","width":0,"portRect":{"top":0,"left":0,"bottom":14,"right":6},"font":3,"size":9,"style":1,"moveToH":4}
+{"hook":"StringWidth","tick":5767,"icount":45309031680,"text":"123456789012","width":84,"portRect":{"top":0,"left":0,"bottom":14,"right":78},"font":3,"size":9,"style":1,"moveToH":-2}
+{"hook":"StringWidth","tick":5767,"icount":45309070243,"text":"123456789012","width":84,"portRect":{"top":0,"left":0,"bottom":14,"right":78},"font":3,"size":9,"style":1,"moveToH":-2}
+{"hook":"StringWidth","tick":5768,"icount":45309124252,"text":"123456789012","width":84,"portRect":{"top":0,"left":0,"bottom":14,"right":78},"font":3,"size":9,"style":1,"moveToH":-2}
+{"hook":"StringWidth","tick":5768,"icount":45309191261,"text":"Defend","width":36,"portRect":{"top":0,"left":0,"bottom":14,"right":78},"font":3,"size":9,"style":1,"moveToH":22}
+{"hook":"StringWidth","tick":5773,"icount":45311728796,"text":"","width":0,"portRect":{"top":0,"left":0,"bottom":14,"right":6},"font":3,"size":9,"style":1,"moveToH":4}
+{"hook":"StringWidth","tick":5773,"icount":45311734440,"text":"","width":0,"portRect":{"top":0,"left":0,"bottom":14,"right":6},"font":3,"size":9,"style":1,"moveToH":4}
+{"hook":"StringWidth","tick":5778,"icount":45314262509,"text":"123456789012","width":84,"portRect":{"top":0,"left":0,"bottom":14,"right":78},"font":3,"size":9,"style":1,"moveToH":-2}
+{"hook":"StringWidth","tick":5778,"icount":45314317203,"text":"123456789012","width":84,"portRect":{"top":0,"left":0,"bottom":14,"right":78},"font":3,"size":9,"style":1,"moveToH":-2}
+{"hook":"StringWidth","tick":5778,"icount":45314354906,"text":"123456789012","width":84,"portRect":{"top":0,"left":0,"bottom":14,"right":78},"font":3,"size":9,"style":1,"moveToH":-2}
+{"hook":"StringWidth","tick":5778,"icount":45314392555,"text":"Patrol","width":34,"portRect":{"top":0,"left":0,"bottom":14,"right":78},"font":3,"size":9,"style":1,"moveToH":23}
+{"hook":"StringWidth","tick":5783,"icount":45316959126,"text":"","width":0,"portRect":{"top":0,"left":0,"bottom":14,"right":6},"font":3,"size":9,"style":1,"moveToH":4}
+{"hook":"StringWidth","tick":5783,"icount":45316964770,"text":"","width":0,"portRect":{"top":0,"left":0,"bottom":14,"right":6},"font":3,"size":9,"style":1,"moveToH":4}
+{"hook":"StringWidth","tick":5788,"icount":45319481455,"text":"12345678901","width":77,"portRect":{"top":0,"left":0,"bottom":14,"right":72},"font":3,"size":9,"style":1,"moveToH":-1}
+{"hook":"StringWidth","tick":5788,"icount":45319518913,"text":"12345678901","width":77,"portRect":{"top":0,"left":0,"bottom":14,"right":72},"font":3,"size":9,"style":1,"moveToH":-1}
+{"hook":"StringWidth","tick":5788,"icount":45319555543,"text":"12345678901","width":77,"portRect":{"top":0,"left":0,"bottom":14,"right":72},"font":3,"size":9,"style":1,"moveToH":-1}
+{"hook":"StringWidth","tick":5788,"icount":45319592111,"text":"Stop","width":24,"portRect":{"top":0,"left":0,"bottom":14,"right":72},"font":3,"size":9,"style":1,"moveToH":25}
+{"hook":"StringWidth","tick":5793,"icount":45322099591,"text":"","width":0,"portRect":{"top":0,"left":0,"bottom":14,"right":6},"font":3,"size":9,"style":1,"moveToH":4}
+{"hook":"StringWidth","tick":5793,"icount":45322105235,"text":"","width":0,"portRect":{"top":0,"left":0,"bottom":14,"right":6},"font":3,"size":9,"style":1,"moveToH":4}
+{"hook":"StringWidth","tick":5798,"icount":45324622258,"text":"12345678901","width":77,"portRect":{"top":0,"left":0,"bottom":14,"right":72},"font":3,"size":9,"style":1,"moveToH":-1}
+{"hook":"StringWidth","tick":5798,"icount":45324659716,"text":"12345678901","width":77,"portRect":{"top":0,"left":0,"bottom":14,"right":72},"font":3,"size":9,"style":1,"moveToH":-1}
+{"hook":"StringWidth","tick":5798,"icount":45324712338,"text":"12345678901","width":77,"portRect":{"top":0,"left":0,"bottom":14,"right":72},"font":3,"size":9,"style":1,"moveToH":-1}
+{"hook":"StringWidth","tick":5799,"icount":45324778507,"text":"Hack All","width":45,"portRect":{"top":0,"left":0,"bottom":14,"right":72},"font":3,"size":9,"style":1,"moveToH":15}
+{"hook":"StringWidth","tick":5804,"icount":45327318104,"text":"","width":0,"portRect":{"top":0,"left":0,"bottom":14,"right":6},"font":3,"size":9,"style":1,"moveToH":4}
+{"hook":"StringWidth","tick":5804,"icount":45327323748,"text":"","width":0,"portRect":{"top":0,"left":0,"bottom":14,"right":6},"font":3,"size":9,"style":1,"moveToH":4}
+{"hook":"StringWidth","tick":5809,"icount":45329819163,"text":"12345678901","width":77,"portRect":{"top":0,"left":0,"bottom":14,"right":72},"font":3,"size":9,"style":1,"moveToH":-1}
+{"hook":"StringWidth","tick":5809,"icount":45329856621,"text":"12345678901","width":77,"portRect":{"top":0,"left":0,"bottom":14,"right":72},"font":3,"size":9,"style":1,"moveToH":-1}
+{"hook":"StringWidth","tick":5809,"icount":45329893251,"text":"12345678901","width":77,"portRect":{"top":0,"left":0,"bottom":14,"right":72},"font":3,"size":9,"style":1,"moveToH":-1}
+{"hook":"StringWidth","tick":5809,"icount":45329929874,"text":"Hack Active","width":65,"portRect":{"top":0,"left":0,"bottom":14,"right":72},"font":3,"size":9,"style":1,"moveToH":5}
+{"hook":"StringWidth","tick":5814,"icount":45332481072,"text":"","width":0,"portRect":{"top":0,"left":0,"bottom":14,"right":6},"font":3,"size":9,"style":1,"moveToH":4}
+{"hook":"StringWidth","tick":5814,"icount":45332486716,"text":"","width":0,"portRect":{"top":0,"left":0,"bottom":14,"right":6},"font":3,"size":9,"style":1,"moveToH":4}
+{"hook":"StringWidth","tick":5819,"icount":45335025315,"text":"12345678901","width":77,"portRect":{"top":0,"left":0,"bottom":14,"right":72},"font":3,"size":9,"style":1,"moveToH":-1}
+{"hook":"StringWidth","tick":5819,"icount":45335063189,"text":"12345678901","width":77,"portRect":{"top":0,"left":0,"bottom":14,"right":72},"font":3,"size":9,"style":1,"moveToH":-1}
+{"hook":"StringWidth","tick":5819,"icount":45335168260,"text":"12345678901","width":77,"portRect":{"top":0,"left":0,"bottom":14,"right":72},"font":3,"size":9,"style":1,"moveToH":-1}
+{"hook":"StringWidth","tick":5819,"icount":45335204875,"text":"Hack Gridz","width":58,"portRect":{"top":0,"left":0,"bottom":14,"right":72},"font":3,"size":9,"style":1,"moveToH":8}
+{"hook":"StringWidth","tick":5824,"icount":45337742703,"text":"","width":0,"portRect":{"top":0,"left":0,"bottom":14,"right":6},"font":3,"size":9,"style":1,"moveToH":4}
+{"hook":"StringWidth","tick":5824,"icount":45337748347,"text":"","width":0,"portRect":{"top":0,"left":0,"bottom":14,"right":6},"font":3,"size":9,"style":1,"moveToH":4}
+{"hook":"StringWidth","tick":5829,"icount":45340229688,"text":"12345678901","width":77,"portRect":{"top":0,"left":0,"bottom":14,"right":72},"font":3,"size":9,"style":1,"moveToH":-1}
+{"hook":"StringWidth","tick":5829,"icount":45340267146,"text":"12345678901","width":77,"portRect":{"top":0,"left":0,"bottom":14,"right":72},"font":3,"size":9,"style":1,"moveToH":-1}
+{"hook":"StringWidth","tick":5830,"icount":45340354929,"text":"12345678901","width":77,"portRect":{"top":0,"left":0,"bottom":14,"right":72},"font":3,"size":9,"style":1,"moveToH":-1}
+{"hook":"StringWidth","tick":5830,"icount":45340391697,"text":"Hack Domain","width":67,"portRect":{"top":0,"left":0,"bottom":14,"right":72},"font":3,"size":9,"style":1,"moveToH":4}
+{"hook":"StringWidth","tick":9333,"icount":47101700515,"text":"","width":0,"portRect":{"top":0,"left":0,"bottom":14,"right":6},"font":3,"size":9,"style":1,"moveToH":4}
+{"hook":"StringWidth","tick":9334,"icount":47101733466,"text":"","width":0,"portRect":{"top":0,"left":0,"bottom":14,"right":6},"font":3,"size":9,"style":1,"moveToH":4}
+{"hook":"StringWidth","tick":9343,"icount":47106550017,"text":"This is a long string to make sure","width":184,"portRect":{"top":0,"left":0,"bottom":14,"right":210},"font":3,"size":9,"style":1,"moveToH":14}
+{"hook":"StringWidth","tick":9343,"icount":47106605754,"text":"This is a long string to make sure","width":184,"portRect":{"top":0,"left":0,"bottom":14,"right":210},"font":3,"size":9,"style":1,"moveToH":14}
+{"hook":"StringWidth","tick":10440,"icount":47658390796,"text":"","width":0,"portRect":{"top":0,"left":0,"bottom":14,"right":6},"font":3,"size":9,"style":1,"moveToH":4}
+{"hook":"StringWidth","tick":10440,"icount":47658396440,"text":"","width":0,"portRect":{"top":0,"left":0,"bottom":14,"right":6},"font":3,"size":9,"style":1,"moveToH":4}
+{"hook":"StringWidth","tick":10445,"icount":47660944089,"text":"None","width":25,"portRect":{"top":0,"left":0,"bottom":14,"right":30},"font":3,"size":9,"style":1,"moveToH":4}
+{"hook":"StringWidth","tick":10467,"icount":47671997660,"text":"","width":0,"portRect":{"top":0,"left":0,"bottom":14,"right":6},"font":3,"size":9,"style":1,"moveToH":4}
+{"hook":"StringWidth","tick":10467,"icount":47672003304,"text":"","width":0,"portRect":{"top":0,"left":0,"bottom":14,"right":6},"font":3,"size":9,"style":1,"moveToH":4}
+{"hook":"StringWidth","tick":10472,"icount":47674512474,"text":"This is a long string to make sure","width":184,"portRect":{"top":0,"left":0,"bottom":14,"right":210},"font":3,"size":9,"style":1,"moveToH":14}
+{"hook":"StringWidth","tick":10472,"icount":47674568660,"text":"This is a long string to make sure","width":184,"portRect":{"top":0,"left":0,"bottom":14,"right":210},"font":3,"size":9,"style":1,"moveToH":14}
+{"hook":"StringWidth","tick":10472,"icount":47674622386,"text":"Num","width":22,"portRect":{"top":0,"left":0,"bottom":14,"right":210},"font":3,"size":9,"style":1,"moveToH":95}
+{"hook":"StringWidth","tick":10472,"icount":47674649676,"text":"0","width":7,"portRect":{"top":0,"left":0,"bottom":14,"right":210},"font":3,"size":9,"style":1,"moveToH":103}
+{"hook":"StringWidth","tick":14766,"icount":48674864443,"text":"","width":0,"portRect":{"top":0,"left":0,"bottom":14,"right":6},"font":3,"size":9,"style":1,"moveToH":4}
+{"hook":"StringWidth","tick":14766,"icount":48674870087,"text":"","width":0,"portRect":{"top":0,"left":0,"bottom":14,"right":6},"font":3,"size":9,"style":1,"moveToH":4}
+{"hook":"StringWidth","tick":14770,"icount":48677328384,"text":"This is a long string to make sure","width":184,"portRect":{"top":0,"left":0,"bottom":14,"right":210},"font":3,"size":9,"style":1,"moveToH":14}
+{"hook":"StringWidth","tick":14771,"icount":48677399396,"text":"This is a long string to make sure","width":184,"portRect":{"top":0,"left":0,"bottom":14,"right":210},"font":3,"size":9,"style":1,"moveToH":14}
+{"hook":"StringWidth","tick":14771,"icount":48677453277,"text":"Your domain has been destroyed.","width":178,"portRect":{"top":0,"left":0,"bottom":14,"right":210},"font":3,"size":9,"style":1,"moveToH":17}
+{"hook":"StringWidth","tick":14771,"icount":48677510776,"text":"Your domain has been destroyed.","width":178,"portRect":{"top":0,"left":0,"bottom":14,"right":210},"font":3,"size":9,"style":1,"moveToH":17}
+{"hook":"StringWidth","tick":14776,"icount":48680132044,"text":"Your domain has been destroyed.","width":230,"portRect":{"top":0,"left":0,"bottom":18,"right":256},"font":3,"size":12,"style":1,"moveToH":14}
