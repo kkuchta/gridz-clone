@@ -137,15 +137,15 @@ export async function loadArt() {
   TEXTURES.forEach((n, i) => put(image(IN_COMMON.has(n) ? `${COMMON}/${n}/PICT/1000 ${n}.png` : `${QUILT}/${n}/PICT/1000.png`, false),
     c => { art.textures[i] = c; }));
   for (let pole = 1; pole <= 10; pole++) {
-    put(Promise.all([0, 9].map(k => image(`${QUILT}/Power Pole ${pole}.PICR/PICT/${1000 + k}.png`))),
-      ([planted, active]) => { art.posts[pole] = { planted, active }; });
+    put(group(`Power Pole ${pole}.PICR`, 10), frames => { art.posts[pole] = { planted: frames[0], active: frames[9], frames }; });
   }
   put(header('Power Pole 1.PICR'), h => { art.postPlace = h; });
   put(group('Damaged Posts.PICR', 1), f => { art.damaged = f[0]; });
   put(sheet('Token.PICR'), s => { art.token = s; });
   put(sheet('SecurityTowerBase.PICR'), s => { art.towerBase = s; });
   put(sheet('SecurityTowerEyes.PICR'), s => { art.towerEyes = s; });
-  put(group('RedBall.PICR', 7), f => { art.ball = f[0]; });
+  put(group('RedBall.PICR', 7), f => { art.ball = f; });
+  put(image(`${QUILT}/RedBallBase.PICR/PICT/1000.png`), c => { art.ballBase = c; });
   put(image(`${QUILT}/EnergyRingBase.PICR/PICT/1000.png`, false), c => { art.ringBase = c; });
   put(sheet('Arrow.PICR'), s => { art.arrow = s; });
   put(group('GreenDots.PICR', 2), f => { art.greenDots = f; });

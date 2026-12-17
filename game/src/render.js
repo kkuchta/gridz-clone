@@ -8,6 +8,7 @@
 // −z, and heading 90 down −x, the same convention robots use.
 import { LOOKS, lookOf, playerColor, playerTexture, robotLists, tinted } from './assets.js';
 import { T, getRobotCost, isRobot } from './engine/constants.js';
+import { toolType } from './engine/ui.js';
 
 export const W = 640, H = 460;
 const VIEW_Y = 134, CX = 320, CY = 133, F = 192;
@@ -266,7 +267,7 @@ function drawHud(ctx, game, art, ui) {
     if (!p.inGame || first) continue;
     String(Math.min(p.energy, 99999)).split('').forEach((ch, i) => ctx.drawImage(art.digits[+ch], x, bottom + 3 + 6 * i));
   }
-  if (!first) ctx.drawImage(tinted(art.ball, 1), 524, 19);
+  if (!first) drawBall(ctx, game, art);
   ctx.font = 'bold 10px Geneva, Verdana, sans-serif';
   ctx.fillStyle = '#ffff00';
   ctx.fillText(`Level ${game.level + 1}`, 38, 188); // ShowLevelSummery: (0x26, 0x2c) in the view
@@ -276,6 +277,56 @@ function drawHud(ctx, game, art, ui) {
   // bottom left) still holds "None" until CheckHelpLine first sets it to the empty default.
   drawTokens(ctx, game, art, !first);
   if (first) { ctx.textBaseline = 'bottom'; ctx.fillText('None', 50, VIEW_Y + 20); ctx.textBaseline = 'alphabetic'; }
+}
+
+// The scanner ball (RedBallDirect, an AnimGauge at (524, 19)) shows the tool. When the tool
+// state changes (method 0x515, SetGuages), NextInsideImage shuts the ball, one RedBall frame per
+// pass, unless the new tool's picture is already inside. CheckDoors swaps the picture in once
+// the ball is shut and opens it again to frame 6. The Select tool has no picture, so the ball
+// just shuts. A level starts with the Post tool and an empty, shut ball. While open, the ball
+// draws RedBallBase, then the picture's frame scaled by SetInsideScale (0.9 for the post, 0.7
+// builders, 0.6 strikers, 0.55 hackers: the floats at PTR_DAT_100ab1c4 + 0x94..0xa0) and centred
+// in the ball's middle 64 × 64 (InsetRect by w/8 + w/16), clipped to it, then the ball frame,
+// whose middle is clear. DrawInsideRobot steps the picture's frame once a pass, from 0 up to its last and
+// back. A robot's picture is its control's sheet (MakeObjectTemplates); the post's is player
+// 1's power pole (+0xa52).
+const BALL_X = 524, BALL_Y = 19, BALL_OPEN = 6, BALL_INSET = 18, BALL_SIDE = 64;
+const balls = new WeakMap();
+const ballScale = type => (type === 0x27 ? 0.9 : [0.7, 0.6, 0.55][Math.floor((type - 0x28) / 5)]);
+const ballPicture = (art, type) => (type === 0x27 ? art.posts[lookOf(1).pole]?.frames : robotLists(art, type)?.[1000]?.sheet.frames);
+function drawBall(ctx, game, art) {
+  let b = balls.get(game);
+  if (!b) balls.set(game, b = { tool: game.tool, inside: null, pending: null, k: 0, target: 0, frame: 0, up: false, pass: game.frame });
+  if (b.pass !== game.frame) {
+    b.pass = game.frame;
+    if (game.tool !== b.tool) {
+      b.tool = game.tool;
+      const next = toolType(game.tool) ?? null;
+      if (next !== b.inside) { b.target = 0; b.pending = next; }
+    }
+    b.k += Math.sign(b.target - b.k);
+    if (b.k === 0 && b.target === 0 && b.pending) {
+      b.inside = b.pending; b.pending = null; b.frame = 0; b.up = false; b.target = BALL_OPEN;
+    }
+    if (b.k > 0 && b.inside) {
+      const n = ballPicture(art, b.inside)?.length ?? 1;
+      b.frame += b.up ? 1 : -1;
+      if (b.frame < 0) { b.frame = 0; b.up = true; } else if (b.frame >= n) { b.frame = n - 1; b.up = false; }
+    }
+  }
+  if (b.k > 0) {
+    ctx.drawImage(tinted(art.ballBase, 1), BALL_X, BALL_Y);
+    const frames = b.inside && ballPicture(art, b.inside);
+    const img = frames?.[Math.min(b.frame, frames.length - 1)];
+    if (img) {
+      const x = BALL_X + BALL_INSET, y = BALL_Y + BALL_INSET;
+      ctx.save(); ctx.beginPath(); ctx.rect(x, y, BALL_SIDE, BALL_SIDE); ctx.clip();
+      const k = ballScale(b.inside), w = Math.round(img.width * k), h = Math.round(img.height * k);
+      ctx.drawImage(img, x + ((BALL_SIDE - w) >> 1), y + ((BALL_SIDE - h) >> 1), w, h);
+      ctx.restore();
+    }
+  }
+  ctx.drawImage(tinted(art.ball[b.k], 1), BALL_X, BALL_Y);
 }
 
 // Token display (NewPlayer's EnergyBarDirect, fed by UIPGController::PrivateChange): the

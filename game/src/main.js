@@ -14,6 +14,18 @@ const $ = s => document.querySelector(s);
 /** @type {HTMLCanvasElement} */
 const canvas = $('#board'), ctx = canvas.getContext('2d');
 canvas.width = W; canvas.height = H;
+// The game window is a fixed 640 x 460 under the original's 640 x 480 screen's menu bar. Show it
+// at the largest whole number of device pixels per game pixel that fits beside the page's
+// controls, or shrunk evenly when even 1 does not fit, so it never stretches out of shape.
+function fitCanvas() {
+  const dpr = devicePixelRatio || 1, rest = document.body.getBoundingClientRect().height - canvas.getBoundingClientRect().height;
+  const fit = Math.min((innerWidth - 24) / W, (innerHeight - rest) / H) * dpr;
+  const k = (fit >= 1 ? Math.floor(fit) : Math.max(fit, 0.25)) / dpr;
+  canvas.style.width = `${W * k}px`;
+  canvas.style.height = `${H * k}px`;
+}
+addEventListener('resize', fitCanvas);
+fitCanvas();
 
 // The Toolbots loading picture shows while the art loads, then the title screen plays unless
 // the URL picks a level. A click or a key skips the title.
