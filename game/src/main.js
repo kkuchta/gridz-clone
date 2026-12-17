@@ -26,8 +26,8 @@ let titleSeq = params.has('level') ? null : new TitleSequence(), titleT0 = perfo
 const firstLevel = Number(params.get('level') ?? 1) - 1;
 function endTitle() { titleSeq = null; start(firstLevel); }
 
-/** @type {{ tool: number | string, selected: number | null }} */
-const ui = { tool: 0x27, selected: null };
+/** @type {{ tool: number | string, selected: number | null, mouse: number[] | null }} */
+const ui = { tool: 0x27, selected: null, mouse: null };
 let game, recorder, t0, pending = [], paused = false, replaying = null;
 const held = new Set();
 let capsLock = false;
@@ -117,6 +117,12 @@ canvas.addEventListener('mousedown', e => {
   else if (typeof ui.tool === 'number') pending.push({ click: w, tool: ui.tool });
 });
 canvas.addEventListener('contextmenu', e => e.preventDefault());
+// The mouse position in window pixels, which places the 3D cursor.
+canvas.addEventListener('mousemove', e => {
+  const r = canvas.getBoundingClientRect();
+  ui.mouse = [(e.clientX - r.left) * (W / r.width), (e.clientY - r.top) * (H / r.height)];
+});
+canvas.addEventListener('mouseleave', () => { ui.mouse = null; });
 
 addEventListener('keydown', e => {
   if (titleSeq) { endTitle(); return; }

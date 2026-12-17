@@ -133,6 +133,10 @@ function drawSprites(ctx, game, art, ui, cam) {
       add(t.pos, img, anim.sheet, t.owner, { flip, selected: ui.selected === t.id });
     }
   }
+  // The 3D cursor (TestCursor3dSprite): Arrow.PICR on the ground under the mouse, cycling its six
+  // frames every 5 ticks (Cursor Control). Opponents' pieces draw nothing: EnemyAI.PICR is blank.
+  const ground = ui.mouse && screenToWorld(game, ui.mouse[0], ui.mouse[1]);
+  if (ground) add(ground, art.arrow.frames[Math.floor(game.lastTime / 5) % art.arrow.frames.length], art.arrow, 0);
   list.sort((a, b) => b.p[2] - a.p[2]);
   ctx.save();
   ctx.beginPath(); ctx.rect(0, VIEW_Y, W, H - VIEW_Y); ctx.clip();
@@ -173,7 +177,7 @@ function consoleOverlay(art) {
 
 // Tool palette on the console's lower pipe (MakePalette): Select, Post, then the level's robot of
 // each class, 32 pixels apart from x 82. A robot's button opens once its owner can afford it.
-const PALETTE_X = 82, PALETTE_Y = 137;
+const PALETTE_X = 82, PALETTE_Y = 137, PALETTE_SLOTS = 10;
 export function paletteTools(game) {
   const tools = ['select', 0x27];
   for (let c = 0; c < 3; c++) {
@@ -191,15 +195,20 @@ export function paletteHit(game, sx, sy) {
 
 function drawHud(ctx, game, art, ui) {
   ctx.drawImage(consoleOverlay(art), 0, 0);
-  // Palette and the dotted highlight round the chosen tool.
-  paletteTools(game).forEach((tool, i) => {
-    const x = PALETTE_X + 32 * i;
-    if (toolOpen(game, tool) && art.buttons[tool]) ctx.drawImage(art.buttons[tool], x, PALETTE_Y);
-    if (tool === ui.tool) {
-      ctx.save(); ctx.strokeStyle = '#00ff00'; ctx.setLineDash([1, 1]);
-      ctx.strokeRect(x + 0.5, PALETTE_Y + 0.5, 31, 31); ctx.restore();
-    }
-  });
+  // Palette (MakePalette): ten buttons, each under a door 3 pixels above it that slides up to
+  // open (Button Door Control, ButtonDoor.PICR frames 0 closed to 8 open). The engine keeps the
+  // doors in game.paletteDoors; until it does, a door is shut while its button is unaffordable
+  // (CheckButtonDoor) or empty. Over them the Green Dots highlight, 1 pixel below the chosen
+  // button, swaps its two frames every 5 ticks.
+  const tools = paletteTools(game), first = game.frame <= 1;
+  for (let i = 0; i < PALETTE_SLOTS; i++) {
+    const x = PALETTE_X + 32 * i, tool = tools[i];
+    if (tool !== undefined && art.buttons[tool]) ctx.drawImage(art.buttons[tool], x, PALETTE_Y);
+    const door = game.paletteDoors?.[i]?.frame ?? (!first && tool !== undefined && toolOpen(game, tool) ? 8 : 0);
+    ctx.drawImage(art.doors[door], x, PALETTE_Y - 3);
+  }
+  const chosen = tools.indexOf(ui.tool);
+  if (chosen >= 0) ctx.drawImage(art.greenDots[Math.floor(game.lastTime / 5) % 2], PALETTE_X + 32 * chosen, PALETTE_Y + 1);
   // Radar (Board::DrawMap): one cell per tile in the owner's colour.
   const b = game.board, N = b.N, cell = Math.floor(128 / N);
   for (let tz = 0; tz < N; tz++) {
@@ -220,14 +229,19 @@ function drawHud(ctx, game, art, ui) {
     ctx.save(); ctx.beginPath(); ctx.rect(x, 8, 8, bottom - 8); ctx.clip();
     ctx.drawImage(bar, x, bottom - bar.height);
     ctx.restore();
-    if (!p.inGame) continue;
+    if (!p.inGame || first) continue;
     String(Math.min(p.energy, 99999)).split('').forEach((ch, i) => ctx.drawImage(art.digits[+ch], x, bottom + 3 + 6 * i));
   }
-  ctx.drawImage(tinted(art.ball, 1), 524, 19);
+  if (!first) ctx.drawImage(tinted(art.ball, 1), 524, 19);
   ctx.font = 'bold 10px Geneva, Verdana, sans-serif';
   ctx.fillStyle = '#ffff00';
   ctx.fillText(`Level ${game.level + 1}`, 38, 188); // ShowLevelSummery: (0x26, 0x2c) in the view
-  drawTokens(ctx, game, art);
+  // On a level's first frame the token display (an EnergyBarDirect), the gauge digits and the
+  // ball have not drawn yet and every door is shut (captured at play-1 frame 9660), so the
+  // console's ENERGY lettering shows, and the help line (MakeHelpLine at (50, 20) in the view,
+  // bottom left) still holds "None" until CheckHelpLine first sets it to the empty default.
+  drawTokens(ctx, game, art, !first);
+  if (first) { ctx.textBaseline = 'bottom'; ctx.fillText('None', 50, VIEW_Y + 20); ctx.textBaseline = 'alphabetic'; }
 }
 
 // Token display (NewPlayer's EnergyBarDirect, fed by UIPGController::PrivateChange): the
@@ -238,14 +252,16 @@ function drawHud(ctx, game, art, ui) {
 // (PlayerPieceSprite +0x184 and +0x186).
 const RING_X = 6, RING_Y = 36, RING_DROP = [66, 66, 56, 51, 41, 31, 21, 16, 6, 0], RING_RANGE = 180;
 const ringFrames = new WeakMap();
-function drawTokens(ctx, game, art) {
+function drawTokens(ctx, game, art, ring) {
   const pl = game.human, have = pl.tokens ?? 0, captured = pl.tokensCaptured ?? 0;
   const n = art.rings.length, target = Math.max(0, Math.min(n - 1, Math.trunc((10 * (have + captured)) / RING_RANGE)));
   let frame = ringFrames.get(game) ?? 0;
   frame += Math.sign(target - frame);
   ringFrames.set(game, frame);
-  ctx.drawImage(art.ringBase, RING_X, RING_Y);
-  ctx.drawImage(art.rings[frame], RING_X, RING_Y + RING_DROP[frame]);
+  if (ring) {
+    ctx.drawImage(art.ringBase, RING_X, RING_Y);
+    ctx.drawImage(art.rings[frame], RING_X, RING_Y + RING_DROP[frame]);
+  }
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText(captured ? `${have} + ${captured}` : `${have}`, 36, VIEW_Y + 20);
   ctx.textAlign = 'start'; ctx.textBaseline = 'alphabetic';

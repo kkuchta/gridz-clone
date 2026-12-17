@@ -147,6 +147,9 @@ export async function loadArt() {
   put(sheet('SecurityTowerEyes.PICR'), s => { art.towerEyes = s; });
   put(group('RedBall.PICR', 7), f => { art.ball = f[0]; });
   put(image(`${QUILT}/EnergyRingBase.PICR/PICT/1000.png`, false), c => { art.ringBase = c; });
+  put(sheet('Arrow.PICR'), s => { art.arrow = s; });
+  put(group('GreenDots.PICR', 2), f => { art.greenDots = f; });
+  put(group('ButtonDoor.PICR', 9), f => { art.doors = f; });
   put(group('EnergyRings.PICR', 10), f => { art.rings = f; });
   put(group('TinyMonacoNumbers.PICR', 10, false), f => { art.digits = f; });
   art.bars = {}; art.hooks = {};
