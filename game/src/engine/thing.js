@@ -232,11 +232,13 @@ export class Controller {
 // A sensor follows the Thing it was attached to (AttachSensorToRobot, CreateOtherPlayer) and
 // reports every robot its box overlaps to that Thing's controller (SensorSprite::Sensor_Sprite).
 // Inferred: the sensor is type 0x19, sits on its target, and counts as changed every frame.
+// `offset` is its FollowController's follow distance: AttachSensorToRobot sets (0, 2, 0), so a
+// robot's sensor rides 2 above the robot (0x100426e8).
 export class SensorController extends Controller {
-  constructor(target) { super(); this.target = target; }
+  constructor(target, offset = [0, 0, 0]) { super(); this.target = target; this.offset = offset; }
   privateChange(sensor, game) {
     if (!this.target.alive) { game.world.remove(sensor); return false; }
-    sensor.pos = this.target.pos.slice();
+    sensor.pos = this.target.pos.map((v, i) => f32(v + this.offset[i]));
     return true;
   }
 }

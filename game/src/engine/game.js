@@ -330,9 +330,9 @@ export class Game {
   }
 
   // MakeRobot @ 0x10030040: robots other than the home robot get a sensor (AttachSensorToRobot)
-  // and draw GetRandom(360) for their heading. AttachSensorToRobot @ 0x10042660 sizes the
-  // sensor's box to +-(level + 1) * 4.5 in x and z (0.75 world-per-tile, 0x100b7744) and +-2
-  // in y (SetBLLnFUROffsets): each class's case subtracts its own base (0x26 for builders, 0x2b
+  // and draw GetRandom(360) for their heading. AttachSensorToRobot @ 0x10042660 sets the
+  // sensor's follow distance to (0, 2, 0), so it rides 2 above the robot, and sizes its box to
+  // +-(level + 1) * 4.5 in x and z (0.75 world-per-tile, 0x100b7744) and +-2 in y (SetBLLnFUROffsets): each class's case subtracts its own base (0x26 for builders, 0x2b
   // for strikers, 0x30 for hackers), so every level-1 robot senses 9 units around it.
   makeRobot(type, owner, pos) {
     const r = new Robot(type, owner, pos);
@@ -346,7 +346,7 @@ export class Game {
     r.buildBox(this.world);
     if (type !== T.HOME) {
       const k = f32(f32(4.5) * (robotLevel(type) + 1));
-      this.attachSensor(r, [[-k, -2, -k], [k, 2, k]]);
+      this.attachSensor(r, [[-k, -2, -k], [k, 2, k]], [0, 2, 0]);
       r.controller.attachArm?.(r, this); // the Enslaver's arm and whip
       r.rot[1] = Math.fround(this.rng.getRandom(360, 'MakeRobot heading'));
     }
@@ -360,12 +360,12 @@ export class Game {
     return r;
   }
 
-  attachSensor(target, box = BOX.sensor) {
+  attachSensor(target, box = BOX.sensor, offset = [0, 0, 0]) {
     // SensorSprite's constructor and PrivateUseThing set type 0x16 and the always-update flag.
-    const s = new Thing(T.SENSOR, target.owner, target.pos, box);
+    const s = new Thing(T.SENSOR, target.owner, target.pos.map((v, i) => v + offset[i]), box);
     s.priority = 1;
     s.alwaysUpdates = true;
-    s.controller = new SensorController(target);
+    s.controller = new SensorController(target, offset);
     this.world.add(s);
     s.buildBox(this.world);
     return s;
