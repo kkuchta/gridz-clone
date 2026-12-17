@@ -413,6 +413,7 @@ class Session:
         self.frame_log = open(os.path.join(run_dir, "frames.jsonl"), "w")
         self.frame = -1
         self.frame_ticks = None
+        self.full_regs_pcs = set()  # frame hooks that log all 32 GPRs (the --window-hook ones)
 
     def log_frame(self, regs):
         ticks = int.from_bytes(self.low(TICKS_ADDR, 4), "big")
@@ -420,7 +421,10 @@ class Session:
         rec = {"frame": self.frame, "tick": self.tick, "guest_ticks": ticks,
                "dt": None if self.frame_ticks is None else ticks - self.frame_ticks,
                "icount": self.icount(), "pc": regs["pc"], "lr": regs["lr"], "r3": regs["r3"], "r4": regs["r4"],
-               "r5": regs["r5"], "r6": regs["r6"], "r7": regs["r7"], "r8": regs["r8"]}
+               "r5": regs["r5"], "r6": regs["r6"], "r7": regs["r7"], "r8": regs["r8"], "r9": regs["r9"],
+               "r10": regs["r10"], "r12": regs["r12"], "r1": regs["r1"], "r29": regs["r29"]}
+        if regs["pc"] in self.full_regs_pcs:
+            rec["gprs"] = [regs[f"r{i}"] for i in range(32)]
         self.frame_ticks = ticks
         rec["regions"] = self.read_regions(regs, regs["pc"], False)
         if not rec["regions"]:
@@ -683,9 +687,16 @@ def load_inputs(path):
     return spec, by_tick
 
 
-def run_ticks(sess, n_ticks, by_tick, capture_every, mouse_targets=None, window=None):
+def run_ticks(sess, n_ticks, by_tick, capture_every, mouse_targets=None, window=None, window_pcs=()):
     mouse_targets = [] if mouse_targets is None else mouse_targets
+    armed = False
     for _ in range(n_ticks):
+        # Hooks in window_pcs only stop the guest on window ticks; the next step makes tick + 1.
+        want = any(lo <= sess.tick + 1 <= hi for lo, hi in window or [])
+        if window_pcs and want != armed:
+            for pc in window_pcs:
+                sess.gdb.cmd(f"{'Z0' if want else 'z0'},{pc:x},4")
+            armed = want
         sess.step()
         if sess.tick % capture_every == 0 or any(lo <= sess.tick <= hi for lo, hi in window or []):
             sess.capture()
@@ -697,7 +708,7 @@ def run_ticks(sess, n_ticks, by_tick, capture_every, mouse_targets=None, window=
         sess.steer_mouse(mouse_targets)
 
 
-def open_session(m, run_dir, rr, regions, screens, frame_pcs=(), ret_hooks=None, pokes=()):
+def open_session(m, run_dir, rr, regions, screens, frame_pcs=(), ret_hooks=None, pokes=(), window_pcs=()):
     proc = start_qemu(m, run_dir, rr=rr)
     try:
         qmp = QMP(os.path.join(run_dir, "qmp.sock"), proc=proc)
@@ -708,7 +719,7 @@ def open_session(m, run_dir, rr, regions, screens, frame_pcs=(), ret_hooks=None,
         reply = gdb.cmd(f"Z2,{TICKS_ADDR:x},4")
         if reply != "OK":
             raise RuntimeError(f"gdbstub refused the Ticks watchpoint: {reply}")
-        for pc in set(frame_pcs) | set(ret_hooks or {}) | {p["pc"] for p in pokes}:
+        for pc in (set(frame_pcs) | set(ret_hooks or {}) | {p["pc"] for p in pokes}) - set(window_pcs):
             reply = gdb.cmd(f"Z0,{pc:x},4")
             if reply != "OK":
                 raise RuntimeError(f"gdbstub refused the breakpoint at {pc:#x}: {reply}")
@@ -887,14 +898,18 @@ def cmd_replay(a):
     window = [[int(t) for t in w.split(":")] for w in a.window.split(",")] if a.window else None
     if window:
         meta["capture_window"] = window
+    window_pcs = [resolve(x, meta["code_base"]) for x in a.window_hook or []]
+    if window_pcs:
+        meta["window_pcs"] = window_pcs
     with open(os.path.join(run_dir, "run.json"), "w") as f:
         json.dump(meta, f, indent=1)
     ret_hooks = {int(k): v for k, v in meta.get("ret_hooks", {}).items()}
     proc, sess = open_session(m, run_dir, "replay", meta["regions"], True, meta.get("frame_pcs", []), ret_hooks,
-                              meta.get("pokes", []))
+                              meta.get("pokes", []), window_pcs)
+    sess.full_regs_pcs = set(window_pcs)
     try:
         # Inputs come from the replay log; the harness only steps and captures.
-        run_ticks(sess, meta["ticks"], {}, meta["capture_every"], window=window)
+        run_ticks(sess, meta["ticks"], {}, meta["capture_every"], window=window, window_pcs=window_pcs)
     finally:
         stop_qemu(proc, sess)
     os.unlink(os.path.join(run_dir, "machine.qcow2"))
@@ -1030,6 +1045,8 @@ def main():
     rp.add_argument("--ret-hook", action="append", metavar="NAME=ADDR", help="also log NAME's return, "
                     "with the regions marked \"ret\" for it")
     rp.add_argument("--window", metavar="FROM:TO[,FROM:TO...]", help="also capture every tick in these ranges")
+    rp.add_argument("--window-hook", action="append", metavar="ADDR", help="arm this --frame-pc or --ret-hook "
+                    "only on --window ticks, for code that runs too often to hook everywhere")
     rp.set_defaults(func=cmd_replay)
 
     st = sub.add_parser("settle", help="re-save snapshot 'start' once guest input works (prepare runs this)")
