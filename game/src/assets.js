@@ -60,7 +60,10 @@ async function sheet(name) {
   const h = await header(name);
   const [frames, pnt] = await Promise.all([group(name, h.stored * h.anims), json(`${QUILT}/${name}/PNT_/1000.json`).catch(() => null)]);
   const [H, W] = pnt?.[pnt.length - 1] ?? [];
-  frames.forEach((f, i) => { f.anchor = pnt?.[i] ? [W / 2 - pnt[i][1], H - pnt[i][0]] : [f.width / 2, f.height]; });
+  frames.forEach((f, i) => {
+    f.anchor = pnt?.[i] ? [W / 2 - pnt[i][1], H - pnt[i][0]] : [f.width / 2, f.height];
+    f.center = pnt?.[i] ? [W / 2 - pnt[i][1], H / 2 - pnt[i][0]] : [f.width / 2, f.height / 2]; // mode 0x11
+  });
   return { ...h, frames };
 }
 
@@ -180,6 +183,7 @@ export async function loadArt() {
   put(group('MapLocation.PICR', 1), f => { art.mapLocation = f[0]; });
   put(sheet('PieceSelector.PICR'), s => { art.selector = s; });
   put(sheet('Pulse.PICR'), s => { art.pulse = s; }); // MakeWhipPulse's whip pieces
+  put(sheet('Sparks.PICR'), s => { art.sparks = s; }); // Trail Control's Alst 1001
   put(group('GreenDots.PICR', 2), f => { art.greenDots = f; });
   put(group('ButtonDoor.PICR', 9), f => { art.doors = f; });
   put(group('EnergyRings.PICR', 10), f => { art.rings = f; });

@@ -157,6 +157,13 @@ function drawSprites(ctx, game, art, ui, cam) {
     const slot = slots.get(t);
     if (whip.has(t)) add(slot, t.pos, art.pulse.frames[0], art.pulse, t.owner, { center: true });
     else if (t.token) add(slot, t.pos, art.token.frames[0], art.token, 0);
+    // A spark (TrailSprite::Spark) is a pooled trail, a Sprite_gdc centred on its point (mode 0x11)
+    // that plays Alst 1001, Sparks.PICR frames 0-7, after a pass on the blank Alst 1000. It skips
+    // IsLocationVisible but, lacking the always-update flag, shows only while the camera wakes it.
+    else if (t.type === 1 && t.controller?.alst === 1001) {
+      const img = art.sparks.frames[t.controller.idx];
+      add(slot, t.pos, img, art.sparks, 0, { center: true }, false, t.woken);
+    }
     else if (t.type === T.HOME) {
       if (!eyesStart.has(game)) eyesStart.set(game, game.lastTime - (game.frame <= 1 ? game.dt : 0));
       const spin = (EYES_SPIN * ((game.lastTime - eyesStart.get(game)) >>> 0)) % 360;
@@ -229,7 +236,7 @@ function drawSprites(ctx, game, art, ui, cam) {
       ctx.drawImage(ring, x - (ring.width * kr) / 2, y - (ring.height * kr) / 2, ring.width * kr, ring.height * kr);
     }
     const img = s.owner ? tinted(s.img, s.owner) : s.img;
-    const [ax, ay] = s.center ? [img.width / 2, img.height / 2] : s.img.anchor ?? [img.width / 2, img.height];
+    const [ax, ay] = (s.center ? s.img.center : s.img.anchor) ?? [img.width / 2, img.height];
     // Anchored at the uncropped frame's bottom centre (positioning mode 0x21), moved by the
     // sheet's offset; a mirrored frame mirrors its anchor. Play-1's builders and the home eyes
     // land within 2 art pixels of this at 11340, 13290 and 16440.
