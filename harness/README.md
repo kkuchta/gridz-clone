@@ -60,6 +60,25 @@ python3 harness/gridz_harness.py compare game1 game1-replay
 
 `examples/new_game.json` presses ⌘O, clicks New Game, clicks OK on the player screen, and records 14,400 ticks (4 minutes of guest time). It takes about 3 minutes to run.
 
+**Playing by hand.** `live` takes the same options as `play`, without the input script and `--ticks`, and records until told to stop. A client sends one JSON request per connection to `out/<name>/live.sock` and reads back one JSON line with the current tick and cursor:
+
+| Request | Effect |
+|---|---|
+| `{"cmd": "run", "ticks": N}` | Runs N ticks, capturing as `play` does. |
+| `{"cmd": "event", ...}` | Queues an input event (the fields of an input script event, without `tick`) for the next tick. |
+| `{"cmd": "shot", "path": P}` | Saves the current screen to P. |
+| `{"cmd": "state"}` | Returns the tick and cursor without running. |
+| `{"cmd": "stop"}` | Writes `inputs.json` with each event's tick, finishes the recording, and exits. |
+
+Run `live` as a supervised service, because the session lives as long as the process. `replay` and `compare` work on a live recording as on any other.
+
+**Changing hooks after the fact.** `replay` accepts `--frame-pc`, `--regions`, and `--ticks`, which replace the recording's frame hooks and regions and stop early. Hooks only stop and read the guest, so the replay still follows the recording. For example, this logs who called each `Random()` in the first 10,000 ticks of `game1`:
+
+```sh
+python3 harness/gridz_harness.py replay game1 --name rng-callers --ticks 10000 \
+  --frame-pc code+0xa2c88 --regions harness/examples/random_callers_regions.json
+```
+
 ## Determinism
 
 QEMU runs with `-icount` (each instruction takes a fixed 32 ns of virtual time, independent of the host), and `play` runs under QEMU record/replay. A GDB watchpoint on the Ticks global stops the VM each time the 60 Hz tick counter changes. While the VM is stopped the harness captures state and injects that tick's input.
@@ -77,6 +96,7 @@ Stock QEMU needs three fixes for this, all in `qemu-deterministic-input.patch`:
 The harness works around two more guest-side quirks:
 
 - **Low memory lives at physical `0x4000`.** The CPU is often stopped in nanokernel code where logical page 0 is unmapped, so the harness reads low memory physically (`--lowmem-phys`).
+- **An interrupt can cut short the step over a hook breakpoint.** The guest then returns to the hooked instruction and stops there again. The harness spots this (the step didn't end at pc + 4) and logs that call only once.
 - **Mac OS 9 ignores USB input for about 5,000 ticks after loading a snapshot taken from a free-running VM.** `settle` steps the VM until a 10-pixel mouse probe moves the cursor, undoes the probe, and re-saves `start`. The settled snapshot accepts input from its first tick.
 
 ## Input scripts
@@ -104,7 +124,7 @@ Other `play` options: `--every N` captures every Nth tick, `--no-screens` skips 
 
 ## Hooks
 
-Addresses are offsets into PEF section 0 (code), as the decompile gives them (Ghidra address − 0x10000000). `--code-base` turns `code+0x…` into a guest virtual address. Region addresses can be absolute or relative to a register at the stop, such as `r2+0x537c` (r2 is the app's TOC inside its own code). Register-relative regions are only read at hook stops.
+Addresses are offsets into PEF section 0 (code), as the decompile gives them (Ghidra address − 0x10000000). `--code-base` turns `code+0x…` into a guest virtual address. Region addresses can be absolute or relative to a register at the stop, such as `r2+0x537c` (r2 is the app's TOC inside its own code). Register-relative regions are only read at hook stops. A region with `"deref": [o1, o2, …]` follows a pointer chain: it reads the word at the address and adds `o1`, then reads the word there and adds `o2`, and so on. A region that can't be read at a stop is logged as `null`.
 
 | Hook | Offset | What it logs |
 |---|---|---|
@@ -113,9 +133,16 @@ Addresses are offsets into PEF section 0 (code), as the decompile gives them (Gh
 | `Area::MakeAreas` | `code+0x887e0` | `worldPerTile` when the collision grid is built. |
 | `InitNewBoard` → `SetMapSize` call | `code+0x814a4` | |
 | `InitNewBoard` → `SetWorldPerTile(6.0)` call | `code+0x81518` | |
-| `Thing::Camera_Thing(camera, T)` | `code+0x1720` | Runs once per Thing inside the camera's box each frame. With `examples/gridz_camera_regions.json`, logs the camera object (position `+0x64`, box `+0xa0`–`+0xdc`) and the woken Thing's position. |
+| `Thing::Camera_Thing(camera, T)` | `code+0x1720` | Runs once per Thing inside the camera's box each frame. With `examples/gridz_camera_regions.json`, logs `camera`, the camera object's 0x78 bytes from `+0x64` (position at `+0x64`, box `+0xa0`–`+0xdc`), and the woken Thing's position (`r4pos`) and flags (`r4flags`, `+0x24`). |
 
-`examples/gridz_time_regions.json` also logs `soundSystem` (`r2+0x5354`, the global at `0x100b7724`). Gridz draws extra random numbers for robot voice lines only when it is non-null.
+Both example region files also log Gridz's sound settings:
+
+| Region | Address | Value in a hand-played level 1 |
+|---|---|---|
+| `soundSystem` | `r2+0x5354`, the global at `0x100b7724` | non-null (`0x0dbaf6d0`). Gridz draws extra random numbers for robot voice lines only when it is non-null. |
+| `soundSystemBytes12` | `*soundSystem + 0x12`, 4 bytes | `01 01 01 01` |
+| `soundMode` | GDCPrefs (global `0x100b76b8`, `r2+0x52e8`) `→ +0x4e` handle `→ *` `+ 0x230`, 2 bytes | `01 02`: sound on (`+0x230`), music mode 2 (`+0x231`) |
+| `effectVolume` | the same prefs record, `+0x252` | 4 |
 
 **Finding the code base.** The code base is a virtual address, and it changes if the snapshot is re-made. Run `play --dump-ram`, then `locate --ram out/<name>/ram.bin "<Gridz™ data fork>"` to find the code's physical address. With Gridz running, translate a sampled `NIP` from the QEMU monitor (`info registers`, then `gva2gpa <NIP>`): when the physical result falls inside the code, code base = NIP − (physical − physical base). For the committed snapshot, the physical base is `0xaa7fc40` and the virtual base is `0x3e2cdc40`.
 
@@ -125,4 +152,4 @@ A breakpoint costs a few round trips per hit. Hook code that runs about once per
 
 At `--icount-shift 5` the guest runs about 31 million instructions per second. Gridz then gets about 9 frames per second: in-game dt is mostly 6 or 7 ticks. A 1998 G3 Mac was several times faster, so it probably ran mostly 1–2 tick frames. `--icount-shift` (set at `prepare`) changes the emulated speed. The clone should take its `now` sequence from the capture either way.
 
-The emulated machine has no audio device, but Gridz still creates its sound system object (`0x100b7724` is non-null), so the robot voice-line random draws happen. Where Gridz keeps its own sound on/off setting hasn't been found. QEMU's `mac99` offers no audio device Mac OS 9 has a driver for. The Mac's own sound chip exists only in the unmerged "screamer" QEMU fork, and `usb-audio` is untested.
+The emulated machine has no audio device, but Gridz still creates its sound system object (`0x100b7724` is non-null) and keeps sound switched on in its preferences, so the robot voice-line random draws happen. QEMU's `mac99` offers no audio device Mac OS 9 has a driver for. The Mac's own sound chip exists only in the unmerged "screamer" QEMU fork, and `usb-audio` is untested.

@@ -367,6 +367,11 @@ def resolve(expr, code_base=None):
     return int(expr, 0)
 
 
+def gprs(regs):
+    """The registers an interrupt handler restores: r0-r31, pc, and lr."""
+    return tuple(regs[f"r{i}"] for i in range(32)) + (regs["pc"], regs["lr"])
+
+
 def region_addr(expr, regs):
     """Region addresses may be relative to a register at the stop, such as "r2+0x668c" (r2 = the TOC)."""
     expr = str(expr)
@@ -385,7 +390,7 @@ class Session:
         self.frame_pcs = set(frame_pcs)
         self.ret_hooks = ret_hooks or {}  # function entry -> name; logs r3 when the call returns
         self.pending = {}  # return address -> hook name
-        self.last_hit = None  # registers at the previous breakpoint stop
+        self.interrupted = None  # general registers at a breakpoint whose step an interrupt cut short
         self.hook_log = open(os.path.join(run_dir, "hooks.jsonl"), "w")
         self.regions = regions
         self.capture_screens = capture_screens
@@ -410,7 +415,11 @@ class Session:
             # A register-relative region may point nowhere at some hooks (r3 is a time
             # at ChangeTime but an object at Camera_Thing); record those as null.
             try:
-                regions[name] = self.gdb.read(region_addr(r["addr"], regs), int(str(r["size"]), 0)).hex()
+                addr = region_addr(r["addr"], regs)
+                # "deref": [o1, o2, ...] follows pointers: addr = *addr + o1, then *addr + o2, ...
+                for off in r.get("deref", []):
+                    addr = (int.from_bytes(self.gdb.read(addr, 4), "big") + int(str(off), 0)) & 0xFFFFFFFF
+                regions[name] = self.gdb.read(addr, int(str(r["size"]), 0)).hex()
             except RuntimeError:
                 regions[name] = None
         if regions:
@@ -448,11 +457,13 @@ class Session:
                 if pc in self.pending:
                     self.log_hook(self.pending.pop(pc), regs)
                     self.gdb.cmd(f"z0,{pc:x},4")
-                # Stepping over a breakpoint can be cut short by an interrupt, and the
-                # guest then re-executes the instruction with identical registers.
-                if pc in self.frame_pcs and regs != self.last_hit:
+                # When an interrupt cuts the step over a breakpoint short, the guest
+                # returns to the same instruction and stops here again with the same
+                # general registers. That is the same call, so it is logged once.
+                again = self.interrupted == gprs(regs)
+                self.interrupted = None
+                if pc in self.frame_pcs and not again:
                     self.log_frame(regs)
-                self.last_hit = regs
                 if pc in self.ret_hooks and regs["lr"] not in self.pending:
                     # Break once at the caller's return address to read the result in r3.
                     self.pending[regs["lr"]] = self.ret_hooks[pc]
@@ -464,6 +475,10 @@ class Session:
                 self.gdb.cmd(f"z0,{pc:x},4")
                 reply = self.gdb.cmd("s")
                 self.gdb.cmd(f"Z0,{pc:x},4")
+                # Every hooked entry starts with a non-branch instruction, so a
+                # completed step ends at pc + 4.
+                if self.gdb.regs()["pc"] != pc + 4:
+                    self.interrupted = gprs(regs)
                 if "watch:" not in reply:
                     continue
             ticks = int.from_bytes(self.low(TICKS_ADDR, 4), "big")
@@ -574,8 +589,8 @@ def load_inputs(path):
     return spec, by_tick
 
 
-def run_ticks(sess, n_ticks, by_tick, capture_every):
-    mouse_targets = []
+def run_ticks(sess, n_ticks, by_tick, capture_every, mouse_targets=None):
+    mouse_targets = [] if mouse_targets is None else mouse_targets
     for _ in range(n_ticks):
         sess.step()
         if sess.tick % capture_every == 0:
@@ -625,17 +640,15 @@ def load_regions(path):
         return json.load(f)
 
 
-def cmd_play(a):
+def start_recording(a, n):
+    """Starts a recording run of the 'start' snapshot with the hooks given on the command line."""
     m = load_machine()
     if a.no_snapshot:
         m["snapshot"] = None
-    spec, by_tick = load_inputs(a.inputs)
     run_dir = fresh_run_dir(a.name)
     # Each run gets its own copy of the machine image so every run starts from identical disk state.
     shutil.copy(os.path.join(WORK, "machine.qcow2"), os.path.join(run_dir, "machine.qcow2"))
-    shutil.copy(a.inputs, os.path.join(run_dir, "inputs.json"))
     regions = load_regions(a.regions)
-    n = a.ticks or spec.get("ticks") or (max(by_tick) + 1 if by_tick else 60)
     frame_pcs = [resolve(x, a.code_base) for x in a.frame_pc or []]
     ret_hooks = {}
     for h in a.ret_hook or []:
@@ -647,8 +660,11 @@ def cmd_play(a):
     with open(os.path.join(run_dir, "run.json"), "w") as f:
         json.dump(meta, f, indent=1)
     proc, sess = open_session(m, run_dir, "record", regions, not a.no_screens, frame_pcs, ret_hooks)
+    return m, run_dir, meta, proc, sess
+
+
+def finish_recording(a, m, run_dir, proc, sess):
     try:
-        run_ticks(sess, n, by_tick, a.every)
         # Record one tick past the last capture: replay exits when its log runs out.
         sess.step()
         if a.dump_ram:
@@ -657,6 +673,74 @@ def cmd_play(a):
         stop_qemu(proc, sess)
     os.unlink(os.path.join(run_dir, "machine.qcow2"))
     print(f"Captured {sess.tick + 1} ticks to {run_dir}")
+
+
+def cmd_play(a):
+    spec, by_tick = load_inputs(a.inputs)
+    n = a.ticks or spec.get("ticks") or (max(by_tick) + 1 if by_tick else 60)
+    m, run_dir, meta, proc, sess = start_recording(a, n)
+    shutil.copy(a.inputs, os.path.join(run_dir, "inputs.json"))
+    try:
+        run_ticks(sess, n, by_tick, a.every)
+    except BaseException:
+        stop_qemu(proc, sess)
+        raise
+    finish_recording(a, m, run_dir, proc, sess)
+
+
+def cmd_live(a):
+    """Records a session driven one request at a time over run_dir/live.sock.
+
+    Each connection sends one JSON object and gets one JSON reply:
+      {"cmd": "run", "ticks": n}        advance n ticks (captures and mouse_to steering run as in play)
+      {"cmd": "event", "type": ...}     an input-script event, applied at the next tick
+      {"cmd": "shot", "path": p}        screenshot now
+      {"cmd": "state"}                  tick, guest ticks, and cursor position
+      {"cmd": "stop"}                   finish the recording
+    The events are written to inputs.json with their ticks, so `play` can re-run the script.
+    The replay log reproduces the session exactly.
+    """
+    m, run_dir, meta, proc, sess = start_recording(a, None)
+    events, by_tick, targets = [], {}, []
+    path = os.path.join(run_dir, "live.sock")
+    srv = socket.socket(socket.AF_UNIX)
+    srv.bind(path)
+    srv.listen(1)
+    print(f"Live session on {path}", flush=True)
+    try:
+        while True:
+            conn, _ = srv.accept()
+            with conn, conn.makefile("rw") as f:
+                req = json.loads(f.readline())
+                cmd = req.pop("cmd")
+                reply = {}
+                if cmd == "run":
+                    run_ticks(sess, int(req["ticks"]), by_tick, a.every, targets)
+                elif cmd == "event":
+                    req["tick"] = sess.tick + 1
+                    events.append(req)
+                    by_tick.setdefault(req["tick"], []).append(req)
+                elif cmd == "shot":
+                    sess.qmp.cmd("screendump", filename=os.path.abspath(req["path"]), format="png")
+                elif cmd != "state" and cmd != "stop":
+                    reply["error"] = f"unknown cmd {cmd}"
+                reply.update(tick=sess.tick, guest_ticks=sess.last_ticks, mouse=sess.mouse(),
+                             pending_mouse=len(targets))
+                f.write(json.dumps(reply) + "\n")
+            if cmd == "stop":
+                break
+    except BaseException:
+        stop_qemu(proc, sess)
+        raise
+    finally:
+        srv.close()
+        os.unlink(path)
+    meta["ticks"] = sess.tick + 1
+    with open(os.path.join(run_dir, "run.json"), "w") as f:
+        json.dump(meta, f, indent=1)
+    with open(os.path.join(run_dir, "inputs.json"), "w") as f:
+        json.dump({"ticks": sess.tick + 1, "events": events}, f, indent=1)
+    finish_recording(a, m, run_dir, proc, sess)
 
 
 def cmd_replay(a):
@@ -668,6 +752,13 @@ def cmd_replay(a):
     shutil.copy(os.path.join(src, "replay.bin"), os.path.join(run_dir, "replay.bin"))
     shutil.copy(os.path.join(WORK, "machine.qcow2"), os.path.join(run_dir, "machine.qcow2"))
     meta["rr"] = "replay"
+    # Hooks only stop and read the guest, so a replay may use different ones than the recording.
+    if a.frame_pc:
+        meta["frame_pcs"] = [resolve(x, meta["code_base"]) for x in a.frame_pc]
+    if a.regions:
+        meta["regions"] = load_regions(a.regions)
+    if a.ticks:
+        meta["ticks"] = min(a.ticks, meta["ticks"])
     with open(os.path.join(run_dir, "run.json"), "w") as f:
         json.dump(meta, f, indent=1)
     ret_hooks = {int(k): v for k, v in meta.get("ret_hooks", {}).items()}
@@ -780,23 +871,29 @@ def main():
 
     pl = sub.add_parser("play", help="play an input script from the 'start' snapshot and capture each tick")
     pl.add_argument("inputs")
-    pl.add_argument("--name", required=True)
     pl.add_argument("--ticks", type=int)
-    pl.add_argument("--every", type=int, default=1, help="capture every Nth tick")
-    pl.add_argument("--regions", help="JSON map of named memory regions to capture each tick")
-    pl.add_argument("--no-screens", action="store_true")
-    pl.add_argument("--code-base", help="guest address of the app's PEF code section, from `locate`")
-    pl.add_argument("--frame-pc", action="append", help="address (0x... or code+0x...) of code that runs once "
-                    "per game frame; each hit logs the frame, its tick delta, and r3 to frames.jsonl")
-    pl.add_argument("--ret-hook", action="append", metavar="NAME=ADDR", help="function entry (0x... or "
-                    "code+0x...); each call logs its result (r3 at return) to hooks.jsonl, e.g. Random=code+0xa2c88")
-    pl.add_argument("--dump-ram", action="store_true", help="save guest RAM to ram.bin at the end (for `locate --ram`)")
-    pl.add_argument("--no-snapshot", action="store_true", help="cold boot instead of loading 'start'")
+    lv = sub.add_parser("live", help="record a session driven step by step over a socket (see cmd_live)")
+    for p_ in (pl, lv):
+        p_.add_argument("--name", required=True)
+        p_.add_argument("--every", type=int, default=1, help="capture every Nth tick")
+        p_.add_argument("--regions", help="JSON map of named memory regions to capture each tick")
+        p_.add_argument("--no-screens", action="store_true")
+        p_.add_argument("--code-base", help="guest address of the app's PEF code section, from `locate`")
+        p_.add_argument("--frame-pc", action="append", help="address (0x... or code+0x...) of code that runs once "
+                        "per game frame; each hit logs the frame, its tick delta, and r3 to frames.jsonl")
+        p_.add_argument("--ret-hook", action="append", metavar="NAME=ADDR", help="function entry (0x... or "
+                        "code+0x...); each call logs its result (r3 at return) to hooks.jsonl, e.g. Random=code+0xa2c88")
+        p_.add_argument("--dump-ram", action="store_true", help="save guest RAM to ram.bin at the end (for `locate --ram`)")
+        p_.add_argument("--no-snapshot", action="store_true", help="cold boot instead of loading 'start'")
     pl.set_defaults(func=cmd_play)
+    lv.set_defaults(func=cmd_live)
 
     rp = sub.add_parser("replay", help="replay a play run's log and capture again")
     rp.add_argument("source")
     rp.add_argument("--name", required=True)
+    rp.add_argument("--frame-pc", action="append", help="replace the recording's frame breakpoints")
+    rp.add_argument("--regions", help="replace the recording's regions")
+    rp.add_argument("--ticks", type=int, help="stop after this many ticks")
     rp.set_defaults(func=cmd_replay)
 
     st = sub.add_parser("settle", help="re-save snapshot 'start' once guest input works (prepare runs this)")
