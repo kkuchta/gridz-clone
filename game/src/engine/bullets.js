@@ -8,22 +8,17 @@ import { T } from './constants.js';
 
 const f32 = Math.fround;
 
-// The scatter seeds (+0x72) nothing initializes offline: leftover heap words read in the
-// emulator right after PopulateLevel1 built the pool (gridz-reference.md, Seeding). Indices 16
-// and 41 vary between runs; these are bullet-seeds-1's. Only levels 1 and 2 were captured, so
-// later levels reuse level 1's words, which is a guess.
-const SEEDS = [
-  `49494848 6d6d6c6c 73737272 55555454 00000008 00000008 654f7665 000040f9 00000000 00000000
-   00000000 00004334 00000000 00000008 c6c80dbb 00000000 0000ff98 00000000 00000000 5bf80000
-   0000439f 6fc80dd8 00000000 00000008 13b80dd9 00000000 00000008 00000000 8f8f8f8f 8f8f8fdc
-   ffffffff dddddddd ffffffff 5f080dd8 67676666 cccccccc 00000008 00000000 00000008 a4f80dd8
-   00000000 0000ffc9 0000fdfd 00000000 00000008 00000000 00000008 00000000 00000008 b7b80dd8`,
-  `cdcdcccc afafaeae 91919090 73737272 4f4f4e4e 55555454 37373636 13131212 36373839 00000000
-   aa00eb00 00000000 00000000 ccccffff 99993333 33339999 ffffffff 00003333 91919090 97979696
-   73737272 55555454 37373636 00000000 00000000 00000000 00000000 00000000 6b8f8f8f 0000ff1a
-   00310000 00000000 00004389 7f000000 00000000 60004070 00003f80 01920000 00000000 00019b49
-   0000ff1a 00000000 00000000 00000000 002a0000 00000000 00000000 00000000 79797878 5b5b0000`,
-].map(s => s.trim().split(/\s+/).map(w => parseInt(w, 16) >>> 0));
+// The scatter seeds (+0x72) nothing initializes offline: leftover heap words, the same for every
+// level a session starts on (gridz-reference.md, Seeding). Indices 16 and 41 vary between runs;
+// these are bullet-seeds-1's. A level reached by winning the one before inherits that level's
+// heap, so its seeds are unknown unless a capture supplies them (Game's `bulletSeeds`).
+export const START_SEEDS = `
+  49494848 6d6d6c6c 73737272 55555454 00000008 00000008 654f7665 000040f9 00000000 00000000
+  00000000 00004334 00000000 00000008 c6c80dbb 00000000 0000ff98 00000000 00000000 5bf80000
+  0000439f 6fc80dd8 00000000 00000008 13b80dd9 00000000 00000008 00000000 8f8f8f8f 8f8f8fdc
+  ffffffff dddddddd ffffffff 5f080dd8 67676666 cccccccc 00000008 00000000 00000008 a4f80dd8
+  00000000 0000ffc9 0000fdfd 00000000 00000008 00000000 00000008 00000000 00000008 b7b80dd8`
+  .trim().split(/\s+/).map(w => parseInt(w, 16) >>> 0);
 export const BULLET_POOL = 50; // TestBullets("Bullet Control", 0x32)
 
 // BulletSprite @ 0x1008e140: type 0x10, box ±1, priority 1, always updates. Pooled bullets keep
@@ -45,9 +40,8 @@ export class Bullet extends Thing {
   }
 }
 
-export function makeBulletPool(level) {
-  const seeds = SEEDS[level] ?? SEEDS[0];
-  return seeds.map((s, i) => new Bullet(0x20000 + i, s));
+export function makeBulletPool(seeds = START_SEEDS) {
+  return seeds.map((s, i) => new Bullet(0x20000 + i, s >>> 0));
 }
 
 // BulletController @ 0x1006a040: moves (+0x12), the distance timer +0x76 starts at 45.

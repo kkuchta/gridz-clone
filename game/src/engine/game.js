@@ -1,7 +1,8 @@
 // PowerGridGame: level setup and the per-frame simulation step. Rendering never writes here.
 //
 // A replay is a session header plus one record per pass of the original event loop:
-//   header: { seed, sound, level, gameType, aiType, timedTicks }
+//   header: { seed, sound, level, gameType, aiType, timedTicks, bulletSeeds? }
+//   (bulletSeeds: the bullet pool's 50 starting seeds, for a level a capture reached by winning)
 //   frame:  { now, keys?, mouse?, click?, down?, cmds? }
 // `now` is TickCount() for the pass. The controller clock (Controller::ChangeTime @ 0x1005d7d0)
 // sets dt = now - lastTime, except on the first pass, where lastTime is 0 and dt keeps its
@@ -191,7 +192,7 @@ class Post extends Thing {
 export class Game {
   /** @param {{ levels?: object[], [option: string]: any }} [options] */
   constructor({ levels, level = 0, seed = 1, sound = true, gameType = GAME.BASE, aiType = 2,
-    timedTicks = 18000, rng = null, lastTime = 0, dt = 0 } = {}) {
+    timedTicks = 18000, rng = null, lastTime = 0, dt = 0, bulletSeeds = undefined } = {}) {
     this.rng = rng ?? new Rng(seed);
     this.soundOn = sound;
     this.gameType = gameType;
@@ -213,6 +214,7 @@ export class Game {
     this.warning = false;       // +0x369
     this.timer = gameType === GAME.TIMED ? timedTicks : 0; // GetGameTimer; start value not read yet
     this.state = STATE.PLAYING;
+    this.bulletSeeds = bulletSeeds; // the pool's 50 starting seeds, when a capture gives them
     this.populate();
   }
 
@@ -223,7 +225,7 @@ export class Game {
     // TrailSprite's pool (0x100b8ac4), last in first out: BuildTrails(0x40) makes 1 + 64 trails.
     this.trails = Array.from({ length: 65 }, (_, i) => new Trail(0x10000 + i));
     // BulletSprite's pool (0x100b8ae0), rebuilt each level; shots take the last one.
-    this.bullets = makeBulletPool(this.level);
+    this.bullets = makeBulletPool(this.bulletSeeds);
     // PowerGridGame::Setup creates the camera before any level Thing, so it takes slot 256.
     this.camera = new Thing(0x0f, 0, [0, 0, 0], BOX.camera);
     this.camera.priority = 1;
