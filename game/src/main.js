@@ -7,7 +7,7 @@ import { Recorder, runReplay } from './engine/replay.js';
 import { Rng } from './engine/rng.js';
 import { GAME, isRobot } from './engine/constants.js';
 import { toolType } from './engine/ui.js';
-import { loadArt, loadLoadingPicture, loadTitleArt } from './assets.js';
+import { loadArt, loadLoadingPicture, loadTitleArt, robotLists } from './assets.js';
 import { Sound, loadSoundSets, SET, SOUND } from './sound.js';
 import { render, renderLoading, renderTitle, screenToWorld, TitleSequence, W, H } from './render.js';
 
@@ -44,8 +44,8 @@ function endTitle() { titleSeq = null; start(firstLevel); }
 // 0x19d). A browser lets it sound only if the page may already play audio.
 if (titleSeq) { sound.useSet(SET.TITLE); sound.play(SOUND.ROAR); }
 
-/** @type {{ tool: number | string, selected: number | null, mouse: number[] | null }} */
-const ui = { tool: 0x27, selected: null, mouse: null };
+/** @type {{ tool: number | string, selected: number | null }} */
+const ui = { tool: 0x27, selected: null };
 let game, recorder, t0, pending = [], paused = false, replaying = null;
 // The mouse in Mac screen pixels: the canvas is the 640 x 460 game window under the 20-pixel
 // menu bar. `click` is a mouseDown since the last pass and `down` whether the button is held.
@@ -161,12 +161,6 @@ canvas.addEventListener('mousedown', e => {
   if (hit) ui.selected = hit.id;
 });
 canvas.addEventListener('contextmenu', e => e.preventDefault());
-// The mouse position in window pixels, which places the 3D cursor.
-canvas.addEventListener('mousemove', e => {
-  const r = canvas.getBoundingClientRect();
-  ui.mouse = [(e.clientX - r.left) * (W / r.width), (e.clientY - r.top) * (H / r.height)];
-});
-canvas.addEventListener('mouseleave', () => { ui.mouse = null; });
 
 addEventListener('keydown', e => {
   sound.unlock();
@@ -207,6 +201,10 @@ async function showCaptureTick(url, tick) {
   const rng = new Rng(h.seed);
   for (let i = 0; i < (h.menuDraws ?? 0); i++) rng.random('menus');
   game = new Game({ levels, ...h, rng });
+  // Every pass renders at once below, so the robot art the scanner ball counts frames in must
+  // already be loaded.
+  for (let t = 0x28; t <= 0x36; t++) robotLists(art, t);
+  await Promise.all(Object.values(art.robots));
   if (h.p2Energy !== undefined) game.players[1].energy = h.p2Energy;
   // Render every pass, as the live loop does: the palette doors and Green Dots step once per draw.
   for (const [i, f] of rep.frames.entries()) {
@@ -214,7 +212,6 @@ async function showCaptureTick(url, tick) {
     game.step(f);
     game.events.length = 0;
     ui.tool = game.tool === 0 ? 'select' : toolType(game.tool);
-    ui.mouse = f.mouse ? [f.mouse[0], f.mouse[1] - MENU_BAR] : null;
     ui.selected = engineSelection();
     render(ctx, game, art, ui);
   }

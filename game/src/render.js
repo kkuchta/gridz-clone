@@ -22,8 +22,9 @@ const SIDE = (378 / 128) * 6, FAR = 42.5;
 const ART_DEPTH = 3;
 // MakeRobot puts the home robot's eyes on their own Thing 3 units above the tower, with a
 // SpinController turning it 3.75° per tick of dt (table 0xa4160). Their control's default list,
-// Alst 1000, shows frame 1. The spin is drawn from the game clock since the renderer first saw
-// the tower, as the eyes move nothing else.
+// Alst 1000, shows frame 1. Their heading is their own, from 0, and its first turn uses the
+// controller's dt since level setup made it (4796 ticks in play-1): 3.75 × (lastTime − that time)
+// mod 360, where that time is the first pass's lastTime − dt (eye-spin-1, every frame).
 const EYES_HEIGHT = 3, EYES_SPIN = 3.75, EYES_FRAME = 1;
 const eyesStart = new WeakMap();
 // The title's robots, which have scale 3, were measured at art size at depth 9.
@@ -35,13 +36,23 @@ export function cameraPose(game) {
   return { pos, fx: -Math.sin(a), fz: -Math.cos(a), rx: Math.cos(a), rz: -Math.sin(a) };
 }
 
-// World point to screen: [x, y, depth], or null behind the camera or outside the board window.
+// World point to screen: [x, y, depth], or null behind the camera.
 // The title scene's view starts at the window's top, so its centre row is −1.
 function project(cam, x, y, z, cy = CY) {
   const dx = x - cam.pos[0], dz = z - cam.pos[2];
   const d = dx * cam.fx + dz * cam.fz, r = dx * cam.rx + dz * cam.rz;
-  if (d < 0.5 || (cy === CY && (d > FAR || Math.abs(r) > SIDE))) return null;
+  if (d < 0.5) return null;
   return [CX + (F * r) / d, cy + (F * (cam.pos[1] - y)) / d, d];
+}
+
+// FastBoard::IsLocationVisible, which PieceSprite::AddToScene asks before drawing a robot, post or
+// home tower: the point must be ahead of the camera by less than 6 tiles (36 units), and its
+// side offset in tiles, times 128 in 16.16 fixed point, plus 8 must stay under the clipping
+// table's 378 (17.34 units). Tokens and the cursor are plain Sprite_gdcs and skip it.
+function locationVisible(cam, x, z) {
+  const fz = cam.pos[2] - z;
+  if (fz < 0 || Math.floor((fz / 6) * 128) >= 768) return false;
+  return Math.abs(Math.round(((cam.pos[0] - x) / 6) * 65536)) * 128 + 0x80000 < 378 * 65536;
 }
 
 // Screen point in the 3D view to the ground point under it, or null above the horizon.
@@ -103,7 +114,8 @@ function viewAngle(cam, pos) {
 function drawSprites(ctx, game, art, ui, cam) {
   const list = [];
   // place is the sheet's #Img header: its scale and anchor offset.
-  const add = (pos, img, place, owner, extra = {}) => {
+  const add = (pos, img, place, owner, extra = {}, piece = true) => {
+    if (piece && !locationVisible(cam, pos[0], pos[2])) return;
     const p = project(cam, pos[0], pos[1], pos[2]);
     if (p && img) list.push({ p, img, place, owner, ...extra });
   };
@@ -117,15 +129,15 @@ function drawSprites(ctx, game, art, ui, cam) {
     }
   }
   for (const t of game.world.each()) {
-    if (t.token) add(t.pos, art.token.frames[0], art.token, 0);
+    if (t.token) add(t.pos, art.token.frames[0], art.token, 0, {}, false);
     else if (t.type === T.HOME) {
-      if (!eyesStart.has(t)) eyesStart.set(t, game.lastTime);
-      const spin = (EYES_SPIN * ((game.lastTime - eyesStart.get(t)) >>> 0)) % 360;
+      if (!eyesStart.has(game)) eyesStart.set(game, game.lastTime - (game.frame <= 1 ? game.dt : 0));
+      const spin = (EYES_SPIN * ((game.lastTime - eyesStart.get(game)) >>> 0)) % 360;
       const view = viewAngle(cam, t.pos);
       const base = robotImage(art.towerBase, 0, t.rot[1], view);
-      const eyes = robotImage(art.towerEyes, EYES_FRAME, t.rot[1] + spin, view);
+      const eyes = robotImage(art.towerEyes, EYES_FRAME, spin, view);
       add(t.pos, base.img, art.towerBase, t.owner, { flip: base.flip });
-      add([t.pos[0], t.pos[1] + EYES_HEIGHT, t.pos[2]], eyes.img, art.towerEyes, t.owner, { flip: eyes.flip });
+      add([t.pos[0], t.pos[1] + EYES_HEIGHT, t.pos[2]], eyes.img, art.towerEyes, t.owner, { flip: eyes.flip }, false);
     } else if (isRobot(t.type)) {
       const lists = robotLists(art, t.type), c = t.controller;
       if (!lists) continue;
@@ -134,18 +146,21 @@ function drawSprites(ctx, game, art, ui, cam) {
       add(t.pos, img, anim.sheet, t.owner, { flip, selected: ui.selected === t.id });
     }
   }
-  // The 3D cursor (TestCursor3dSprite): Arrow.PICR on the ground under the mouse, cycling its six
-  // 5-tick frames (Cursor Control). Opponents' pieces draw nothing: EnemyAI.PICR is blank.
-  const ground = ui.mouse && screenToWorld(game, ui.mouse[0], ui.mouse[1]);
-  if (ground) add(ground, art.arrow.frames[cycle(game, 'cursor', art.arrow.frames.length)], art.arrow, 0);
+  // The 3D cursor (TestCursor3dSprite), where the simulation put it while the mouse is in the
+  // view: Arrow.PICR, cycling its six 5-tick frames (Cursor Control). Opponents' pieces draw
+  // nothing: EnemyAI.PICR is blank.
+  const cursor = game.cursor;
+  if (cursor?.controller.visible) add(cursor.pos, art.arrow.frames[cycle(game, 'cursor', art.arrow.frames.length)], art.arrow, 0, {}, false);
   list.sort((a, b) => b.p[2] - a.p[2]);
   ctx.save();
   ctx.beginPath(); ctx.rect(0, VIEW_Y, W, H - VIEW_Y); ctx.clip();
   for (const s of list) {
     const [x, y, d] = s.p, { scale, dx, dy } = s.place, k = (ART_DEPTH * scale) / d;
     if (s.selected) {
-      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.ellipse(x, y, (F * 1.6) / d, (F * 0.5) / d, 0, 0, Math.PI * 2); ctx.stroke();
+      // PieceSprite::AddToScene draws the selection image under the robot, centred on its ground
+      // point (mode 0x11): PieceSelector.PICR, frame (lastTime >> 3) mod 3 (SetSelectionFrame).
+      const sel = art.selector, ring = sel.frames[(game.lastTime >>> 3) % sel.frames.length], kr = (ART_DEPTH * sel.scale) / d;
+      ctx.drawImage(ring, x - (ring.width * kr) / 2, y - (ring.height * kr) / 2, ring.width * kr, ring.height * kr);
     }
     const img = s.owner ? tinted(s.img, s.owner) : s.img;
     // Anchored at its bottom centre (positioning mode 0x21), moved by the sheet's offset.
@@ -239,6 +254,7 @@ function drawHud(ctx, game, art, ui) {
   for (let i = 0; i < PALETTE_SLOTS; i++) {
     const x = PALETTE_X + 32 * i, tool = tools[i];
     if (tool !== undefined && art.buttons[tool]) ctx.drawImage(art.buttons[tool], x, PALETTE_Y);
+    if (typeof tool === 'number' && tool !== 0x27) robotLists(art, tool); // load before the ball shows it
     const door = doorFrame(game, i, tool !== undefined && toolOpen(game, tool));
     ctx.drawImage(art.doors[door], x, PALETTE_Y - 3);
   }
@@ -284,31 +300,36 @@ function drawHud(ctx, game, art, ui) {
 // pass, unless the new tool's picture is already inside. CheckDoors swaps the picture in once
 // the ball is shut and opens it again to frame 6. The Select tool has no picture, so the ball
 // just shuts. A level starts with the Post tool and an empty, shut ball. While open, the ball
-// draws RedBallBase, then the picture's frame scaled by SetInsideScale (0.9 for the post, 0.7
-// builders, 0.6 strikers, 0.55 hackers: the floats at PTR_DAT_100ab1c4 + 0x94..0xa0) and centred
+// draws RedBallBase, then the picture's frame scaled by SetInsideScale (the latest tool's: 0.9
+// for the post, 0.7 builders, 0.6 strikers, 0.55 hackers, from PTR_DAT_100ab1c4 + 0x94..0xa0;
+// see ballScale) and centred
 // in the ball's middle 64 × 64 (InsetRect by w/8 + w/16), clipped to it, then the ball frame,
-// whose middle is clear. DrawInsideRobot steps the picture's frame once a pass, from 0 up to its last and
-// back. A robot's picture is its control's sheet (MakeObjectTemplates); the post's is player
+// whose middle is clear. DrawInsideRobot steps the picture's frame every pass once a picture is in, shut or
+// not, from 0 up to its last and back (scanner-1, pass by pass). A robot's picture is its control's sheet (MakeObjectTemplates); the post's is player
 // 1's power pole (+0xa52).
 const BALL_X = 524, BALL_Y = 19, BALL_OPEN = 6, BALL_INSET = 18, BALL_SIDE = 64;
 const balls = new WeakMap();
-const ballScale = type => (type === 0x27 ? 0.9 : [0.7, 0.6, 0.55][Math.floor((type - 0x28) / 5)]);
+// SetGuages sets the scale from the tool on every change, even when the picture stays, so a
+// builder left inside after a purchase reverts the tool to Post draws at the post's 0.9
+// (play-1 13290 and 14490). Select's is 1.0, as is the ball's own default.
+const ballScale = type => (type === 0x27 ? 0.9 : type ? [0.7, 0.6, 0.55][Math.floor((type - 0x28) / 5)] : 1);
 const ballPicture = (art, type) => (type === 0x27 ? art.posts[lookOf(1).pole]?.frames : robotLists(art, type)?.[1000]?.sheet.frames);
 function drawBall(ctx, game, art) {
   let b = balls.get(game);
-  if (!b) balls.set(game, b = { tool: game.tool, inside: null, pending: null, k: 0, target: 0, frame: 0, up: false, pass: game.frame });
+  if (!b) balls.set(game, b = { tool: game.tool, scale: 1, inside: null, pending: null, k: 0, target: 0, frame: 0, up: false, pass: game.frame });
   if (b.pass !== game.frame) {
     b.pass = game.frame;
     if (game.tool !== b.tool) {
       b.tool = game.tool;
       const next = toolType(game.tool) ?? null;
+      b.scale = ballScale(next);
       if (next !== b.inside) { b.target = 0; b.pending = next; }
     }
     b.k += Math.sign(b.target - b.k);
     if (b.k === 0 && b.target === 0 && b.pending) {
       b.inside = b.pending; b.pending = null; b.frame = 0; b.up = false; b.target = BALL_OPEN;
     }
-    if (b.k > 0 && b.inside) {
+    if (b.inside) {
       const n = ballPicture(art, b.inside)?.length ?? 1;
       b.frame += b.up ? 1 : -1;
       if (b.frame < 0) { b.frame = 0; b.up = true; } else if (b.frame >= n) { b.frame = n - 1; b.up = false; }
@@ -321,7 +342,7 @@ function drawBall(ctx, game, art) {
     if (img) {
       const x = BALL_X + BALL_INSET, y = BALL_Y + BALL_INSET;
       ctx.save(); ctx.beginPath(); ctx.rect(x, y, BALL_SIDE, BALL_SIDE); ctx.clip();
-      const k = ballScale(b.inside), w = Math.round(img.width * k), h = Math.round(img.height * k);
+      const k = b.scale, w = Math.round(img.width * k), h = Math.round(img.height * k);
       ctx.drawImage(img, x + ((BALL_SIDE - w) >> 1), y + ((BALL_SIDE - h) >> 1), w, h);
       ctx.restore();
     }
