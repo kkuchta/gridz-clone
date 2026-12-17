@@ -293,3 +293,21 @@ export async function loadMenuArt() {
   ]);
   return { bg, options, help, newGame, saved, custom, net, quit, labels, helpLine: lines[0] };
 }
+
+// The player-setup screen (PowerGridGame::ShowNewGameOptions): its background, the wire overlay
+// (NewGameOverlay.PICR), the colour button
+// and robot, the texture display, the name button, OK and Cancel (up, down), the three option
+// boxes from Graphics/Common (off, on), and its help line (STR# 1019, line 3).
+export async function loadSetupArt() {
+  const strings = name => fetch(enc(`${STR}/${name}.json`)).then(r => r.json()).then(s => s.decoded);
+  const box = n => Promise.all([1000, 1001].map(id => image(`${COMMON}/${n}.PICR/PICT/${id}.png`)));
+  const [bg, overlay, color, robot, name, ok, cancel, smart, timed, blips, lines] = await Promise.all([
+    image(`${QUILT}/New Game Options.PICR/PICT/1000.png`, false),
+    image(`${COMMON}/NewGameOverlay.PICR/PICT/1000 pressed home.PICT.png`),
+    image(`${QUILT}/PlayerColorButton.PICR/PICT/1000.png`), image(`${QUILT}/ColorRobotButton.PICR/PICT/1000.png`),
+    group('Player Name Button.PICR', 1), group('OKButton.PICR', 2), group('CancelButton.PICR', 2),
+    box('SmartEnemyCheckBox'), box('TimedPostCheckBox'), box('BlipsCheckBox'),
+    strings('1019 Default Help Line Strings'),
+  ]);
+  return { bg, overlay, color, robot, name, ok, cancel, smart, timed, blips, helpLine: lines[2] };
+}

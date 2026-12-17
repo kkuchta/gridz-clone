@@ -12,7 +12,7 @@ import { BLADE_SCRIPT } from './engine/scripts.js';
 import { ArmController } from './engine/robots.js';
 import { toolType, TOOL_SELECT } from './engine/ui.js';
 import { world2Tile } from './engine/board.js';
-import { LABELS as MENU_LABELS, HELP_AT as MENU_HELP_AT } from './menus.js';
+import { LABELS as MENU_LABELS, HELP_AT as MENU_HELP_AT, SETUP } from './menus.js';
 import { MOVIE_AT, USE_AT, UNUSE_AT, OK_AT, CANCEL_AT, SLOT_AT } from './engine/robot-options.js';
 
 export const W = 640, H = 460;
@@ -595,7 +595,7 @@ function drawHud(ctx, game, art, ui) {
 // otherwise. The glyphs are measured from captures (game/tools/extract-glyphs.py); a character no
 // capture shows yet falls back to a browser font.
 const YELLOW = '#ffff00', RED = '#ff0000';
-const FONT_SIZE = { geneva9b: 9, geneva12b: 12, monaco12b: 12 };
+const FONT_SIZE = { geneva9b: 9, geneva12b: 12, monaco12b: 12, geneva18b: 18 };
 const glyphCanvases = new Map();
 function glyphCanvas(g, color) {
   const key = `${color}${g.rows.join('/')}`;
@@ -611,7 +611,7 @@ function glyphCanvas(g, color) {
   return c;
 }
 function textLine(ctx, art, text, x, y, mode, color, font = 'geneva9b') {
-  const size = FONT_SIZE[font], glyphs = art.glyphs[font];
+  const size = FONT_SIZE[font], glyphs = art.glyphs[font] ?? {};
   const fallback = `bold ${size}px ${font.startsWith('monaco') ? 'Monaco, Menlo, monospace' : 'Geneva, Verdana, sans-serif'}`;
   ctx.font = fallback;
   const advance = ch => {
@@ -921,4 +921,22 @@ export function renderMenu(ctx, art, menuArt, menu) {
   for (const s of menu.sprites(menuArt)) ctx.drawImage(s.img, s.x, s.y);
   menuArt.labels.forEach((t, i) => textLine(ctx, art, t, ...MENU_LABELS[i], 0x11, YELLOW));
   textLine(ctx, art, menuArt.helpLine, ...MENU_HELP_AT, 0x20, YELLOW);
+}
+
+// The player-setup screen (menus.js SetupScreen). The colour button and robot draw with transfer
+// mode colour | 0x24, so they take the human's look; a pressed OK or Cancel shows frame 1.
+export function renderSetup(ctx, art, setupArt, screen) {
+  ctx.imageSmoothingEnabled = false;
+  const a = setupArt, at = k => SETUP[k];
+  ctx.drawImage(a.bg, 0, 0);
+  ctx.drawImage(a.overlay, ...at('overlay'));
+  ctx.drawImage(tinted(a.color, 1), ...at('color'));
+  ctx.drawImage(tinted(a.robot, 1), ...at('robot'));
+  // ChangeTextureChoice copies the whole texture (STR# 1900) into the 32 x 32 display.
+  ctx.drawImage(tinted(art.textures[0], 1), ...at('texture'), 32, 32);
+  ctx.drawImage(a.name[0], ...at('name'));
+  for (const b of ['cancel', 'ok']) ctx.drawImage(a[b][screen.pressed === b ? 1 : 0], ...at(b));
+  for (const b of ['smart', 'timed', 'blips']) ctx.drawImage(a[b][screen[b] ? 1 : 0], ...at(b));
+  textLine(ctx, art, screen.name, ...at('nameText'), 0x11, YELLOW, 'geneva18b');
+  textLine(ctx, art, a.helpLine, ...at('help'), 0x20, YELLOW);
 }

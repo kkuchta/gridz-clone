@@ -44,3 +44,41 @@ export class MainMenu {
     return null;
   }
 }
+
+// The player-setup screen (PowerGridGame::ShowNewGameOptions @ 0x1003e920), after New Game.
+// Window points are top-left corners (positioning mode 0) unless noted:
+//   NewGameOverlay.PICR (292, 11), the wire to the option boxes (floats at PTR_DAT_100ab1c4+0x188);
+//   colour button (0x23, 0xa2) and its robot (+0x3d, -3), both drawn in the player's colour;
+//   texture display (0xd9, 0xb8), the first tile texture; name button (0x209, 0xfe);
+//   the name, Geneva 18 bold yellow centred on (0x17d, 0x107); Cancel (0x1c1, 0x17f) and
+//   OK (0x211, 0x17f); Smarter Enemies (0x18a, 0x38), Timed Nodes (0x16e, 0x4d) and Hacker
+//   Blips (0x152, 0x62); the help line's bottom-left at (0x32, 0x17b).
+// Smarter Enemies picks AI type 3 instead of 2 (PowerGridGame +0xa60, commands 0xa2d/0xa2e) and
+// Timed Nodes calls Board::SetTimedPosts. Hacker Blips (SetPostBlipState) is kept but not read yet.
+export const SETUP = {
+  overlay: [292, 11],
+  color: [0x23, 0xa2], robot: [0x23 + 0x3d, 0xa2 - 3], texture: [0xd5 + 4, 0xb4 + 4], name: [0x209, 0xfe],
+  nameText: [0x17d, 0x107], cancel: [0x1e9 - 0x28, 0x17f], ok: [0x1e9 + 0x28, 0x17f],
+  smart: [0x18a, 0x38], timed: [0x16e, 0x4d], blips: [0x152, 0x62], help: [0x32, 0x17b],
+};
+const SETUP_BUTTONS = ['ok', 'cancel', 'smart', 'timed', 'blips'];
+
+export class SetupScreen {
+  constructor() { this.name = 'Player'; this.smart = false; this.timed = false; this.blips = false; this.pressed = null; }
+  // The game options OK starts the first level with.
+  options() { return { aiType: this.smart ? 3 : 2, timedPosts: this.timed, blips: this.blips }; }
+  // The button whose picture covers a window point (by its bounds).
+  hit(art, [h, v]) {
+    return SETUP_BUTTONS.find(b => {
+      const img = art[b][0], [x, y] = SETUP[b];
+      return h >= x && v >= y && h < x + img.width && v < y + img.height;
+    }) ?? null;
+  }
+  // A box toggles on release over it; OK and Cancel return their name.
+  release(art, point) {
+    const b = this.pressed; this.pressed = null;
+    if (!b || this.hit(art, point) !== b) return null;
+    if (b === 'smart' || b === 'timed' || b === 'blips') { this[b] = !this[b]; return null; }
+    return b;
+  }
+}

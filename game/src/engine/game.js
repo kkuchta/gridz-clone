@@ -243,13 +243,14 @@ export class Game {
   /** @param {{ levels?: object[], [option: string]: any }} [options] */
   constructor({ levels, level = 0, seed = 1, sound = true, gameType = GAME.BASE, aiType = 2,
     timedTicks = 18000, rng = null, lastTime = 0, dt = 0, bulletSeeds = undefined, tokens = [0],
-    robotChoices = DEFAULT_ROBOT_CHOICES } = {}) {
+    robotChoices = DEFAULT_ROBOT_CHOICES, timedPosts = false } = {}) {
     this.rng = rng ?? new Rng(seed);
     this.soundOn = sound;
     this.gameType = gameType;
     this.aiType = aiType;
     this.levels = levels;
     this.timedTicks = timedTicks;
+    this.timedPosts = timedPosts; // the setup screen's Timed Nodes box (Board::SetTimedPosts)
     // +0xa78, the token bank: item p - 1 is what player p carries into the next level. A new game
     // starts it at the player screen's token count (MakeTokenButtons adds 0 when it is empty).
     this.tokenBank = tokens.slice();
@@ -341,6 +342,7 @@ export class Game {
     const cells = Math.trunc(size / 4);
     this.world.grid = new AreaGrid(cells, Math.fround(Math.fround(size * 6) / cells));
     this.board = new Board(size, this);
+    this.board.timedPosts = this.timedPosts;
     this.players = [];
     const n = Math.min(s.players, 10);
     this.target = this.gameType === GAME.PERCENT ? 66 : 0; // +0x334
