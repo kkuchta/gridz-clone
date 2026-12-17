@@ -246,11 +246,13 @@ export function renderLoading(ctx, picture) {
 
 // Title screen (ShowAbout, NextTitleStep). The camera is the stationary player's, at (24, 15, −6.4)
 // facing heading 180. The letters G R I D Z hang at x 33, z 2.4, from y 10.2 down in steps of 3.2.
-// Timer steps fire at ticks 1, 61, 121, 181 and 481: the first shows the version and copyright in
-// green with Builder 1, the next three add a robot each, and the last leaves the title. Each
-// robot spins at its rate in degrees per tick, recoloured by its transfer mode's colour number.
-export const TITLE_TICKS = 481;
-const TITLE_STEPS = [1, 61, 121, 181];
+// Each robot spins at its rate in degrees per tick, recoloured by its transfer mode's colour
+// number. Timing is fitted to the play-1 capture (every 30 ticks, grid first seen at tick 1170):
+// the version, copyright, and red robot appear by 1320, pink by 1350, yellow by 1410, and purple
+// by 1470, and the title leaves NextTitleStep's 300 ticks after that. The robots draw about 10%
+// larger than the in-game sprite scale, measured on the same frames.
+export const TITLE_TICKS = 600;
+const TITLE_STEPS = [150, 180, 240, 300], TITLE_SCALE = 1.1;
 const TITLE_ROBOTS = [
   { pos: [20, 7.5, 1.4], rate: 5, color: 0 },
   { pos: [25.8, -12.5, 9.1], rate: -5, color: 5 },
@@ -267,17 +269,18 @@ export function renderTitle(ctx, title, t) {
     if (t < TITLE_STEPS[i]) return;
     const { img, flip } = robotImage(title.robots[i], 0, r.rate * (t - TITLE_STEPS[i]), 180);
     const look = LOOKS.find(l => l.number === r.color);
-    list.push({ p: project(cam, ...r.pos, -1), img: tinted(img, 0, look), flip });
+    list.push({ p: project(cam, ...r.pos, -1), img: tinted(img, 0, look), flip, scale: TITLE_SCALE });
   });
   list.sort((a, b) => b.p[2] - a.p[2]);
-  for (const { p: [x, y, d], img, flip } of list) {
-    const k = SPRITE_DEPTH / d;
+  for (const { p: [x, y, d], img, flip, scale = 1 } of list) {
+    const k = (SPRITE_DEPTH * scale) / d;
     drawAt(ctx, img, x - (img.width * k) / 2, y - img.height * k, k, flip);
   }
   if (t >= TITLE_STEPS[0]) {
     // QuickDraw styles 0x11 (bold, shadow) and 0x10 (shadow), in green.
-    for (const [text, x, y, bold] of [[title.version, 225, 385, true], ['© 1997, 1998 Green Dragon Creations, Inc.', 210, 429, false]]) {
-      ctx.font = `${bold ? 'bold ' : ''}12px Geneva, Verdana, sans-serif`;
+    // Positions measured on the capture (the decompile gives 225 and 210 for the pen).
+    for (const [text, x, y] of [[title.version, 211, 389], ['© 1997, 1998 Green Dragon Creations, Inc.', 209, 432]]) {
+      ctx.font = 'bold 10px Geneva, Verdana, sans-serif';
       ctx.fillStyle = '#004400'; ctx.fillText(text, x + 1, y + 1);
       ctx.fillStyle = '#00ff00'; ctx.fillText(text, x, y);
     }
