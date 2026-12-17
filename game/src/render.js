@@ -15,9 +15,18 @@ const VIEW_Y = 134, CX = 320, CY = 133, F = 192;
 // (BuildRectangleOffsets) and about 42.5 units ahead (fitted to the screenshots).
 // IsLocationVisible hides Things outside it.
 const SIDE = (378 / 128) * 6, FAR = 42.5;
-// Sprites are drawn at their art's size at this depth (Camera::GetScale), measured on the
-// screenshots' posts; the home robot's tower measures smaller.
-const SPRITE_DEPTH = 9, TOWER_DEPTH = 6.5;
+// Camera::GetScale(d) is d · 2 / 6 (SetScale z over SetCameraDistance), and AnimWorld::DrawFrame
+// shrinks a sheet's art by its #Img scale over that, so art draws at its own size at depth
+// 3 · scale: 9 for robots and posts, 6 for tokens and the home robot.
+const ART_DEPTH = 3;
+// MakeRobot puts the home robot's eyes on their own Thing 3 units above the tower, with a
+// SpinController turning it 3.75° per tick of dt (table 0xa4160). Their control's default list,
+// Alst 1000, shows frame 1. The spin is drawn from the game clock since the renderer first saw
+// the tower, as the eyes move nothing else.
+const EYES_HEIGHT = 3, EYES_SPIN = 3.75, EYES_FRAME = 1;
+const eyesStart = new WeakMap();
+// The title's robots, which have scale 3, were measured at art size at depth 9.
+const SPRITE_DEPTH = 9;
 const BLACK = 0xff000000;
 
 export function cameraPose(game) {
@@ -80,8 +89,8 @@ function drawGround(ctx, game, art, cam, buf) {
   ctx.putImageData(buf.data, 0, VIEW_Y);
 }
 
-// Robot art: the animation list's current step picks the sheet frame, and the heading relative
-// to the camera picks the view (0 faces the camera).
+// Robot art: the animation list's current step picks the sheet frame, and the heading less the
+// view angle picks the view (0 faces the camera).
 function robotImage(sheet, frame, heading, cam) {
   let k = 0, flip = false;
   if (sheet.turn > 1) {
@@ -93,11 +102,19 @@ function robotImage(sheet, frame, heading, cam) {
   return { img: sheet.frames[i], flip };
 }
 
+// Sprite_gdc::Project's view angle for a Thing at pos: half its bearing from the camera, in
+// degrees, atan(dx / dz) · 57.29578 · 0.5. The camera's heading does not enter it.
+function viewAngle(cam, pos) {
+  const dx = pos[0] - cam.pos[0], dz = pos[2] - cam.pos[2];
+  return dz === 0 ? 0 : (Math.atan(dx / dz) * 180) / Math.PI / 2;
+}
+
 function drawSprites(ctx, game, art, ui, cam) {
   const list = [];
-  const add = (pos, img, depth, owner, extra = {}) => {
+  // place is the sheet's #Img header: its scale and anchor offset.
+  const add = (pos, img, place, owner, extra = {}) => {
     const p = project(cam, pos[0], pos[1], pos[2]);
-    if (p && img) list.push({ p, img, depth, owner, ...extra });
+    if (p && img) list.push({ p, img, place, owner, ...extra });
   };
   const b = game.board, N = b.N;
   for (let py = 0; py <= N; py++) {
@@ -105,38 +122,39 @@ function drawSprites(ctx, game, art, ui, cam) {
       const i = b.postIdx(px, py), f = b.flags[i];
       if (!f) continue;
       const poles = art.posts[lookOf(b.owner[i]).pole];
-      add([px * 6, 0, py * 6], f & 4 ? art.damaged : f & 1 ? poles.active : poles.planted, SPRITE_DEPTH, b.owner[i]);
+      add([px * 6, 0, py * 6], f & 4 ? art.damaged : f & 1 ? poles.active : poles.planted, art.postPlace, b.owner[i]);
     }
   }
   for (const t of game.world.each()) {
-    if (t.token) add(t.pos, art.token, SPRITE_DEPTH, 0);
+    if (t.token) add(t.pos, art.token.frames[0], art.token, 0);
     else if (t.type === T.HOME) {
-      const base = robotImage(art.towerBase, 0, t.rot[1], game.cam), eyes = robotImage(art.towerEyes, 0, t.rot[1], game.cam);
-      add(t.pos, base.img, TOWER_DEPTH, t.owner, { flip: base.flip, top: eyes });
+      if (!eyesStart.has(t)) eyesStart.set(t, game.lastTime);
+      const spin = (EYES_SPIN * ((game.lastTime - eyesStart.get(t)) >>> 0)) % 360;
+      const view = viewAngle(cam, t.pos);
+      const base = robotImage(art.towerBase, 0, t.rot[1], view);
+      const eyes = robotImage(art.towerEyes, EYES_FRAME, t.rot[1] + spin, view);
+      add(t.pos, base.img, art.towerBase, t.owner, { flip: base.flip });
+      add([t.pos[0], t.pos[1] + EYES_HEIGHT, t.pos[2]], eyes.img, art.towerEyes, t.owner, { flip: eyes.flip });
     } else if (isRobot(t.type)) {
       const lists = robotLists(art, t.type), c = t.controller;
       if (!lists) continue;
       const anim = lists[c?.alst] ?? lists[1000];
-      const { img, flip } = robotImage(anim.sheet, anim.frames[c?.idx] ?? 0, t.rot[1], game.cam);
-      add(t.pos, img, SPRITE_DEPTH, t.owner, { flip, selected: ui.selected === t.id });
+      const { img, flip } = robotImage(anim.sheet, anim.frames[c?.idx] ?? 0, t.rot[1], viewAngle(cam, t.pos));
+      add(t.pos, img, anim.sheet, t.owner, { flip, selected: ui.selected === t.id });
     }
   }
   list.sort((a, b) => b.p[2] - a.p[2]);
   ctx.save();
   ctx.beginPath(); ctx.rect(0, VIEW_Y, W, H - VIEW_Y); ctx.clip();
   for (const s of list) {
-    const [x, y, d] = s.p, k = s.depth / d;
+    const [x, y, d] = s.p, { scale, dx, dy } = s.place, k = (ART_DEPTH * scale) / d;
     if (s.selected) {
       ctx.strokeStyle = '#fff'; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.ellipse(x, y, (F * 1.6) / d, (F * 0.5) / d, 0, 0, Math.PI * 2); ctx.stroke();
     }
     const img = s.owner ? tinted(s.img, s.owner) : s.img;
-    drawAt(ctx, img, x - (img.width * k) / 2, y - img.height * k, k, s.flip);
-    if (s.top) {
-      // The home robot's head, centred over its tower with its bottom 113 art pixels up (measured).
-      const e = tinted(s.top.img, s.owner);
-      drawAt(ctx, e, x - (e.width * k) / 2, y - (113 + e.height) * k, k, s.top.flip);
-    }
+    // Anchored at its bottom centre (positioning mode 0x21), moved by the sheet's offset.
+    drawAt(ctx, img, x + (dx - img.width / 2) * k, y + (dy - img.height) * k, k, s.flip);
   }
   ctx.restore();
 }

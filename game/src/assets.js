@@ -35,12 +35,17 @@ async function group(name, count, key = true) {
   return Promise.all(out);
 }
 
-// A robot sheet. Its #Img header starts [stored headings, headings per turn, ?, animation frames];
-// frames go animation-major, and a sheet that stores 13 of 24 (or 7 of 12) headings mirrors the
-// rest. Heading 0 faces the camera.
+// A sheet's #Img header (AnimWorld::IOffScreen) is [stored headings, headings per turn, ?,
+// animation frames, ?, scale as 16.16 fixed point in words 5-6, anchor offset down, anchor
+// offset right]. Frames go animation-major, and a sheet that stores 13 of 24 (or 7 of 12)
+// headings mirrors the rest. Heading 0 faces the camera. The offsets are in art pixels.
+async function header(name) {
+  const [stored, turn, , anims, , hi, lo, dy, dx] = await json(`${QUILT}/${name}/_Img/1000.json`);
+  return { stored, turn, anims, scale: hi + (lo & 0xffff) / 65536, dx, dy };
+}
 async function sheet(name) {
-  const [stored, turn, , anims] = await json(`${QUILT}/${name}/_Img/1000.json`);
-  return { stored, turn, frames: await group(name, stored * anims) };
+  const h = await header(name);
+  return { ...h, frames: await group(name, h.stored * h.anims) };
 }
 
 // Player looks, from STR# 2000 (six strings per look: tile control, tile, bar, hook, post control,
@@ -135,8 +140,9 @@ export async function loadArt() {
     put(Promise.all([0, 9].map(k => image(`${QUILT}/Power Pole ${pole}.PICR/PICT/${1000 + k}.png`))),
       ([planted, active]) => { art.posts[pole] = { planted, active }; });
   }
+  put(header('Power Pole 1.PICR'), h => { art.postPlace = h; });
   put(group('Damaged Posts.PICR', 1), f => { art.damaged = f[0]; });
-  put(group('Token.PICR', 1), f => { art.token = f[0]; });
+  put(sheet('Token.PICR'), s => { art.token = s; });
   put(sheet('SecurityTowerBase.PICR'), s => { art.towerBase = s; });
   put(sheet('SecurityTowerEyes.PICR'), s => { art.towerEyes = s; });
   put(group('RedBall.PICR', 7), f => { art.ball = f[0]; });
