@@ -53,16 +53,12 @@ export function screenToWorld(game, sx, sy) {
 
 // Ground: every row of the view lies at one depth, so it is texture-mapped row by row, like the
 // original's FastBoard. Unowned tiles use the board texture, owned ones their player's texture.
+// Walls have no art of their own (CreateWallX/Z store no Thing, and FastBoard copies only tile
+// images): an owned tile's texture has its border built in, and that border is the wall you see.
 function drawGround(ctx, game, art, cam, buf) {
   const b = game.board, N = b.N, out = buf.u32, w = W, rows = H - VIEW_Y, h = cam.pos[1];
   const tex = [art.board];
   for (const p of game.players) tex[p.owner] = playerTexture(art, p.owner);
-  const wallColor = [];
-  for (const p of game.players) {
-    const [r, g, bl] = lookOf(p.owner).rgb;
-    wallColor[p.owner] = (0xff000000 | (bl << 16) | (g << 8) | r) >>> 0;
-  }
-  const WALL = 0.035;
   for (let row = 0; row < rows; row++) {
     const dy = VIEW_Y + row - CY;
     let o = row * w;
@@ -75,12 +71,6 @@ function drawGround(ctx, game, art, cam, buf) {
       const tx = Math.floor(X), tz = Math.floor(Z);
       if (tx < 0 || tz < 0 || tx >= N || tz >= N || Math.abs(x - CX) > reach) { out[o] = BLACK; continue; }
       const fx = X - tx, fz = Z - tz;
-      let cell = -1;
-      if (fz < WALL) cell = b.idx(2 * tx + 1, 2 * tz);
-      else if (fz > 1 - WALL) cell = b.idx(2 * tx + 1, 2 * tz + 2);
-      else if (fx < WALL) cell = b.idx(2 * tx, 2 * tz + 1);
-      else if (fx > 1 - WALL) cell = b.idx(2 * tx + 2, 2 * tz + 1);
-      if (cell >= 0 && b.flags[cell] & 1 && wallColor[b.owner[cell]]) { out[o] = wallColor[b.owner[cell]]; continue; }
       const owner = b.owner[b.tileIdx(tx, tz)];
       const t = (owner && owner !== 0xfe && tex[owner]) || art.board;
       out[o] = t[((fz * 128) | 0) * 128 + ((fx * 128) | 0)];
