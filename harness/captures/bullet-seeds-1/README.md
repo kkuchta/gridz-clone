@@ -18,11 +18,12 @@ Other options: `--every 30 --code-base 0x3e2cdc40`; frame hooks on ChangeTime (c
 - **Every shot draws twice:** `GetRandomFromSeed(31, &ctl+0x72)` from code+0x6a3a4, then again from code+0x6a3e4, on the same pointer in the same frame.
 - **A seed of 0 stays 0** and every draw returns 0 (index 47 here).
 - **Each level rebuilds the pool.** In `hacker-1`, level 2's dump (tick 13943) has a new collection, 50 new Things, and different leftover values.
-- **The snapshot runs agree on 48 of the 50 level-1 values.** Index 16 (0xffb7, 0xffb6, 0xff98) and index 41 (0xffcb, 0xffc9) vary between runs; everything else is identical in all four runs (this one, `enslaver-2`, `hacker-1`, `level21-1`). The values look like leftover data (0x49494848, 0x8f8f8f8f, small words such as 8) rather than seeds anyone chose.
+- **The pool depends on what ran earlier in the session, not on the level number.** A new game started on any level from 1 to 31 (`--poke code+0x48800:r3+0x15c=NN`, `new_game.json`, dumps labelled `new-game-level-N`) gets the same collection, the same 50 Things, and the same 48 values as level 1. hacker-1's level 2, reached by winning level 1, has a new collection and different values. So the first level of a session always gets the values below, and later levels get whatever the earlier levels left on the heap.
+- **The snapshot runs agree on 48 of the 50 level-1 values.** Index 16 (0xff92–0xffb7) and index 41 (0xffb7–0xffcb) vary between runs; everything else is identical in all 35 first-level dumps (this run, `enslaver-2`, `hacker-1`, `level21-1`, and the 31 new games). The values look like leftover data (0x49494848, 0x8f8f8f8f, small words such as 8) rather than seeds anyone chose.
 
 ## Files
 
 - `bullet-seeds.jsonl`: this run's `PoolDump` (tick, collection, `count`, and per bullet `index`, `thing`, `controller`, `seed` and `seedHex`) and every `GetRandomFromSeed` call: `frame` (ChangeTime count), `tick`, `range` (r3), `seedPtr` (r4), `seedBefore`, `seedAfter` (the word at r4 when the call returns), `result`, and the caller.
-- `pools.jsonl`: every pool dump from this run and from hooked replays of `enslaver-2`, `hacker-1` (levels 1 and 2), and `level21-1`, labelled by `run` and `boot`.
+- `pools.jsonl`: every pool dump from this run, from hooked replays of `enslaver-2`, `hacker-1` (levels 1 and 2), and `level21-1`, and from 31 new games started on levels 1–31, labelled by `run` and `boot` (the new games also carry `level` and `poke`).
 - `frames/`: 10860 (the Striker4), 11010, 12180 (the Builder4), 14130.
 - `hooks.jsonl` (Random results, pokes, and GetRandomFromSeed returns), `state.jsonl`, `inputs.json`, `inputs_applied.jsonl`, `run.json`, `qemu_args.json`: as in the other captures.
