@@ -31,13 +31,13 @@ export const fastCos = a => f32(Math.cos(f32(a * DEG)));
 export function angleToTarget(from, to) {
   const dx = f32(to[0] - from[0]), dz = f32(to[2] - from[2]);
   if (dz === 0) return dx > 0 ? 0 : 180;
-  const a = f32(f32(Math.atan(f32(dx / dz))) * f32(57.2958));
-  return addAngle(dz > 0 ? f32(a + 180) : a, 0);
+  const a = addAngle(f32(f32(Math.atan(f32(dx / dz))) * f32(57.2958)), 0);
+  return dz > 0 ? addAngle(a, 180) : a; // a negative a wraps to f32(360 + a) first, dropping low bits
 }
-// GetDistanceTo @ 0x10013bb0: single-precision squares and sums, double sqrt.
+// GetDistanceTo @ 0x10013bb0: fused single-precision sums; with dy != 0 the last add is a double fadd.
 export function distance(a, b) {
   const dx = f32(b[0] - a[0]), dy = f32(b[1] - a[1]), dz = f32(b[2] - a[2]);
-  const s = dy === 0 ? f32(f32(dx * dx) + f32(dz * dz)) : f32(f32(dx * dx) + f32(dy * dy)) + f32(dz * dz);
+  const s = dy === 0 ? fmadds(dx, dx, f32(dz * dz)) : fmadds(dx, dx, f32(dy * dy)) + f32(dz * dz);
   return f32(Math.sqrt(s));
 }
 const wrap180 = r => (r >= 180 ? f32(r - 360) : r);

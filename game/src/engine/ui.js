@@ -3,7 +3,8 @@
 // under the mouse. The selector keeps the player-1 robot nearest the cursor, and a drag from it
 // steers that robot (GuideRobot) or, held still, opens its command menu.
 import { Thing, Controller } from './thing.js';
-import { addAngle } from './robots.js';
+import { addAngle, distance } from './robots.js';
+import { fmadds } from '../../../re/reference/gridz.mjs';
 import { ROBOT_COMMANDS } from './ai.js';
 
 const f32 = Math.fround;
@@ -136,7 +137,7 @@ export class SelectorController extends Controller {
   // ValidateClosestThing @ 0x10074fe0: forget the target once it is gone or over half a tile away.
   validateClosestThing(c) {
     if (this.dragging || !this.target) return;
-    if (!this.target.alive || dist3(this.target.pos, c.pos) > KEEP_DIST) this.target = null;
+    if (!this.target.alive || distance(this.target.pos, c.pos) > KEEP_DIST) this.target = null;
   }
 
   // PossibleTarget @ 0x100745f0, from Cursor_Robot: keep the player-1 robot nearest the cursor.
@@ -259,9 +260,10 @@ export function makeCursor() {
   return c;
 }
 
+// UIPGSelector::PossibleTarget's own distance: two fused multiply-adds, then sqrt.
 function dist3(a, b) {
   const dx = f32(a[0] - b[0]), dy = f32(a[1] - b[1]), dz = f32(a[2] - b[2]);
-  return f32(Math.sqrt(dz * dz + dx * dx + dy * dy));
+  return f32(Math.sqrt(fmadds(dz, dz, fmadds(dx, dx, f32(dy * dy)))));
 }
 /** @param {number[]} p @param {{ top: number, left: number, bottom: number, right: number }} r */
 function inRect([v, h], r) { return v >= r.top && v < r.bottom && h >= r.left && h < r.right; }
