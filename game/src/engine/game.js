@@ -20,7 +20,7 @@
 import { Rng } from './rng.js';
 import { Board, tileCenter2World, world2Tile } from './board.js';
 import { World, Thing, Controller, AreaGrid, SensorController, BOX } from './thing.js';
-import { makeCursor, makePalette, paletteButtonAt, inView, toolType, TOOL_POST, DEFAULT_ROBOT_CHOICES } from './ui.js';
+import { makeCursor, makePalette, paletteButtonAt, inView, toolType, TOOL_POST, TOOL_SELECT, DEFAULT_ROBOT_CHOICES, VIEW } from './ui.js';
 
 const f32 = Math.fround;
 
@@ -286,6 +286,8 @@ export class Game {
       // (0x100a4160 + 0x6c, + 0x70).
       this.attachSensor(pl, [[-12, -12, -8], [12, 12, 8]]);
     }
+    // TestCursor3dSprite, after MakePlayerHooks: the selector's rectangle segments and sensor.
+    this.cursor.controller.makeRect(this.world, this.cursor);
     // MakePalette: 10 buttons, each drawing its door timer.
     this.palette = makePalette(this.rng, DEFAULT_ROBOT_CHOICES, getRobotCost);
     // For each player: CreateHomeTile, then MakeRobot(0x37) at the home tile centre.
@@ -443,10 +445,11 @@ export class Game {
     // click in the view that no button took fires the current tool (PrivateUpdate, 0x1002f5a4).
     // A closed button takes the press too: CheckClickedThing asks only IsClickable and the rect,
     // so its tool holds for one pass until CheckPaletteButtons sends it back (level21-1, 11259).
+    // Once the summary is up, its signs are clickable Things too, so a click on one fires no tool.
     if (input.click) {
       const b = paletteButtonAt(this.palette, input.click);
       if (b) { this.pressed = b; this.pressedFrame = this.frame; }
-      else if (inView(input.click)) this.fireTool();
+      else if (inView(input.click) && !this.summarySignAt(input.click)) this.fireTool();
     }
     // The mouse-up state 0x57b ends a drag the tool started (EndDrag(1)).
     if (this.dragFlag && !input.down) { this.dragFlag = false; this.cursor.controller.endDrag(this.cursor, this, true); }
@@ -490,6 +493,15 @@ export class Game {
     if (cur && !cur.active) this.clickButton(this.palette[1]);
   }
 
+  // ShowGameSummery's signs: EndGameButton (62 x 82) at h 320 - 100 and NextLevelButton (61 x 65)
+  // or TryAgainButton (62 x 84) at h 320 + 100, centred on the view's row 0xff.
+  summarySignAt([h, v]) {
+    if (!this.result) return false;
+    const y = VIEW.top + 0xff;
+    const signs = [[220, 62, 82], this.result.winner === 1 ? [420, 61, 65] : [420, 62, 84]];
+    return signs.some(([x, w, ht]) => h >= x - (w >> 1) && h < x - (w >> 1) + w && v >= y - (ht >> 1) && v < y - (ht >> 1) + ht);
+  }
+
   // CheckState(tool), at the 3D cursor as this pass left it. The post tool (method 0x51f,
   // 0x1002d9f8) pays GetEnergyCost(0x27) and plants without the visibility or owner checks,
   // refunding a failed plant; robot tools run PlayerMakeRobot.
@@ -502,6 +514,9 @@ export class Game {
     } else if (toolType(this.tool)) {
       const type = toolType(this.tool);
       this.playerMakeRobot(type, getRobotCost(type), pos, visible);
+    } else if (this.tool === TOOL_SELECT) {
+      // Game Control's Stbl 1001 sends 0x743 to method 0x516: StartDrag on the selector.
+      this.dragFlag = this.cursor.controller.startDrag(this.cursor, this);
     }
   }
 
@@ -613,6 +628,7 @@ export class Game {
     if (a === T.FLAIL_BALL && b === T.POST) return this.flailBallPost;
     if (isBuilder(a) && b === T.POST) return this.workerPost;
     if ((a === T.SENSOR || a === T.SENSOR2) && robot(b)) return this.sensorSprite;
+    if (a === T.CURSOR && robot(b)) return this.cursorRobot;
     if (!robot(a) || !robot(b) || b < a) return null;
     const same = a === b;
     const striker12 = t => t === 0x2d || t === 0x2e;
@@ -740,6 +756,9 @@ export class Game {
     const t = sensor.controller.target;
     if (t && t.alive && t !== robot && t.controller) t.controller.possibleTarget?.(t, robot, this);
   }
+
+  // PowerGridGame::Cursor_Robot @ 0x100330b0: offer the robot to the cursor's selector.
+  cursorRobot(cursor, robot) { cursor.controller.possibleTarget(cursor, robot, this); }
 
   // PieceSprite::ComputeLastVelocity @ 0x1008a740
   lastVelocity(t) {

@@ -58,6 +58,8 @@ export class Thing {
     this.woken = false;        // +0x26: set by the camera's box for `countdown` updates
     this.alwaysUpdates = false;// +0x28: SetAlwaysUpdates; robots, posts, and home robots lack it
     this.countdown = 0;        // +0x14
+    this.visible = true;       // SetVisible
+    this.rectPart = false;     // one of the selector's rectangle Things (ui.js)
     this.armor = 0; this.maxArmor = 0; this.weapons = 0; this.gears = 0;
   }
 

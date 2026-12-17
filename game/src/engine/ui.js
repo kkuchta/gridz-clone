@@ -17,7 +17,11 @@ export const VIEW = { top: 154, left: 0, bottom: 478, right: 640 };
 const SX = 64, SY = -64, SZ = 2, DIST = -6, CENTER_H = 320;
 // UIPGSelector constants (table at 0x100a47b8) and the distance ValidateClosestThing allows
 // (DAT_100b7748, half a tile).
-const C = { zero: 0, gain: 10, deg: f32(57.29578), half: 180, flatX: 2700, flatNegX: 90, minDrag: 20 };
+const C = { zero: 0, gain: 10, deg: f32(57.29578), half: 180, flatX: 2700, flatNegX: 90, minDrag: 20, half1: 0.5, rectY: 8, rectInit: 4 };
+// HandleDragRect's table (0x100a4748): where each of the 12 segments sits between the drag's
+// start (0) and end (1), as (x, z) fractions, going round the rectangle.
+const RECT_POINTS = [[0, 0], [0, 0.33], [0, 0.67], [0, 1], [0.33, 1], [0.67, 1], [1, 1], [1, 0.67], [1, 0.33], [1, 0], [0.67, 0], [0.33, 0]]
+  .map(p => p.map(f32));
 const KEEP_DIST = 3;
 // MakeCommandMenu: menu widths for builders, strikers and hackers; items are 14 pixels apart.
 const MENU_W = { builder: 0x50, striker: 0x78, hacker: 0x6e };
@@ -107,6 +111,65 @@ export class SelectorController extends Controller {
     this.menu = null;         // +0x124 / +0x128: the open command menu
     this.item = -1;           // +0x126
     this.selected = new Set(); // +0xf8, the selected pieces; each also has its select flag set
+    this.rectSelect = false;  // +0xf7: a selection rectangle is being drawn
+    this.rectStart = [0, 0, 0]; // +0x104: the cursor where the rectangle began
+    this.rectEnd = [0, 0, 0];   // +0x110: the cursor when it was last over the view
+    this.segments = [];       // +0x100: the rectangle's 12 corner and edge markers
+    this.rectSensor = null;   // +0x120: the sensor that selects the robots inside it
+  }
+
+  // MakeRectSegments @ 0x10075270 and MakeSelectionRectSensor @ 0x10075880, from
+  // TestCursor3dSprite after the players are made. The segments are Sprite_gdc Things (Maker
+  // class 0x9c, controller 6) drawing RectSelection.PICR; Sprite_gdc's constructor makes them type
+  // 0x11, which no collision handler takes. The sensor is a Maker 0xad / 0x49 Thing following the
+  // cursor (neither position nor facing). All start hidden at the origin; the sensor's box is +-4
+  // until a drag sizes it. Inferred: the segments at priority 0, the sensor at 1.
+  makeRect(world, cursor) {
+    for (let k = 0; k < 12; k++) {
+      const s = new Thing(0x11, 0, [0, 0, 0]);
+      s.rectPart = true;
+      s.visible = false;
+      this.segments.push(world.add(s));
+      s.buildBox(world);
+    }
+    const r = new Thing(0, 0, [0, 0, 0], [[-C.rectInit, -C.rectInit, -C.rectInit], [C.rectInit, C.rectInit, C.rectInit]]);
+    r.priority = 1;
+    r.rectPart = true;
+    r.visible = false;
+    r.controller = new RectSensorController(cursor);
+    this.rectSensor = world.add(r);
+    r.buildBox(world);
+  }
+
+  // ShowSelectionRect @ 0x100757b0 and HideSelectionRect @ 0x10075660. Shown, the sensor is a
+  // type-0x19 sensor that counts as changed every pass, so it tests every Thing.
+  showRect(show) {
+    for (const s of this.segments) s.visible = show;
+    const r = this.rectSensor;
+    r.visible = show;
+    r.type = show ? 0x19 : 0;
+    r.force = show;
+  }
+
+  // HandleDragRect @ 0x100753e0: lay the segments round the rectangle from the drag's start to
+  // the cursor, centre the sensor on it, and size its box to half the rectangle (8 high).
+  handleDragRect(c, g, done) {
+    const end = this.visible ? (this.rectEnd = c.pos.slice()) : this.rectEnd;
+    const st = this.rectStart;
+    let dx = f32(end[0] - st[0]), dz = f32(end[2] - st[2]);
+    this.segments.forEach((s, k) => {
+      s.pos = [f32(f32(dx * RECT_POINTS[k][0]) + st[0]), C.zero, f32(f32(dz * RECT_POINTS[k][1]) + st[2])];
+      s.buildBox(g.world);
+    });
+    let x = st[0], z = end[2];
+    if (end[0] <= x) { dx = -dx; x = end[0]; }
+    if (end[2] <= st[2]) dz = -dz; else z = st[2];
+    const hx = f32(C.half1 * dx), hz = f32(C.half1 * dz), r = this.rectSensor;
+    r.pos = [f32(x + hx), C.zero, f32(z + hz)];
+    r.lo = [-hx, -C.rectY, -hz]; r.hi = [hx, C.rectY, hz];
+    r.buildBox(g.world);
+    if (!done) { this.unselectPieces(g); this.showRect(true); }
+    else { this.dragging = false; this.showRect(false); }
   }
 
   // UIPGSelector::PrivateChange @ 0x10074b00, then UIGroundLocation::PrivateChange @ 0x10073d00.
@@ -141,19 +204,22 @@ export class SelectorController extends Controller {
   }
 
   // PossibleTarget @ 0x100745f0, from Cursor_Robot: keep the player-1 robot nearest the cursor.
-  possibleTarget(c, robot) {
-    if (robot.owner !== 1 || this.dragging) return;
+  // While a drag is on, it is CheckForAnotherSelection @ 0x10075a10 instead: a rectangle being
+  // drawn selects the robot.
+  possibleTarget(c, robot, g) {
+    if (robot.owner !== 1) return;
+    if (this.dragging) { if (this.rectSelect) this.selectPiece(g, robot, false); return; }
     if (robot.controller?.stbl === 0x3e9) return;
     if (this.target && this.target.alive && dist3(c.pos, robot.pos) >= dist3(c.pos, this.target.pos)) return;
     this.target = robot;
   }
 
-  // SelectPiece @ 0x10074d30. Selecting an unselected piece first unselects the others (unless a
-  // selection rectangle is being drawn, which the engine does not model). With `toggle`, a piece
-  // already selected stays so, or with Shift (KeyMap byte 7 bit 0) is unselected and forgotten.
+  // SelectPiece @ 0x10074d30. Selecting an unselected piece first unselects the others, unless a
+  // selection rectangle is being drawn. With `toggle`, a piece already selected stays so, or with
+  // Shift (KeyMap byte 7 bit 0) is unselected and forgotten.
   selectPiece(g, piece, toggle) {
     if (!piece) return;
-    if (!piece.selected) this.unselectPieces();
+    if (!piece.selected && !this.rectSelect) this.unselectPieces(g);
     if (toggle && piece.selected) {
       if (!g.keys.has(0x38)) return;
       piece.selected = false;
@@ -165,18 +231,23 @@ export class SelectorController extends Controller {
     this.selected.add(piece);
   }
 
-  // UnselectPieces @ 0x10074f10
-  unselectPieces() {
+  // UnselectPieces @ 0x10074f10: not while Shift is down.
+  unselectPieces(g) {
+    if (g.keys.has(0x38)) return;
     for (const p of this.selected) p.selected = false;
     this.selected.clear();
   }
 
-  // StartDrag @ 0x10074c00. Without a target it would start a selection rectangle, which only
-  // changes which robots are selected.
+  // StartDrag @ 0x10074c00. Without a target it starts a selection rectangle at the cursor
+  // (not once the game is over).
   startDrag(c, g) {
     this.dragging = true;
     this.start = this.off.slice();
     this.startView = this.view.slice();
+    if (!this.target) {
+      if (!this.gameOver) { this.rectStart = c.pos.slice(); this.rectSelect = true; this.unselectPieces(g); }
+      return true;
+    }
     this.selectPiece(g, this.target, true);
     const t = this.target;
     if (t && t.alive) {
@@ -189,10 +260,12 @@ export class SelectorController extends Controller {
 
   // EndDrag @ 0x10074820. While the button is held it runs every frame with `done` false and
   // keeps steering the robot for one tick; on release it steers it for twice the drag length.
+  // Without a target it draws the selection rectangle instead; a target that is gone ends the drag.
   endDrag(c, g, done) {
     const t = this.target;
-    if (t && !t.alive) this.target = null;
-    else if (t) {
+    if (!t) this.handleDragRect(c, g, done);
+    else if (!t.alive) { this.target = null; done = true; }
+    else {
       const d = [0, 1, 2].map(i => f32(this.off[i] - this.start[i]));
       let m = f32(C.gain * f32(d[0] + d[2]));
       if (m < C.zero) m = -m;
@@ -214,7 +287,7 @@ export class SelectorController extends Controller {
         if (done) this.selectPiece(g, t, false);
       }
     }
-    if (done) this.dragging = false;
+    if (done) { this.dragging = false; this.rectSelect = false; }
   }
 
   // CheckCommandMenu @ 0x10075ad0. Holding the mouse within 10 pixels of the drag start for
@@ -249,6 +322,13 @@ export class SelectorController extends Controller {
     if (!this.menu) this.item = -1;
     return open;
   }
+}
+
+// The selection rectangle's sensor: a FollowController on the cursor that follows neither its
+// position nor its facing, so Sensor_Sprite reports each robot it touches to the selector.
+class RectSensorController extends Controller {
+  /** @param {Thing} target */
+  constructor(target) { super(); this.target = target; }
 }
 
 // Sprite_gdc made by TestCursor3dSprite: type 0x18, priority 2, always updates.

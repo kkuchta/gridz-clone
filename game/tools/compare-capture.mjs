@@ -15,6 +15,12 @@ import { parseLevels, LEVELS_PATH } from '../src/engine/levels.js';
 import { isRobot } from '../src/engine/constants.js';
 import { KEY } from '../src/engine/game.js';
 
+// Remember the pass in which the engine's camera last woke each Thing: the camera logs what it
+// wakes during collisions, so a Thing hidden later in the pass (the selection rectangle's
+// sensor, on mouse-up) is still in that pass's log.
+const wakeThing = Game.prototype.cameraThing;
+Game.prototype.cameraThing = function (cam, t) { t.seenFrame = this.frame; return wakeThing.call(this, cam, t); };
+
 const root = new URL('../../', import.meta.url).pathname;
 const args = process.argv.slice(2);
 const dir = root + (args.find(a => !a.startsWith('--') && Number.isNaN(Number(a))) ?? 'harness/captures/new-game-1').replace(/\/$/, '') + '/';
@@ -48,6 +54,12 @@ for (const r of clickLog.filter(h => h.hook === 'Board::PlantPost')) {
   while (k + 1 < passes.length && passes[k + 1].icount <= r.icount) k++;
   if (k >= 0) plantsIn[k].push(`${r.player}:${r.px},${r.py}`);
 }
+// Selector drags: each StartDrag to the EndDrag(1) its mouse-up sends, by instruction count.
+const drags = [];
+for (const h of clickLog) {
+  if (h.hook === 'StartDrag') drags.push({ start: h.icount, end: Infinity });
+  else if (h.hook === 'EndDrag' && h.r4 === '0x1' && h.lr === 'code+0x2dbf8' && drags.at(-1)?.end === Infinity) drags.at(-1).end = h.icount;
+}
 const events = existsSync(dir + 'inputs.json') ? JSON.parse(readFileSync(dir + 'inputs.json', 'utf8')).events : [];
 const pt = hex => { const v = parseInt(hex.slice(0, 4), 16) << 16 >> 16, h = parseInt(hex.slice(4), 16) << 16 >> 16; return [h, v]; };
 const f32s = hex => [0, 1, 2].map(i => Buffer.from(hex.slice(8 * i, 8 * i + 8), 'hex').readFloatBE(0));
@@ -61,6 +73,13 @@ function inputAt(i) {
   if (r.gameClickFlags.startsWith('01')) { const [h, v] = pt(r.gameLastClick); input.click = [h, v + VIEW_TOP]; }
   const button = events.filter(e => e.type === 'button' && e.tick < end).pop();
   if (button?.down) input.down = true;
+  // While a selector drag is on, Gridz polls StillDown at the end of each pass and ends the drag
+  // with the mouse-up (EndDrag(1) from code+0x2dbf8), which can come passes after the release
+  // (hacker-1: released at 12993, inside the slow 12866 pass; EndDrag(1) at 13110). So with the
+  // drag hooks logged, the button is down until the pass whose mouse-up ends the drag.
+  const nextIcount = passes[i + 1]?.icount ?? Infinity;
+  const drag = drags.find(d => d.start < r.icount && d.end >= r.icount);
+  if (drag) { if (drag.end < nextIcount) delete input.down; else input.down = true; }
   const a = cam[i - 1]?.camera?.pos, b = cam[i]?.camera?.pos, keys = [];
   if (a && b && Math.abs(Math.abs(b[0] - a[0]) - 1.2) < 1e-3) keys.push(b[0] > a[0] ? KEY.RIGHT : KEY.LEFT);
   if (a && b && Math.abs(Math.abs(b[2] - a[2]) - 1.2) < 1e-3) keys.push(b[2] > a[2] ? KEY.DOWN : KEY.UP);
@@ -247,7 +266,11 @@ for (let i = 0; i < game.length && i < maxFrames; i++) {
     firstCam = i;
     console.log(`camera differs at frame ${i}: capture ${JSON.stringify(f.cam.camera.pos)}, engine ${JSON.stringify(g.camera.pos)}`);
   }
-  if (f.cam?.camera) {
+  // The run can stop while the camera is still logging its last pass (level18-1 ends with 62 of
+  // ~150 Things), so the final record's positions are not checked when it lists fewer Things
+  // than the record before it.
+  const cutShort = f.idx === cam.length - 1 && f.cam?.woken && f.cam.woken.length < (cam[f.idx - 1]?.woken?.length ?? 0);
+  if (f.cam?.camera && !cutShort) {
     // Robots in the capture are the woken Things that move during the game. Pair each with the
     // nearest engine robot (home robots stand still and are left out on both sides).
     // The original reuses a deleted Thing's memory, so an address that moves later can be a post
@@ -261,6 +284,14 @@ for (let i = 0; i < game.length && i < maxFrames; i++) {
     const cp = f.cam.camera.pos, lo = [cp[0] - 100, cp[2] - 150], hi = [cp[0] + 100, cp[2] + 50];
     const inBox = t => t.min[0] <= hi[0] && lo[0] <= t.max[0] && t.min[2] <= hi[1] && lo[1] <= t.max[2];
     const ours = [...g.world.each()].filter(t => !bought.has(t.id) && inBox(t) && isRobot(t.type) && t.type !== 0x37).map(r => [r.pos[0], r.pos[2]]);
+    // The selection rectangle's segments, and its sensor while shown (type 0x19), are ground Things
+    // the camera wakes (this pass, per the hook above). One may never move (segment 0 stays on the drag's start), so the capture's
+    // movers cannot tell them apart: each must sit on a logged ground Thing, which then leaves the
+    // robot comparison. Like the capture side, skip any at the origin or on the cursor.
+    const cur = passes[f.idx + 1] && f32s(passes[f.idx + 1].cursorPos);
+    const rect = [...g.world.each()].filter(t => t.rectPart && t.seenFrame === g.frame && (t.pos[0] !== 0 || t.pos[2] !== 0) &&
+      !(cur && [0, 1, 2].every(j => Math.abs(t.pos[j] - cur[j]) <= 1e-3))).map(t => [t.pos[0], t.pos[2]]);
+    const onRect = ([x, z]) => rect.some(([a, c]) => Math.abs(a - x) < 2e-4 && Math.abs(c - z) < 2e-4);
     // Hacker5 and the Enslaver bring ground-level parts the engine does not model as Things yet
     // (Hacker5's second part, the whip), so with them around each engine robot only has to sit on
     // a ground Thing the capture logs.
@@ -282,8 +313,9 @@ for (let i = 0; i < game.length && i < maxFrames; i++) {
     // The camera wakes a Thing whose box overlaps its own, so an AI piece just outside the box
     // shows up through its sensor and, moving, looks like a robot: drop what sits on an engine piece.
     const onPiece = ([x, z]) => g.players.slice(1).some(p => Math.abs(p.pos[0] - x) < 1e-3 && Math.abs(p.pos[2] - z) < 1e-3);
-    const err = Math.max(near(uniq(theirs).filter(q => !onPiece(q)), ours), theirPieces.length ? pieceErr : 0);
-    if (trace) console.log(`  positions: capture ${JSON.stringify(theirs)} ${JSON.stringify(theirPieces)} engine ${JSON.stringify(ours.map(p => p.map(v => +v.toFixed(4))))} ${JSON.stringify(ourPieces)}`);
+    const rectErr = Math.max(0, ...rect.map(([a, c]) => Math.min(Infinity, ...theirGround.map(([x, z]) => Math.hypot(a - x, c - z)))));
+    const err = Math.max(near(uniq(theirs).filter(q => !onPiece(q) && !onRect(q)), ours), theirPieces.length ? pieceErr : 0, rectErr);
+    if (trace) console.log(`  positions: capture ${JSON.stringify(theirs)} ${JSON.stringify(theirPieces)} engine ${JSON.stringify(ours.map(p => p.map(v => +v.toFixed(4))))} ${JSON.stringify(ourPieces)}${rect.length ? ` rect ${JSON.stringify(rect.map(p => p.map(v => +v.toFixed(4))))}` : ""}`);
     if (err > 0.01 && firstPos === null) {
       firstPos = i;
       console.log(`positions differ at frame ${i} by ${err.toFixed(4)}: capture robots ${JSON.stringify(theirs)} pieces ${JSON.stringify(theirPieces)}; engine robots ${JSON.stringify(ours)} pieces ${JSON.stringify(ourPieces)}`);

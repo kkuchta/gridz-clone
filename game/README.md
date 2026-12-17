@@ -55,12 +55,13 @@ Transcribed from the decompile (`docs/decompile/`):
 - the percent, timed, and elimination win checks;
 - the robot steering core, `LimitMotion`, `IsPinned`, and pushes from `robots.md`, and every robot's state tables and animation steps, run from the original Control scripts (`game/tools/build-scripts.mjs` generates `src/engine/scripts.js`);
 - collisions from `collisions.md`: box sizes, the area grid, slot order, the handler table, the AI sensors, the camera wake-up, and the pulse ring and flail ball handlers;
+- the Select tool from `UIPGSelector`: a click starts a drag (Game Control sends state 0x743 to method 0x516, StartDrag). With no robot under the cursor (`Cursor_Robot` keeps the nearest one), the drag draws the selection rectangle: 12 `RectSelection.PICR` markers round it and a sensor that selects every robot of yours it touches, shown until the mouse-up ends the drag (level18-1, hacker-1). A click on a summary sign fires no tool;
 - the computer players from `ai-players.md`: difficulty 1 (`AIPGController3`), the difficulty 2 needs and state machine (`AIPGController4`), and the difficulty 3 event queue (`AIPGController5`), including the original's bugs.
 
 Provisional, each marked in the code:
 - the human's piece and the camera from `player.md`: the arrows slide the piece a fixed 1.2 units per frame, `LimitMotion` clamps it, and the camera rides 5 units above it, waking Things that lack the always-update flag;
 - the palette's tool states for robots (state 0x73b + k runs method 0x51f + k, read from the jump table), the button hit rectangles, and the default robot choices (builder, striker, hacker 1); the robot choice screen between levels is not ported;
-- the cursor and cursor-shadow handlers, which only select robots with the mouse;
+- the cursor-shadow handler (robots have no shadow Things yet), which lets a robot's shadow make it the selector's target;
 - the level-specific robot subclasses (whip, flail, pulses, cannon, hover, back-off), which run their base class;
 - the trail puff that Builder 4's boredom script spawns, which takes a Thing slot;
 - the flag game, and the timed game's starting time;
