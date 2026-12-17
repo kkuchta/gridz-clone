@@ -335,8 +335,11 @@ export class Game {
   makeRobot(type, owner, pos) {
     const r = new Robot(type, owner, pos);
     r.controller = controllerFor(type, r);
+    // Parts made with the controller, such as Hacker5's flail ball, join the Thing list before the
+    // robot does, so they take the lower slot (enslaver-2's camera wakes each ball just before its
+    // hacker).
+    r.controller.attach?.(r, this);
     this.world.add(r);
-    r.controller.attach?.(r, this); // parts made with the controller, such as Hacker5's flail ball
     r.controller.resetLimits?.(r, this);
     r.buildBox(this.world);
     if (type !== T.HOME) {
@@ -578,7 +581,10 @@ export class Game {
         grid.remove(A);
         continue;
       }
-      const [ax, az] = A.cell >= 0 ? [A.cell % grid.n, Math.floor(A.cell / grid.n)] : grid.cellOf(A.pos[0], A.pos[2]);
+      // Area::CheckCollisions @ 0x10088da0 tests nothing for a Thing in no cell: one at x = z = 0,
+      // or one whose box was last built while its type was below 0x10 (a resting flail ball).
+      if (A.cell < 0) continue;
+      const [ax, az] = [A.cell % grid.n, Math.floor(A.cell / grid.n)];
       for (let x = Math.max(ax - 1, 0); x <= Math.min(ax + 1, grid.n - 1); x++) {
         for (let z = Math.max(az - 1, 0); z <= Math.min(az + 1, grid.n - 1); z++) {
           for (const B of grid.cells[x + grid.n * z].slice()) this.testPair(A, B);

@@ -852,7 +852,7 @@ export class Hacker5Controller extends BreakerController {
     this.ball = null;                // +0x178
     this.ballTimer = -1;             // +0x17e
   }
-  // MakeFlailBall @ 0x10073250, from MakeObject, so the ball takes the slot after the robot.
+  // MakeFlailBall @ 0x10073250, from MakeObject, before the robot joins the Thing list.
   attach(r, g) {
     const b = new Thing(T.FLAIL_BALL, r.owner, [0, 0, 0], [[-0.5, -1, -0.5], [0.5, 1, 0.5]]);
     b.force = true; // SetAlwaysChanges
