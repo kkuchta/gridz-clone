@@ -135,24 +135,29 @@ class Trail extends Thing {
     this.trailId = id;
     this.priority = 1;
     this.alive = false;
+    this.moves = true; // TrailController's constructor sets +0x12
     this.controller = new TrailController();
   }
 }
 
 // TrailController::PrivateChange @ 0x1006bcf0. A trail at or below y = 0 takes state 0x6ad and
 // does not count as changed. Otherwise it follows its target while that still exists
-// (FollowController::PrivateChange; the offset is not turned with the target), counts down its
-// ticks, and at 0 takes state 0x6a5, which starts its animation.
+// (FollowController::PrivateChange; the offset is not turned with the target), falls if it uses
+// gravity, counts down its ticks, and at 0 takes state 0x6a5, which starts its animation.
+const GRAVITY = f32(0.0021777779329568148); // 0x100b275c
 class TrailController extends Controller {
   constructor() {
     super();
     this.script = TRAIL_SCRIPT;
     this.target = null; this.targetId = -1; this.follow = [0, 0, 0]; this.ticks = 0;
+    this.gravity = false; // +0xa8, UseGravity
   }
   privateChange(t, g) {
     if (!(t.pos[1] > 0)) { this.checkState(t, g, 0x6ad); return false; }
     if (this.target && this.target.id !== this.targetId) this.target = null; // CheckTarget
     if (this.target) t.pos = this.target.pos.map((v, i) => f32(v + this.follow[i]));
+    // Controller::ApplyGravity @ 0x1005ee30: ImpetusBy(0, -(0.0021777779 x dt), 0).
+    if (this.gravity) t.vel[1] = f32(t.vel[1] - f32(GRAVITY * f32(g.dt)));
     if (this.ticks > 0) this.ticks = (this.ticks - g.dt) << 16 >> 16;
     if (this.ticks < 1) { this.ticks = 0; this.checkState(t, g, 0x6a5); }
     return true;
@@ -335,14 +340,13 @@ export class Game {
     if (pl) pl.inactivePosts++; // PostSprite::SetOwner
     return post;
   }
-  removeThing(t, effect) {
+  removeThing(t) {
     if (!t.alive) return;
     const pl = this.players[t.owner - 1];
     if (pl && t.type === T.POST) { if (t.postActive) pl.activePosts--; else pl.inactivePosts--; }
     if (pl && isRobot(t.type)) pl.robots[t.type]--; // RemoveRobotFromPlayer
     if (t.controller?.ball) { this.world.remove(t.controller.ball); t.controller.ball = null; }
     this.world.remove(t);
-    if (effect) this.emit('effect', { kind: effect, pos: t.pos });
   }
   sound(id, thing) { this.emit('sound', { id, pos: thing?.pos ?? null }); }
   // SoundSystem::StartSoundEffectIfInScene @ 0x10012040 plays only while Thing::IsInScene
@@ -594,20 +598,72 @@ export class Game {
     if (whip.owner === 1 && this.rng.getRandom(10, 'Whip_Piece') < 3) this.soundIfInScene(0x697d, robot);
   }
 
-  // TrailSprite::Spark @ 0x10088460 (state 0x6a4 from Spark(Thing) @ 0x10087c90): the last
-  // trail in the pool joins the Thing list, then sits 0.1 x GetRandom(6) from t in x and z and
-  // 2 + 0.1 x GetRandom(6) above it, following t. Its own pass plays Alst 1001 (36 ticks of
-  // Sparks frames) and returns it to the pool.
-  spark(t) {
+  // ---- TrailSprite effects (0x100875b0-0x10088460). Each takes the last trail in the pool and
+  // adds it to the Thing list (UseThing(1)), so it holds a slot from 256 until it is released.
+  useTrail() {
     const trail = this.trails.pop() ?? new Trail(0x10000 + this.trailsMade++);
-    this.world.add(trail, trail.trailId); // UseThing(1)
-    const rx = this.rng.getRandom(6, 'Spark'), ry = this.rng.getRandom(6, 'Spark'), rz = this.rng.getRandom(6, 'Spark');
+    this.world.add(trail, trail.trailId);
+    return trail;
+  }
+  // The scatter Fire, Spark, ThrowSpark, and ThrowPart share: 0.1 x GetRandom(6) in x and z and
+  // 2 + 0.1 x GetRandom(6) up from t, and the trail follows t at that offset.
+  scatter(trail, t) {
+    const rx = this.rng.getRandom(6, 'Trail'), ry = this.rng.getRandom(6, 'Trail'), rz = this.rng.getRandom(6, 'Trail');
     const c = trail.controller;
     c.follow = [f32(0.1 * rx), f32(fmadds(f32(0.1), ry, 2)), f32(0.1 * rz)];
     trail.pos = t.pos.map((v, i) => f32(v + c.follow[i]));
-    c.target = t; c.targetId = t.id; c.ticks = 0;
+    c.target = t; c.targetId = t.id;
+  }
+  // Fire @ 0x100875b0 (a robot on an enemy tile, a loser's posts) and Spark @ 0x10088460 (a
+  // destroyed post, the whip tip, an explosion) differ only in Spark's colour remap: both sit
+  // still and play Alst 1001, 36 ticks of Sparks frames, from their first pass.
+  fire(t) {
+    const trail = this.useTrail(), c = trail.controller;
+    this.scatter(trail, t);
+    trail.vel = [0, 0, 0]; c.ticks = 0; c.gravity = false;
     trail.buildBox(this.world);
     c.checkState(trail, this, 0x6a4);
+  }
+  spark(t) { this.fire(t); }
+  // FloatUp @ 0x10087b30, Builder 4's boredom puff (method 0x1f5): 3 above t, rising 0.1 and
+  // drifting -0.02 in z a tick, Alst 1004 (54 ticks). It sets no target, offset, or gravity, so
+  // those stay as the trail's last user left them.
+  floatUp(t) {
+    const trail = this.useTrail(), c = trail.controller;
+    trail.pos = [t.pos[0], f32(3 + t.pos[1]), t.pos[2]];
+    trail.vel = [0, f32(0.1), f32(-0.02)];
+    trail.buildBox(this.world);
+    c.ticks = 0;
+    c.checkState(trail, this, 0x6af);
+  }
+  // PieceSprite::ExplodePiece @ 0x1008a5e0: a spark, three thrown sparks, three thrown parts.
+  explodePiece(t) {
+    this.spark(t);
+    for (let i = 0; i < 3; i++) this.throwSpark(t);
+    for (let i = 0; i < 3; i++) this.throwPart(t);
+  }
+  // ThrowSpark @ 0x10087cf0: waits 16 ticks, flying 0.0025 x (GetRandom(41) - 20) a tick in x
+  // and z, then plays Alst 1002.
+  throwSpark(t) {
+    const trail = this.useTrail(), c = trail.controller;
+    this.scatter(trail, t);
+    c.ticks = 0x10; c.gravity = false;
+    const a = this.rng.getRandom(41, 'ThrowSpark'), b = this.rng.getRandom(41, 'ThrowSpark');
+    trail.vel = [f32(f32(0.0025) * (a - 20)), 0, f32(f32(0.0025) * (b - 20))];
+    trail.buildBox(this.world);
+    c.checkState(trail, this, 0x6a6);
+  }
+  // ThrowPart @ 0x10087fb0: a falling part that flies for 4 + GetRandom(16) ticks before its
+  // animation starts, and is released when it reaches the ground (state 0x6ad).
+  throwPart(t) {
+    const trail = this.useTrail(), c = trail.controller;
+    this.scatter(trail, t);
+    c.ticks = 4 + this.rng.getRandom(16, 'ThrowPart'); c.gravity = true;
+    const a = this.rng.getRandom(41, 'ThrowPart'), b = this.rng.getRandom(21, 'ThrowPart'), d = this.rng.getRandom(41, 'ThrowPart');
+    const k = f32(0.003);
+    trail.vel = [f32(k * (a - 20)), f32(k * (b + 30)), f32(k * (d - 20))];
+    trail.buildBox(this.world);
+    c.checkState(trail, this, 0x6a7 + this.rng.getRandom(6, 'ThrowPart'));
   }
   // TrailController::DoMethod 700: ResetStateAndAnim, NilTarget, UseThing(0); the trail goes
   // back on the end of the pool (TrailSprite::PrivateUseThing).
@@ -674,7 +730,7 @@ export class Game {
   strike(a, b) {
     if (a.id === -1 || b.id === -1 || !a.controller.canAttack?.(a)) return false;
     if (b.applyDamage(-a.weapons)) {
-      this.emit('effect', { kind: 'explode', pos: b.pos });
+      this.explodePiece(b);
       this.soundIfInScene(isHacker(b.type) ? SND.HACKER_DEATH : SND.BUILDER_DEATH, b);
       this.removeThing(b);
       return true;

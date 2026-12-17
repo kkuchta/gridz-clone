@@ -91,6 +91,19 @@ test('a spark trail holds a priority-1 slot until its animation ends, so a senso
   assert.equal(g.world.things[free], null);
 });
 
+test('an exploding robot draws 42 random numbers and takes 7 trail slots, and its parts land', () => {
+  const g = new Game({ levels, level: 0 });
+  const r = g.makeRobot(0x28, 1, [39, 0, 39]);
+  const draws = g.rng.draws, slots = () => g.world.things.filter(t => t?.alive && t.type === 1).length;
+  g.explodePiece(r);
+  g.removeThing(r);
+  assert.equal(g.rng.draws - draws, 3 + 3 * 5 + 3 * 8);
+  assert.equal(slots(), 7);
+  let now = 100;
+  for (let i = 0; i < 200 && slots(); i++) g.step({ now: now += 5 });
+  assert.equal(slots(), 0);
+});
+
 test('computer players draw random numbers at setup only from difficulty 2 up', () => {
   const draws = aiType => {
     const g = new Game({ levels, level: 4, aiType, rng: Object.assign(new Rng(1), { trace: [] }) });

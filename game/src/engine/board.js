@@ -24,7 +24,7 @@ export function world2Tile(pos) {
 }
 
 export class Board {
-  // game supplies: makePost(px, py, player, timed, armor) -> Thing, spark(thing), removeThing(thing),
+  // game supplies: makePost(px, py, player, timed, armor) -> Thing, spark(thing), fire(thing), removeThing(thing),
   // sound(id, thing), addEnergy(player, n), takeEnergy(player, n, force), setGameLoser(player)
   constructor(size, game) {
     this.N = size;                // +0x280
@@ -364,7 +364,8 @@ export class Board {
         const i = this.idx(cx, cy);
         // A post site is cleared only when it holds a Thing.
         if (this.owner[i] === p && this.thing[i]) {
-          this.game.removeThing(this.thing[i], 'fire');
+          this.game.fire(this.thing[i]); // Fire, then UseThing(0)
+          this.game.removeThing(this.thing[i]);
           this.thing[i] = null; this.flags[i] = 0; this.owner[i] = 0; this.mark[i] = 0; this.home[i] = 0;
         }
         if (cy > 0) clearWall(this.idx(cx, cy - 1));

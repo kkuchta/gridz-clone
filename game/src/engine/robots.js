@@ -127,7 +127,8 @@ export class WorkerController extends Controller {
   checkTileOwner(r, g) {
     const o = g.board.getTileOwnerAt(r.pos);
     if (o !== 0 && o !== 0xfe && o !== r.owner) {
-      g.removeThing(r, 'fire'); // no sound: the original only fires the trail and deletes it
+      g.fire(r); // no sound: the original only fires a trail and deletes the robot
+      g.removeThing(r);
       return true;
     }
     return false;
@@ -193,7 +194,7 @@ export class WorkerController extends Controller {
       case 0x65: return this.checkState(r, g, arg << 16 >> 16);
       case 0x6a: return g.soundIfInScene(arg, r); // no random numbers
       case 0x6b: case 0x6c: this.savedStbl = this.stbl; this.savedAlst = this.alst; this.savedIdx = this.idx; return;
-      case 0x1f5: return; // trail puff: cosmetic, but it takes a Thing slot (not modelled yet)
+      case 0x1f5: return g.floatUp(r); // Builder 4's boredom puff
       case 0x7c7: return this.doTurnToDirection(r, g, arg !== 0);
       case 0x7c8: case 0x7c9: this.c0 = r.rot[1]; return this.stopAndSetTimer(r, arg);
       case 0x7d1: return this.stopAndSetTimer(r, arg);
