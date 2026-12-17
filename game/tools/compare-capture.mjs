@@ -18,8 +18,15 @@ import { KEY } from '../src/engine/game.js';
 // Remember the pass in which the engine's camera last woke each Thing: the camera logs what it
 // wakes during collisions, so a Thing hidden later in the pass (the selection rectangle's
 // sensor, on mouse-up) is still in that pass's log.
+// It also keeps each woken robot's position then: a robot destroyed later in the pass is still in
+// the capture's log (bullet-seeds-1, 214).
 const wakeThing = Game.prototype.cameraThing;
-Game.prototype.cameraThing = function (cam, t) { t.seenFrame = this.frame; return wakeThing.call(this, cam, t); };
+let wokenRobots = [];
+Game.prototype.cameraThing = function (cam, t) {
+  t.seenFrame = this.frame;
+  if (isRobot(t.type) && t.type !== 0x37) wokenRobots.push({ id: t.id, pos: [t.pos[0], t.pos[2]], frame: this.frame });
+  return wakeThing.call(this, cam, t);
+};
 
 const root = new URL('../../', import.meta.url).pathname;
 const args = process.argv.slice(2);
@@ -241,6 +248,7 @@ for (let i = 0; i < game.length && i < maxFrames; i++) {
   const f = game[i];
   rng.trace = [];
   ourPlants.length = 0;
+  wokenRobots = [];
   g.step({ now: f.now, ...f.input });
   const mine = rng.trace.map(t => t[2]);
   const raw = rng.trace.map(t => t[3]);
@@ -283,7 +291,7 @@ for (let i = 0; i < game.length && i < maxFrames; i++) {
     // The camera wakes a Thing whose box overlaps its own: camera + (0, 0, -50), +-100 in x and z.
     const cp = f.cam.camera.pos, lo = [cp[0] - 100, cp[2] - 150], hi = [cp[0] + 100, cp[2] + 50];
     const inBox = t => t.min[0] <= hi[0] && lo[0] <= t.max[0] && t.min[2] <= hi[1] && lo[1] <= t.max[2];
-    const ours = [...g.world.each()].filter(t => !bought.has(t.id) && inBox(t) && isRobot(t.type) && t.type !== 0x37).map(r => [r.pos[0], r.pos[2]]);
+    const ours = [...new Map(wokenRobots.filter(w => w.frame === g.frame && !bought.has(w.id)).map(w => [w.id, w.pos])).values()];
     // The selection rectangle's segments, and its sensor while shown (type 0x19), are ground Things
     // the camera wakes (this pass, per the hook above). One may never move (segment 0 stays on the drag's start), so the capture's
     // movers cannot tell them apart: each must sit on a logged ground Thing, which then leaves the
