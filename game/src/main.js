@@ -6,7 +6,7 @@ import { Game, KEY } from './engine/game.js';
 import { Recorder, runReplay } from './engine/replay.js';
 import { Rng } from './engine/rng.js';
 import { GAME } from './engine/constants.js';
-import { loadArt, loadLoadingPicture, loadMenuArt, loadOptionsArt, loadSetupArt, loadTitleArt, robotLists } from './assets.js';
+import { loadArt, loadLoadingPicture, loadMenuArt, loadOptionsArt, loadSetupArt, loadTitleArt, robotLists, setPlayerLooks } from './assets.js';
 import { MainMenu, SetupScreen } from './menus.js';
 import { Sound, loadSoundSets, SET, SOUND } from './sound.js';
 import { render, renderLoading, renderMenu, renderOptions, renderSetup, renderTitle, summaryButtons, TitleSequence, W, H } from './render.js';
@@ -89,6 +89,7 @@ function start(level, options = gameOptions) {
   const tokens = [Math.max(0, Math.min(180, Math.trunc(Number(params.get('tokens') ?? 0)) || 0))];
   const header = { seed: 1, sound: sound.enabled, level, gameType: Number(params.get('type') ?? GAME.BASE), aiType: 2, tokens, ...options };
   game = new Game({ levels, ...header });
+  setPlayerLooks(art, options.look, options.texture);
   recorder = new Recorder(header);
   sound.useSet(SET.MAIN); // StartGame
   t0 = performance.now();
@@ -186,7 +187,12 @@ addEventListener('mouseup', e => {
   if (!setup) return;
   const [sx, sy] = canvasPoint(e);
   const b = setup.release(setupArt, [sx, sy]);
-  if (b === 'ok') { const { aiType, timedPosts } = setup.options(); setup = null; start(0, { aiType, timedPosts }); }
+  if (b === 'ok') { const { aiType, timedPosts, look, texture } = setup.options(); setup = null; start(0, { aiType, timedPosts, look, texture }); }
+  else if (b === 'name') {
+    // DoEnterStringDialog: an empty answer or Cancel keeps the name.
+    const n = prompt('Enter your name:', setup.name);
+    if (n) { setup.name = n.slice(0, 31); localStorage.setItem('gridz.name', setup.name); }
+  }
   else if (b === 'cancel') toMenu();
 });
 
@@ -201,7 +207,7 @@ canvas.addEventListener('mousedown', e => {
   // Menu points are window points (the canvas is the window).
   if (menu && e.button === 0) {
     const b = menu.hit(menuArt, [sx, sy]);
-    if (b === 'new') { menu = null; setup = new SetupScreen(); }
+    if (b === 'new') { menu = null; setup = new SetupScreen(localStorage.getItem('gridz.name') || 'Player'); }
     else if (b === 'quit') { menu = null; toTitle(); }
     return; // Options, Help, Saved Game, Custom Level and Net Play are not ported yet.
   }
@@ -242,6 +248,7 @@ $('#save').onclick = () => {
 $('#load').onchange = async e => {
   const rep = JSON.parse(await /** @type {HTMLInputElement} */ (e.target).files[0].text());
   game = new Game({ levels, ...rep.header });
+  setPlayerLooks(art, rep.header.look, rep.header.texture);
   replaying = { frames: rep.frames, i: 0 };
   $('#message').textContent = 'Replaying';
 };
@@ -261,6 +268,7 @@ async function showCaptureTick(url, tick) {
   const rng = new Rng(h.seed);
   for (let i = 0; i < (h.menuDraws ?? 0); i++) rng.random('menus');
   game = new Game({ levels, ...h, rng });
+  setPlayerLooks(art, h.look, h.texture);
   // Every pass renders at once below, so the robot art the scanner ball counts frames in must
   // already be loaded.
   for (let t = 0x28; t <= 0x36; t++) robotLists(art, t);

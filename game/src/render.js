@@ -930,10 +930,11 @@ export function renderSetup(ctx, art, setupArt, screen) {
   const a = setupArt, at = k => SETUP[k];
   ctx.drawImage(a.bg, 0, 0);
   ctx.drawImage(a.overlay, ...at('overlay'));
-  ctx.drawImage(tinted(a.color, 1), ...at('color'));
-  ctx.drawImage(tinted(a.robot, 1), ...at('robot'));
+  const look = LOOKS[screen.look];
+  ctx.drawImage(tinted(a.color, 1, look), ...at('color'));
+  ctx.drawImage(tinted(a.robot, 1, look), ...at('robot'));
   // ChangeTextureChoice copies the whole texture (STR# 1900) into the 32 x 32 display.
-  ctx.drawImage(tinted(art.textures[0], 1), ...at('texture'), 32, 32);
+  ctx.drawImage(tinted(art.textures[screen.texture], 1, look), ...at('texture'), 32, 32);
   ctx.drawImage(a.name[0], ...at('name'));
   for (const b of ['cancel', 'ok']) ctx.drawImage(a[b][screen.pressed === b ? 1 : 0], ...at(b));
   for (const b of ['smart', 'timed', 'blips']) ctx.drawImage(a[b][screen[b] ? 1 : 0], ...at(b));

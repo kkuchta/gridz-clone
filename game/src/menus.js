@@ -53,6 +53,9 @@ export class MainMenu {
 //   the name, Geneva 18 bold yellow centred on (0x17d, 0x107); Cancel (0x1c1, 0x17f) and
 //   OK (0x211, 0x17f); Smarter Enemies (0x18a, 0x38), Timed Nodes (0x16e, 0x4d) and Hacker
 //   Blips (0x152, 0x62); the help line's bottom-left at (0x32, 0x17b).
+// The colour button and its robot (command 0x332, NextPlayerColorForButton) step the look; the
+// texture display's Next Texture button (0x351) steps the texture; the name button (0x334,
+// ChangePlayerName) asks for a new name and keeps the old one when the answer is empty.
 // Smarter Enemies picks AI type 3 instead of 2 (PowerGridGame +0xa60, commands 0xa2d/0xa2e) and
 // Timed Nodes calls Board::SetTimedPosts. Hacker Blips (SetPostBlipState) is kept but not read yet.
 export const SETUP = {
@@ -61,24 +64,32 @@ export const SETUP = {
   nameText: [0x17d, 0x107], cancel: [0x1e9 - 0x28, 0x17f], ok: [0x1e9 + 0x28, 0x17f],
   smart: [0x18a, 0x38], timed: [0x16e, 0x4d], blips: [0x152, 0x62], help: [0x32, 0x17b],
 };
-const SETUP_BUTTONS = ['ok', 'cancel', 'smart', 'timed', 'blips'];
+const SETUP_BUTTONS = ['ok', 'cancel', 'smart', 'timed', 'blips', 'name', 'color', 'robot', 'texture'];
+const LOOK_COUNT = 10, TEXTURE_COUNT = 11; // STR# 2000 (six strings a look) and STR# 1900
 
 export class SetupScreen {
-  constructor() { this.name = 'Player'; this.smart = false; this.timed = false; this.blips = false; this.pressed = null; }
+  constructor(name = 'Player') {
+    this.name = name; this.look = 0; this.texture = 0;
+    this.smart = false; this.timed = false; this.blips = false; this.pressed = null;
+  }
   // The game options OK starts the first level with.
-  options() { return { aiType: this.smart ? 3 : 2, timedPosts: this.timed, blips: this.blips }; }
+  options() { return { aiType: this.smart ? 3 : 2, timedPosts: this.timed, blips: this.blips, look: this.look, texture: this.texture }; }
   // The button whose picture covers a window point (by its bounds).
   hit(art, [h, v]) {
     return SETUP_BUTTONS.find(b => {
-      const img = art[b][0], [x, y] = SETUP[b];
+      const img = b === 'texture' ? { width: 41, height: 41 } : Array.isArray(art[b]) ? art[b][0] : art[b];
+      const [x, y] = b === 'texture' ? [0xd5, 0xb4] : SETUP[b];
       return h >= x && v >= y && h < x + img.width && v < y + img.height;
     }) ?? null;
   }
-  // A box toggles on release over it; OK and Cancel return their name.
+  // A box toggles on release over it; the colour and texture step; OK, Cancel and the name button
+  // return their name.
   release(art, point) {
     const b = this.pressed; this.pressed = null;
     if (!b || this.hit(art, point) !== b) return null;
     if (b === 'smart' || b === 'timed' || b === 'blips') { this[b] = !this[b]; return null; }
+    if (b === 'color' || b === 'robot') { this.look = (this.look + 1) % LOOK_COUNT; return null; }
+    if (b === 'texture') { this.texture = (this.texture + 1) % TEXTURE_COUNT; return null; }
     return b;
   }
 }

@@ -79,7 +79,16 @@ const LOOK_TABLE = [
 ];
 export const LOOKS = LOOK_TABLE.map(([name, pole, number, color]) =>
   ({ name, pole, number, color, rgb: [1, 3, 5].map(i => parseInt(color.slice(i, i + 2), 16)) }));
-export const lookOf = owner => LOOKS[(owner - 1) % LOOKS.length];
+// The human takes the look the setup screen chose (PowerGridGame +0xa4c, STR# 2000) and each
+// computer player the next one, wrapping after the last (NewPlayer, CreateOtherPlayer). Tile
+// textures go the same way from the chosen one (+0xa92, STR# 1900; GetPlayerTextures).
+let lookBase = 0, textureBase = 0;
+export function setPlayerLooks(art, look = 0, texture = 0) {
+  if (look === lookBase && texture === textureBase) return;
+  lookBase = look; textureBase = texture;
+  if (art) art.ownedTex = [];
+}
+export const lookOf = owner => LOOKS[(lookBase + owner - 1) % LOOKS.length];
 export const playerColor = owner => lookOf(owner).color;
 
 // Tile texture names, STR# 1900, handed out in player order from the first.
@@ -239,10 +248,10 @@ export async function loadTitleArt() {
   return { bg, letters, robots, version: vers.decoded.short };
 }
 
-// The tile texture of each player's owned tiles, as pixels: texture n for player n, in the player's colour.
+// The tile texture of each player's owned tiles, as pixels, in the player's colour.
 export function playerTexture(art, owner) {
   art.ownedTex ??= [];
-  return (art.ownedTex[owner] ??= pixels(tinted(art.textures[(owner - 1) % art.textures.length], owner)));
+  return (art.ownedTex[owner] ??= pixels(tinted(art.textures[(textureBase + owner - 1) % art.textures.length], owner)));
 }
 
 // Returns a robot type's animation lists, or null while they are still loading.
