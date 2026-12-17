@@ -45,6 +45,7 @@ Only builders were bought, and **no robot was steered**: both drags planted post
   - 4980 and 9630: the first and last captures of the Toolbots "loading…" picture.
   - 9660 and 9690: the board's zoom-in, with the "Level 1" label.
   - 10470–16440: play, around the actions above.
+- `frames-level-start/`: every drawn frame from the start of level 1 (tick 9621) to 10520, 58 screenshots, from a replay that saved every tick (`--ticks 10520 --every 1`). Gridz draws each frame over several ticks, so each file is the last tick of one draw, when the screen stops changing. The palette's button doors open between 9679 and 9738. `camera.jsonl` has the matching ChangeTime rows.
 
 There is no level-summary screen, because the level didn't end.
 
