@@ -4,8 +4,8 @@
 // DoRandomMove, the forward/turn/backward moves, HomeIn, TurnToBestDirection, both board scans,
 // targets, boredom (which turns relative to the camera heading), guiding, hacking, pushes, and
 // motion limits. The state tables and animation lists run from the original's Control scripts
-// (scripts.js). Not yet ported: the level-specific subclasses (Builder3-5, Striker4, Boomer,
-// Enslaver, Hacker2, Hacker5), which run their base class here.
+// (scripts.js). Level-specific subclasses: Builder3, Builder5, Hacker2 (L2 and L4), and Hacker5
+// are ported. Builder4, Striker4, Boomer, and the Enslaver still run their base class.
 import { Thing, Controller, BOX } from './thing.js';
 import { fmadds } from '../../../re/reference/gridz.mjs';
 import { world2Tile } from './board.js';
@@ -632,7 +632,157 @@ export class BreakerController extends WorkerController {
   }
 }
 
+// Builder3Controller (reverses), robots.md "Builder variants". In forward mode it searches only
+// the front sectors; in reverse mode the back ones, and 0x7d8 then picks the backward moves.
+export class Builder3Controller extends WorkerController {
+  constructor(robot) { super(robot); this.forward = true; this.modeTimer = 0; this.back = f32(0.2); }
+
+  findClearDirection(r, g) { // @ 0x10068db0
+    this.modeTimer = (this.modeTimer - g.dt) | 0;
+    const expired = this.modeTimer < 1;
+    if (expired) this.modeTimer = 60;
+    const found = this.forward ? this.findForward(r, g) : this.findBackward(r, g);
+    if (!found && expired) this.forward = !this.forward;
+    return found;
+  }
+
+  // Best sector over `sectors`, the angle stepping 30 per sector from `a0`.
+  pick(r, g, sectors, a0, fallback) {
+    let best = 10, found = false, firstFree = -1, a = a0, dir = 0;
+    for (let i = sectors[0]; i <= sectors[1]; i++) {
+      if (fallback && i >= 4 && i <= 8) { a = addAngle(a, 30); continue; }
+      if (fallback && firstFree === -1 && this.w[i] >= 0) firstFree = i;
+      if (this.w[i] > best && this.attract[i] <= this.repel[i]) {
+        if (this.attract[i] <= PROBE || this.isDirectionClear(r, g, PROBE, a)) { best = this.w[i]; found = true; dir = a; }
+      }
+      a = addAngle(a, 30);
+    }
+    if (fallback && !found && firstFree !== 0) { found = true; dir = f32(30 * firstFree); }
+    return found ? dir : null;
+  }
+
+  findForward(r, g) { // FindClearForwardDirection @ 0x10068eb0: sectors 0-3 and 9-11
+    const dir = this.pick(r, g, [0, 11], 0, true);
+    if (dir === null) return false;
+    this.cd = 0;
+    if (dir > 180) { this.c4 = f32(f32(dir - 360) * this.c8); this.cc = 1; this.checkState(r, g, 0x83c); this.doForwardTurn(r, g); }
+    else if (dir <= 0) { this.c4 = 0; this.checkState(r, g, 0x83c); this.doForward(r, g); }
+    else { this.c4 = f32(dir * this.c8); this.cc = 0; this.checkState(r, g, 0x83c); this.doForwardTurn(r, g); }
+    this.tAvoid = 21 + g.rng.getRandom(20, 'FindClearForwardDirection');
+    return true;
+  }
+
+  findBackward(r, g) { // FindClearBackwardDirection @ 0x10069150: sectors 3-9 from 90, no fallback
+    const dir = this.pick(r, g, [3, 9], 90, false);
+    if (dir === null) return false;
+    this.cd = 0;
+    if (dir === 180) { this.c4 = 0; this.checkState(r, g, 0x83c); this.doBackward(r, g); }
+    else if (dir < 180) { this.c4 = f32(f32(dir - 180) * this.c8); this.cc = 1; this.checkState(r, g, 0x83c); this.doBackwardTurn(r, g); }
+    else { this.c4 = f32(f32(f32(dir - 180) * f32(0.25)) * this.c8); this.cc = 0; this.checkState(r, g, 0x83c); this.doBackwardTurn(r, g); }
+    this.tAvoid = 21 + g.rng.getRandom(20, 'FindClearBackwardDirection');
+    return true;
+  }
+
+  doBackward(r, g) { // @ 0x10069490
+    const d = this.cmd(r, g, 0.2);
+    if (this.isDirectionClear(r, g, d, 180) && this.isDirectionSafe(d, 180)) this.moveByZ(r, d);
+    else { this.c4 = this.cc ? 1.5 : -1.5; this.cd = 0; }
+  }
+
+  doMethod(r, g, m, arg) { // @ 0x10069390
+    if (m !== 0x7d8) return super.doMethod(r, g, m, arg);
+    if (this.forward) return this.c4 === 0 ? this.doForward(r, g) : this.cd === 0 ? this.doForwardTurn(r, g) : this.doBackwardTurn(r, g);
+    return this.c4 === 0 ? this.doBackward(r, g) : this.cd === 0 ? this.doBackwardTurn(r, g) : this.doForwardTurn(r, g);
+  }
+}
+
+// Builder5Controller (hovers): CheckFlight @ 0x10069b60 after each FindClearDirection. It sinks
+// while it has somewhere to go or something ahead attracts it, and rises otherwise.
+export class Builder5Controller extends WorkerController {
+  findClearDirection(r, g) { // @ 0x10069d60
+    const found = super.findClearDirection(r, g);
+    const a = this.attract[0], p = this.repel[0];
+    const rate = found || a < p ? f32(-0.05) : a <= p ? f32(0.05) : f32(0.1);
+    flight(r, f32(rate * g.dt), 5);
+    return found;
+  }
+}
+
+// Hacker2Controller (hackers L2 and L4): after each hack (method 0x7d2) it backs away for 20
+// ticks. It ignores 0x7d1, so a hack never stops it.
+export class Hacker2Controller extends BreakerController {
+  constructor(robot) { super(robot); this.backOff = 0; } // +0x178
+  doNormalMove(r, g) { // @ 0x10072d20
+    this.backOff = (this.backOff - g.dt) | 0;
+    if (this.backOff < 1) { this.backOff = 0; super.doNormalMove(r, g); return; }
+    const d = this.cmd(r, g, 0.2);
+    if (this.isDirectionClear(r, g, d, 180)) this.moveByZ(r, d);
+  }
+  doMethod(r, g, m, arg) { // @ 0x10072e00
+    if (m === 0x7d2) { this.backOff = 20; return; }
+    if (m !== 0x7d1) return super.doMethod(r, g, m, arg);
+  }
+}
+
+// Hacker5Controller (flail, hovers). The flail ball is a type-0x24 Thing that the controller
+// moves every frame; FlailBall_Post (Game.flailBallPost) does its damage.
+export class Hacker5Controller extends BreakerController {
+  constructor(robot) {
+    super(robot);
+    this.blades = 0; this.flail = 0; // FlailPieceSprite +0x14e, +0x152
+    this.ball = null;                // +0x178
+    this.ballTimer = -1;             // +0x17e
+  }
+  // MakeFlailBall @ 0x10073250, from MakeObject, so the ball takes the slot after the robot.
+  attach(r, g) {
+    const b = new Thing(T.FLAIL_BALL, r.owner, [0, 0, 0], [[-0.5, -1, -0.5], [0.5, 1, 0.5]]);
+    b.force = true; // SetAlwaysChanges
+    g.world.add(b);
+    b.buildBox(g.world);
+    this.ball = b;
+  }
+  privateChange(r, g) { // @ 0x10073050
+    // Per frame, not per tick.
+    this.blades = addAngle(this.blades, 30);
+    this.flail = addAngle(this.flail, 15);
+    const changed = super.privateChange(r, g);
+    const b = this.ball;
+    if (b && b.alive) {
+      b.pos = r.pos.slice();
+      b.rot[1] = addAngle(360, -this.flail);
+      const a = b.rot[1];
+      b.pos[0] = f32(b.pos[0] + f32(2.5 * fastSin(a)));
+      b.pos[1] = f32(b.pos[1] + 1);
+      b.pos[2] = f32(b.pos[2] + f32(2.5 * fastCos(a)));
+      b.buildBox(g.world);
+      b.owner = r.owner; b.weapons = r.weapons;
+      if (this.ballTimer === -1) { if (b.type !== T.FLAIL_BALL) this.ballTimer = 45; }
+      else {
+        this.ballTimer = (this.ballTimer - g.dt) | 0;
+        if (this.ballTimer < 1) { this.ballTimer = -1; b.type = T.FLAIL_BALL; }
+      }
+    }
+    return changed;
+  }
+  doNormalMove(r, g) { // @ 0x10073380, then CheckFlight @ 0x10073400
+    super.doNormalMove(r, g);
+    flight(r, f32((this.target ? f32(-0.02) : f32(0.02)) * g.dt), 5);
+  }
+}
+
+// The hover step both CheckFlights share: y += delta, clamped to [0, top].
+function flight(r, delta, top) {
+  if (delta === 0) return;
+  let y = f32(r.pos[1] + delta);
+  if (y < 0) y = 0; else if (y > top) y = top;
+  r.pos[1] = y;
+}
+
 export function controllerFor(type, robot) {
+  if (type === 0x2a) return new Builder3Controller(robot);
+  if (type === 0x2c) return new Builder5Controller(robot);
+  if (type === 0x33 || type === 0x35) return new Hacker2Controller(robot);
+  if (type === 0x36) return new Hacker5Controller(robot);
   if (isBuilder(type)) return new WorkerController(robot);
   if (isStriker(type)) return new AttackerController(robot);
   if (isHacker(type)) return new BreakerController(robot);

@@ -142,3 +142,33 @@ test('the arrows slide the piece a fixed step per frame, clamped, and the camera
   assert.equal(g.human.pos[0], Math.fround(39 - 4.8));
   assert.equal(g.cam, 0);
 });
+
+test('a hacker 5 flail hits an enemy post, rests 45 ticks, then hits again', () => {
+  const g = new Game({ levels, level: 4, aiType: 1 });
+  const post = [...g.world.each()].find(t => t.type === 0x27 && t.owner === 2 && t.pos[0] === 6 && t.pos[2] === 6);
+  post.armor = post.maxArmor = 20; // the flail deals 12, so two hits
+  g.makeRobot(0x36, 1, [4.5, 0, 4.5]); // unowned ground next to the enemy home's corner post
+  const hits = [];
+  let now = 100;
+  while (post.alive && now < 400) {
+    g.step({ now: now += 2 });
+    if (g.events.some(e => e.type === 'sound' && e.id === 0x697f)) hits.push(now);
+    g.events.length = 0;
+  }
+  assert.equal(post.alive, false);
+  assert.equal(hits.length, 2);
+  assert.ok(hits[1] - hits[0] >= 45, `second hit ${hits[1] - hits[0]} ticks after the first`);
+});
+
+test('a hacker 2 is not stopped by a hack step, and backs away for 20 ticks after one', () => {
+  const g = new Game({ levels, level: 4, aiType: 1 });
+  const h = g.makeRobot(0x33, 1, [45, 0, 45]), c = h.controller;
+  h.rot[1] = 0; g.dt = 2;
+  c.doMethod(h, g, 0x7d1, 0);
+  assert.equal(c.tStop, 0);
+  c.doMethod(h, g, 0x7d2, 0);
+  const z0 = h.pos[2];
+  c.doNormalMove(h, g); // heading 0 faces -z, so backing away raises z
+  assert.ok(h.pos[2] > z0);
+  assert.equal(c.backOff, 18);
+});

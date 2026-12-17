@@ -241,6 +241,7 @@ export class Game {
     const r = new Robot(type, owner, pos);
     r.controller = controllerFor(type, r);
     this.world.add(r);
+    r.controller.attach?.(r, this); // parts made with the controller, such as Hacker5's flail ball
     r.controller.resetLimits?.(r, this);
     r.buildBox(this.world);
     if (type !== T.HOME) {
@@ -282,6 +283,7 @@ export class Game {
     const pl = this.players[t.owner - 1];
     if (pl && t.type === T.POST) { if (t.postActive) pl.activePosts--; else pl.inactivePosts--; }
     if (pl && isRobot(t.type)) pl.robots[t.type]--; // RemoveRobotFromPlayer
+    if (t.controller?.ball) { this.world.remove(t.controller.ball); t.controller.ball = null; }
     this.world.remove(t);
     if (effect) this.emit('effect', { kind: effect, pos: t.pos });
   }
