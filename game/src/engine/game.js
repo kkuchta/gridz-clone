@@ -1289,8 +1289,11 @@ export class Game {
       // Game Control 0x359 → ShowGameSummery: load "Background Only", then, when you won,
       // StopPiece @ 0x1008a840 sends 0x853 to every robot (types 0x28-0x36), in slot order.
       this.initSoundSet(1004);
+      // The summary's two panels (9) and its text lines: 7 after a win (one sample: 2 players),
+      // one ("Your domain has been destroyed.") after a loss (token-lost-1).
+      if (this.result.winner !== 1) this.world.skipIds(15);
       if (this.result.winner === 1) {
-        this.world.skipIds(47); // the summary's panels and text (one sample: 2 players)
+        this.world.skipIds(47);
         for (const t of [...this.world.each()]) if (t.type >= 0x28 && t.type < 0x37) t.controller?.checkState?.(t, this, 0x853);
         this.savePlayerTokens();
       }

@@ -363,10 +363,12 @@ const nextLevel = lastOptions ? { tokens: [lastOptions.aa8], robotChoices: final
 const GAME_LEVEL = afterOptions ? LEVEL + 1 : LEVEL;
 // The object id counter at the first level's setup: the first object an id log shows, which is
 // made as setup starts (play-1 and hacker-1 start at 364, not 363).
-const idLog = ['setup-object-ids.jsonl', 'play-object-ids.jsonl'].map(readJsonl).find(l => l.length) ?? [];
+// A log from launch (object-ids.jsonl) has the front end's objects first, so take the record's.
+const idLog = ['setup-object-ids.jsonl', 'play-object-ids.jsonl', 'object-ids.jsonl'].map(readJsonl).find(l => l.length) ?? [];
 // Hacker Blips was ticked on the setup screen when the capture logs a blip being made.
 const BLIPS = readJsonl('blips.jsonl').some(r => r.hook === 'PowerGridGame::MakeHackerBlip');
-const FIRST_ID = afterOptions ? undefined : idLog.find(r => r.hook === 'GDCObjectCtor')?.id;
+const ctors = idLog.filter(r => r.hook === 'GDCObjectCtor');
+const FIRST_ID = afterOptions ? undefined : (ctors.find(r => /SavedGameFile/.test(r.caller)) ?? ctors[0])?.id;
 function setUp(menuDraws) {
   const rng = new Rng(1);
   for (let i = 0; i < menuDraws; i++) rng.random('menus');
@@ -582,7 +584,7 @@ const ourHeap = [];
 // clock is read, which the engine's counter before the same pass must equal. A level's first
 // ChangeTime runs while its setup is still making objects, so that pass is not checked.
 const idsAt = new Map();
-for (const r of readJsonl('play-object-ids.jsonl')) if (r.hook === 'ChangeTime' && !idsAt.has(r.now)) idsAt.set(r.now, r.counter);
+for (const r of [...readJsonl('play-object-ids.jsonl'), ...readJsonl('object-ids.jsonl')]) if (r.hook === 'ChangeTime' && !idsAt.has(r.now)) idsAt.set(r.now, r.counter);
 let firstIds = null;
 for (let i = 0; i < game.length && i < maxFrames; i++) {
   const f = game[i];
