@@ -126,6 +126,24 @@ Only the division rule fits all five. The cursor's offset sits next to a whole r
 
 `re/scripts/check-sprite-projection.mjs` recomputes the depth and point of every `PieceSprite::AddToScene` logged in the captures' `addtoscene-gates.jsonl`. All 4 depths match the logged f31 bit for bit, and all 4 points match the logged shorts. Those 4 draws don't separate the rules; the table above does.
 
+### A sprite's view comes from half its bearing, and its size from float32 divisions
+
+**View.** `Sprite_gdc::Project` takes the bearing as f32(atan(f32(dx / dz))) · 57.2957763671875 · 0.5, adding 180 when dz > 0; the bearing is 0 when dz = 0. It passes AddAngle(AddAngle(heading, 180), −bearing) to `AnimWorld::ChangeFrame` @ `0x10057830`. `AddAngle` @ `0x10013990` returns a value in [0, 360). `ChangeFrame` picks k = trunc(0.5 + f32(angle / step)) mod turn, where step is `+0xa8`, turn is `+0x98` and stored is `+0x96`.
+
+**Mirroring.**
+- When turn = 2·(stored − 1), as for the robot sheets (13 stored, 24 headings), k < stored is drawn as is, and otherwise the sheet draws turn − k mirrored.
+- Any other layout with stored < turn, such as HeloBlades (4 stored, 12 headings), splits k into four ranges:
+  - k < stored is drawn as is.
+  - stored ≤ k < 2(stored − 1) draws turn/2 − k, mirrored.
+  - 2(stored − 1) ≤ k < 3(stored − 1) draws k − 2(stored − 1).
+  - k ≥ 3(stored − 1) draws turn − k, mirrored.
+- In that layout the mirror flag is written only in the two mirrored ranges and never cleared.
+- The frame is k + stored · frameRow.
+
+**Size.** `MultiWorld::CopyFrame` @ `0x10059550` computes s = f32(cameraScale / sheetScale). It then turns the full frame size, the crop size and the crop offset into pixels as trunc(f32(n / s)). A centred frame's left is h + trunc(offH / s) − (trunc(fullW / s) >> 1). Its top subtracts half the full height when centred (`0x10`) or all of it when standing (`0x20`).
+
+**Hacker 5.** `FlailPieceSprite::AddToScene` @ `0x1008b150` draws at the robot's point in this order: the selection ring, HeloBlades (frame `+0x156`, flip `+0x15a`), the robot, then Hacker5Chain (frame `+0x158`, flip `+0x15c`). The blade and chain angles are the sprite's own accumulators, independent of the camera.
+
 ### Sprites are drawn back to front by this pass's z, shadows first
 
 **A sprite files into the camera's view list by the z its own `Project` wrote in the same pass, just before it is filed.** `CheckAddToScene` @ `0x10001db0` calls vtable slot 0x34 and then `Camera::AddToView`. Slot 0x34 is `Sprite_gdc::Project` @ `0x10085160` in both `PieceSprite`'s vtable (`0x100b4f78`) and `Sprite_gdc`'s (`0x100b4b44`), so robots, posts, tokens, whip pieces, the cursor and bullets all file by a fresh z.
