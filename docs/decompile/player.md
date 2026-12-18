@@ -191,7 +191,7 @@ So a board click is **one-shot**. It buys in the first `Update` after the event 
 
 ## A rectangle drag selects the player's robots whose boxes touch it
 
-**A robot is selected when it belongs to player 1 and its collision box overlaps the dragged ground rectangle in the frame the button comes up.** The selected flag is `PieceSprite+0x14a` (`SetSelect` @ `0x1008a0f0`, `GetSelect` @ `0x1008a490`). The list is a `KeyedCollection` at `UIPGSelector+0xf8`, keyed by object ID. The cursor's controller is the `UIPGSelector`, and `Game+0x264` points to it.
+**A robot is selected when it belongs to player 1 and, in the frame the button comes up, its collision box overlaps the dragged ground rectangle or the cursor's own box.** The selected flag is `PieceSprite+0x14a` (`SetSelect` @ `0x1008a0f0`, `GetSelect` @ `0x1008a490`). The list is a `KeyedCollection` at `UIPGSelector+0xf8`, keyed by object ID. The cursor's controller is the `UIPGSelector`, and `Game+0x264` points to it.
 
 ### Starting a drag needs the selection tool and empty ground
 
@@ -222,8 +222,14 @@ The sensor (`+0x120`, made by `MakeSelectionRectSensor` with `Maker` 0xad/0x49) 
 
 A robot's box is `pos + (−1, −0.1, −1)` to `pos + (1, 3.5, 1)`, and the test is inclusive, so **a robot is selected when |robot.x − cx| ≤ 0.5·|dx| + 1 and |robot.z − cz| ≤ 0.5·|dz| + 1** (with the f32 box corners). A robot only needs to touch the rectangle, not lie inside it. The robot state 0x3e9 check applies only to the hover target, not to rectangle selection.
 
+**The cursor selects too.** While dragging, the cursor (type 0x18, a `Sprite_gdc` with box (−2, −0.1, −2) to (2, 4, 2)) still collides with robots and their shadows: `Cursor_Robot` and `Cursor_Shadow` call the same `PossibleTarget`, which in rectangle mode also goes to `SelectPiece`. So a player-1 robot with |robot.x − cursor.x| ≤ 3 and |robot.z − cursor.z| ≤ 3 is selected even outside the rectangle, and a robot whose shadow touches the cursor box is selected as well. The cursor is the rectangle's moving corner, so this adds a 3-unit margin around that corner. `selection-2` shows both paths: `Cursor_Robot` (`code+0x330e4`) selected the two builders on passes 11649–11722, before the rectangle reached them, and `Sensor_Sprite` (`code+0x8f564`) from 11667 to the release.
+
+**`SelectPiece` does not check for duplicates.** `AddWithKey` adds a robot again when both the sensor and the cursor report it in one frame, so the list can hold a robot twice (`selection-2` reached a count of 4 for two builders). The next frame's `UnselectPieces` empties the list. The flag at `+0x14a` is just set to 1 again.
+
 The rectangle has no effect in the press frame. `StartDrag` runs after that frame's collisions, and the sensor stays type 0 until the next frame's `HandleDragRect`.
 
 ### Releasing keeps the last frame's selection
 
-In the release frame, the cursor's update runs `EndDrag(0)` once more: it clears the selection, and the collision pass refills it from the final rectangle. After the update, `PowerGridGame::PrivateUpdate` sees `+0x368` set and `StillDown` false and sends 0x57b. Method 0x532 clears `+0x368` and calls `EndDrag(1)`, whose `HandleDragRect(1)` moves the sensor once more, clears `+0xe8`, and hides the sensor (type 0) without clearing the selection. `EndDrag` then clears `+0xf7`. So the selection is the set of robots the rectangle touched in the release frame.
+In the release frame, the cursor's update runs `EndDrag(0)` once more: it clears the selection, and the collision pass refills it from the final rectangle. After the update, `PowerGridGame::PrivateUpdate` sees `+0x368` set and `StillDown` false and sends 0x57b. Method 0x532 clears `+0x368` and calls `EndDrag(1)`, whose `HandleDragRect(1)` moves the sensor once more, clears `+0xe8`, and hides the sensor (type 0) without clearing the selection. `EndDrag` then clears `+0xf7`. So the selection is the set of robots the rectangle or the cursor touched in the release frame. `selection-2` shows that order in one pass: `HandleDragRect(0)` and `UnselectPieces` at 11755, the sensor reselecting both builders, then `HandleDragRect(1)` at 11762 with 2 entries left.
+
+**A short click selects nothing and clears the selection.** Gridz handles a press 20 to 30 ticks after the button event. When the button is already up by then, the same pass runs `StartDrag`, which clears the selection unless Shift is held, and then `EndDrag(1)` from the 0x57b check. No frame calls `HandleDragRect(0)`, so the sensor never becomes type 0x19. `selection-1` did this: the button was released at 11525, `StartDrag` ran at 11540 and `HandleDragRect(1)` at 11541, and nothing was selected.
