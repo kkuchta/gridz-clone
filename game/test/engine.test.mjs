@@ -385,3 +385,17 @@ test('a bank under 5 tokens skips the screen and resets the choices', () => {
   assert.equal(g.level, 1);
   assert.deepEqual(g.robotChoices, [0x28, 0x2d, 0x32, 0, 0, 0]);
 });
+
+test('the screen mode moves the human piece\'s z limits (ExpandLimits)', () => {
+  // Level 1's board is 8 tiles (48 units). The lower z limit is 0 + a · 6 and the upper 48 + b · 6.
+  const want = { 2: [0, 48], 4: [19.2, 54.45], 5: [24, 53.1], 6: [28.8, 52.32] };
+  for (const [mode, [lo, hi]] of Object.entries(want)) {
+    const g = new Game({ levels, level: 0, screenMode: Number(mode) });
+    let now = 100;
+    g.step({ now }); g.step({ now: now += 2 });
+    g.human.pos[2] = -10; g.step({ now: now += 2 });
+    assert.ok(Math.abs(g.human.pos[2] - lo) < 1e-4, `mode ${mode} low ${g.human.pos[2]}`);
+    g.human.pos[2] = 99; g.step({ now: now + 2 });
+    assert.ok(Math.abs(g.human.pos[2] - hi) < 1e-4, `mode ${mode} high ${g.human.pos[2]}`);
+  }
+});

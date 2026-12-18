@@ -94,7 +94,7 @@ function start(level, options = gameOptions) {
   gameOptions = options;
   // ?tokens=N is the player screen's starting token count (↑ and ↓ there, 0 to 180).
   const tokens = [Math.max(0, Math.min(180, Math.trunc(Number(params.get('tokens') ?? 0)) || 0))];
-  const header = { seed: 1, sound: sound.enabled, level, gameType: Number(params.get('type') ?? GAME.BASE), aiType: 2, tokens, ...options };
+  const header = { seed: 1, sound: sound.enabled, level, gameType: Number(params.get('type') ?? GAME.BASE), aiType: 2, tokens, screenMode: screenMode(), ...options };
   game = new Game({ levels, ...header });
   setPlayerLooks(art, options.look, options.texture);
   recorder = new Recorder(header);

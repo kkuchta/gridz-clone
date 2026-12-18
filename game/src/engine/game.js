@@ -154,20 +154,24 @@ class HumanController extends Controller {
     return changed;
   }
   // LimitMotion @ 0x10077aa0: clamp x and z to the previous frame's limits, widened in z by
-  // ExpandLimits @ 0x100780d0 for screen mode 4. The first call has no limits yet; the
-  // home-tile move that follows overwrites x and z anyway.
+  // ExpandLimits @ 0x100780d0 by tiles that depend on the screen mode (table 0x100ab374 + 8):
+  // 3.2 and 1.075 for mode 4, 4.0 and 0.85 for 5, 4.8 and 0.72 for 6; modes 2 and 3 leave them.
+  // The first call has no limits yet; the home-tile move that follows overwrites x and z anyway.
   limitMotion(p, g) {
     const prev = this.limits, wpt = 6, m = f32(g.settings.boardSize * wpt);
     this.limits = [[0, 0], [m, m]]; // ResetLimits: the world limits (x, z)
     if (!prev) return;
-    const lo = [prev[0][0], fmadds(f32(3.2), wpt, prev[0][1])];
-    const hi = [prev[1][0], fmadds(f32(1.075), wpt, prev[1][1])];
+    const [a, b] = EXPAND_LIMITS[g.screenMode] ?? [0, 0];
+    const lo = [prev[0][0], a ? fmadds(f32(a), wpt, prev[0][1]) : prev[0][1]];
+    const hi = [prev[1][0], b ? fmadds(f32(b), wpt, prev[1][1]) : prev[1][1]];
     if (p.pos[0] < lo[0]) p.pos[0] = lo[0];
     if (p.pos[2] < lo[1]) p.pos[2] = lo[1];
     if (p.pos[0] > hi[0]) p.pos[0] = hi[0];
     if (p.pos[2] > hi[1]) p.pos[2] = hi[1];
   }
 }
+
+const EXPAND_LIMITS = { 4: [3.2, 1.075], 5: [4.0, 0.85], 6: [4.8, 0.72] };
 
 // A pooled TrailSprite (SpriteGame::BuildTrails @ 0x1002a290): Thing type 1 at priority 1,
 // so while in use it holds a slot from 256 up, where sensors and bullets also go. It does not
@@ -257,8 +261,12 @@ export class Game {
   /** @param {{ levels?: object[], [option: string]: any }} [options] */
   constructor({ levels, level = 0, seed = 1, sound = true, gameType = GAME.BASE, aiType = 2,
     timedTicks = 18000, rng = null, lastTime = 0, dt = 0, bulletSeeds = undefined, tokens = [0],
-    robotChoices = DEFAULT_ROBOT_CHOICES, timedPosts = false, blips = false } = {}) {
+    robotChoices = DEFAULT_ROBOT_CHOICES, timedPosts = false, blips = false, screenMode = 4 } = {}) {
     this.rng = rng ?? new Rng(seed);
+    // GDCPrefs::GetScreenMode as the game reads it (the options screen's monitor, 2-6, after
+    // Window::CheckScreenMode clamps it to the display's width / 160). It widens the piece's z
+    // limits (ExpandLimits) as well as the view, so replays record it.
+    this.screenMode = screenMode;
     this.free160 = []; this.nextAddr = 1; // alloc160
     this.soundOn = sound;
     this.gameType = gameType;
