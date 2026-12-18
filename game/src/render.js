@@ -373,15 +373,16 @@ function drawFrame(ctx, img, frame, x, y, k, center, dx, dy, flip) {
 // variants) do it: they step through the source in 16.16 fixed point, step = X2Fix(src / dst),
 // and pixel i reads source pixel (i · step) >> 16. A canvas samples pixel centres and picks
 // other ones. When the view's bottom edge leaves only `vis` of the h rows, the scaler gets
-// proportionally fewer source rows and spreads them over those (bullet-seeds-1 at 12201: 22 of
-// the frame's 90 rows for the 11 of 46 rows left).
+// proportionally fewer source rows, rounded up, and spreads them over those (bullet-seeds-1 at
+// 12201: 22 of the frame's 90 rows for the 11 of 46 rows left; near robots at the view's foot,
+// such as level21-1 13200 and play-1 16440, fit only the rounded-up count).
 const shrinks = new WeakMap();
 function shrunk(img, w, h, vis) {
   let m = shrinks.get(img);
   if (!m) shrinks.set(img, (m = new Map()));
   const key = `${w}x${h}x${vis}`;
   if (m.has(key)) return m.get(key);
-  const srcH = vis < h ? Math.min(img.height, Math.round((vis * img.height) / h)) : img.height;
+  const srcH = vis < h ? Math.min(img.height, Math.ceil((vis * img.height) / h)) : img.height;
   const sx = Math.round((img.width / w) * 65536), sy = Math.round((srcH / vis) * 65536);
   const src = img.getContext('2d').getImageData(0, 0, img.width, img.height).data;
   const out = document.createElement('canvas');

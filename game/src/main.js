@@ -321,7 +321,7 @@ async function showCaptureTicks(url, ticks, shot) {
       }
       // Leaving a level's summary draws the loading picture until the next level's first pass (hacker-1 14400).
       if (rep.frames[i + 1]?.nextLevel) renderLoading(ctx, loadingPicture);
-      await shot(s.tick, ctx);
+      await shot(s.tick, ctx, s.rects, rep.frames.filter(g => g.tick <= s.tick && g.mouse).pop()?.mouse);
       if (ticks.length > 1) ctx.putImageData(frame, 0, 0);
     }
   }
@@ -333,18 +333,40 @@ async function sweepCapture(url, cap) {
   const rep = await (await fetch(url)).json(), out = {};
   globalThis.sweep = out;
   const ticks = Object.keys(rep.shots ?? {}).map(Number).sort((a, b) => a - b);
-  await showCaptureTicks(url, ticks, async (tick, c) => {
+  await showCaptureTicks(url, ticks, async (tick, c, rects, mouse) => {
     const img = new Image();
     img.src = `../harness/captures/${cap}/frames/${String(tick).padStart(6, '0')}.png`;
     await img.decode();
     const o = new OffscreenCanvas(W, H).getContext('2d');
     o.drawImage(img, 0, -MENU_H);
-    const a = o.getImageData(0, 0, W, H).data, b = c.getImageData(0, 0, W, H).data;
-    let console_ = 0, view = 0;
-    for (let i = 0; i < a.length; i += 4) {
-      if ((a[i] >> 3) === (b[i] >> 3) && (a[i + 1] >> 3) === (b[i + 1] >> 3) && (a[i + 2] >> 3) === (b[i + 2] >> 3)) continue;
-      if (i / 4 / W < 134) console_++; else view++;
+    const a = o.getImageData(0, 0, W, H).data;
+    // The Mac's own arrow pointer (16 × 16, hot spot near its top left) is not the game's to draw.
+    const [mx, my] = mouse ?? [-99, -99], pointer = (x, y) => x >= mx - 1 && x < mx + 15 && y >= my - MENU_H - 1 && y < my - MENU_H + 15;
+    const differs = (b, x, y, w, h) => {
+      let n = 0;
+      for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) {
+        const i = (yy * W + xx) * 4;
+        if ((a[i] >> 3) === (b[i] >> 3) && (a[i + 1] >> 3) === (b[i + 1] >> 3) && (a[i + 2] >> 3) === (b[i + 2] >> 3)) continue;
+        if (!pointer(xx, yy)) n++;
+      }
+      return n;
+    };
+    // A copy still running at the screenshot shows only its first rows, and the pass log fixes that
+    // row only within the copy rate's spread (about 2300-2650 instructions a row, bullet-seeds-1):
+    // take the row within 40 of the estimate that fits best.
+    for (const r of rects) {
+      if (!r.prev || r.rows === undefined) continue;
+      let best = null;
+      for (let rows = Math.max(0, r.rows - 40); rows <= Math.min(r.h, r.rows + 40); rows++) {
+        c.putImageData(r.prev, r.x, r.y);
+        c.putImageData(r.img, r.x, r.y, 0, 0, r.w, rows);
+        const n = differs(c.getImageData(0, 0, W, H).data, r.x, r.y, r.w, r.h);
+        if (!best || n < best.n) best = { n, rows };
+      }
+      c.putImageData(r.prev, r.x, r.y);
+      c.putImageData(r.img, r.x, r.y, 0, 0, r.w, best.rows);
     }
+    const b = c.getImageData(0, 0, W, H).data, console_ = differs(b, 0, 0, W, 134), view = differs(b, 0, 134, W, H - 134);
     out[tick] = { total: console_ + view, console: console_, view };
     // &keep keeps each composed frame, for reading back with toDataURL.
     if (params.has('keep')) { const k = document.createElement('canvas'); k.width = W; k.height = H; k.getContext('2d').drawImage(c.canvas, 0, 0); (globalThis.frames_ ??= {})[tick] = k; }
