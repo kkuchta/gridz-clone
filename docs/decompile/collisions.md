@@ -21,6 +21,37 @@ store at i, mark used
 - **Most Things have priority 0**: robots, posts, home robots. Bullets, sensors, and trails get priority 1 when used (slots from 256), the camera 1, the horizon 2, and the selector and tool icons 0 or 3. Priority −1 means the Thing is never added.
 - A Thing created during the update pass, such as a bullet fired by a robot, is updated in the same frame if its slot is after the current one, and not until the next frame if it is before.
 
+### Level setup leaves 10n + 63 priority-0 Things, many of them UI
+
+**After setup the list holds 10n + 63 priority-0 Things for n players, plus one per token**, plus the camera, the board, the cursor and two followers in higher ranges. About 60 of them are console pieces, gauges, text lines and leftovers that never touch a robot, but they hold slots. So every Thing made later, robots included, lands above them, and once slot 255 fills, robots spill into freed priority-1 slots. A clone must leave the same Things in the same slots, or later Things update, collide and file into the draw list in a different order. The harness logged every `Add` and `Remove` during setup for play-1 (2 players, 3 tokens) and hacker-blips-1 (10 players), and the snapshot taken at `CheckGuages` matches the replayed log slot for slot (`setup-thing-slots.jsonl`, `thing-slots-after-setup.jsonl`).
+
+Slots after setup, in the order the Things are made. The id column is hacker-blips-1's object id, which gives the creation order across priority ranges.
+
+| Slots (n = 10) | Things | Type | Made by | id |
+|---|---|---|---|---|
+| 512 | FastBoard | 0x12 | the board | 687 |
+| 0–3 | player 1's piece (PlayerPieceSprite), EnergyBarDirect, VerticalGuageDirect, Foreground | 0x13, 2, 2, 2 | `NewPlayer` | 711–731 |
+| 4–30 | for each player 2..n: piece, its sensor (SensorSprite2), VerticalGuageDirect | 0x13, 0x16, 2 | `CreateOtherPlayer` | 735–814 |
+| 513 | the 3D cursor (Sprite_gdc) | 0x18 | the selector | 829 |
+| 31–43 | 12 drag-rectangle markers (Sprite_gdc) and the rectangle sensor (SensorSprite2) | 0x11, 0 | `MakeRectSegments` @ `0x10075270` | 834–859 |
+| 768, 769 | a Sprite_gdc and a PieceSprite, each with a FollowController | 2, 0x11 | | 920, 932 |
+| 44 | Sprite_gdc with a FollowController | 0x11 | | 937 |
+| 45–50 | 5 AnimGauge, RedBallDirect | 2 | the gauges | 939–962 |
+| 51 | Hacker 5's flail ball (PieceSprite) | 0x24 | left over (below) | 1445 |
+| 52–60 | the Enslaver's 9 arm pieces (PieceSprite) | 0x11 | left over (below) | 1527–1543 |
+| 61–89 | 24 Foreground, 3 ForegroundDirect, Foreground, ForegroundDirect | 2 | the console | 1591–1706 |
+| 90 | TextBackground | 2 | | 1709 |
+| 91–160 | for each player: 4 posts (PostSprite), home robot (PieceSprite 0x37), its eyes (PieceSprite 0x11), its sensor (SensorSprite2) | 0x27, 0x37, 0x11, 0x16 | `CreateHomeTile`, `MakeRobot(0x37)` | 1744–2044 |
+| after them | tokens, one PieceSprite each | 0x11 | `MakeTokens` | |
+| last 2 | 2 TextBackground | 2 | | 2046, 2050 |
+
+- The types are the snapshot's, read after setup. Text lines start at type 0 and the gauges and console at 2.
+- **Two robots outlive their owners.** Between the gauges and the console, setup makes one robot of each kind and deletes it again, all in one slot (play-1 slot 27, from tick 5819 to 8783). That the purpose is preloading their art is inferred from the timing. Deleting a robot leaves Hacker 5's flail ball and the Enslaver's 9 arm pieces in the list, so they keep slots 51–60 for the whole level.
+- Setup also adds and removes 14 TextBackgrounds (slots 20–33 in play-1, at 5580–5718), a post per player that it replaces at once, and moves two Sprite_gdc Things from priority 0 to 2 and 3. None of these change the final layout.
+- play-1 adds a PieceSprite and SensorSprite2 at 9665, after the snapshot, in slots 86–87.
+
+**Object ids.** Every GDCObject, Thing or not, takes the next id from the one counter (`GetNextObjectID` @ `0x10008df0`, called from the `GDCObject` constructor). Setup made 1382 objects in play-1 (ids 364–1745) and 1752 in hacker-blips-1 (ids 365–2116); most are AnimWorld, SharedCollection, Controller, MultiWorld and Collection_gdc objects, plus the trail and bullet pools. No id was skipped or set by `SetObjectID`. The camera keeps id 15 from program start. A clone that makes the Things in the order above gets the same relative id order among Things, which is what the `SameType` handlers and the selection list compare. It does not get the same absolute ids, so it wraps at 0x7fff later than the original.
+
 ## Only Things that changed this frame are tested
 
 `Thing::UpdateThing` @ `0x100012d0` appends a Thing to the changed list (`0x100b7664`, a plain `Collection_gdc`) and rebuilds its box when its controller's `Change` returned true or its force flag `+0x25` is set. `RobotWorkerController::PrivateChange` returns true on every frame with `dt > 0` unless the robot was destroyed, so **on a frame with `dt == 0` robots are not tested at all**.
