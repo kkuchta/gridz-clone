@@ -627,11 +627,16 @@ async function showCaptureTicks(url, ticks, shot) {
       }
       // Leaving a level's summary draws the loading picture until the next level's first pass (hacker-1 14400).
       if (rep.frames[i + 1]?.nextLevel) showLoading();
-      await shot(s.tick, ctx, s.rects, rep.frames.filter(g => g.tick <= s.tick && g.mouse).pop()?.mouse);
+      await shot(s.tick, ctx, s.rects, rep.frames.filter(g => g.tick <= s.tick && g.mouse).pop()?.mouse, rep.frames.find(g => g.tick > s.tick && g.mouse)?.mouse);
       if (ticks.length > 1) ctx.putImageData(frame, 0, 0);
     }
   }
 }
+// The Mac's pointers, CURS 2000 (arrow) and 2050 (hand): 16 rows of data, then of mask.
+const MAC_POINTERS = [
+  ['000040006000700078007c007e007f007f807c006c0046000600030003000000', 'c000e000f000f800fc00fe00ff00ff80ffc0ffe0fe00ef00cf00878007800380'],
+  ['03000480048004800480048064f894ac4caa240a240210020802080404040404', '03000780078007800780078067f8f7fc7ffe3ffe3ffe1ffe0ffe0ffc07fc07fc'],
+].map(([d, m]) => ({ data: d.match(/..../g).map(h => parseInt(h, 16)), mask: m.match(/..../g).map(h => parseInt(h, 16)) }));
 // ?replay=<url>&tick=<T> holds the frame for tick T. ?replay=<url>&sweep=<capture> composes every
 // tick in the capture's shots and counts the pixels that differ from its frames/<T>.png at the 5
 // bits per channel the capture window keeps, over the Console (the rows above the view) and the view.
@@ -639,15 +644,42 @@ async function sweepCapture(url, cap) {
   const rep = await (await fetch(url)).json(), out = {};
   globalThis.sweep = out;
   const ticks = Object.keys(rep.shots ?? {}).map(Number).sort((a, b) => a - b);
-  await showCaptureTicks(url, ticks, async (tick, c, rects, mouse) => {
+  await showCaptureTicks(url, ticks, async (tick, c, rects, mouse, next) => {
     const img = new Image();
     img.src = `../harness/captures/${cap}/frames/${String(tick).padStart(6, '0')}.png`;
     await img.decode();
     const o = new OffscreenCanvas(W, H).getContext('2d');
     o.drawImage(img, 0, -MENU_H);
     const a = o.getImageData(0, 0, W, H).data;
-    // The Mac's own arrow pointer (16 × 16, hot spot near its top left) is not the game's to draw.
-    const [mx, my] = mouse ?? [-99, -99], pointer = (x, y) => x >= mx - 1 && x < mx + 15 && y >= my - MENU_H - 1 && y < my - MENU_H + 15;
+    // The Mac's own pointer is not the game's to draw. It is the arrow (CURS 2000) or the hand
+    // (CURS 2050), whose shape changes passes after the mouse moves (selection-3 12353 still shows
+    // the hand over the view), and the screenshot catches it on the mouse's way between two passes'
+    // readings, which the Mac's acceleration bends (selection-3 12346). So find it in the
+    // screenshot: its black data and white mask pixels, near those readings.
+    const masked = new Uint8Array(W * H);
+    if (mouse) {
+      const to = next ?? mouse, wy = [mouse[1] - MENU_H, to[1] - MENU_H];
+      const x0 = Math.min(mouse[0], to[0]) - 80, x1 = Math.max(mouse[0], to[0]) + 80, y0 = Math.min(...wy) - 80, y1 = Math.max(...wy) + 80;
+      for (const { data, mask } of MAC_POINTERS) {
+        for (let py = y0; py <= y1; py++) for (let px = x0; px <= x1; px++) {
+          let n = 0, dark = 0, ok = true;
+          for (let r = 0; r < 16 && ok; r++) for (let q = 0; q < 16; q++) {
+            const bit = 0x8000 >> q, black = data[r] & bit, x = px + q, y = py + r;
+            if (!(mask[r] & bit) || x < 0 || y < 0 || x >= W || y >= H) continue;
+            const k = (y * W + x) * 4, v = (a[k] >> 3) + (a[k + 1] >> 3) + (a[k + 2] >> 3);
+            if (black ? v !== 0 : v !== 93) { ok = false; break; }
+            n++; if (black) dark++;
+          }
+          // A pointer cut off by the window's edge shows only some rows (selection-3 12418: five).
+          if (!ok || n < 12 || dark < 3 || n - dark < 3) continue;
+          for (let r = 0; r < 16; r++) for (let q = 0; q < 16; q++) {
+            const x = px + q, y = py + r;
+            if (mask[r] & (0x8000 >> q) && x >= 0 && y >= 0 && x < W && y < H) masked[y * W + x] = 1;
+          }
+        }
+      }
+    }
+    const pointer = (x, y) => masked[y * W + x] === 1;
     const differs = (b, x, y, w, h) => {
       let n = 0;
       for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) {
