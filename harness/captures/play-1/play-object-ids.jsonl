@@ -1,0 +1,517 @@
+{"hook":"ChangeTime","tick":4825,"icount":44838990829,"now":96311,"counter":364,"mask":32767}
+{"hook":"ChangeTime","tick":9621,"icount":47246760559,"now":101107,"counter":1735,"mask":32767}
+{"hook":"GetNextObjectID","tick":9621,"icount":47246761578,"high_r3":0,"prev_r4":1735,"id":1736,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x40 __ct__5ThingFv+0x20"}
+{"hook":"GDCObjectCtor","tick":9621,"icount":47246761587,"object":"0xe1234c0","id":1735,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x40 __ct__5ThingFv+0x20","caller":"code+0x8faa0 __ct__10BackgroundFv+0x20","finalVtable":"0xdb7dfd8","finalClass":"TextBackground","finalIdMatches":true}
+{"hook":"GetNextObjectID","tick":9621,"icount":47246762376,"high_r3":0,"prev_r4":1736,"id":1737,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x4fe58 __ct__9OffScreenFv+0x18"}
+{"hook":"GDCObjectCtor","tick":9621,"icount":47246762385,"object":"0xe123700","id":1736,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x4fe58 __ct__9OffScreenFv+0x18","caller":"code+0x562d8 __ct__8OffWorldFv+0x18","finalVtable":"0xdb7aec0","finalClass":"AnimWorld","finalIdMatches":false,"dtorTick":9626}
+{"hook":"GetNextObjectID","tick":9626,"icount":47249264869,"high_r3":0,"prev_r4":1737,"id":1738,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x5d538 __ct__10ControllerFv+0x18"}
+{"hook":"GDCObjectCtor","tick":9626,"icount":47249264878,"object":"0xe1238b0","id":1737,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x5d538 __ct__10ControllerFv+0x18","caller":"code+0x5edd8 MakeObject__10ControllerFP9WorldItem+0x28","finalVtable":"0xdb7b1a0","finalClass":"Controller","finalIdMatches":true}
+{"hook":"GDCObjectDtor","tick":9626,"icount":47249297564,"object":"0xe123700","id":1736,"vtable":"0xdb7ab88","vtableClass":"OffScreen","deleteFlag":0,"lr":"code+0x50004 __dt__9OffScreenFv+0x94","caller":"code+0x5637c __dt__8OffWorldFv+0x3c","ctorTick":9621,"ctorCaller":"code+0x562d8 __ct__8OffWorldFv+0x18"}
+{"hook":"GetNextObjectID","tick":9626,"icount":47249298181,"high_r3":0,"prev_r4":1738,"id":1739,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x4fe58 __ct__9OffScreenFv+0x18"}
+{"hook":"GDCObjectCtor","tick":9626,"icount":47249298190,"object":"0xe123700","id":1738,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x4fe58 __ct__9OffScreenFv+0x18","caller":"code+0x562d8 __ct__8OffWorldFv+0x18","finalVtable":"0xdb7aec0","finalClass":"AnimWorld","finalIdMatches":true}
+{"hook":"GetNextObjectID","tick":9631,"icount":47251945451,"high_r3":0,"prev_r4":1739,"id":1740,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x46718 __ct__14Collection_gdcFv+0x18"}
+{"hook":"GDCObjectCtor","tick":9631,"icount":47251945460,"object":"0xe0f5820","id":1739,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x46718 __ct__14Collection_gdcFv+0x18","caller":"code+0x62200 ComputeEnergyRatios__15AIPGController4Fv+0x50","finalVtable":"0xdb7a398","finalClass":"Collection_gdc","finalIdMatches":true}
+{"hook":"GetNextObjectID","tick":9631,"icount":47251946442,"high_r3":0,"prev_r4":1740,"id":1741,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x46718 __ct__14Collection_gdcFv+0x18"}
+{"hook":"GDCObjectCtor","tick":9631,"icount":47251946451,"object":"0xe0f5840","id":1740,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x46718 __ct__14Collection_gdcFv+0x18","caller":"code+0x62380 ComputeTilePercentRatios__15AIPGController4Fv+0x50","finalVtable":"0xdb7a398","finalClass":"Collection_gdc","finalIdMatches":true}
+{"hook":"GetNextObjectID","tick":9631,"icount":47251947165,"high_r3":0,"prev_r4":1741,"id":1742,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x46718 __ct__14Collection_gdcFv+0x18"}
+{"hook":"GDCObjectCtor","tick":9631,"icount":47251947174,"object":"0xe0f5860","id":1741,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x46718 __ct__14Collection_gdcFv+0x18","caller":"code+0x63ca4 ComputePostRatios__15AIPGController4Fv+0x54","finalVtable":"0xdb7a398","finalClass":"Collection_gdc","finalIdMatches":true}
+{"hook":"GetNextObjectID","tick":9631,"icount":47251947608,"high_r3":0,"prev_r4":1742,"id":1743,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x46718 __ct__14Collection_gdcFv+0x18"}
+{"hook":"GDCObjectCtor","tick":9631,"icount":47251947617,"object":"0xe0f5880","id":1742,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x46718 __ct__14Collection_gdcFv+0x18","caller":"code+0x63d10 ComputePostRatios__15AIPGController4Fv+0xc0","finalVtable":"0xdb7a398","finalClass":"Collection_gdc","finalIdMatches":true}
+{"hook":"GetNextObjectID","tick":9631,"icount":47251948412,"high_r3":0,"prev_r4":1743,"id":1744,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x46718 __ct__14Collection_gdcFv+0x18"}
+{"hook":"GDCObjectCtor","tick":9631,"icount":47251948421,"object":"0xe0f58a0","id":1743,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x46718 __ct__14Collection_gdcFv+0x18","caller":"code+0x47108 CreateCollection__14Collection_gdcFPP14Collection_gdcl+0x48","finalVtable":"0xdb7a398","finalClass":"Collection_gdc","finalIdMatches":true}
+{"hook":"GetNextObjectID","tick":9631,"icount":47251948880,"high_r3":0,"prev_r4":1744,"id":1745,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x46718 __ct__14Collection_gdcFv+0x18"}
+{"hook":"GDCObjectCtor","tick":9631,"icount":47251948889,"object":"0xe0f58c0","id":1744,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x46718 __ct__14Collection_gdcFv+0x18","caller":"code+0x47108 CreateCollection__14Collection_gdcFPP14Collection_gdcl+0x48","finalVtable":"0xdb7a398","finalClass":"Collection_gdc","finalIdMatches":true}
+{"hook":"GetNextObjectID","tick":9631,"icount":47251949348,"high_r3":0,"prev_r4":1745,"id":1746,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x46718 __ct__14Collection_gdcFv+0x18"}
+{"hook":"GDCObjectCtor","tick":9631,"icount":47251949357,"object":"0xe0f58e0","id":1745,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x46718 __ct__14Collection_gdcFv+0x18","caller":"code+0x47108 CreateCollection__14Collection_gdcFPP14Collection_gdcl+0x48","finalVtable":"0xdb7a398","finalClass":"Collection_gdc","finalIdMatches":true}
+{"hook":"ChangeTime","tick":9651,"icount":47258712520,"now":101137,"counter":1746,"mask":32767}
+{"hook":"ChangeTime","tick":9665,"icount":47262433608,"now":101151,"counter":1746,"mask":32767}
+{"hook":"GetNextObjectID","tick":9665,"icount":47262454386,"high_r3":0,"prev_r4":1746,"id":1747,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x40 __ct__5ThingFv+0x20"}
+{"hook":"GDCObjectCtor","tick":9665,"icount":47262454395,"object":"0xe124580","id":1746,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x40 __ct__5ThingFv+0x20","caller":"code+0x8faa0 __ct__10BackgroundFv+0x20","finalVtable":"0xdb7d984","finalClass":"PieceSprite","finalIdMatches":true}
+{"hook":"GetNextObjectID","tick":9665,"icount":47262455532,"high_r3":0,"prev_r4":1747,"id":1748,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x5d538 __ct__10ControllerFv+0x18"}
+{"hook":"GDCObjectCtor","tick":9665,"icount":47262455541,"object":"0xe1246e0","id":1747,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x5d538 __ct__10ControllerFv+0x18","caller":"code+0x6fe98 __ct__14SpinControllerFv+0x18","finalVtable":"0xdb7b678","finalClass":"RobotWorkerController","finalIdMatches":true}
+{"hook":"GetNextObjectID","tick":9665,"icount":47262458159,"high_r3":0,"prev_r4":1748,"id":1749,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x40 __ct__5ThingFv+0x20"}
+{"hook":"GDCObjectCtor","tick":9665,"icount":47262458168,"object":"0xe124860","id":1748,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x40 __ct__5ThingFv+0x20","caller":"code+0x8faa0 __ct__10BackgroundFv+0x20","finalVtable":"0xdb7ded4","finalClass":"SensorSprite2","finalIdMatches":true}
+{"hook":"GetNextObjectID","tick":9665,"icount":47262459269,"high_r3":0,"prev_r4":1749,"id":1750,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x5d538 __ct__10ControllerFv+0x18"}
+{"hook":"GDCObjectCtor","tick":9665,"icount":47262459278,"object":"0xe1249a0","id":1749,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x5d538 __ct__10ControllerFv+0x18","caller":"code+0x6fe98 __ct__14SpinControllerFv+0x18","finalVtable":"0xdb7c7d0","finalClass":"FollowController","finalIdMatches":true}
+{"hook":"ChangeTime","tick":9681,"icount":47266687953,"now":101167,"counter":1750,"mask":32767}
+{"hook":"GetNextObjectID","tick":9681,"icount":47266733068,"high_r3":0,"prev_r4":1750,"id":1751,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x46718 __ct__14Collection_gdcFv+0x18"}
+{"hook":"GDCObjectCtor","tick":9681,"icount":47266733077,"object":"0xe0f5900","id":1750,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x46718 __ct__14Collection_gdcFv+0x18","caller":"code+0x47108 CreateCollection__14Collection_gdcFPP14Collection_gdcl+0x48","finalVtable":"0xdb7a398","finalClass":"Collection_gdc","finalIdMatches":true}
+{"hook":"ChangeTime","tick":9694,"icount":47270030457,"now":101180,"counter":1751,"mask":32767}
+{"hook":"ChangeTime","tick":9710,"icount":47274609174,"now":101196,"counter":1751,"mask":32767}
+{"hook":"ChangeTime","tick":9725,"icount":47278337750,"now":101211,"counter":1751,"mask":32767}
+{"hook":"ChangeTime","tick":9739,"icount":47282173756,"now":101225,"counter":1751,"mask":32767}
+{"hook":"ChangeTime","tick":9752,"icount":47285503084,"now":101238,"counter":1751,"mask":32767}
+{"hook":"ChangeTime","tick":9766,"icount":47289286830,"now":101252,"counter":1751,"mask":32767}
+{"hook":"ChangeTime","tick":9780,"icount":47292665943,"now":101266,"counter":1751,"mask":32767}
+{"hook":"ChangeTime","tick":9793,"icount":47295945838,"now":101279,"counter":1751,"mask":32767}
+{"hook":"ChangeTime","tick":9807,"icount":47299831846,"now":101293,"counter":1751,"mask":32767}
+{"hook":"ChangeTime","tick":9822,"icount":47303636465,"now":101308,"counter":1751,"mask":32767}
+{"hook":"GetNextObjectID","tick":9822,"icount":47303644159,"high_r3":0,"prev_r4":1751,"id":1752,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x40 __ct__5ThingFv+0x20"}
+{"hook":"GDCObjectCtor","tick":9822,"icount":47303644168,"object":"0xe124a50","id":1751,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x40 __ct__5ThingFv+0x20","caller":"code+0x8faa0 __ct__10BackgroundFv+0x20","finalVtable":"0xdb7dad0","finalClass":"PostSprite","finalIdMatches":true}
+{"hook":"GetNextObjectID","tick":9822,"icount":47303645423,"high_r3":0,"prev_r4":1752,"id":1753,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x5d538 __ct__10ControllerFv+0x18"}
+{"hook":"GDCObjectCtor","tick":9822,"icount":47303645432,"object":"0xe124bb0","id":1752,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x5d538 __ct__10ControllerFv+0x18","caller":"code+0x5edd8 MakeObject__10ControllerFP9WorldItem+0x28","finalVtable":"0xdb7b1a0","finalClass":"Controller","finalIdMatches":true}
+{"hook":"ChangeTime","tick":9836,"icount":47306971880,"now":101322,"counter":1753,"mask":32767}
+{"hook":"GetNextObjectID","tick":9836,"icount":47306979876,"high_r3":0,"prev_r4":1753,"id":1754,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x40 __ct__5ThingFv+0x20"}
+{"hook":"GDCObjectCtor","tick":9836,"icount":47306979885,"object":"0xe124c30","id":1753,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x40 __ct__5ThingFv+0x20","caller":"code+0x8faa0 __ct__10BackgroundFv+0x20","finalVtable":"0xdb7dad0","finalClass":"PostSprite","finalIdMatches":true}
+{"hook":"GetNextObjectID","tick":9836,"icount":47306981140,"high_r3":0,"prev_r4":1754,"id":1755,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x5d538 __ct__10ControllerFv+0x18"}
+{"hook":"GDCObjectCtor","tick":9836,"icount":47306981149,"object":"0xe124d90","id":1754,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x5d538 __ct__10ControllerFv+0x18","caller":"code+0x5edd8 MakeObject__10ControllerFP9WorldItem+0x28","finalVtable":"0xdb7b1a0","finalClass":"Controller","finalIdMatches":true}
+{"hook":"ChangeTime","tick":9849,"icount":47310299026,"now":101335,"counter":1755,"mask":32767}
+{"hook":"ChangeTime","tick":9865,"icount":47314443196,"now":101351,"counter":1755,"mask":32767}
+{"hook":"GetNextObjectID","tick":9865,"icount":47314450824,"high_r3":0,"prev_r4":1755,"id":1756,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x40 __ct__5ThingFv+0x20"}
+{"hook":"GDCObjectCtor","tick":9865,"icount":47314450833,"object":"0xe124e10","id":1755,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x40 __ct__5ThingFv+0x20","caller":"code+0x8faa0 __ct__10BackgroundFv+0x20","finalVtable":"0xdb7dad0","finalClass":"PostSprite","finalIdMatches":true}
+{"hook":"GetNextObjectID","tick":9865,"icount":47314452088,"high_r3":0,"prev_r4":1756,"id":1757,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x5d538 __ct__10ControllerFv+0x18"}
+{"hook":"GDCObjectCtor","tick":9865,"icount":47314452097,"object":"0xe124f70","id":1756,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x5d538 __ct__10ControllerFv+0x18","caller":"code+0x5edd8 MakeObject__10ControllerFP9WorldItem+0x28","finalVtable":"0xdb7b1a0","finalClass":"Controller","finalIdMatches":true}
+{"hook":"ChangeTime","tick":9880,"icount":47318225448,"now":101366,"counter":1757,"mask":32767}
+{"hook":"GetNextObjectID","tick":9881,"icount":47318247870,"high_r3":0,"prev_r4":1757,"id":1758,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x40 __ct__5ThingFv+0x20"}
+{"hook":"GDCObjectCtor","tick":9881,"icount":47318247879,"object":"0xe124ff0","id":1757,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x40 __ct__5ThingFv+0x20","caller":"code+0x8faa0 __ct__10BackgroundFv+0x20","finalVtable":"0xdb7dad0","finalClass":"PostSprite","finalIdMatches":true}
+{"hook":"GetNextObjectID","tick":9881,"icount":47318249134,"high_r3":0,"prev_r4":1758,"id":1759,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x5d538 __ct__10ControllerFv+0x18"}
+{"hook":"GDCObjectCtor","tick":9881,"icount":47318249143,"object":"0xe125150","id":1758,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x5d538 __ct__10ControllerFv+0x18","caller":"code+0x5edd8 MakeObject__10ControllerFP9WorldItem+0x28","finalVtable":"0xdb7b1a0","finalClass":"Controller","finalIdMatches":true}
+{"hook":"ChangeTime","tick":9894,"icount":47321579440,"now":101380,"counter":1759,"mask":32767}
+{"hook":"GetNextObjectID","tick":9894,"icount":47321587133,"high_r3":0,"prev_r4":1759,"id":1760,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x40 __ct__5ThingFv+0x20"}
+{"hook":"GDCObjectCtor","tick":9894,"icount":47321587142,"object":"0xe1251d0","id":1759,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x40 __ct__5ThingFv+0x20","caller":"code+0x8faa0 __ct__10BackgroundFv+0x20","finalVtable":"0xdb7dad0","finalClass":"PostSprite","finalIdMatches":true}
+{"hook":"GetNextObjectID","tick":9894,"icount":47321588397,"high_r3":0,"prev_r4":1760,"id":1761,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x5d538 __ct__10ControllerFv+0x18"}
+{"hook":"GDCObjectCtor","tick":9894,"icount":47321588406,"object":"0xe125330","id":1760,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x5d538 __ct__10ControllerFv+0x18","caller":"code+0x5edd8 MakeObject__10ControllerFP9WorldItem+0x28","finalVtable":"0xdb7b1a0","finalClass":"Controller","finalIdMatches":true}
+{"hook":"ChangeTime","tick":9909,"icount":47325339053,"now":101395,"counter":1761,"mask":32767}
+{"hook":"ChangeTime","tick":9923,"icount":47328886215,"now":101409,"counter":1761,"mask":32767}
+{"hook":"GetNextObjectID","tick":9923,"icount":47328894303,"high_r3":0,"prev_r4":1761,"id":1762,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x40 __ct__5ThingFv+0x20"}
+{"hook":"GDCObjectCtor","tick":9923,"icount":47328894312,"object":"0xe1253b0","id":1761,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x40 __ct__5ThingFv+0x20","caller":"code+0x8faa0 __ct__10BackgroundFv+0x20","finalVtable":"0xdb7dad0","finalClass":"PostSprite","finalIdMatches":true}
+{"hook":"GetNextObjectID","tick":9923,"icount":47328895567,"high_r3":0,"prev_r4":1762,"id":1763,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x5d538 __ct__10ControllerFv+0x18"}
+{"hook":"GDCObjectCtor","tick":9923,"icount":47328895576,"object":"0xe125510","id":1762,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x5d538 __ct__10ControllerFv+0x18","caller":"code+0x5edd8 MakeObject__10ControllerFP9WorldItem+0x28","finalVtable":"0xdb7b1a0","finalClass":"Controller","finalIdMatches":true}
+{"hook":"ChangeTime","tick":9937,"icount":47332239456,"now":101423,"counter":1763,"mask":32767}
+{"hook":"GetNextObjectID","tick":9937,"icount":47332248871,"high_r3":0,"prev_r4":1763,"id":1764,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x40 __ct__5ThingFv+0x20"}
+{"hook":"GDCObjectCtor","tick":9937,"icount":47332248880,"object":"0xe125590","id":1763,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x40 __ct__5ThingFv+0x20","caller":"code+0x8faa0 __ct__10BackgroundFv+0x20","finalVtable":"0xdb7dad0","finalClass":"PostSprite","finalIdMatches":true}
+{"hook":"GetNextObjectID","tick":9937,"icount":47332250135,"high_r3":0,"prev_r4":1764,"id":1765,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x5d538 __ct__10ControllerFv+0x18"}
+{"hook":"GDCObjectCtor","tick":9937,"icount":47332250144,"object":"0xe1256f0","id":1764,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x5d538 __ct__10ControllerFv+0x18","caller":"code+0x5edd8 MakeObject__10ControllerFP9WorldItem+0x28","finalVtable":"0xdb7b1a0","finalClass":"Controller","finalIdMatches":true}
+{"hook":"ChangeTime","tick":9952,"icount":47336008063,"now":101438,"counter":1765,"mask":32767}
+{"hook":"GetNextObjectID","tick":9952,"icount":47336015867,"high_r3":0,"prev_r4":1765,"id":1766,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x40 __ct__5ThingFv+0x20"}
+{"hook":"GDCObjectCtor","tick":9952,"icount":47336015876,"object":"0xe125770","id":1765,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x40 __ct__5ThingFv+0x20","caller":"code+0x8faa0 __ct__10BackgroundFv+0x20","finalVtable":"0xdb7dad0","finalClass":"PostSprite","finalIdMatches":true}
+{"hook":"GetNextObjectID","tick":9952,"icount":47336017131,"high_r3":0,"prev_r4":1766,"id":1767,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x5d538 __ct__10ControllerFv+0x18"}
+{"hook":"GDCObjectCtor","tick":9952,"icount":47336017140,"object":"0xe1258d0","id":1766,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x5d538 __ct__10ControllerFv+0x18","caller":"code+0x5edd8 MakeObject__10ControllerFP9WorldItem+0x28","finalVtable":"0xdb7b1a0","finalClass":"Controller","finalIdMatches":true}
+{"hook":"ChangeTime","tick":9966,"icount":47339724444,"now":101452,"counter":1767,"mask":32767}
+{"hook":"ChangeTime","tick":9982,"icount":47343840397,"now":101468,"counter":1767,"mask":32767}
+{"hook":"GetNextObjectID","tick":9982,"icount":47343848565,"high_r3":0,"prev_r4":1767,"id":1768,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x40 __ct__5ThingFv+0x20"}
+{"hook":"GDCObjectCtor","tick":9982,"icount":47343848574,"object":"0xe125950","id":1767,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x40 __ct__5ThingFv+0x20","caller":"code+0x8faa0 __ct__10BackgroundFv+0x20","finalVtable":"0xdb7dad0","finalClass":"PostSprite","finalIdMatches":true}
+{"hook":"GetNextObjectID","tick":9982,"icount":47343849829,"high_r3":0,"prev_r4":1768,"id":1769,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x5d538 __ct__10ControllerFv+0x18"}
+{"hook":"GDCObjectCtor","tick":9982,"icount":47343849838,"object":"0xe125ab0","id":1768,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x5d538 __ct__10ControllerFv+0x18","caller":"code+0x5edd8 MakeObject__10ControllerFP9WorldItem+0x28","finalVtable":"0xdb7b1a0","finalClass":"Controller","finalIdMatches":true}
+{"hook":"ChangeTime","tick":9996,"icount":47347337057,"now":101482,"counter":1769,"mask":32767}
+{"hook":"ChangeTime","tick":10013,"icount":47351654056,"now":101499,"counter":1769,"mask":32767}
+{"hook":"ChangeTime","tick":10028,"icount":47355387724,"now":101514,"counter":1769,"mask":32767}
+{"hook":"ChangeTime","tick":10045,"icount":47359596664,"now":101531,"counter":1769,"mask":32767}
+{"hook":"ChangeTime","tick":10059,"icount":47363016801,"now":101545,"counter":1769,"mask":32767}
+{"hook":"ChangeTime","tick":10073,"icount":47366420806,"now":101559,"counter":1769,"mask":32767}
+{"hook":"ChangeTime","tick":10088,"icount":47370198015,"now":101574,"counter":1769,"mask":32767}
+{"hook":"ChangeTime","tick":10103,"icount":47374102413,"now":101589,"counter":1769,"mask":32767}
+{"hook":"ChangeTime","tick":10119,"icount":47378103153,"now":101605,"counter":1769,"mask":32767}
+{"hook":"ChangeTime","tick":10134,"icount":47381586174,"now":101620,"counter":1769,"mask":32767}
+{"hook":"GetNextObjectID","tick":10134,"icount":47381593968,"high_r3":0,"prev_r4":1769,"id":1770,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x40 __ct__5ThingFv+0x20"}
+{"hook":"GDCObjectCtor","tick":10134,"icount":47381593977,"object":"0xe125b30","id":1769,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x40 __ct__5ThingFv+0x20","caller":"code+0x8faa0 __ct__10BackgroundFv+0x20","finalVtable":"0xdb7dad0","finalClass":"PostSprite","finalIdMatches":true}
+{"hook":"GetNextObjectID","tick":10134,"icount":47381595232,"high_r3":0,"prev_r4":1770,"id":1771,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x5d538 __ct__10ControllerFv+0x18"}
+{"hook":"GDCObjectCtor","tick":10134,"icount":47381595241,"object":"0xe125c90","id":1770,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x5d538 __ct__10ControllerFv+0x18","caller":"code+0x5edd8 MakeObject__10ControllerFP9WorldItem+0x28","finalVtable":"0xdb7b1a0","finalClass":"Controller","finalIdMatches":true}
+{"hook":"ChangeTime","tick":10152,"icount":47386553950,"now":101638,"counter":1771,"mask":32767}
+{"hook":"ChangeTime","tick":10169,"icount":47391351594,"now":101655,"counter":1771,"mask":32767}
+{"hook":"ChangeTime","tick":10185,"icount":47395477412,"now":101671,"counter":1771,"mask":32767}
+{"hook":"ChangeTime","tick":10199,"icount":47398870830,"now":101685,"counter":1771,"mask":32767}
+{"hook":"ChangeTime","tick":10213,"icount":47402276297,"now":101699,"counter":1771,"mask":32767}
+{"hook":"ChangeTime","tick":10230,"icount":47406357678,"now":101716,"counter":1771,"mask":32767}
+{"hook":"ChangeTime","tick":10246,"icount":47410943824,"now":101732,"counter":1771,"mask":32767}
+{"hook":"ChangeTime","tick":10264,"icount":47415896717,"now":101750,"counter":1771,"mask":32767}
+{"hook":"ChangeTime","tick":10280,"icount":47419956769,"now":101766,"counter":1771,"mask":32767}
+{"hook":"GetNextObjectID","tick":10280,"icount":47419964938,"high_r3":0,"prev_r4":1771,"id":1772,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x40 __ct__5ThingFv+0x20"}
+{"hook":"GDCObjectCtor","tick":10280,"icount":47419964947,"object":"0xe125d10","id":1771,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x40 __ct__5ThingFv+0x20","caller":"code+0x8faa0 __ct__10BackgroundFv+0x20","finalVtable":"0xdb7dad0","finalClass":"PostSprite","finalIdMatches":true}
+{"hook":"GetNextObjectID","tick":10280,"icount":47419966202,"high_r3":0,"prev_r4":1772,"id":1773,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x5d538 __ct__10ControllerFv+0x18"}
+{"hook":"GDCObjectCtor","tick":10280,"icount":47419966211,"object":"0xe125e70","id":1772,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x5d538 __ct__10ControllerFv+0x18","caller":"code+0x5edd8 MakeObject__10ControllerFP9WorldItem+0x28","finalVtable":"0xdb7b1a0","finalClass":"Controller","finalIdMatches":true}
+{"hook":"ChangeTime","tick":10295,"icount":47423573674,"now":101781,"counter":1773,"mask":32767}
+{"hook":"ChangeTime","tick":10310,"icount":47427395645,"now":101796,"counter":1773,"mask":32767}
+{"hook":"ChangeTime","tick":10328,"icount":47432320800,"now":101814,"counter":1773,"mask":32767}
+{"hook":"ChangeTime","tick":10344,"icount":47436227033,"now":101830,"counter":1773,"mask":32767}
+{"hook":"ChangeTime","tick":10360,"icount":47440050701,"now":101846,"counter":1773,"mask":32767}
+{"hook":"ChangeTime","tick":10376,"icount":47443847461,"now":101862,"counter":1773,"mask":32767}
+{"hook":"GetNextObjectID","tick":10376,"icount":47443855183,"high_r3":0,"prev_r4":1773,"id":1774,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x40 __ct__5ThingFv+0x20"}
+{"hook":"GDCObjectCtor","tick":10376,"icount":47443855192,"object":"0xe125ef0","id":1773,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x40 __ct__5ThingFv+0x20","caller":"code+0x8faa0 __ct__10BackgroundFv+0x20","finalVtable":"0xdb7dad0","finalClass":"PostSprite","finalIdMatches":true}
+{"hook":"GetNextObjectID","tick":10376,"icount":47443856447,"high_r3":0,"prev_r4":1774,"id":1775,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x5d538 __ct__10ControllerFv+0x18"}
+{"hook":"GDCObjectCtor","tick":10376,"icount":47443856456,"object":"0xe126050","id":1774,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x5d538 __ct__10ControllerFv+0x18","caller":"code+0x5edd8 MakeObject__10ControllerFP9WorldItem+0x28","finalVtable":"0xdb7b1a0","finalClass":"Controller","finalIdMatches":true}
+{"hook":"ChangeTime","tick":10391,"icount":47447654810,"now":101877,"counter":1775,"mask":32767}
+{"hook":"ChangeTime","tick":10408,"icount":47451990479,"now":101894,"counter":1775,"mask":32767}
+{"hook":"ChangeTime","tick":10427,"icount":47457565188,"now":101913,"counter":1775,"mask":32767}
+{"hook":"ChangeTime","tick":10446,"icount":47463030159,"now":101932,"counter":1775,"mask":32767}
+{"hook":"GetNextObjectID","tick":10461,"icount":47466461707,"high_r3":0,"prev_r4":1775,"id":1776,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x40 __ct__5ThingFv+0x20"}
+{"hook":"GDCObjectCtor","tick":10461,"icount":47466461716,"object":"0xe1260d0","id":1775,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x40 __ct__5ThingFv+0x20","caller":"code+0x8faa0 __ct__10BackgroundFv+0x20","finalVtable":"0xdb7dad0","finalClass":"PostSprite","finalIdMatches":true}
+{"hook":"GetNextObjectID","tick":10461,"icount":47466462971,"high_r3":0,"prev_r4":1776,"id":1777,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x5d538 __ct__10ControllerFv+0x18"}
+{"hook":"GDCObjectCtor","tick":10461,"icount":47466462980,"object":"0xe126230","id":1776,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x5d538 __ct__10ControllerFv+0x18","caller":"code+0x5edd8 MakeObject__10ControllerFP9WorldItem+0x28","finalVtable":"0xdb7b1a0","finalClass":"Controller","finalIdMatches":true}
+{"hook":"ChangeTime","tick":10463,"icount":47467409420,"now":101949,"counter":1777,"mask":32767}
+{"hook":"ChangeTime","tick":10480,"icount":47472209523,"now":101966,"counter":1777,"mask":32767}
+{"hook":"ChangeTime","tick":10500,"icount":47478300290,"now":101986,"counter":1777,"mask":32767}
+{"hook":"ChangeTime","tick":10519,"icount":47483709896,"now":102005,"counter":1777,"mask":32767}
+{"hook":"ChangeTime","tick":10540,"icount":47489745668,"now":102026,"counter":1777,"mask":32767}
+{"hook":"ChangeTime","tick":10559,"icount":47494564842,"now":102045,"counter":1777,"mask":32767}
+{"hook":"ChangeTime","tick":10589,"icount":47505453865,"now":102075,"counter":1777,"mask":32767}
+{"hook":"ChangeTime","tick":10615,"icount":47514243404,"now":102101,"counter":1777,"mask":32767}
+{"hook":"ChangeTime","tick":10646,"icount":47525465763,"now":102132,"counter":1777,"mask":32767}
+{"hook":"ChangeTime","tick":10670,"icount":47532895215,"now":102156,"counter":1777,"mask":32767}
+{"hook":"ChangeTime","tick":10686,"icount":47537189651,"now":102172,"counter":1777,"mask":32767}
+{"hook":"ChangeTime","tick":10702,"icount":47541075039,"now":102188,"counter":1777,"mask":32767}
+{"hook":"ChangeTime","tick":10727,"icount":47549521462,"now":102213,"counter":1777,"mask":32767}
+{"hook":"ChangeTime","tick":10746,"icount":47554267009,"now":102232,"counter":1777,"mask":32767}
+{"hook":"GetNextObjectID","tick":10772,"icount":47562915549,"high_r3":0,"prev_r4":1777,"id":1778,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x40 __ct__5ThingFv+0x20"}
+{"hook":"GDCObjectCtor","tick":10772,"icount":47562915558,"object":"0xe1262b0","id":1777,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x40 __ct__5ThingFv+0x20","caller":"code+0x8faa0 __ct__10BackgroundFv+0x20","finalVtable":"0xdb7d984","finalClass":"PieceSprite","finalIdMatches":true}
+{"hook":"GetNextObjectID","tick":10772,"icount":47562916695,"high_r3":0,"prev_r4":1778,"id":1779,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x5d538 __ct__10ControllerFv+0x18"}
+{"hook":"GDCObjectCtor","tick":10772,"icount":47562916704,"object":"0xe126410","id":1778,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x5d538 __ct__10ControllerFv+0x18","caller":"code+0x6fe98 __ct__14SpinControllerFv+0x18","finalVtable":"0xdb7b678","finalClass":"RobotWorkerController","finalIdMatches":true}
+{"hook":"GetNextObjectID","tick":10772,"icount":47562919487,"high_r3":0,"prev_r4":1779,"id":1780,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x40 __ct__5ThingFv+0x20"}
+{"hook":"GDCObjectCtor","tick":10772,"icount":47562919496,"object":"0xe126590","id":1779,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x40 __ct__5ThingFv+0x20","caller":"code+0x8faa0 __ct__10BackgroundFv+0x20","finalVtable":"0xdb7ded4","finalClass":"SensorSprite2","finalIdMatches":true}
+{"hook":"GetNextObjectID","tick":10772,"icount":47562920957,"high_r3":0,"prev_r4":1780,"id":1781,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x5d538 __ct__10ControllerFv+0x18"}
+{"hook":"GDCObjectCtor","tick":10772,"icount":47562920966,"object":"0xe1266d0","id":1780,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x5d538 __ct__10ControllerFv+0x18","caller":"code+0x6fe98 __ct__14SpinControllerFv+0x18","finalVtable":"0xdb7c7d0","finalClass":"FollowController","finalIdMatches":true}
+{"hook":"GetNextObjectID","tick":10772,"icount":47562924439,"high_r3":0,"prev_r4":1781,"id":1782,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x46718 __ct__14Collection_gdcFv+0x18"}
+{"hook":"GDCObjectCtor","tick":10772,"icount":47562924448,"object":"0xe0f22d0","id":1781,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x46718 __ct__14Collection_gdcFv+0x18","caller":"code+0x478d8 __ct__15KeyedCollectionFv+0x18","finalVtable":"0xdb7a4b0","finalClass":"KeyedCollection","finalIdMatches":true}
+{"hook":"GetNextObjectID","tick":10772,"icount":47562924933,"high_r3":0,"prev_r4":1782,"id":1783,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x46718 __ct__14Collection_gdcFv+0x18"}
+{"hook":"GDCObjectCtor","tick":10772,"icount":47562924942,"object":"0xe0f5920","id":1782,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x46718 __ct__14Collection_gdcFv+0x18","caller":"code+0x47a4c ICollection__15KeyedCollectionFl+0x5c","finalVtable":"0xdb7a398","finalClass":"Collection_gdc","finalIdMatches":true}
+{"hook":"ChangeTime","tick":10773,"icount":47563679091,"now":102259,"counter":1783,"mask":32767}
+{"hook":"ChangeTime","tick":10804,"icount":47574996997,"now":102290,"counter":1783,"mask":32767}
+{"hook":"ChangeTime","tick":10827,"icount":47582093464,"now":102313,"counter":1783,"mask":32767}
+{"hook":"ChangeTime","tick":10845,"icount":47586233846,"now":102331,"counter":1783,"mask":32767}
+{"hook":"GetNextObjectID","tick":10845,"icount":47586241497,"high_r3":0,"prev_r4":1783,"id":1784,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x40 __ct__5ThingFv+0x20"}
+{"hook":"GDCObjectCtor","tick":10845,"icount":47586241506,"object":"0xe126780","id":1783,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x40 __ct__5ThingFv+0x20","caller":"code+0x8faa0 __ct__10BackgroundFv+0x20","finalVtable":"0xdb7dad0","finalClass":"PostSprite","finalIdMatches":true}
+{"hook":"GetNextObjectID","tick":10845,"icount":47586242761,"high_r3":0,"prev_r4":1784,"id":1785,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x5d538 __ct__10ControllerFv+0x18"}
+{"hook":"GDCObjectCtor","tick":10845,"icount":47586242770,"object":"0xe1268e0","id":1784,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x5d538 __ct__10ControllerFv+0x18","caller":"code+0x5edd8 MakeObject__10ControllerFP9WorldItem+0x28","finalVtable":"0xdb7b1a0","finalClass":"Controller","finalIdMatches":true}
+{"hook":"ChangeTime","tick":10864,"icount":47591416096,"now":102350,"counter":1785,"mask":32767}
+{"hook":"GetNextObjectID","tick":10864,"icount":47591425540,"high_r3":0,"prev_r4":1785,"id":1786,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x40 __ct__5ThingFv+0x20"}
+{"hook":"GDCObjectCtor","tick":10864,"icount":47591425549,"object":"0xe126960","id":1785,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x40 __ct__5ThingFv+0x20","caller":"code+0x8faa0 __ct__10BackgroundFv+0x20","finalVtable":"0xdb7dad0","finalClass":"PostSprite","finalIdMatches":true}
+{"hook":"GetNextObjectID","tick":10864,"icount":47591426804,"high_r3":0,"prev_r4":1786,"id":1787,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x5d538 __ct__10ControllerFv+0x18"}
+{"hook":"GDCObjectCtor","tick":10864,"icount":47591426813,"object":"0xe126ac0","id":1786,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x5d538 __ct__10ControllerFv+0x18","caller":"code+0x5edd8 MakeObject__10ControllerFP9WorldItem+0x28","finalVtable":"0xdb7b1a0","finalClass":"Controller","finalIdMatches":true}
+{"hook":"ChangeTime","tick":10883,"icount":47596269170,"now":102369,"counter":1787,"mask":32767}
+{"hook":"GetNextObjectID","tick":10883,"icount":47596276987,"high_r3":0,"prev_r4":1787,"id":1788,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x40 __ct__5ThingFv+0x20"}
+{"hook":"GDCObjectCtor","tick":10883,"icount":47596276996,"object":"0xe126b40","id":1787,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x40 __ct__5ThingFv+0x20","caller":"code+0x8faa0 __ct__10BackgroundFv+0x20","finalVtable":"0xdb7dad0","finalClass":"PostSprite","finalIdMatches":true}
+{"hook":"GetNextObjectID","tick":10883,"icount":47596278251,"high_r3":0,"prev_r4":1788,"id":1789,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x5d538 __ct__10ControllerFv+0x18"}
+{"hook":"GDCObjectCtor","tick":10883,"icount":47596278260,"object":"0xe126ca0","id":1788,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x5d538 __ct__10ControllerFv+0x18","caller":"code+0x5edd8 MakeObject__10ControllerFP9WorldItem+0x28","finalVtable":"0xdb7b1a0","finalClass":"Controller","finalIdMatches":true}
+{"hook":"ChangeTime","tick":10903,"icount":47602006402,"now":102389,"counter":1789,"mask":32767}
+{"hook":"GetNextObjectID","tick":10903,"icount":47602015892,"high_r3":0,"prev_r4":1789,"id":1790,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x40 __ct__5ThingFv+0x20"}
+{"hook":"GDCObjectCtor","tick":10903,"icount":47602015901,"object":"0xe126d20","id":1789,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x40 __ct__5ThingFv+0x20","caller":"code+0x8faa0 __ct__10BackgroundFv+0x20","finalVtable":"0xdb7dad0","finalClass":"PostSprite","finalIdMatches":true}
+{"hook":"GetNextObjectID","tick":10903,"icount":47602017156,"high_r3":0,"prev_r4":1790,"id":1791,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x5d538 __ct__10ControllerFv+0x18"}
+{"hook":"GDCObjectCtor","tick":10903,"icount":47602017165,"object":"0xe126e80","id":1790,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x5d538 __ct__10ControllerFv+0x18","caller":"code+0x5edd8 MakeObject__10ControllerFP9WorldItem+0x28","finalVtable":"0xdb7b1a0","finalClass":"Controller","finalIdMatches":true}
+{"hook":"ChangeTime","tick":10922,"icount":47606750541,"now":102408,"counter":1791,"mask":32767}
+{"hook":"ChangeTime","tick":10938,"icount":47610419271,"now":102424,"counter":1791,"mask":32767}
+{"hook":"ChangeTime","tick":10955,"icount":47614400645,"now":102441,"counter":1791,"mask":32767}
+{"hook":"ChangeTime","tick":10974,"icount":47619929231,"now":102460,"counter":1791,"mask":32767}
+{"hook":"ChangeTime","tick":10994,"icount":47625014774,"now":102480,"counter":1791,"mask":32767}
+{"hook":"ChangeTime","tick":11010,"icount":47628767235,"now":102496,"counter":1791,"mask":32767}
+{"hook":"ChangeTime","tick":11027,"icount":47632803374,"now":102513,"counter":1791,"mask":32767}
+{"hook":"ChangeTime","tick":11047,"icount":47638041388,"now":102533,"counter":1791,"mask":32767}
+{"hook":"GetNextObjectID","tick":11047,"icount":47638086230,"high_r3":0,"prev_r4":1791,"id":1792,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x40 __ct__5ThingFv+0x20"}
+{"hook":"GDCObjectCtor","tick":11047,"icount":47638086239,"object":"0xe126f00","id":1791,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x40 __ct__5ThingFv+0x20","caller":"code+0x8faa0 __ct__10BackgroundFv+0x20","finalVtable":"0xdb7dad0","finalClass":"PostSprite","finalIdMatches":true}
+{"hook":"GetNextObjectID","tick":11047,"icount":47638087494,"high_r3":0,"prev_r4":1792,"id":1793,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x5d538 __ct__10ControllerFv+0x18"}
+{"hook":"GDCObjectCtor","tick":11047,"icount":47638087503,"object":"0xe127060","id":1792,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x5d538 __ct__10ControllerFv+0x18","caller":"code+0x5edd8 MakeObject__10ControllerFP9WorldItem+0x28","finalVtable":"0xdb7b1a0","finalClass":"Controller","finalIdMatches":true}
+{"hook":"ChangeTime","tick":11066,"icount":47642637578,"now":102552,"counter":1793,"mask":32767}
+{"hook":"GetNextObjectID","tick":11066,"icount":47642645396,"high_r3":0,"prev_r4":1793,"id":1794,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x40 __ct__5ThingFv+0x20"}
+{"hook":"GDCObjectCtor","tick":11066,"icount":47642645405,"object":"0xe1270e0","id":1793,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x40 __ct__5ThingFv+0x20","caller":"code+0x8faa0 __ct__10BackgroundFv+0x20","finalVtable":"0xdb7dad0","finalClass":"PostSprite","finalIdMatches":true}
+{"hook":"GetNextObjectID","tick":11066,"icount":47642646660,"high_r3":0,"prev_r4":1794,"id":1795,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x5d538 __ct__10ControllerFv+0x18"}
+{"hook":"GDCObjectCtor","tick":11066,"icount":47642646669,"object":"0xe127240","id":1794,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x5d538 __ct__10ControllerFv+0x18","caller":"code+0x5edd8 MakeObject__10ControllerFP9WorldItem+0x28","finalVtable":"0xdb7b1a0","finalClass":"Controller","finalIdMatches":true}
+{"hook":"ChangeTime","tick":11084,"icount":47646971949,"now":102570,"counter":1795,"mask":32767}
+{"hook":"ChangeTime","tick":11101,"icount":47651014902,"now":102587,"counter":1795,"mask":32767}
+{"hook":"ChangeTime","tick":11119,"icount":47655266080,"now":102605,"counter":1795,"mask":32767}
+{"hook":"ChangeTime","tick":11138,"icount":47660110919,"now":102624,"counter":1795,"mask":32767}
+{"hook":"ChangeTime","tick":11157,"icount":47665165432,"now":102643,"counter":1795,"mask":32767}
+{"hook":"ChangeTime","tick":11175,"icount":47669462958,"now":102661,"counter":1795,"mask":32767}
+{"hook":"ChangeTime","tick":11194,"icount":47673588922,"now":102680,"counter":1795,"mask":32767}
+{"hook":"ChangeTime","tick":11212,"icount":47677617360,"now":102698,"counter":1795,"mask":32767}
+{"hook":"ChangeTime","tick":11228,"icount":47681738784,"now":102714,"counter":1795,"mask":32767}
+{"hook":"ChangeTime","tick":11248,"icount":47686963470,"now":102734,"counter":1795,"mask":32767}
+{"hook":"GetNextObjectID","tick":11248,"icount":47687007872,"high_r3":0,"prev_r4":1795,"id":1796,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x40 __ct__5ThingFv+0x20"}
+{"hook":"GDCObjectCtor","tick":11248,"icount":47687007881,"object":"0xe1272c0","id":1795,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x40 __ct__5ThingFv+0x20","caller":"code+0x8faa0 __ct__10BackgroundFv+0x20","finalVtable":"0xdb7dad0","finalClass":"PostSprite","finalIdMatches":true}
+{"hook":"GetNextObjectID","tick":11248,"icount":47687009136,"high_r3":0,"prev_r4":1796,"id":1797,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x5d538 __ct__10ControllerFv+0x18"}
+{"hook":"GDCObjectCtor","tick":11248,"icount":47687009145,"object":"0xe127420","id":1796,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x5d538 __ct__10ControllerFv+0x18","caller":"code+0x5edd8 MakeObject__10ControllerFP9WorldItem+0x28","finalVtable":"0xdb7b1a0","finalClass":"Controller","finalIdMatches":true}
+{"hook":"ChangeTime","tick":11281,"icount":47698045422,"now":102767,"counter":1797,"mask":32767}
+{"hook":"ChangeTime","tick":11303,"icount":47703794157,"now":102789,"counter":1797,"mask":32767}
+{"hook":"GetNextObjectID","tick":11303,"icount":47703801883,"high_r3":0,"prev_r4":1797,"id":1798,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x40 __ct__5ThingFv+0x20"}
+{"hook":"GDCObjectCtor","tick":11303,"icount":47703801892,"object":"0xe1274a0","id":1797,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x40 __ct__5ThingFv+0x20","caller":"code+0x8faa0 __ct__10BackgroundFv+0x20","finalVtable":"0xdb7dad0","finalClass":"PostSprite","finalIdMatches":true}
+{"hook":"GetNextObjectID","tick":11303,"icount":47703803147,"high_r3":0,"prev_r4":1798,"id":1799,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x5d538 __ct__10ControllerFv+0x18"}
+{"hook":"GDCObjectCtor","tick":11303,"icount":47703803156,"object":"0xe127600","id":1798,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x5d538 __ct__10ControllerFv+0x18","caller":"code+0x5edd8 MakeObject__10ControllerFP9WorldItem+0x28","finalVtable":"0xdb7b1a0","finalClass":"Controller","finalIdMatches":true}
+{"hook":"ChangeTime","tick":11323,"icount":47709001355,"now":102809,"counter":1799,"mask":32767}
+{"hook":"ChangeTime","tick":11355,"icount":47720148586,"now":102841,"counter":1799,"mask":32767}
+{"hook":"ChangeTime","tick":11375,"icount":47725805174,"now":102861,"counter":1799,"mask":32767}
+{"hook":"ChangeTime","tick":11397,"icount":47731746500,"now":102883,"counter":1799,"mask":32767}
+{"hook":"GetNextObjectID","tick":11416,"icount":47736078387,"high_r3":0,"prev_r4":1799,"id":1800,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x40 __ct__5ThingFv+0x20"}
+{"hook":"GDCObjectCtor","tick":11416,"icount":47736078396,"object":"0xe127680","id":1799,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x40 __ct__5ThingFv+0x20","caller":"code+0x8faa0 __ct__10BackgroundFv+0x20","finalVtable":"0xdb7dad0","finalClass":"PostSprite","finalIdMatches":true}
+{"hook":"GetNextObjectID","tick":11416,"icount":47736079651,"high_r3":0,"prev_r4":1800,"id":1801,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x5d538 __ct__10ControllerFv+0x18"}
+{"hook":"GDCObjectCtor","tick":11416,"icount":47736079660,"object":"0xe1277e0","id":1800,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x5d538 __ct__10ControllerFv+0x18","caller":"code+0x5edd8 MakeObject__10ControllerFP9WorldItem+0x28","finalVtable":"0xdb7b1a0","finalClass":"Controller","finalIdMatches":true}
+{"hook":"ChangeTime","tick":11418,"icount":47737330163,"now":102904,"counter":1801,"mask":32767}
+{"hook":"ChangeTime","tick":11461,"icount":47753839148,"now":102947,"counter":1801,"mask":32767}
+{"hook":"GetNextObjectID","tick":11461,"icount":47753846898,"high_r3":0,"prev_r4":1801,"id":1802,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x40 __ct__5ThingFv+0x20"}
+{"hook":"GDCObjectCtor","tick":11461,"icount":47753846907,"object":"0xe127860","id":1801,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x40 __ct__5ThingFv+0x20","caller":"code+0x8faa0 __ct__10BackgroundFv+0x20","finalVtable":"0xdb7dad0","finalClass":"PostSprite","finalIdMatches":true}
+{"hook":"GetNextObjectID","tick":11461,"icount":47753848162,"high_r3":0,"prev_r4":1802,"id":1803,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x5d538 __ct__10ControllerFv+0x18"}
+{"hook":"GDCObjectCtor","tick":11461,"icount":47753848171,"object":"0xe1279c0","id":1802,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x5d538 __ct__10ControllerFv+0x18","caller":"code+0x5edd8 MakeObject__10ControllerFP9WorldItem+0x28","finalVtable":"0xdb7b1a0","finalClass":"Controller","finalIdMatches":true}
+{"hook":"ChangeTime","tick":11482,"icount":47759181710,"now":102968,"counter":1803,"mask":32767}
+{"hook":"ChangeTime","tick":11518,"icount":47772436409,"now":103004,"counter":1803,"mask":32767}
+{"hook":"ChangeTime","tick":11541,"icount":47779092702,"now":103027,"counter":1803,"mask":32767}
+{"hook":"GetNextObjectID","tick":11541,"icount":47779151317,"high_r3":0,"prev_r4":1803,"id":1804,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x40 __ct__5ThingFv+0x20"}
+{"hook":"GDCObjectCtor","tick":11541,"icount":47779151326,"object":"0xe127a40","id":1803,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x40 __ct__5ThingFv+0x20","caller":"code+0x8faa0 __ct__10BackgroundFv+0x20","finalVtable":"0xdb7dad0","finalClass":"PostSprite","finalIdMatches":true}
+{"hook":"GetNextObjectID","tick":11541,"icount":47779152581,"high_r3":0,"prev_r4":1804,"id":1805,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x5d538 __ct__10ControllerFv+0x18"}
+{"hook":"GDCObjectCtor","tick":11541,"icount":47779152590,"object":"0xe127ba0","id":1804,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x5d538 __ct__10ControllerFv+0x18","caller":"code+0x5edd8 MakeObject__10ControllerFP9WorldItem+0x28","finalVtable":"0xdb7b1a0","finalClass":"Controller","finalIdMatches":true}
+{"hook":"ChangeTime","tick":11562,"icount":47785086512,"now":103048,"counter":1805,"mask":32767}
+{"hook":"ChangeTime","tick":11583,"icount":47790053840,"now":103069,"counter":1805,"mask":32767}
+{"hook":"ChangeTime","tick":11603,"icount":47794986657,"now":103089,"counter":1805,"mask":32767}
+{"hook":"ChangeTime","tick":11624,"icount":47800616129,"now":103110,"counter":1805,"mask":32767}
+{"hook":"ChangeTime","tick":11645,"icount":47806031653,"now":103131,"counter":1805,"mask":32767}
+{"hook":"ChangeTime","tick":11666,"icount":47811069412,"now":103152,"counter":1805,"mask":32767}
+{"hook":"ChangeTime","tick":11686,"icount":47815854654,"now":103172,"counter":1805,"mask":32767}
+{"hook":"ChangeTime","tick":11703,"icount":47819595603,"now":103189,"counter":1805,"mask":32767}
+{"hook":"GetNextObjectID","tick":11704,"icount":47819618505,"high_r3":0,"prev_r4":1805,"id":1806,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x40 __ct__5ThingFv+0x20"}
+{"hook":"GDCObjectCtor","tick":11704,"icount":47819618514,"object":"0xe127c20","id":1805,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x40 __ct__5ThingFv+0x20","caller":"code+0x8faa0 __ct__10BackgroundFv+0x20","finalVtable":"0xdb7dad0","finalClass":"PostSprite","finalIdMatches":true}
+{"hook":"GetNextObjectID","tick":11704,"icount":47819619769,"high_r3":0,"prev_r4":1806,"id":1807,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x5d538 __ct__10ControllerFv+0x18"}
+{"hook":"GDCObjectCtor","tick":11704,"icount":47819619778,"object":"0xe127d80","id":1806,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x5d538 __ct__10ControllerFv+0x18","caller":"code+0x5edd8 MakeObject__10ControllerFP9WorldItem+0x28","finalVtable":"0xdb7b1a0","finalClass":"Controller","finalIdMatches":true}
+{"hook":"ChangeTime","tick":11722,"icount":47823872815,"now":103208,"counter":1807,"mask":32767}
+{"hook":"ChangeTime","tick":11741,"icount":47828058584,"now":103227,"counter":1807,"mask":32767}
+{"hook":"ChangeTime","tick":11760,"icount":47832618326,"now":103246,"counter":1807,"mask":32767}
+{"hook":"ChangeTime","tick":11779,"icount":47836428383,"now":103265,"counter":1807,"mask":32767}
+{"hook":"ChangeTime","tick":11797,"icount":47840656535,"now":103283,"counter":1807,"mask":32767}
+{"hook":"ChangeTime","tick":11817,"icount":47845108004,"now":103303,"counter":1807,"mask":32767}
+{"hook":"ChangeTime","tick":11836,"icount":47849278067,"now":103322,"counter":1807,"mask":32767}
+{"hook":"ChangeTime","tick":11854,"icount":47853371914,"now":103340,"counter":1807,"mask":32767}
+{"hook":"ChangeTime","tick":11873,"icount":47857834041,"now":103359,"counter":1807,"mask":32767}
+{"hook":"ChangeTime","tick":11892,"icount":47862042658,"now":103378,"counter":1807,"mask":32767}
+{"hook":"ChangeTime","tick":11910,"icount":47866118742,"now":103396,"counter":1807,"mask":32767}
+{"hook":"ChangeTime","tick":11929,"icount":47870601409,"now":103415,"counter":1807,"mask":32767}
+{"hook":"ChangeTime","tick":11948,"icount":47875191291,"now":103434,"counter":1807,"mask":32767}
+{"hook":"ChangeTime","tick":11966,"icount":47879274684,"now":103452,"counter":1807,"mask":32767}
+{"hook":"ChangeTime","tick":11985,"icount":47883466634,"now":103471,"counter":1807,"mask":32767}
+{"hook":"ChangeTime","tick":12003,"icount":47887464399,"now":103489,"counter":1807,"mask":32767}
+{"hook":"ChangeTime","tick":12022,"icount":47891743347,"now":103508,"counter":1807,"mask":32767}
+{"hook":"ChangeTime","tick":12040,"icount":47895867879,"now":103526,"counter":1807,"mask":32767}
+{"hook":"ChangeTime","tick":12060,"icount":47900290415,"now":103546,"counter":1807,"mask":32767}
+{"hook":"ChangeTime","tick":12078,"icount":47904031335,"now":103564,"counter":1807,"mask":32767}
+{"hook":"ChangeTime","tick":12097,"icount":47908299194,"now":103583,"counter":1807,"mask":32767}
+{"hook":"ChangeTime","tick":12115,"icount":47912410789,"now":103601,"counter":1807,"mask":32767}
+{"hook":"ChangeTime","tick":12133,"icount":47916672270,"now":103619,"counter":1807,"mask":32767}
+{"hook":"ChangeTime","tick":12152,"icount":47920479702,"now":103638,"counter":1807,"mask":32767}
+{"hook":"ChangeTime","tick":12170,"icount":47924583377,"now":103656,"counter":1807,"mask":32767}
+{"hook":"ChangeTime","tick":12189,"icount":47928938292,"now":103675,"counter":1807,"mask":32767}
+{"hook":"ChangeTime","tick":12209,"icount":47933259142,"now":103695,"counter":1807,"mask":32767}
+{"hook":"ChangeTime","tick":12226,"icount":47937001076,"now":103712,"counter":1807,"mask":32767}
+{"hook":"ChangeTime","tick":12247,"icount":47942497025,"now":103733,"counter":1807,"mask":32767}
+{"hook":"ChangeTime","tick":12266,"icount":47946657890,"now":103752,"counter":1807,"mask":32767}
+{"hook":"ChangeTime","tick":12285,"icount":47950986568,"now":103771,"counter":1807,"mask":32767}
+{"hook":"ChangeTime","tick":12303,"icount":47954845437,"now":103789,"counter":1807,"mask":32767}
+{"hook":"ChangeTime","tick":12322,"icount":47959127246,"now":103808,"counter":1807,"mask":32767}
+{"hook":"ChangeTime","tick":12341,"icount":47963748029,"now":103827,"counter":1807,"mask":32767}
+{"hook":"ChangeTime","tick":12364,"icount":47969825247,"now":103850,"counter":1807,"mask":32767}
+{"hook":"ChangeTime","tick":12383,"icount":47974491392,"now":103869,"counter":1807,"mask":32767}
+{"hook":"ChangeTime","tick":12405,"icount":47979916022,"now":103891,"counter":1807,"mask":32767}
+{"hook":"ChangeTime","tick":12428,"icount":47986601127,"now":103914,"counter":1807,"mask":32767}
+{"hook":"ChangeTime","tick":12448,"icount":47991560116,"now":103934,"counter":1807,"mask":32767}
+{"hook":"ChangeTime","tick":12470,"icount":47997016206,"now":103956,"counter":1807,"mask":32767}
+{"hook":"ChangeTime","tick":12490,"icount":48002044578,"now":103976,"counter":1807,"mask":32767}
+{"hook":"GetNextObjectID","tick":12507,"icount":48005860014,"high_r3":0,"prev_r4":1807,"id":1808,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x40 __ct__5ThingFv+0x20"}
+{"hook":"GDCObjectCtor","tick":12507,"icount":48005860023,"object":"0xe127e00","id":1807,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x40 __ct__5ThingFv+0x20","caller":"code+0x8faa0 __ct__10BackgroundFv+0x20","finalVtable":"0xdb7d984","finalClass":"PieceSprite","finalIdMatches":true}
+{"hook":"GetNextObjectID","tick":12507,"icount":48005861160,"high_r3":0,"prev_r4":1808,"id":1809,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x5d538 __ct__10ControllerFv+0x18"}
+{"hook":"GDCObjectCtor","tick":12507,"icount":48005861169,"object":"0xe127f60","id":1808,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x5d538 __ct__10ControllerFv+0x18","caller":"code+0x6fe98 __ct__14SpinControllerFv+0x18","finalVtable":"0xdb7b678","finalClass":"RobotWorkerController","finalIdMatches":true}
+{"hook":"GetNextObjectID","tick":12507,"icount":48005864106,"high_r3":0,"prev_r4":1809,"id":1810,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x40 __ct__5ThingFv+0x20"}
+{"hook":"GDCObjectCtor","tick":12507,"icount":48005864115,"object":"0xe1280e0","id":1809,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x40 __ct__5ThingFv+0x20","caller":"code+0x8faa0 __ct__10BackgroundFv+0x20","finalVtable":"0xdb7ded4","finalClass":"SensorSprite2","finalIdMatches":true}
+{"hook":"GetNextObjectID","tick":12507,"icount":48005865216,"high_r3":0,"prev_r4":1810,"id":1811,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x5d538 __ct__10ControllerFv+0x18"}
+{"hook":"GDCObjectCtor","tick":12507,"icount":48005865225,"object":"0xe128220","id":1810,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x5d538 __ct__10ControllerFv+0x18","caller":"code+0x6fe98 __ct__14SpinControllerFv+0x18","finalVtable":"0xdb7c7d0","finalClass":"FollowController","finalIdMatches":true}
+{"hook":"ChangeTime","tick":12510,"icount":48007081365,"now":103996,"counter":1811,"mask":32767}
+{"hook":"GetNextObjectID","tick":12510,"icount":48007089396,"high_r3":0,"prev_r4":1811,"id":1812,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x40 __ct__5ThingFv+0x20"}
+{"hook":"GDCObjectCtor","tick":12510,"icount":48007089405,"object":"0xe1282d0","id":1811,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x40 __ct__5ThingFv+0x20","caller":"code+0x8faa0 __ct__10BackgroundFv+0x20","finalVtable":"0xdb7dad0","finalClass":"PostSprite","finalIdMatches":true}
+{"hook":"GetNextObjectID","tick":12510,"icount":48007090660,"high_r3":0,"prev_r4":1812,"id":1813,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x5d538 __ct__10ControllerFv+0x18"}
+{"hook":"GDCObjectCtor","tick":12510,"icount":48007090669,"object":"0xe128430","id":1812,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x5d538 __ct__10ControllerFv+0x18","caller":"code+0x5edd8 MakeObject__10ControllerFP9WorldItem+0x28","finalVtable":"0xdb7b1a0","finalClass":"Controller","finalIdMatches":true}
+{"hook":"ChangeTime","tick":12533,"icount":48013019212,"now":104019,"counter":1813,"mask":32767}
+{"hook":"ChangeTime","tick":12555,"icount":48019043033,"now":104041,"counter":1813,"mask":32767}
+{"hook":"ChangeTime","tick":12576,"icount":48024253444,"now":104062,"counter":1813,"mask":32767}
+{"hook":"ChangeTime","tick":12596,"icount":48028804305,"now":104082,"counter":1813,"mask":32767}
+{"hook":"ChangeTime","tick":12614,"icount":48032758321,"now":104100,"counter":1813,"mask":32767}
+{"hook":"ChangeTime","tick":12635,"icount":48037482228,"now":104121,"counter":1813,"mask":32767}
+{"hook":"ChangeTime","tick":12655,"icount":48041879370,"now":104141,"counter":1813,"mask":32767}
+{"hook":"ChangeTime","tick":12675,"icount":48046643114,"now":104161,"counter":1813,"mask":32767}
+{"hook":"ChangeTime","tick":12697,"icount":48051591271,"now":104183,"counter":1813,"mask":32767}
+{"hook":"ChangeTime","tick":12722,"icount":48058379032,"now":104208,"counter":1813,"mask":32767}
+{"hook":"ChangeTime","tick":12745,"icount":48064659707,"now":104231,"counter":1813,"mask":32767}
+{"hook":"ChangeTime","tick":12767,"icount":48069859485,"now":104253,"counter":1813,"mask":32767}
+{"hook":"ChangeTime","tick":12791,"icount":48076003444,"now":104277,"counter":1813,"mask":32767}
+{"hook":"ChangeTime","tick":12812,"icount":48081357618,"now":104298,"counter":1813,"mask":32767}
+{"hook":"ChangeTime","tick":12835,"icount":48087163678,"now":104321,"counter":1813,"mask":32767}
+{"hook":"ChangeTime","tick":12855,"icount":48091562053,"now":104341,"counter":1813,"mask":32767}
+{"hook":"ChangeTime","tick":12880,"icount":48098514831,"now":104366,"counter":1813,"mask":32767}
+{"hook":"ChangeTime","tick":12902,"icount":48104018828,"now":104388,"counter":1813,"mask":32767}
+{"hook":"ChangeTime","tick":12924,"icount":48110301506,"now":104410,"counter":1813,"mask":32767}
+{"hook":"ChangeTime","tick":12946,"icount":48115749446,"now":104432,"counter":1813,"mask":32767}
+{"hook":"ChangeTime","tick":12968,"icount":48120948018,"now":104454,"counter":1813,"mask":32767}
+{"hook":"ChangeTime","tick":12988,"icount":48125899941,"now":104474,"counter":1813,"mask":32767}
+{"hook":"ChangeTime","tick":13022,"icount":48137417104,"now":104508,"counter":1813,"mask":32767}
+{"hook":"ChangeTime","tick":13047,"icount":48144189847,"now":104533,"counter":1813,"mask":32767}
+{"hook":"ChangeTime","tick":13067,"icount":48148595991,"now":104553,"counter":1813,"mask":32767}
+{"hook":"ChangeTime","tick":13087,"icount":48153101053,"now":104573,"counter":1813,"mask":32767}
+{"hook":"ChangeTime","tick":13108,"icount":48157935327,"now":104594,"counter":1813,"mask":32767}
+{"hook":"ChangeTime","tick":13127,"icount":48162223293,"now":104613,"counter":1813,"mask":32767}
+{"hook":"ChangeTime","tick":13147,"icount":48166725637,"now":104633,"counter":1813,"mask":32767}
+{"hook":"ChangeTime","tick":13167,"icount":48170963602,"now":104653,"counter":1813,"mask":32767}
+{"hook":"ChangeTime","tick":13189,"icount":48176424985,"now":104675,"counter":1813,"mask":32767}
+{"hook":"ChangeTime","tick":13209,"icount":48180711611,"now":104695,"counter":1813,"mask":32767}
+{"hook":"ChangeTime","tick":13229,"icount":48185500047,"now":104715,"counter":1813,"mask":32767}
+{"hook":"ChangeTime","tick":13247,"icount":48189354453,"now":104733,"counter":1813,"mask":32767}
+{"hook":"ChangeTime","tick":13268,"icount":48193725632,"now":104754,"counter":1813,"mask":32767}
+{"hook":"ChangeTime","tick":13287,"icount":48198217082,"now":104773,"counter":1813,"mask":32767}
+{"hook":"ChangeTime","tick":13307,"icount":48203087339,"now":104793,"counter":1813,"mask":32767}
+{"hook":"ChangeTime","tick":13329,"icount":48208770501,"now":104815,"counter":1813,"mask":32767}
+{"hook":"ChangeTime","tick":13351,"icount":48214279168,"now":104837,"counter":1813,"mask":32767}
+{"hook":"ChangeTime","tick":13374,"icount":48220282647,"now":104860,"counter":1813,"mask":32767}
+{"hook":"ChangeTime","tick":13396,"icount":48225167553,"now":104882,"counter":1813,"mask":32767}
+{"hook":"ChangeTime","tick":13418,"icount":48230717670,"now":104904,"counter":1813,"mask":32767}
+{"hook":"ChangeTime","tick":13458,"icount":48244753592,"now":104944,"counter":1813,"mask":32767}
+{"hook":"ChangeTime","tick":13511,"icount":48257756251,"now":104997,"counter":1813,"mask":32767}
+{"hook":"ChangeTime","tick":13533,"icount":48263445934,"now":105019,"counter":1813,"mask":32767}
+{"hook":"ChangeTime","tick":13553,"icount":48268745621,"now":105039,"counter":1813,"mask":32767}
+{"hook":"GetNextObjectID","tick":13573,"icount":48272727139,"high_r3":0,"prev_r4":1813,"id":1814,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x40 __ct__5ThingFv+0x20"}
+{"hook":"GDCObjectCtor","tick":13573,"icount":48272727148,"object":"0xe1284b0","id":1813,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x40 __ct__5ThingFv+0x20","caller":"code+0x8faa0 __ct__10BackgroundFv+0x20","finalVtable":"0xdb7dad0","finalClass":"PostSprite","finalIdMatches":true}
+{"hook":"GetNextObjectID","tick":13573,"icount":48272728403,"high_r3":0,"prev_r4":1814,"id":1815,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x5d538 __ct__10ControllerFv+0x18"}
+{"hook":"GDCObjectCtor","tick":13573,"icount":48272728412,"object":"0xe128610","id":1814,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x5d538 __ct__10ControllerFv+0x18","caller":"code+0x5edd8 MakeObject__10ControllerFP9WorldItem+0x28","finalVtable":"0xdb7b1a0","finalClass":"Controller","finalIdMatches":true}
+{"hook":"ChangeTime","tick":13574,"icount":48273618601,"now":105060,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":13605,"icount":48283398374,"now":105091,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":13628,"icount":48289103029,"now":105114,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":13647,"icount":48293149993,"now":105133,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":13667,"icount":48297537581,"now":105153,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":13689,"icount":48302898310,"now":105175,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":13709,"icount":48306948233,"now":105195,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":13729,"icount":48311319219,"now":105215,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":13751,"icount":48316327381,"now":105237,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":13771,"icount":48320806094,"now":105257,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":13790,"icount":48324766331,"now":105276,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":13812,"icount":48329838999,"now":105298,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":13833,"icount":48334258476,"now":105319,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":13855,"icount":48339786958,"now":105341,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":13878,"icount":48344931227,"now":105364,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":13898,"icount":48349280016,"now":105384,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":13917,"icount":48353570241,"now":105403,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":13938,"icount":48358145793,"now":105424,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":13958,"icount":48362693877,"now":105444,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":13979,"icount":48367065096,"now":105465,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":13999,"icount":48371991079,"now":105485,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":14018,"icount":48375993004,"now":105504,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":14038,"icount":48380275137,"now":105524,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":14059,"icount":48385120206,"now":105545,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":14079,"icount":48389654601,"now":105565,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":14100,"icount":48393703999,"now":105586,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":14120,"icount":48398551113,"now":105606,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":14140,"icount":48402874756,"now":105626,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":14161,"icount":48407586904,"now":105647,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":14184,"icount":48412817261,"now":105670,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":14204,"icount":48417124231,"now":105690,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":14225,"icount":48421543070,"now":105711,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":14246,"icount":48426072041,"now":105732,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":14265,"icount":48430339983,"now":105751,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":14285,"icount":48434771602,"now":105771,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":14305,"icount":48439227892,"now":105791,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":14325,"icount":48443576228,"now":105811,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":14345,"icount":48447824872,"now":105831,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":14365,"icount":48452670807,"now":105851,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":14385,"icount":48457187655,"now":105871,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":14404,"icount":48461133667,"now":105890,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":14425,"icount":48465947310,"now":105911,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":14445,"icount":48470325203,"now":105931,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":14467,"icount":48475819455,"now":105953,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":14489,"icount":48480903683,"now":105975,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":14508,"icount":48485201874,"now":105994,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":14529,"icount":48489590526,"now":106015,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":14549,"icount":48494158637,"now":106035,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":14569,"icount":48498656552,"now":106055,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":14589,"icount":48502939401,"now":106075,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":14609,"icount":48507724034,"now":106095,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":14629,"icount":48511734271,"now":106115,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":14650,"icount":48516079030,"now":106136,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":14671,"icount":48520920589,"now":106157,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":14692,"icount":48525395000,"now":106178,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":14711,"icount":48529339496,"now":106197,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":14732,"icount":48534299522,"now":106218,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":14752,"icount":48538557527,"now":106238,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":14773,"icount":48543361647,"now":106259,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":14795,"icount":48548465683,"now":106281,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":14814,"icount":48552732192,"now":106300,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":14834,"icount":48557082057,"now":106320,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":14855,"icount":48561623048,"now":106341,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":14875,"icount":48565953263,"now":106361,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":14895,"icount":48570357036,"now":106381,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":14914,"icount":48574852237,"now":106400,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":14933,"icount":48579107009,"now":106419,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":14953,"icount":48583398953,"now":106439,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":14974,"icount":48588246159,"now":106460,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":14994,"icount":48592749756,"now":106480,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":15013,"icount":48596624936,"now":106499,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":15033,"icount":48601425550,"now":106519,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":15053,"icount":48605665837,"now":106539,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":15074,"icount":48610163577,"now":106560,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":15096,"icount":48616221071,"now":106582,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":15117,"icount":48620610878,"now":106603,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":15137,"icount":48625095559,"now":106623,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":15157,"icount":48629637984,"now":106643,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":15176,"icount":48633871699,"now":106662,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":15195,"icount":48638153246,"now":106681,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":15215,"icount":48643058264,"now":106701,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":15235,"icount":48647063234,"now":106721,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":15253,"icount":48651301989,"now":106739,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":15274,"icount":48656204678,"now":106760,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":15294,"icount":48660495306,"now":106780,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":15315,"icount":48665177576,"now":106801,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":15335,"icount":48669700576,"now":106821,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":15354,"icount":48673995173,"now":106840,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":15374,"icount":48678273285,"now":106860,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":15395,"icount":48683237346,"now":106881,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":15418,"icount":48688746945,"now":106904,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":15437,"icount":48693019525,"now":106923,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":15459,"icount":48698173288,"now":106945,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":15478,"icount":48702088484,"now":106964,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":15497,"icount":48706309716,"now":106983,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":15519,"icount":48711280333,"now":107005,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":15539,"icount":48715737830,"now":107025,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":15558,"icount":48719692016,"now":107044,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":15579,"icount":48724533161,"now":107065,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":15599,"icount":48728830416,"now":107085,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":15618,"icount":48733315674,"now":107104,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":15639,"icount":48737829363,"now":107125,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":15658,"icount":48742213355,"now":107144,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":15679,"icount":48747810397,"now":107165,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":15700,"icount":48753014122,"now":107186,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":15722,"icount":48758342162,"now":107208,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":15745,"icount":48764402360,"now":107231,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":15766,"icount":48769526352,"now":107252,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":15789,"icount":48775213865,"now":107275,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":15811,"icount":48780489841,"now":107297,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":15833,"icount":48785861300,"now":107319,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":15853,"icount":48791290436,"now":107339,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":15883,"icount":48800627508,"now":107369,"counter":1815,"mask":32767}
+{"hook":"ChangeTime","tick":15904,"icount":48805433116,"now":107390,"counter":1815,"mask":32767}
+{"hook":"GetNextObjectID","tick":15904,"icount":48805440573,"high_r3":0,"prev_r4":1815,"id":1816,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x40 __ct__5ThingFv+0x20"}
+{"hook":"GDCObjectCtor","tick":15904,"icount":48805440582,"object":"0xe128730","id":1815,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x40 __ct__5ThingFv+0x20","caller":"code+0x8faa0 __ct__10BackgroundFv+0x20","finalVtable":"0xdb7d984","finalClass":"PieceSprite","finalIdMatches":true}
+{"hook":"GetNextObjectID","tick":15904,"icount":48805441725,"high_r3":0,"prev_r4":1816,"id":1817,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x5d538 __ct__10ControllerFv+0x18"}
+{"hook":"GDCObjectCtor","tick":15904,"icount":48805441734,"object":"0xe128890","id":1816,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x5d538 __ct__10ControllerFv+0x18","caller":"code+0x6fe98 __ct__14SpinControllerFv+0x18","finalVtable":"0xdb7c348","finalClass":"AttackerRobotController","finalIdMatches":true}
+{"hook":"GetNextObjectID","tick":15904,"icount":48805444769,"high_r3":0,"prev_r4":1817,"id":1818,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x40 __ct__5ThingFv+0x20"}
+{"hook":"GDCObjectCtor","tick":15904,"icount":48805444778,"object":"0xe128a30","id":1817,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x40 __ct__5ThingFv+0x20","caller":"code+0x8faa0 __ct__10BackgroundFv+0x20","finalVtable":"0xdb7ded4","finalClass":"SensorSprite2","finalIdMatches":true}
+{"hook":"GetNextObjectID","tick":15904,"icount":48805445879,"high_r3":0,"prev_r4":1818,"id":1819,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x5d538 __ct__10ControllerFv+0x18"}
+{"hook":"GDCObjectCtor","tick":15904,"icount":48805445888,"object":"0xe128b70","id":1818,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x5d538 __ct__10ControllerFv+0x18","caller":"code+0x6fe98 __ct__14SpinControllerFv+0x18","finalVtable":"0xdb7c7d0","finalClass":"FollowController","finalIdMatches":true}
+{"hook":"ChangeTime","tick":15924,"icount":48809664559,"now":107410,"counter":1819,"mask":32767}
+{"hook":"ChangeTime","tick":15944,"icount":48814489181,"now":107430,"counter":1819,"mask":32767}
+{"hook":"GetNextObjectID","tick":15964,"icount":48818447077,"high_r3":0,"prev_r4":1819,"id":1820,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x40 __ct__5ThingFv+0x20"}
+{"hook":"GDCObjectCtor","tick":15964,"icount":48818447086,"object":"0xe128c20","id":1819,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x40 __ct__5ThingFv+0x20","caller":"code+0x8faa0 __ct__10BackgroundFv+0x20","finalVtable":"0xdb7d984","finalClass":"PieceSprite","finalIdMatches":true}
+{"hook":"GetNextObjectID","tick":15964,"icount":48818448223,"high_r3":0,"prev_r4":1820,"id":1821,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x5d538 __ct__10ControllerFv+0x18"}
+{"hook":"GDCObjectCtor","tick":15964,"icount":48818448232,"object":"0xe128d80","id":1820,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x5d538 __ct__10ControllerFv+0x18","caller":"code+0x6fe98 __ct__14SpinControllerFv+0x18","finalVtable":"0xdb7b678","finalClass":"RobotWorkerController","finalIdMatches":true}
+{"hook":"GetNextObjectID","tick":15964,"icount":48818451235,"high_r3":0,"prev_r4":1821,"id":1822,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x40 __ct__5ThingFv+0x20"}
+{"hook":"GDCObjectCtor","tick":15964,"icount":48818451244,"object":"0xe128f00","id":1821,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x40 __ct__5ThingFv+0x20","caller":"code+0x8faa0 __ct__10BackgroundFv+0x20","finalVtable":"0xdb7ded4","finalClass":"SensorSprite2","finalIdMatches":true}
+{"hook":"GetNextObjectID","tick":15964,"icount":48818452345,"high_r3":0,"prev_r4":1822,"id":1823,"lr":"code+0x8a58 __ct__9GDCObjectFv+0x78","caller":"code+0x5d538 __ct__10ControllerFv+0x18"}
+{"hook":"GDCObjectCtor","tick":15964,"icount":48818452354,"object":"0xe129040","id":1822,"vtable":"0xdb7778c","vtableClass":"GDCObject","lr":"code+0x5d538 __ct__10ControllerFv+0x18","caller":"code+0x6fe98 __ct__14SpinControllerFv+0x18","finalVtable":"0xdb7c7d0","finalClass":"FollowController","finalIdMatches":true}
+{"hook":"ChangeTime","tick":15967,"icount":48819803258,"now":107453,"counter":1823,"mask":32767}
+{"hook":"ChangeTime","tick":15997,"icount":48829430602,"now":107483,"counter":1823,"mask":32767}
+{"hook":"ChangeTime","tick":16021,"icount":48834894390,"now":107507,"counter":1823,"mask":32767}
+{"hook":"ChangeTime","tick":16048,"icount":48842245908,"now":107534,"counter":1823,"mask":32767}
+{"hook":"ChangeTime","tick":16070,"icount":48847830180,"now":107556,"counter":1823,"mask":32767}
+{"hook":"ChangeTime","tick":16095,"icount":48854733877,"now":107581,"counter":1823,"mask":32767}
+{"hook":"ChangeTime","tick":16119,"icount":48860676212,"now":107605,"counter":1823,"mask":32767}
+{"hook":"ChangeTime","tick":16141,"icount":48865528292,"now":107627,"counter":1823,"mask":32767}
+{"hook":"ChangeTime","tick":16163,"icount":48870444047,"now":107649,"counter":1823,"mask":32767}
+{"hook":"ChangeTime","tick":16185,"icount":48874949321,"now":107671,"counter":1823,"mask":32767}
+{"hook":"ChangeTime","tick":16207,"icount":48879483644,"now":107693,"counter":1823,"mask":32767}
+{"hook":"ChangeTime","tick":16228,"icount":48883917830,"now":107714,"counter":1823,"mask":32767}
+{"hook":"ChangeTime","tick":16248,"icount":48888238014,"now":107734,"counter":1823,"mask":32767}
+{"hook":"ChangeTime","tick":16269,"icount":48892868679,"now":107755,"counter":1823,"mask":32767}
+{"hook":"ChangeTime","tick":16289,"icount":48897098490,"now":107775,"counter":1823,"mask":32767}
+{"hook":"ChangeTime","tick":16310,"icount":48901539023,"now":107796,"counter":1823,"mask":32767}
+{"hook":"ChangeTime","tick":16331,"icount":48906073422,"now":107817,"counter":1823,"mask":32767}
+{"hook":"ChangeTime","tick":16354,"icount":48911153994,"now":107840,"counter":1823,"mask":32767}
+{"hook":"ChangeTime","tick":16375,"icount":48915713202,"now":107861,"counter":1823,"mask":32767}
+{"hook":"ChangeTime","tick":16396,"icount":48919821223,"now":107882,"counter":1823,"mask":32767}
+{"hook":"ChangeTime","tick":16416,"icount":48924293928,"now":107902,"counter":1823,"mask":32767}
+{"hook":"ChangeTime","tick":16438,"icount":48928968557,"now":107924,"counter":1823,"mask":32767}

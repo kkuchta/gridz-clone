@@ -30,7 +30,7 @@ From a third replay with a return hook on `GDCObject::GetNextObjectID` (code+0x8
 
 - The counter starts at 1: the first object made (tick 325, Gridz's opening screens) gets id 1. Each constructor gives the object the current counter and then advances it.
 - **Level 1's first object gets id 363** on this path: ⌘O, New Game, OK, with no other screens opened. 362 objects were made before it, on the title, main menu and player screens. Other paths through the menus give other starting values.
-- The level's setup makes 559 objects (ids 363–921, ticks 4814–5996). Play, including the menus above, makes 895 more, and Quit 116 more; the last id is 1932 at tick 17210.
+- The level's setup makes 1375 objects (ids 363–1737), running to tick 9918. The AI's first think at 9918 makes 7 collections (ids 1738–1744). Play, including the menus above, makes 72 more (ids 1745–1816), and Quit 116 more; the last id is 1932 at tick 17210. (`id` in each row is the returned counter, one past the object's own id.)
 - The mask is `0x7fff`. No call skipped an id in use, and the counter never wrapped in this run. By the code, after 0x7fff the next id is `(0x7fff + 1) & 0x7fff = 0`, then 1, skipping any id still in the object collection.
 
 ## Timeline

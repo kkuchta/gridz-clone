@@ -88,6 +88,12 @@ The counter is 364 at 4825 and 1735 at 9621. Setup constructs 1382 objects with 
 
 By final class: 595 AnimWorld, 124 SharedCollection, 76 Controller, 74 MultiWorld, 65 TrailSprite, 65 TrailController, 64 Collection_gdc, 50 BulletSprite, 50 BulletController, 40 PieceSprite, 26 Foreground, 17 TextBackground, 15 Sprite_gdc, 10 PostSprite, 10 PGButtonController, 8 FollowController, 7 OffWorld, 6 GaugeController, 5 AnimGauge, and 4 or fewer of each other class.
 
+## Object ids made and destroyed during play (`play-object-ids.jsonl`)
+
+From a replay with `examples/gridz_object_id_play_regions.json`: the same hooks and rows as `setup-object-ids.jsonl`, plus the `GDCObject` destructor (code+0x8ab0). `GDCObjectDtor` rows give the `object`, its `id` and `vtable` at entry, `deleteFlag` (r4; above 0 frees the memory), `lr` (the class's destructor) and `caller`. A constructor row gets `dtorTick` when the same object with the same id is destroyed later in the file, and a destructor row gets `ctorTick` and `ctorCaller` when its object was made in the file. `finalClass` is read at the end of the replay, so it is only this object's class when `finalIdMatches` is true.
+
+Rows run from tick 9621 to the end (16458). 88 objects are made (ids 1735–1822), mostly for robots (`Background`, `Controller::MakeObject`, `SpinController`) and the AI's collections. One object is destroyed (an `OffWorld`).
+
 ## What it shows
 
 - **A click acts in the first frame after `DoClick`, at the mouse's position then, not at the click point.** Each frame the cursor first follows the camera to (39, 11, 51), then moves to the ground under the mouse, with v = mouse v − 154 and h = mouse h. The plant at 10461 uses the cursor from that same frame, (48.10, 0, 41.90), and plants corner (8, 7). The click at (432, 293) reached `DoClick` at 10540, but by the next frame the mouse was at (365, 225), heading for the wrench. So the plant at 10558 used cursor (45.88, 0, 21.67) and corner (8, 4).

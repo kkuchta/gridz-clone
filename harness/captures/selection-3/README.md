@@ -52,3 +52,7 @@ A second replay (`examples/gridz_cursor_copyframe_regions.json`, ticks 12466–1
 | 12490 | 0 → 1 | 33.4345 → 10.0345 | 12494 | 1 |
 
 **The original draws Arrow frame 0 at pass 12481**, at x 31.9172. The next step time `+0x22` stays 1, so the index steps once every pass. `Project` sets `+0x7c` x to `+0x64` x less 23.4; `+0xfc` stays 0. `CopyFrame` always goes to offscreen `0xdeaa750` on MultiWorld `0xdf3f820`, with r5 = 0x24, r8 = r9 = 0 and r10 = 0x21. By the PowerPC calling convention its float argument takes the r6 slot, so r6 (500, 533, 567, 610) is not an argument. The destination point and rect are passed on the stack and were not read.
+
+## Draw order at passes 12400–12418 (`draw-order.jsonl`)
+
+From a replay with `examples/gridz_draw_order_regions.json` over ticks 12395–12420, in `enslaver-2`'s format: `ChangeTime`; `Thing::BuildScene` with its camera; every `OrderedCollection::Add` with the collection, the Thing, its `+0x84` z key (`thing84`) and type, and a `return` row with `result`, the slot it took; every `ProjectedZSort` return; and every `RenderThing`. `BuildScene` runs at 12400, 12409 and 12418, each from code+0x2b830 with camera `+0x12` (0xdbb1eb0), and each pass files 82 Things through `Camera::AddToView` (Add lr code+0x3e74).

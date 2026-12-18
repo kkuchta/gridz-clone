@@ -18,6 +18,12 @@ The game object is 0xdbaea40 and the code base 0x3e2cdc40.
 - `blips.jsonl`: in instruction order, from 11300 to 11520: `ChangeTime`; every `PostSprite::ApplyDamage` (code+0x8bef0, `damage`); `PostSprite::ComputeMapLocation` (code+0x8c000); `PowerGridGame::MakeHackerBlip` (code+0x2fac0; r4 and r5 are the map location); its `Maker::Make` (code+0x7860); and every call on the blip Thing 0xdbb37c0: `Background::SetField` (code+0x8fd90), `SetTransferMode` (code+0x8fe70), `Thing::SetAlwaysUpdates` (code+0x20a0) and `Background::SetFrame` (code+0x8ff80). Rows on the blip carry `blip`: `type` (+0x10), `f12` (+0x12), `f20` (+0x20), `pos` (+0x64, three floats) and `raw` (0x140 bytes).
 - `inputs.json`, `inputs_applied.jsonl`, `run.json`, `state.jsonl`, `qemu_args.json`: the recording.
 
+## Object ids made and destroyed during play (`play-object-ids.jsonl`)
+
+From a replay with `examples/gridz_object_id_play_regions.json`: the same hooks and rows as `setup-object-ids.jsonl`, plus the `GDCObject` destructor (code+0x8ab0). `GDCObjectDtor` rows give the `object`, its `id` and `vtable` at entry, `deleteFlag` (r4; above 0 frees the memory), `lr` (the class's destructor) and `caller`. A constructor row gets `dtorTick` when the same object with the same id is destroyed later in the file, and a destructor row gets `ctorTick` and `ctorCaller` when its object was made in the file. `finalClass` is read at the end of the replay, so it is only this object's class when `finalIdMatches` is true.
+
+Rows run from tick 10548 to the end (12215). 396 objects are made (ids 2050–2445), 358 of them by 11000: the AI's first thinks (`ComputePostRatios`, `ComputeEnergyRatios`, `ComputeTilePercentRatios` collections) and the robots bought at the start. 75 objects are destroyed, 39 of them made in this stretch.
+
 ## What it shows
 
 - **Only damage to player 1's posts makes a blip.** `PostSprite::ApplyDamage` runs on other players' posts from tick 10634. The first hit on a player-1 post is at 11323: post 0xe11b0d0 at (42, 0, 42) takes −12 from code+0x8bd98. `ApplyDamage` then calls `ComputeMapLocation`, which gives (0x70, 0x70), and `MakeHackerBlip(game, 0x70, 0x70)`.
