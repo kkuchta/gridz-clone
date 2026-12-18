@@ -304,11 +304,14 @@ export class Game {
   /** @param {{ levels?: object[], [option: string]: any }} [options] */
   constructor({ levels, level = 0, seed = 1, sound = true, gameType = GAME.BASE, aiType = 2,
     rng = null, lastTime = 0, dt = 0, bulletSeeds = undefined, tokens = [0],
-    robotChoices = DEFAULT_ROBOT_CHOICES, timedPosts = false, blips = false, screenMode = 4, screen = undefined, controls = DEFAULT_CONTROLS, custom = null, resume = false, firstObjectId = undefined } = {}) {
+    robotChoices = DEFAULT_ROBOT_CHOICES, timedPosts = false, blips = false, screenMode = 4, screen = undefined, controls = DEFAULT_CONTROLS, custom = null, resume = false, firstObjectId = undefined, art = null } = {}) {
     this.rng = rng ?? new Rng(seed);
     // The object id counter at the first level's setup: 363 after ⌘O, New Game and OK; a capture
     // that reached the game another way gives its own (play-1 and hacker-1 start at 364).
     this.firstObjectId = firstObjectId;
+    // The art earlier games of the session made (collisions.md "Object ids"): it is never freed,
+    // so a later New Game makes only what is new to the session. Plain data, so a replay keeps it.
+    this.artMade = art && { players: art.players, tokens: art.tokens, buttons: new Set(art.buttons), winSummary: !!art.winSummary };
     // GDCPrefs::GetScreenMode as the game reads it (the options screen's monitor, 2-6, after
     // Window::CheckScreenMode clamps it to the display's width / 160). It widens the piece's z
     // limits (ExpandLimits) as well as the view, so replays record it.
@@ -496,10 +499,13 @@ export class Game {
     const buttons = new Set(art?.buttons);
     for (const r of this.robotChoices) if (r) buttons.add(r);
     const buttonArt = buttons.size - (art?.buttons.size ?? 3);
-    const ids = buttonArt + (!art
+    // A later game's first level pays the later-level count plus its saved-game record (win-1's
+    // second game: 680 on board 8 with 2 players and 3 tokens).
+    const record = art && !old && !this.custom ? 1 : 0;
+    const ids = buttonArt + record + (!art
       ? 1259 + 2 * area + 42 * n + 4 * t + (t > 0 ? 10 : 0) - (this.custom ? 5 : 0)
       : 604 + area + 29 * n + 4 * t + 13 * Math.max(0, n - art.players) + (t > 0 && !art.tokens ? 10 : 0));
-    this.artMade = { players: Math.max(n, art?.players ?? 0), tokens: t > 0 || !!art?.tokens, buttons };
+    this.artMade = { players: Math.max(n, art?.players ?? 0), tokens: t > 0 || !!art?.tokens, buttons, winSummary: !!art?.winSummary };
     this.world.skipIds(((firstId + ids - this.world.nextId) & 0x7fff));
     this.world.playing = true;
     this.board.tallyOwnedTiles();
@@ -1300,11 +1306,13 @@ export class Game {
       // Game Control 0x359 → ShowGameSummery: load "Background Only", then, when you won,
       // StopPiece @ 0x1008a840 sends 0x853 to every robot (types 0x28-0x36), in slot order.
       this.initSoundSet(1004);
-      // The summary's two panels (9) and its text lines: 7 after a win (one sample: 2 players),
+      // The summary's two panels and its text lines: 7 after a win, the same for any player count,
       // one ("Your domain has been destroyed.") after a loss (token-lost-1).
       if (this.result.winner !== 1) this.world.skipIds(15);
       if (this.result.winner === 1) {
-        this.world.skipIds(47);
+        // Each of its two panels makes its art the first time in the session: 47, then 45 (win-1).
+        this.world.skipIds(this.artMade?.winSummary ? 45 : 47);
+        if (this.artMade) this.artMade.winSummary = true;
         for (const t of [...this.world.each()]) if (t.type >= 0x28 && t.type < 0x37) t.controller?.checkState?.(t, this, 0x853);
         this.savePlayerTokens();
       }

@@ -310,6 +310,18 @@ test('level setup and each AI player\'s first think take the original\'s count o
   assert.equal(g.world.nextId, 363 + 1375 + 7);
   assert.equal(new Game({ levels, level: 20, aiType: 2 }).world.nextId, 363 + 1689);
   assert.equal(new Game({ levels, level: 17, aiType: 2 }).world.nextId, 363 + 1773);
+  // win-1: the art lasts the session, so a second New Game's level 1 takes the later-level count
+  // plus its saved-game record (680 from id 2998), and a won summary takes 47 once, then 45.
+  const first = new Game({ levels, level: 0, aiType: 2 });
+  const art = { ...first.artMade, buttons: [...first.artMade.buttons] };
+  assert.equal(new Game({ levels, level: 0, aiType: 2, firstObjectId: 2998, art }).world.nextId, 2998 + 680);
+  for (const [a, ids] of [[null, 47], [{ ...art, winSummary: true }, 45]]) {
+    const w = new Game({ levels, level: 0, aiType: 2, ...(a ? { art: a } : {}) });
+    const before = w.world.nextId;
+    w.players.slice(1).forEach(p => { p.inGame = false; });
+    w.checkGameOver();
+    assert.equal(w.world.nextId - before, ids);
+  }
 });
 
 test('the front end brings level 1 to the original\'s first object id on each logged path', () => {

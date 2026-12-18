@@ -135,9 +135,16 @@ async function endTitle() {
 // the title (?level), where a game starts at 363 as after ⌘O, New Game and OK.
 /** @type {FrontIds | null} */
 let frontIds = null, menusShown = 0;
+// The art the session's games have made, which a later New Game doesn't make again (game.js
+// populate). Only tracked with the front end's id counter.
+/** @type {{ players: number, tokens: boolean, buttons: number[], winSummary: boolean } | null} */
+let sessionArt = null;
+function keepSessionArt(g) {
+  if (g.artMade) sessionArt = { ...g.artMade, buttons: [...g.artMade.buttons] };
+}
 function toMenu() {
   if (game) lastBank = game.tokenBank[0] ?? 0;
-  if (game && frontIds) frontIds.leaveGame(game);
+  if (game && frontIds) { frontIds.leaveGame(game); keepSessionArt(game); }
   frontIds?.screen(menusShown++ ? FRONT_IDS.menu : FRONT_IDS.launch, menuArt.helpLine);
   paused = false; // ClearGame
   useScreenMode(4);
@@ -188,7 +195,7 @@ function start(level, options = gameOptions) {
   // ?tokens=N is the player screen's starting token count (↑ and ↓ there, 0 to 180).
   const tokens = [paramTokens()];
   const header = { seed: 1, sound: sound.enabled, level, gameType: Number(params.get('type') ?? GAME.BASE), aiType: 2, tokens, screenMode: screenMode(), controls: controls.slice(),
-    ...(frontIds ? { firstObjectId: frontIds.next } : {}), ...options };
+    ...(frontIds ? { firstObjectId: frontIds.next, ...(sessionArt ? { art: sessionArt } : {}) } : {}), ...options };
   game = new Game({ levels, ...header });
   useScreenMode(header.screenMode);
   setPlayerLooks(art, options.look, options.texture);
