@@ -27,9 +27,10 @@ Key ticks are the measured KeyMap edges from `keys.jsonl`. **The z limits are th
 
 ## Files
 
-- `frames/TICK.png`: every 30th tick from 1350 to 20070, PNG8 (lossless for these frames).
+- `frames/TICK.png`: every 30th tick from 1350 to 20070, plus every tick in 16540–16800 (the start of the ↑ pan) whose screen differs from the tick before. PNG8, lossless.
 - `camera.jsonl`: one record per `ChangeTime`, in `camera-1`'s format, with `sound`.
 - `hooks.jsonl`: `Random` returns.
 - `keys.jsonl`: every KeyMap change, per tick.
+- `passes.jsonl`: for each screenshot, the game pass whose window blit landed last before it, as in selection-3: the `DuplicateToWindow` rects (view and radar), the console's `OffScreen::CopyTo` draws straight to the window, and `next_pass_started` when a newer pass had begun. From a replay with `examples/gridz_window_blit_regions.json` and every-tick blit hooks in 12000–12120 and 16540–16800; the earlier window was still level loading and has no passes, so only frames from 13000 on have a `pass`. The replay's 670 shared screens matched the recording.
 - `polls.jsonl`: from launch, in instruction order, every `ChangeTime` (`now`), `DoClick`, `KeyboardSnapShot` and `CopyKeys` hit, with r3, r4 and lr.
 - `inputs.json`, `inputs_applied.jsonl` (the live recording), `run.json`, `state.jsonl`, `qemu_args.json` (the replay).
