@@ -373,8 +373,11 @@ function drawFrame(ctx, img, frame, x, y, k, center, dx, dy, flip) {
   const left = CX + Math.trunc(x - CX) - (Math.trunc(fw * k) >> 1) + Math.trunc((cx + ox) * k);
   const top = Math.trunc(y) + 1 - (center ? Math.trunc(fh * k) >> 1 : Math.trunc(fh * k)) + Math.trunc((cy + oy) * k);
   const bottom = VIEW_Y + VIEW_H;
-  if (w <= 0 || h <= 0 || top >= bottom) return;
-  const sh = shrunk(img, w, h, Math.min(h, bottom - top));
+  if (w <= 0 || h <= 0 || top >= bottom || left >= W) return;
+  // The view's right edge clips the columns the same way (enslaver-2 12000's striker); no capture
+  // yet shows a mirrored frame clipped there.
+  const visW = flip ? w : Math.min(w, W - left);
+  const sh = shrunk(img, w, h, Math.min(h, bottom - top), visW);
   drawAtXY(ctx, sh, left, top, sh.width, sh.height, flip);
 }
 
@@ -384,23 +387,25 @@ function drawFrame(ctx, img, frame, x, y, k, center, dx, dy, flip) {
 // other ones. When the view's bottom edge leaves only `vis` of the h rows, the scaler gets
 // proportionally fewer source rows, rounded up, and spreads them over those (bullet-seeds-1 at
 // 12201: 22 of the frame's 90 rows for the 11 of 46 rows left; near robots at the view's foot,
-// such as level21-1 13200 and play-1 16440, fit only the rounded-up count).
+// such as level21-1 13200 and play-1 16440, fit only the rounded-up count). The right edge
+// leaving `visW` of the w columns does the same to the columns.
 const shrinks = new WeakMap();
-function shrunk(img, w, h, vis) {
+function shrunk(img, w, h, vis, visW = w) {
   let m = shrinks.get(img);
   if (!m) shrinks.set(img, (m = new Map()));
-  const key = `${w}x${h}x${vis}`;
+  const key = `${w}x${h}x${vis}x${visW}`;
   if (m.has(key)) return m.get(key);
   const srcH = vis < h ? Math.min(img.height, Math.ceil((vis * img.height) / h)) : img.height;
-  const sx = Math.round((img.width / w) * 65536), sy = Math.round((srcH / vis) * 65536);
+  const srcW = visW < w ? Math.min(img.width, Math.ceil((visW * img.width) / w)) : img.width;
+  const sx = Math.round((srcW / visW) * 65536), sy = Math.round((srcH / vis) * 65536);
   const src = img.getContext('2d').getImageData(0, 0, img.width, img.height).data;
   const out = document.createElement('canvas');
-  out.width = w; out.height = vis;
-  const x = out.getContext('2d'), d = x.createImageData(w, vis);
+  out.width = visW; out.height = vis;
+  const x = out.getContext('2d'), d = x.createImageData(visW, vis);
   for (let j = 0; j < vis; j++) {
     const r = Math.min(img.height - 1, (j * sy) >>> 16);
-    for (let i = 0; i < w; i++) {
-      const a = (r * img.width + Math.min(img.width - 1, (i * sx) >>> 16)) * 4, b = (j * w + i) * 4;
+    for (let i = 0; i < visW; i++) {
+      const a = (r * img.width + Math.min(img.width - 1, (i * sx) >>> 16)) * 4, b = (j * visW + i) * 4;
       for (let q = 0; q < 4; q++) d.data[b + q] = src[a + q];
     }
   }
