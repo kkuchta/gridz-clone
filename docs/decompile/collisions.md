@@ -50,7 +50,27 @@ Slots after setup, in the order the Things are made. The id column is hacker-bli
 - Setup also adds and removes 14 TextBackgrounds (slots 20–33 in play-1, at 5580–5718), a post per player that it replaces at once, and moves two Sprite_gdc Things from priority 0 to 2 and 3. None of these change the final layout.
 - play-1 adds a PieceSprite and SensorSprite2 at 9665, after the snapshot, in slots 86–87.
 
-**Object ids.** Every GDCObject, Thing or not, takes the next id from the one counter (`GetNextObjectID` @ `0x10008df0`, called from the `GDCObject` constructor). Setup made 1382 objects in play-1 (ids 364–1745) and 1752 in hacker-blips-1 (ids 365–2116); most are AnimWorld, SharedCollection, Controller, MultiWorld and Collection_gdc objects, plus the trail and bullet pools. No id was skipped or set by `SetObjectID`. The camera keeps id 15 from program start. A clone that makes the Things in the order above gets the same relative id order among Things, which is what the `SameType` handlers and the selection list compare. It does not get the same absolute ids, so it wraps at 0x7fff later than the original.
+**Object ids.** Every GDCObject, Thing or not, takes the next id from the one counter (`GetNextObjectID` @ `0x10008df0`, called from the `GDCObject` constructor). No id was skipped or set by `SetObjectID` during setup, and the camera keeps id 15 from program start. Most objects are not Things: AnimWorld, SharedCollection, Controller, MultiWorld and Collection_gdc objects, plus the bullet and trail pools. **Level setup takes 1269 + 42n ids for n players, plus 4t + 10 more when there are t > 0 tokens** (`setup-object-ids.jsonl`, both captures on board size 8). play-1 (n = 2, t = 3) takes 1375 and hacker-blips-1 (n = 10, t = 0) takes 1689, both exact. By phase, counting from the counter at setup start:
+
+| Phase | Ids |
+|---|---|
+| start to the FastBoard | 322 |
+| FastBoard, player 1 (`NewPlayer`) | 24 + 24 |
+| AI players 2..n (`CreateOtherPlayer`); the first loads the AI art | 10 + 9(n − 2) |
+| after the players, up to the cursor | 1 + (n + 1) |
+| cursor and selector to the first AnimGauge | 110 |
+| gauges, to RedBallDirect | 23 |
+| preview robots, to the first console Foreground | 629 |
+| console, to the first post | 123 |
+| homes: player 1, then each other player | 44 + 32(n − 1) |
+| tokens, when t > 0; the first loads the token art | 14 + 4(t − 1) |
+| last two text lines | 8 |
+
+- The preview-robot phase is 629 on level 1 and on level 21, even though their robot levels differ.
+- 10 of the start-to-FastBoard ids are the area grid (`SetMapSize` @ `0x1007cf38` and `MakeAreas` @ `0x100887e0`): an area collection and (size/4)² cells, made twice because `InitNewBoard` sets the map size twice, and the first set is freed. That this phase grows to 2(1 + (size/4)²) on boards 16 and 32 is inferred from the code; no capture covers it yet.
+- **Each AI player's first think takes 7 more ids.** `AIPGController4::ComputeEnergyRatios` @ `0x100621b0`, `ComputeTilePercentRatios` and `ComputePostRatios` @ `0x10063c50` each make their collections only while the pointer is null (`+0x1d8`, `+0x184` and so on), so this happens once per AI player per level. The harness totals (1382 and 1752) include them.
+
+A clone that makes its Things in the order above gets the same relative id order among Things, which is what the `SameType` handlers and the selection list compare. To wrap at 0x7fff where the original does, it must also take the same number of ids.
 
 ## Only Things that changed this frame are tested
 
