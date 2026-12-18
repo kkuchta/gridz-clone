@@ -506,11 +506,13 @@ canvas.addEventListener('mousedown', e => {
   if (custom) { if (e.button === 0) custom.pressed = custom.hit(customArt, customBoard(customArt, custom), [sx, sy]); return; }
   if (setup) { if (e.button === 0) setup.pressed = setup.hit(setupArt, [sx, sy]); return; }
   if (replaying || !game) return;
-  // The summary's signs (Game Control 0x353 done, 0x354 next level, 0x355 try again): done goes
-  // back to the title, try again replays the level and next level starts the one after.
+  // The summary's signs (Game Control 0x353 done, 0x354 next level, 0x355 try again): done is
+  // File → Quit's state, method 403 (ClearGame, then ShowChoices), so it shows the main menu, after
+  // a loss too, where the original crashes on what the loss left behind (gridz-reference.md);
+  // try again replays the level and next level starts the one after.
   if (game.result && !game.options && e.button === 0) {
     const b = summaryButtons(game, art).find(b => sx >= b.left && sx < b.left + b.img.width && sy >= b.top && sy < b.top + b.img.height);
-    if (b?.name === 'done') toTitle();
+    if (b?.name === 'done') toMenu();
     else if (b && game.custom) toMenu(); // a custom game is one level (AnotherLevel returns false)
     else if (b) nextLevel = true;
     if (b) return;
