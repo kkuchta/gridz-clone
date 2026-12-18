@@ -202,7 +202,9 @@ frames = frames.filter((f, i) => {
 });
 
 // Game frames start at the first ChangeTime after the level loads (the clock jumps).
-const g0 = frames.findIndex((f, i) => i > 0 && f.now - frames[i - 1].now > 600);
+// A custom game's robot options screen also follows a jump; level-start.json names its first pass.
+const levelStart = existsSync(dir + 'level-start.json') ? JSON.parse(readFileSync(dir + 'level-start.json', 'utf8')) : null;
+const g0 = levelStart ? frames.findIndex(f => f.now === levelStart.now) : frames.findIndex((f, i) => i > 0 && f.now - frames[i - 1].now > 600);
 const game = frames.slice(g0);
 const before = pre.length + frames.slice(0, g0).reduce((n, f) => n + f.draws.length, 0);
 // A later level starts where the clock jumps again: the summary screen's button (state 0x354
@@ -237,8 +239,17 @@ const SETUP_BEFORE = 4; // draws on the title screen and menus before PopulateLe
 const rng = new Rng(1);
 for (let i = 0; i < SETUP_BEFORE; i++) rng.random('menus');
 rng.trace = [];
+// A Custom Level capture (custom-level-1) starts a custom game: level-start.json gives the
+// board, the players, the bank and the robot choices its robot options screen kept, so the
+// engine goes from that screen's OK straight to the level.
+const customLog = readJsonl('custom-level.jsonl');
+const start = levelStart;
+const custom = customLog.some(h => h.hook === 'SetBoardSize' || h.hook === 'AnotherLevel') && start
+  ? { custom: { boardSize: start.boardSize_31c, enemies: start.enemyCount_316 - 1 }, tokens: [start.budget_aa8],
+      robotChoices: start.robotChoices_a9c.map(c => parseInt(c, 16)) } : null;
 const g = new Game({ levels, level: LEVEL, aiType: AI_TYPE, sound: true, rng,
-  lastTime: game[0].lastTime });
+  lastTime: game[0].lastTime, ...(custom ? { custom: custom.custom, tokens: custom.tokens } : {}) });
+if (g.options && custom) { g.options = null; g.robotChoices = custom.robotChoices; g.initSoundSet(1000); g.loadLevel(0); }
 const setup = rng.trace.length;
 console.log(`capture: ${frames.length} ChangeTime calls, game from #${g0} (now ${game[0].now}, lastTime ${game[0].lastTime}),`,
   `${before} draws before it; engine setup made ${SETUP_BEFORE + setup}`);
@@ -256,9 +267,11 @@ if (before !== SETUP_BEFORE + setup) {
 let firstBad = null, firstPos = null, firstState = null;
 // robots-state.jsonl: every robot's type, owner and float32 position, read at entry to each
 // ChangeTime, so after the pass before it. Robots are matched as a multiset, without addresses.
-// Only captures without camera.jsonl use it: there it lists every robot, while enslaver-2's lists
-// only the ones its regions cover.
-const robotStates = new Map(cam.length ? [] : readJsonl('robots-state.jsonl').map(r => [r.now, r.robots]));
+// It is checked only when it covers every robot robots.jsonl made: enslaver-2's covers only the
+// ones its regions read.
+const stateRows = readJsonl('robots-state.jsonl'), stateThings = new Set(stateRows.flatMap(r => r.robots.map(t => t.thing)));
+const madeRobots = readJsonl('robots.jsonl').filter(r => r.thing);
+const robotStates = new Map(madeRobots.length && madeRobots.every(r => stateThings.has(r.thing)) ? stateRows.map(r => [r.now, r.robots]) : []);
 const robotKey = (type, owner, pos) => `${type}/${owner}/${pos.join(',')}`;
 // The 3D cursor and the Thing made with it (TestCursor3dSprite) are ground-level Things too:
 // drop each woken entry that sits where the cursor ended that pass (camera.jsonl rounds to 4 places).
