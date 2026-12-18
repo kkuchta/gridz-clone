@@ -53,6 +53,11 @@ LINES = [
     ('monaco12b', CAP('digits-1', 13200), YELLOW, '1234567890  (1029384756', 420, 0x73 + 157),
     ('monaco12b', CAP('digits-1', 13200), YELLOW, '1234567890', 420, 0x9b + 157),
     ('monaco12b', CAP('digits-1', 13200), YELLOW, '98765', 420, 0xc3 + 157),
+    # The setup screen's name (Geneva 18 bold, centred on (0x17d, 0x107)), typed in the name dialog.
+    # Bold 18 glyphs often touch, so 39129's "The quick brown fox..." can't be split, and the "y"
+    # of "lazy" draws in two runs, so 39732 stops before it.
+    ('geneva18b', os.path.join(ROOT, 'harness/captures/menus-1/shots/038185-newgame-open.png'), YELLOW, 'Harness', ('centre', 0x17d, 280, 521), 288),
+    ('geneva18b', os.path.join(ROOT, 'harness/captures/menus-1/shots/039732-name2-ok.png'), YELLOW, '3456789 a laz', ('centre', 0x17d, 280, 521), 288),
 ]
 # menus-1's Help screenshots (with the menu bar, so window row + 20): the hub's labels, the
 # compass's "next" and "previous", and every left-aligned tutorial line (TUTORIAL_TEXT in
@@ -94,6 +99,7 @@ TEXT_LOGS = [os.path.join(ROOT, 'harness', 'captures', c, 'text.jsonl') for c in
 WIDTH_FONTS = {(3, 9, 1): 'geneva9b', (3, 12, 1): 'geneva12b'}
 SMOOTHED = {'geneva12b'}
 ABOVE, BELOW = 12, 4  # rows kept above and below the baseline
+ABOVE_18 = 14         # Geneva 18's capitals reach 13 rows up
 # A constraint the lines alone cannot give: Monaco is monospaced, so its space, seen only between
 # glyphs, has the digits' advance.
 MONOSPACED = {'monaco12b'}
@@ -115,7 +121,8 @@ def main():
     lines = []  # (font, is Help, text, [(char, bitmap)], equations)
     for font, path, colour, text, pen, base in LINES:
         a = np.asarray(Image.open(path).convert('RGB')).astype(int)
-        band = a[base - ABOVE:base + BELOW + 1]
+        ab = ABOVE_18 if font == 'geneva18b' else ABOVE
+        band = a[base - ab:base + BELOW + 1]
         mask = (band == colour).all(-1)
         help_line = path.startswith(MENUS)
         # Help's lines sit 14 rows apart, so only the line's own offscreen counts: 10 rows above
@@ -124,6 +131,8 @@ def main():
         chars = [c for c in text if c != ' ']
         found = runs(mask)
         if isinstance(pen, int): found = [r for r in found if r[0] >= pen - 2]
+        # A centred line can give the columns its text spans, to leave out art in its band.
+        elif len(pen) > 2: found = [r for r in found if pen[2] <= r[0] and r[1] <= pen[3]]
         if len(found) < len(chars):
             # Bold glyphs can touch ("ff" in Geneva 9), which joins their ink; such a Help line
             # is left out, since its letters show elsewhere.
@@ -222,7 +231,7 @@ def main():
                 print(f'{font} {c!r}: {len(maps) - len(ranked[0])} of {len(maps)} copies differ and are ignored')
             first = ranked[0][0]
             rows = [y for y in range(first.shape[0]) if first[y].any()]
-            glyphs[c] = {'lb': sol.get(('lb', c), 0), 'adv': sol.get(('adv', c)), 'top': rows[0] - ABOVE,
+            glyphs[c] = {'lb': sol.get(('lb', c), 0), 'adv': sol.get(('adv', c)), 'top': rows[0] - (ABOVE_18 if font == 'geneva18b' else ABOVE),
                          'rows': [''.join('#' if v else '.' for v in first[y]) for y in range(rows[0], rows[-1] + 1)]}
         if ('adv', ' ') in sol: glyphs[' '] = {'lb': 0, 'adv': int(sol['adv', ' ']), 'top': 0, 'rows': []}
         # A centred line's pen should be its centre − ⌊StringWidth/2⌋ (SetText in mode 0x11). The

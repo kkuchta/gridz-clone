@@ -12,7 +12,7 @@ import { BLADE_SCRIPT } from './engine/scripts.js';
 import { ArmController, Hacker5Controller } from './engine/robots.js';
 import { toolType, TOOL_SELECT } from './engine/ui.js';
 import { world2Tile } from './engine/board.js';
-import { LABELS as MENU_LABELS, HELP_AT as MENU_HELP_AT, SETUP, CUSTOM, SAVED, OPTIONS_AT, HELP_HUB, HELP_COMPASS, TUTORIAL_TEXT, CREDIT_LINES } from './menus.js';
+import { LABELS as MENU_LABELS, HELP_AT as MENU_HELP_AT, SETUP, CUSTOM, SAVED, NAME_DIALOG, OPTIONS_AT, HELP_HUB, HELP_COMPASS, TUTORIAL_TEXT, CREDIT_LINES } from './menus.js';
 import { MOVIE_AT, USE_AT, UNUSE_AT, OK_AT, CANCEL_AT, SLOT_AT } from './engine/robot-options.js';
 
 export const W = 640, H = 460;
@@ -1071,10 +1071,12 @@ export function renderSetup(ctx, art, setupArt, screen) {
   ctx.drawImage(tinted(a.color, 1, look), ...at('color'));
   ctx.drawImage(tinted(a.robot, 1, look), ...at('robot'));
   ctx.drawImage(textureSwatch(tinted(art.textures[screen.texture], 1, look)), ...at('texture'));
+  // The name is drawn under the name button, whose black covers a long name from x 521
+  // (menus-1 39129).
+  textLine(ctx, art, screen.name, ...at('nameText'), 0x11, YELLOW, 'geneva18b');
   ctx.drawImage(a.name[0], ...at('name'));
   for (const b of ['cancel', 'ok']) ctx.drawImage(a[b][screen.pressed === b ? 1 : 0], ...at(b));
   for (const b of ['smart', 'timed', 'blips']) ctx.drawImage(a[b][screen[b] ? 1 : 0], ...at(b));
-  textLine(ctx, art, screen.name, ...at('nameText'), 0x11, YELLOW, 'geneva18b');
   textLine(ctx, art, a.helpLine, ...at('help'), 0x20, YELLOW);
 }
 
@@ -1136,6 +1138,31 @@ export function renderSaved(ctx, art, a, screen) {
   if (row < SAVED.lines) ctx.drawImage(a.indicator, lx - 20 - a.indicator.width, screen.lineY(row) - (a.indicator.height >> 1));
   for (const n of ['cancel', 'ok']) ctx.drawImage(a[n][down(n)], ...SAVED[n]);
   textLine(ctx, art, a.savedHelp, ...SAVED.help, 0x20, YELLOW);
+}
+
+// The name dialog (menus.js NameDialog) over whatever screen opened it. Charcoal's characters are
+// coverage maps drawn in black over the field's white; the pen starts one pixel inside the
+// field and moves by each character's fitted advance, rounded to the pixel.
+export function renderNameDialog(ctx, art, dialog) {
+  const font = art.charcoal, [cx, cy] = NAME_DIALOG.content, [fl, ft, fr, fb] = NAME_DIALOG.field;
+  ctx.drawImage(art.nameDialog, ...NAME_DIALOG.at);
+  ctx.save();
+  ctx.beginPath(); ctx.rect(cx + fl, cy + ft, fr - fl, fb - ft); ctx.clip();
+  let pen = cx + fl + 1;
+  for (const ch of dialog.text) {
+    const g = font.glyphs[ch];
+    if (g?.rows.length) {
+      g.rows.forEach((row, r) => {
+        for (let i = 0; i < row.length / 2; i++) {
+          const a = parseInt(row.slice(2 * i, 2 * i + 2), 16) / 255;
+          if (a) { ctx.fillStyle = `rgba(0,0,0,${a})`; ctx.fillRect(Math.floor(pen + 0.5) + g.lb + i, g.top - 20 + r, 1, 1); }
+        }
+      });
+    } else if (!g) { ctx.fillStyle = '#000'; ctx.font = 'bold 12px Charcoal, Chicago, sans-serif'; ctx.fillText(ch, Math.floor(pen + 0.5), cy + ft + 13); }
+    pen += g?.adv || (g ? (g.rows[0].length / 2) + 2 : ctx.measureText(ch).width);
+  }
+  ctx.restore();
+  if (dialog.caretOn()) { ctx.fillStyle = '#000'; ctx.fillRect(Math.floor(pen + 0.5), cy + ft + 1, 1, 15); }
 }
 
 // The options screen's monitor: a scale-6 sheet at world (13, 0, 4) from the title's camera, drawn

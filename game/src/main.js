@@ -7,10 +7,10 @@ import { Recorder, runReplay } from './engine/replay.js';
 import { Rng } from './engine/rng.js';
 import { GAME } from './engine/constants.js';
 import { loadArt, loadCustomArt, loadSavedArt, loadHelpArt, loadLoadingPicture, loadMenuArt, loadOptionsArt, loadOptionsScreenArt, loadSetupArt, loadTitleArt, robotLists, setPlayerLooks } from './assets.js';
-import { MainMenu, SetupScreen, OptionsScreen, HelpScreen, CustomLevelScreen, SavedGameScreen } from './menus.js';
+import { MainMenu, SetupScreen, OptionsScreen, HelpScreen, CustomLevelScreen, SavedGameScreen, NameDialog } from './menus.js';
 import { listSaves, createSave, writeSave } from './saves.js';
 import { Sound, loadSoundSets, SET, SOUND } from './sound.js';
-import { render, renderCustom, renderSaved, customBoard, renderHelp, renderLoading, renderMenu, renderOptions, renderOptionsScreen, optionsMonitor, renderSetup, renderTitle, summaryButtons, TitleSequence, W, H } from './render.js';
+import { render, renderCustom, renderSaved, renderNameDialog, customBoard, renderHelp, renderLoading, renderMenu, renderOptions, renderOptionsScreen, optionsMonitor, renderSetup, renderTitle, summaryButtons, TitleSequence, W, H } from './render.js';
 
 const $ = s => document.querySelector(s);
 /** @type {HTMLCanvasElement} */
@@ -66,6 +66,13 @@ let help = null;
 let custom = null;
 /** @type {SavedGameScreen | null} */
 let saved = null;
+/** @type {NameDialog | null} */
+let nameDialog = null;
+// ChangePlayerName: OK with some text renames the player; Cancel or an empty answer keeps the name.
+function closeNameDialog(b) {
+  if (b === 'ok' && nameDialog.text && setup) { setup.name = nameDialog.text; localStorage.setItem('gridz.name', setup.name); }
+  nameDialog = null;
+}
 // The campaign's save file (PowerGridGame +0xbc6): made by New Game, picked on Saved Game, none
 // for a custom game. `savedWin` is the level whose win it has recorded.
 /** @type {import('./saves.js').Save | null} */
@@ -172,6 +179,7 @@ function frame() {
     else if (prefs) { prefs.advance(now - menuLast); renderOptionsScreen(ctx, prefsArt, prefs); }
     else if (help) { if (!renderHelp(ctx, art, helpArt, help, now)) renderLoading(ctx, loadingPicture); }
     else renderSetup(ctx, art, setupArt, setup);
+    if (nameDialog) { nameDialog.advance(now - menuLast); renderNameDialog(ctx, art, nameDialog); }
     menuLast = now;
     requestAnimationFrame(frame); return;
   }
@@ -239,6 +247,7 @@ canvas.addEventListener('mousemove', e => {
 addEventListener('mouseup', e => {
   down = false;
   const [sx, sy] = canvasPoint(e);
+  if (nameDialog) { const b = nameDialog.release([sx, sy]); if (b) closeNameDialog(b); return; }
   if (help) {
     const b = help.release(helpArt, [sx, sy]);
     if (b === 'menu') toMenu();
@@ -279,11 +288,7 @@ addEventListener('mouseup', e => {
     campaign = createSave({ name: setup.name, look, aiType, timedPosts, blips }); // NewSavedGameFile
     setup = null; start(0, { aiType, timedPosts, blips, look, texture });
   }
-  else if (b === 'name') {
-    // DoEnterStringDialog: an empty answer or Cancel keeps the name.
-    const n = prompt('Enter your name:', setup.name);
-    if (n) { setup.name = n.slice(0, 31); localStorage.setItem('gridz.name', setup.name); }
-  }
+  else if (b === 'name') nameDialog = new NameDialog();
   else if (b === 'cancel') toMenu();
 });
 
@@ -311,6 +316,7 @@ canvas.addEventListener('mousedown', e => {
   }
   if (help) { if (e.button === 0) help.pressed = help.hit(helpArt, [sx, sy]); return; }
   if (prefs) { if (e.button === 0) prefs.pressed = prefs.hit(prefsArt, optionsMonitor(prefsArt, prefs), [sx, sy]); return; }
+  if (nameDialog) { if (e.button === 0) nameDialog.pressed = nameDialog.hit([sx, sy]); return; }
   if (saved) { if (e.button === 0) saved.pressed = saved.hit(savedArt, [sx, sy]); return; }
   if (custom) { if (e.button === 0) custom.pressed = custom.hit(customArt, customBoard(customArt, custom), [sx, sy]); return; }
   if (setup) { if (e.button === 0) setup.pressed = setup.hit(setupArt, [sx, sy]); return; }
@@ -333,6 +339,8 @@ addEventListener('keydown', e => {
   sound.unlock();
   if (titleSeq) { endTitle(); return; }
   capsLock = e.getModifierState('CapsLock'); optionKey = e.altKey;
+  // The modal dialog takes every key while it is up (ModalDialog).
+  if (nameDialog) { const b = nameDialog.key(e); if (b) closeNameDialog(b); e.preventDefault(); return; }
   if (e.key in KEY_CODES) { held.add(e.key); seen.add(e.key); e.preventDefault(); }
   if (e.key === 'p') { paused = !paused; still = false; }
 });

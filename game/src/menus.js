@@ -429,3 +429,34 @@ export class SavedGameScreen {
     return undefined;
   }
 }
+
+// The name dialog (PowerGridGame::ChangePlayerName → DoEnterStringDialog @ 0x1008d490): the
+// system's modal dialog DLOG 6001 with DITL 6001 and ParamText "Please enter your new name.".
+// Mac OS 9 draws it, so the clone shows the empty dialog as menus-1 38629 caught it (its
+// top-left at window (152, 166), with its frame and shadow) and types into it in Charcoal 12, fitted from 38895 and 39498.
+// The field starts empty. Return or Enter is OK and Escape Cancel (MyFilter); OK returns the
+// text and Cancel nothing. The rects are DITL 6001's, from the dialog's content at (157, 170).
+export const NAME_DIALOG = {
+  at: [152, 166], content: [157, 170], ok: [244, 81, 312, 101], cancel: [164, 81, 228, 101],
+  field: [8, 43, 313, 59],
+};
+export class NameDialog {
+  constructor() { this.text = ''; this.pressed = null; this.ticks = 0; }
+  advance(dt) { this.ticks += dt; }
+  // TextEdit's insertion point blinks with the caret time, 32 ticks on and 32 off.
+  caretOn() { return Math.floor(this.ticks / 32) % 2 === 0; }
+  hit([h, v]) {
+    const [cx, cy] = NAME_DIALOG.content;
+    return ['ok', 'cancel'].find(b => { const [l, t, r, bt] = NAME_DIALOG[b]; return h >= cx + l && v >= cy + t && h < cx + r && v < cy + bt; }) ?? null;
+  }
+  // A key: 'ok' or 'cancel' when it closes the dialog.
+  key(e) {
+    if (e.key === 'Enter') return 'ok';
+    if (e.key === 'Escape' || (e.metaKey && e.key === '.')) return 'cancel';
+    if (e.key === 'Backspace') this.text = this.text.slice(0, -1);
+    else if (e.key.length === 1 && !e.metaKey && !e.ctrlKey && this.text.length < 255) this.text += e.key;
+    this.ticks = 0;
+    return null;
+  }
+  release(point) { const b = this.pressed; this.pressed = null; return b && this.hit(point) === b ? b : null; }
+}
