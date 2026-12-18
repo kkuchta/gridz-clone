@@ -39,3 +39,12 @@ A live recording that walks Gridz's front end with the mouse and keyboard and ta
 
 - **Help leaks memory, and enough of it ends the session.** Each help page makes a new controller, about 0.9 MB above the last one (`states.jsonl`: 0xdd23be0 at tick 8555, 0xe0ee3f0 at 9643, 0xeb67fa0 at 27770, 0xf172200 at 35886). After some 20 pages and the other screens, the new game can't load its sound set and Gridz quits with −108. A short session doesn't hit this; the clone needn't reproduce it.
 - **Saved Game with no saved games** shows the empty list screen. This capture has no saved game to open, because the File menu can't save one.
+
+## The name dialog's field (`name-dialog.jsonl`, fitted rule R9)
+
+From a replay with `examples/gridz_name_dialog_regions.json` over ticks 38400–38690, one row per hit of `ChangePlayerName` (code+0x3edd0), `TextBackground::GetText`, `DoEnterStringDialog` (code+0x8d490), `ESOpenThisDialog` (code+0x8da80), `PutDlgString` (code+0xf4a0), `SetDialogItemText` and `SelectDialogItemText`, with the Pascal string each gets.
+
+- **The code fills in the name and selects it.** At 38437 `ChangePlayerName` reads "Harness" from the setup screen and passes it to `DoEnterStringDialog`. At 38440 `PutDlgString(dlg, 3, "Harness", 1)` calls `SetDialogItemText` with "Harness" and `SelectDialogItemText(dlg, 3, 0, 0x7fff)`.
+- **The field still draws empty.** In the 38629 screenshot, and in every replay frame until typing starts at 38630, the field's pixels are all #F8F8F8: no text and no selection highlight.
+- The first keystroke replaces the selected "Harness": the field then reads "The quick…" with no "Harness" in it. So an empty field that typing fills matches what the player sees.
+- Why "Harness" doesn't draw is unknown. Pressing an arrow key before typing, which would drop the selection, is the test that would tell.

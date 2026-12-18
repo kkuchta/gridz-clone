@@ -50,16 +50,22 @@ Only builders were bought, and **no robot was steered**: both drags planted post
 
 There is no level-summary screen, because the level didn't end.
 
-## The first passes' drawing (`first-passes-blits.jsonl`, fitted rule R10)
+## The title sequence's drawing (`first-passes-blits.jsonl`)
 
-From a replay with `examples/gridz_radar_copy_regions.json` over ticks 1140–1310, which cover the first five passes (`ChangeTime` at 1151, 1249, 1293, 1300 and 1307). One row per hit, in instruction order, of `ChangeTime`, `ForegroundDirect::AddToScene` (code+0x6f750), `HalfScene::RenderBackground` (code+0x5220), `PGScene::RenderBackground` (code+0x67b0), `OffScreen::Copy` (code+0x54990), `DuplicateToWindow` (code+0x54390) and every `OffScreen::CopyTo` overload. Rects are `[top, left, bottom, right]`; `copyToRect6` is the rect in r6, and `dupRect` the one in r5.
+From a replay with `examples/gridz_radar_copy_regions.json` over ticks 1140–1310. **These are the title sequence's passes, not the game's**: the level starts at 9621. One row per hit of `ChangeTime`, `ForegroundDirect::AddToScene` (code+0x6f750), `HalfScene::RenderBackground` (code+0x5220), `PGScene::RenderBackground` (code+0x67b0), `OffScreen::Copy` (code+0x54990), `DuplicateToWindow` (code+0x54390) and every `OffScreen::CopyTo` overload. Rects are `[top, left, bottom, right]`. Each pass copies background `0xdbbc7a0` into the screen buffer `0xdbb5f60` and then five part copies, and duplicates `0xdbb5f60` to the window at `[20, 0, 480, 640]` (code+0x50ac). The `OffScreen::Copy` from 1295 draws the red robot.
 
-- **`ForegroundDirect::AddToScene` and `HalfScene::RenderBackground` never run** in these passes.
-- **`0xdbb5f60` is the whole-screen back buffer**, not a radar offscreen: each pass ends with `DuplicateToWindow(0xdbb5f60 → window, [20, 0, 480, 640])` from code+0x50ac. Its coordinates are the window's less the 20-pixel menu bar.
-- Each pass first copies the background offscreen `0xdbbc7a0` (460 × 640) into it whole (`CopyTo` from code+0x5827c). It then copies five offscreens `0xdbbcf10`, `0xdbbd190`, `0xdbbd410`, `0xdbbd690` and `0xdbbd910` from code+0x57fd0, to `[53,113,104,168]`, `[122,113,174,168]`, `[196,130,244,151]`, `[117,269,163,314]` and `[111,332,170,384]`, the same in every pass.
-- From the third pass (1293), two more offscreens come from code+0x5827c right after the background, `0xdd82770` to `[378,120,392,330]` and `0xdd83830` to `[422,210,436,462]`. One sprite is also drawn through `CopyTo` from code+0x598d4, which calls `OffScreen::Copy` from code+0x51a80. At 1295 that copy has source `[0,0,73,84]` and destination `[109,389,193,485]`; its source port is 460 × 640.
-- `PGScene::RenderBackground` runs at 1153, 1244 and 1305, outside the passes. Each time it duplicates the background `0xdbbc7a0` straight to the window (code+0x687c).
-- **No copy draws the radar's marker** in these passes. The radar's port is `[5, 288, 133, 416]` in the back buffer. Only the lower parts of the fourth and fifth part copies above overlap it, and those copies are the same in every pass. The earlier QuickDraw hooks (`CopyBits`, `FrameRect`, `PaintRect`, `LineTo`) never hit either. So the marker is drawn some other way, probably by writing pixels directly. The 127 × 127 clip is still unexplained.
+## The level's first passes and the radar marker (`level-start-blits.jsonl`, fitted rule R10)
+
+From a replay with `examples/gridz_radar_level_regions.json` over ticks 9600–9710, which covers the level's first passes (`ChangeTime` at 9621, 9651, 9665, 9681 and 9694). It logs the same calls, plus `Background::AddToScene` (code+0x8fbd0) and `AnimWorld::DrawFrame` (code+0x58040), with DrawFrame's point (`r1+0x38`) and the out-rect it fills (`*(r1+0x3c)`, read at its return). Each `ChangeTime` row has the scene `0xdbb1e30`'s radar `AlignWorld` (`+0x34`) and `+0x68`.
+
+- **The radar AlignWorld is `0xdeaa8c0`,** and scene `+0x68` is 3 in every pass. `CreateRadar` ran before this window.
+- **The marker draws into the radar offscreen.** In each pass, MultiWorld `0xdf40940`'s `DrawFrame` (from code+0x59d64) calls `CopyTo(OffScreen*, s, Rect*, s)` (code+0x51150, from code+0x5827c) with source `0xdf40940` and destination `0xdeaa8c0`. Frame 0, r5 = 36, r10 = 17.
+  - 9643: point (v 112, h 112), rect `[104, 104, 120, 120]`.
+  - 9661, 9676, 9691 and 9704: point (v 128, h 96), rect `[120, 88, 136, 104]`. **That rect runs 8 pixels past the radar's 128-pixel bottom edge**, so this is the case the 127 × 127 clip covers.
+  - No `OffScreen::Copy` follows these calls: `CopyTo` blits by itself.
+- At those calls the AlignWorld's `+0x90` and `+0x96` both hold `0x0deac7c0`, `+0xa2` is 0 and `+0xa6` is 1 (as shorts; `destWords` keeps the raw words).
+- **The radar reaches the window** through `DuplicateToWindow(0xdeaa8c0 → [25, 288, 153, 416])` from code+0x50ec, once per pass after the scene is drawn (9648, 9664, …).
+- `Background::AddToScene` runs three times a pass, on `0xe0fb340`, `0xe122e80` and `0xe1234c0`. Each calls `DrawFrame` into the view offscreen `0xdeaa750` (from code+0x8fc8c) with points (v 44, h 38), (20, 50) and (20, 36). Their out-rects are `[44, 38, 58, 248]`, `[6, 50, 20, 80]` and `[13, -69, 27, 141]`.
 
 ## What it shows
 

@@ -1,0 +1,14 @@
+{"tick":38401,"icount":59924302531,"hook":"TextBackground::SetText(Uc*)","r3":"0xf133bb0","r4":"0xdbaf500","r5":"0xd0d7f","r6":"0x68fff740","lr":"code+0x3f234"}
+{"tick":38407,"icount":59927059260,"hook":"TextBackground::SetText(Uc*)","r3":"0xf133bb0","r4":"0xdbaf500","r5":"0xd0d7f","r6":"0x68fff740","lr":"code+0x3f234"}
+{"tick":38413,"icount":59929791328,"hook":"TextBackground::SetText(Uc*)","r3":"0xf133bb0","r4":"0xdbaf500","r5":"0xd0d7f","r6":"0x68fff740","lr":"code+0x3f234"}
+{"tick":38419,"icount":59933065550,"hook":"TextBackground::SetText(Uc*)","r3":"0xf133bb0","r4":"0xdbaf500","r5":"0xd0d7f","r6":"0x68fff740","lr":"code+0x3f234"}
+{"tick":38425,"icount":59935790087,"hook":"TextBackground::SetText(Uc*)","r3":"0xf133bb0","r4":"0xf3a38a0","r5":"0x28","r6":"0xdd38645","lr":"code+0x3f20c"}
+{"tick":38432,"icount":59939216301,"hook":"TextBackground::SetText(Uc*)","r3":"0xf133bb0","r4":"0xf3a38a0","r5":"0x28","r6":"0xdd38645","lr":"code+0x3f20c"}
+{"tick":38437,"icount":59941644146,"hook":"TextBackground::SetText(Uc*)","r3":"0xf133bb0","r4":"0xf3a38a0","r5":"0x28","r6":"0xdd38645","lr":"code+0x3f20c"}
+{"tick":38437,"icount":59941751414,"hook":"ChangePlayerName","r3":"0xdbaea40","r4":"0x1be","r5":"0x0","r6":"0xe6d04c0","lr":"code+0x2d460"}
+{"tick":38437,"icount":59941751426,"hook":"TextBackground::GetText","r3":"0xf01cba0","r4":"0xf3a3480","r5":"0x0","r6":"0xe6d04c0","lr":"code+0x3ee00"}
+{"tick":38437,"icount":59941758932,"hook":"DoEnterStringDialog","r3":"0xf3a3480","r4":"0x3","r5":"0xc","r6":"0xaa0","lr":"code+0x3ee24"}
+{"tick":38437,"icount":59941822122,"hook":"ESOpenThisDialog","r3":"0xf3a3480","r4":"0x20","r5":"0x6806d9cc","r6":"0x0","lr":"code+0x8d4e0","string":"Harness"}
+{"tick":38440,"icount":59943315590,"hook":"PutDlgString","r3":"0xdd211a0","r4":"0x3","r5":"0xf3a3480","r6":"0x1","lr":"code+0x8db08","string":"Harness"}
+{"tick":38440,"icount":59943505180,"hook":"SetDialogItemText","r3":"0xdbacc30","r4":"0xf3a3480","r5":"0x0","r6":"0x68fff740","lr":"code+0xf4ec","string":"Harness"}
+{"tick":38440,"icount":59943507594,"hook":"SelectDialogItemText","r3":"0xdd211a0","r4":"0x3","r5":"0x0","r6":"0x7fff","lr":"code+0xf528"}

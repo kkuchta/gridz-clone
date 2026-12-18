@@ -1,0 +1,16 @@
+{
+ "lastTime": {"addr": "r2+0x6690", "size": 4, "at": ["code+0x5d7d0"]},
+ "scene": {"addr": "0xdbb1e30", "size": "0x80", "at": ["code+0x5d7d0", "code+0x54390"]},
+ "radarScene": {"addr": "r3", "size": "0x80", "ret": true, "at": ["code+0x5450"]},
+ "copyRect6": {"addr": "r6", "size": 8, "at": ["code+0x503a0","code+0x50500","code+0x506e0","code+0x50c60","code+0x50ea0","code+0x51150","code+0x51940","code+0x52210","code+0x52810"]},
+ "copyDest": {"addr": "r4", "size": "0xb0", "at": ["code+0x503a0","code+0x50500","code+0x506e0","code+0x50c60","code+0x50ea0","code+0x51150","code+0x51940","code+0x52210","code+0x52810"]},
+ "copySrc": {"addr": "r3", "size": "0xb0", "at": ["code+0x503a0","code+0x50500","code+0x506e0","code+0x50c60","code+0x50ea0","code+0x51150","code+0x51940","code+0x52210","code+0x52810"]},
+ "srcRect": {"addr": "r7", "size": 8, "at": ["code+0x54990"]},
+ "dstRect": {"addr": "r8", "size": 8, "at": ["code+0x54990"]},
+ "dstPort": {"addr": "r1+0x3c", "size": 4, "at": ["code+0x54990"]},
+ "dupRect": {"addr": "r5", "size": 8, "at": ["code+0x54390"]},
+ "dupSrc": {"addr": "r3", "size": "0xb0", "at": ["code+0x54390"]},
+ "dfPoint": {"addr": "r1+0x38", "size": 4, "at": ["code+0x58040"]},
+ "dfDest": {"addr": "r4", "size": "0xb0", "at": ["code+0x58040"]},
+ "dfOutRect": {"addr": "r1+0x3c", "deref": ["0"], "size": 8, "ret": true, "at": ["code+0x58040"]}
+}
