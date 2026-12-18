@@ -482,6 +482,20 @@ test('the selection list keeps duplicates and a menu command reaches every liste
   assert.deepEqual([a.controller.stbl, b.controller.stbl], [1007, 1007]);
 });
 
+// command-menu-1's edge probes: a builder's menu opened at (v 99, h 405) with Work under the
+// mouse spans h 361-448, but its items hit only at h 378-431, rows 78-91 and 92-105.
+test('a command menu item hits only in its 54-pixel box centred on the menu', () => {
+  const g = new Game({ levels, level: 0 });
+  const a = g.makeRobot(0x28, 1, [39, 0, 39]), s = g.cursor.controller;
+  Object.assign(a, { commandNumber: 2 }); // the current command is Work
+  s.view = [99, 405]; s.startView = [99, 405]; s.menuTimer = 0; g.dt = 1;
+  s.checkCommandMenu(a, g, false);
+  assert.deepEqual(s.menu.rect, { top: 70, left: 361, bottom: 114, right: 449 });
+  const at = (v, h) => { s.view = [v, h]; s.checkCommandMenu(a, g, false); return s.item; };
+  assert.deepEqual([at(85, 377), at(85, 378), at(85, 431), at(85, 432), at(99, 378), at(99, 431)], [-1, 1, 1, -1, 2, 2]);
+  assert.deepEqual([at(77, 405), at(78, 405), at(91, 405), at(92, 405), at(105, 405), at(106, 405)], [-1, 1, 1, 2, 2, -1]);
+});
+
 test('a guard order takes the next selected non-striker after the selector\'s cursor, and the next order moves on', () => {
   const g = new Game({ levels, level: 0 });
   const b1 = g.makeRobot(0x28, 1, [39, 0, 39]), x = g.makeRobot(0x2e, 1, [39, 0, 39]), b2 = g.makeRobot(0x28, 1, [39, 0, 39]);
