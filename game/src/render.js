@@ -374,11 +374,14 @@ function drawFrame(ctx, img, frame, x, y, k, center, dx, dy, flip) {
   const top = Math.trunc(y) + 1 - (center ? Math.trunc(fh * k) >> 1 : Math.trunc(fh * k)) + Math.trunc((cy + oy) * k);
   const bottom = VIEW_Y + VIEW_H;
   if (w <= 0 || h <= 0 || top >= bottom || left >= W) return;
-  // The view's right edge clips the columns the same way (enslaver-2 12000's striker); no capture
-  // yet shows a mirrored frame clipped there.
-  const visW = flip ? w : Math.min(w, W - left);
-  const sh = shrunk(img, w, h, Math.min(h, bottom - top), visW);
-  drawAtXY(ctx, sh, left, top, sh.width, sh.height, flip);
+  // The view's side edges clip the columns the same way: the right edge leaves the frame's first
+  // columns (enslaver-2 12000's striker), the left edge its last ones (the whip pulses at
+  // enslaver-2 15000, the flail ball at bullet-seeds-1 14130). No capture yet shows a mirrored
+  // frame clipped at a side.
+  const cut = flip ? 0 : Math.max(0, -left), visW = flip ? w : Math.min(w, W - left) - cut;
+  if (visW <= 0) return;
+  const sh = shrunk(img, w, h, Math.min(h, bottom - top), visW, cut > 0);
+  drawAtXY(ctx, sh, left + cut, top, sh.width, sh.height, flip);
 }
 
 // A frame shrunk to w × h the way the original's scalers (ScalePixMapTransparent and its
@@ -387,16 +390,18 @@ function drawFrame(ctx, img, frame, x, y, k, center, dx, dy, flip) {
 // other ones. When the view's bottom edge leaves only `vis` of the h rows, the scaler gets
 // proportionally fewer source rows, rounded up, and spreads them over those (bullet-seeds-1 at
 // 12201: 22 of the frame's 90 rows for the 11 of 46 rows left; near robots at the view's foot,
-// such as level21-1 13200 and play-1 16440, fit only the rounded-up count). The right edge
-// leaving `visW` of the w columns does the same to the columns.
+// such as level21-1 13200 and play-1 16440, fit only the rounded-up count). A side edge leaving
+// `visW` of the w columns does the same to the columns, from the frame's right end when the cut
+// is on the left (`fromRight`).
 const shrinks = new WeakMap();
-function shrunk(img, w, h, vis, visW = w) {
+function shrunk(img, w, h, vis, visW = w, fromRight = false) {
   let m = shrinks.get(img);
   if (!m) shrinks.set(img, (m = new Map()));
-  const key = `${w}x${h}x${vis}x${visW}`;
+  const key = `${w}x${h}x${vis}x${visW}x${fromRight}`;
   if (m.has(key)) return m.get(key);
   const srcH = vis < h ? Math.min(img.height, Math.ceil((vis * img.height) / h)) : img.height;
   const srcW = visW < w ? Math.min(img.width, Math.ceil((visW * img.width) / w)) : img.width;
+  const x0 = fromRight ? img.width - srcW : 0;
   const sx = Math.round((srcW / visW) * 65536), sy = Math.round((srcH / vis) * 65536);
   const src = img.getContext('2d').getImageData(0, 0, img.width, img.height).data;
   const out = document.createElement('canvas');
@@ -405,7 +410,7 @@ function shrunk(img, w, h, vis, visW = w) {
   for (let j = 0; j < vis; j++) {
     const r = Math.min(img.height - 1, (j * sy) >>> 16);
     for (let i = 0; i < visW; i++) {
-      const a = (r * img.width + Math.min(img.width - 1, (i * sx) >>> 16)) * 4, b = (j * visW + i) * 4;
+      const a = (r * img.width + Math.min(img.width - 1, x0 + ((i * sx) >>> 16))) * 4, b = (j * visW + i) * 4;
       for (let q = 0; q < 4; q++) d.data[b + q] = src[a + q];
     }
   }
