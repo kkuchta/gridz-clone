@@ -36,3 +36,22 @@ export function levelSettings(levels, index) {
     robotLevels: l.robotLevels.slice(),
   };
 }
+
+// AnotherLevel @ 0x10040290, its branch straight after the Custom Level screen: no Lvls record,
+// no tokens on the board, AI move time 20-40, and the computer players' robot levels rolled from
+// the token count t (bank item 0). The top three rise by t's tier, which spends it; what is left
+// lifts the first three, drawing GetRandom(3) or GetRandom(2) for each from 30 up. Those are its
+// only random draws.
+export function customSettings({ boardSize, enemies }, t, rng) {
+  const robotLevels = [1, 1, 1, 0, 0, 0];
+  for (const [min, level] of [[120, 5], [60, 4], [30, 3], [15, 2]]) {
+    if (t < min) continue;
+    robotLevels.fill(level, 3); t -= min; break;
+  }
+  for (let i = 0; i < 3; i++) {
+    if (t >= 60) robotLevels[i] = 2 + rng.getRandom(3, 'custom robot level');
+    else if (t >= 30) robotLevels[i] = 2 + rng.getRandom(2, 'custom robot level');
+    else if (t >= 15) robotLevels[i] = 2;
+  }
+  return { boardSize, players: enemies + 1, tokens: 0, moveTimeMin: 20, moveTimeMax: 40, robotLevels };
+}

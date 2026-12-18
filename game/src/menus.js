@@ -273,3 +273,81 @@ export class HelpScreen {
     return null;
   }
 }
+
+// The Custom Level screen (PowerGridGame::ShowGameOptions @ 0x10037de0), from the main menu's
+// Custom Level. Game Options Background.PICR, then in ShowGameOptions' order:
+// - Board size (MakeBoardSizeButton, BoardSize Button Control 2): a 3D sprite at world (28, 0, 4)
+//   from the stationary camera, centred on its point (mode 0x11). Its lists loop GameSizeTiny2,
+//   Small2 and Med2 (Graphics/Common, 5 ticks a frame) and GameSizeLarge and Huge (3 ticks).
+//   A release on it steps 8 -> 16 -> 32 -> 64 -> 128 -> 8 (method 0x1a5). It starts on the
+//   board size the last game used, 8 before any.
+// - Colour button (399, 0xa2) and its robot (+0x3d, -3), as on the setup screen.
+// - Tokens (MakeTokenButtons(0x31, 0xe9, 0x41, 0x5d)): More (0x31, 0xe9), Less (0x32, 0x146),
+//   frame 1 while pressed, and the count in blue Geneva 12 bold centred on (0x3f, 0x12a). More
+//   and ↑ add 1, Less and ↓ take 1 (10 with Option), within 0-180 (methods 0x1b6, 0x1b7);
+//   CheckArrowKeys sends the arrows every pass they are down. The count is bank item 0.
+// - Texture display (0x241, 0xb4), its picture at +4; the help line (STR# 1019 line 2: MakeHelpLine counts from 1).
+// - Computer players (Enemy Count Control 2) at (240, 50): Digits32.PICR frame n, starting at 1;
+//   a release steps 1 ... 9 -> 1 (method 0x1b4).
+// - Cancel and OK as on the setup screen; GameOptionsOverlay.PICR (39, 46) and
+//   ComputerPlayersLabel.PICR (302, 132).
+// - Smarter Enemies (0x4a, 0x9c), Timed Nodes (0x29, 0x72) and Hacker Blips (0x45, 0x87), the
+//   "R" boxes. They start unticked whatever the settings are; a click ticks or clears the box and
+//   sets its option to match, so an untouched box keeps the option from the last game.
+export const CUSTOM = {
+  board: [28, 0, 4], color: [399, 0xa2], robot: [399 + 0x3d, 0xa2 - 3],
+  more: [0x31, 0xe9], less: [0x31 + 1, 0xe9 + 0x5d], count: [0x31 + 0xe, 0xe9 + 0x41],
+  textureButton: [0x241, 0xb4], texture: [0x241 + 4, 0xb4 + 4], enemies: [240, 50],
+  cancel: [0x1e9 - 0x28, 0x17f], ok: [0x1e9 + 0x28, 0x17f], overlay: [39, 46], label: [302, 132],
+  smart: [0x4a, 0x9c], timed: [0x29, 0x72], blips: [0x45, 0x87], help: [0x32, 0x1c4],
+};
+const BOARD_SIZES = [8, 16, 32, 64, 128];
+const CUSTOM_BUTTONS = ['smart', 'timed', 'blips', 'ok', 'cancel', 'enemies', 'textureButton', 'more', 'less', 'robot', 'color', 'board'];
+
+export class CustomLevelScreen {
+  /** @param {{ boardSize?: number, tokens?: number, look?: number, texture?: number, aiType?: number, timedPosts?: boolean, blips?: boolean }} start */
+  constructor({ boardSize = 8, tokens = 0, look = 0, texture = 0, aiType = 2, timedPosts = false, blips = false } = {}) {
+    this.ticks = 0; this.boardFrom = 0; this.pressed = null;
+    this.boardSize = BOARD_SIZES.includes(boardSize) ? boardSize : 8;
+    this.enemies = 1; this.tokens = tokens; this.look = look; this.texture = texture;
+    this.settings = { aiType, timedPosts, blips };
+    this.boxes = { smart: false, timed: false, blips: false };
+  }
+  advance(dt) { this.ticks += dt; }
+  // The board size sheet's frame now: its list restarts when the size changes.
+  boardFrame() { return Math.floor((this.ticks - this.boardFrom) / (this.boardSize >= 64 ? 3 : 5)) % 5; }
+  addTokens(n) { this.tokens = Math.max(0, Math.min(180, this.tokens + n)); }
+  // The game a press of OK starts.
+  options() {
+    return { custom: { boardSize: this.boardSize, enemies: this.enemies }, tokens: [this.tokens],
+      ...this.settings, look: this.look, texture: this.texture };
+  }
+  // The control under a window point, by its picture's rectangle, topmost first. `board` is the
+  // board size sprite's projected { left, top, w, h } from the renderer.
+  hit(art, board, [h, v]) {
+    return CUSTOM_BUTTONS.find(b => {
+      let x, y, w, ht;
+      if (b === 'board') ({ left: x, top: y, w, h: ht } = board);
+      else if (b === 'textureButton') [x, y, w, ht] = [...CUSTOM[b], 41, 41];
+      else { const img = [art[b]].flat()[0]; [x, y, w, ht] = [...CUSTOM[b], img.width, img.height]; }
+      return h >= x && v >= y && h < x + w && v < y + ht;
+    }) ?? null;
+  }
+  // A release over the pressed control acts; OK and Cancel return their name.
+  release(art, board, point, option = false) {
+    const b = this.pressed; this.pressed = null;
+    if (!b || this.hit(art, board, point) !== b) return null;
+    if (b in this.boxes) {
+      const on = this.boxes[b] = !this.boxes[b];
+      if (b === 'smart') this.settings.aiType = on ? 3 : 2;
+      else this.settings[b === 'timed' ? 'timedPosts' : 'blips'] = on;
+    } else if (b === 'board') {
+      this.boardSize = BOARD_SIZES[(BOARD_SIZES.indexOf(this.boardSize) + 1) % 5]; this.boardFrom = this.ticks;
+    } else if (b === 'enemies') this.enemies = this.enemies % 9 + 1;
+    else if (b === 'more' || b === 'less') this.addTokens((b === 'more' ? 1 : -1) * (option ? 10 : 1));
+    else if (b === 'color' || b === 'robot') this.look = (this.look + 1) % LOOK_COUNT;
+    else if (b === 'textureButton') this.texture = (this.texture + 1) % TEXTURE_COUNT;
+    else return b;
+    return null;
+  }
+}

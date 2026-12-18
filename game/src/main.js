@@ -6,10 +6,10 @@ import { Game, KEY } from './engine/game.js';
 import { Recorder, runReplay } from './engine/replay.js';
 import { Rng } from './engine/rng.js';
 import { GAME } from './engine/constants.js';
-import { loadArt, loadHelpArt, loadLoadingPicture, loadMenuArt, loadOptionsArt, loadOptionsScreenArt, loadSetupArt, loadTitleArt, robotLists, setPlayerLooks } from './assets.js';
-import { MainMenu, SetupScreen, OptionsScreen, HelpScreen } from './menus.js';
+import { loadArt, loadCustomArt, loadHelpArt, loadLoadingPicture, loadMenuArt, loadOptionsArt, loadOptionsScreenArt, loadSetupArt, loadTitleArt, robotLists, setPlayerLooks } from './assets.js';
+import { MainMenu, SetupScreen, OptionsScreen, HelpScreen, CustomLevelScreen } from './menus.js';
 import { Sound, loadSoundSets, SET, SOUND } from './sound.js';
-import { render, renderHelp, renderLoading, renderMenu, renderOptions, renderOptionsScreen, optionsMonitor, renderSetup, renderTitle, summaryButtons, TitleSequence, W, H } from './render.js';
+import { render, renderCustom, customBoard, renderHelp, renderLoading, renderMenu, renderOptions, renderOptionsScreen, optionsMonitor, renderSetup, renderTitle, summaryButtons, TitleSequence, W, H } from './render.js';
 
 const $ = s => document.querySelector(s);
 /** @type {HTMLCanvasElement} */
@@ -51,8 +51,8 @@ let titleSeq = showTitle ? new TitleSequence() : null, titleT0 = performance.now
 const firstLevel = Number(params.get('level') ?? 1) - 1;
 // A title skipped before the game art is in shows the loading picture until it is. The main
 // menu follows; New Game opens the player-setup screen, whose OK starts the first level.
-const menuArtLoad = showTitle ? Promise.all([loadMenuArt(), loadSetupArt(), loadOptionsScreenArt(), loadHelpArt()]) : null;
-let menuArt = null, setupArt = null, prefsArt = null, helpArt = null;
+const menuArtLoad = showTitle ? Promise.all([loadMenuArt(), loadSetupArt(), loadOptionsScreenArt(), loadHelpArt(), loadCustomArt()]) : null;
+let menuArt = null, setupArt = null, prefsArt = null, helpArt = null, customArt = null;
 /** @type {MainMenu | null} */
 let menu = null;
 /** @type {SetupScreen | null} */
@@ -61,13 +61,23 @@ let setup = null;
 let prefs = null;
 /** @type {HelpScreen | null} */
 let help = null;
+/** @type {CustomLevelScreen | null} */
+let custom = null;
+// What the Custom Level screen starts from: the last game's board size (+0x31c, 8 before any
+// game) and the token bank's item 0, which the summary and the screen itself change.
+let lastBoardSize = 8, lastBank = null;
+// Option, which makes the token buttons and arrows step by 10.
+let optionKey = false;
 let menuT0 = 0, menuLast = 0;
 async function endTitle() {
   titleSeq = null; renderLoading(ctx, loadingPicture);
-  art = await artLoad; [menuArt, setupArt, prefsArt, helpArt] = await menuArtLoad;
+  art = await artLoad; let c; [menuArt, setupArt, prefsArt, helpArt, c] = await menuArtLoad;
+  customArt = { ...setupArt, ...c };
   toMenu();
 }
-function toMenu() { game = null; setup = null; prefs = null; help = null; menu = new MainMenu(); menuT0 = performance.now(); menuLast = 0; }
+function toMenu() {
+  if (game) lastBank = game.tokenBank[0] ?? 0;
+  game = null; setup = null; prefs = null; help = null; custom = null; menu = new MainMenu(); menuT0 = performance.now(); menuLast = 0; }
 // The Presents screen before the title loads the title sound set and roars (PowerGridGame::DoMethod
 // 0x19d). A browser lets it sound only if the page may already play audio.
 if (titleSeq) { sound.useSet(SET.TITLE); sound.play(SOUND.ROAR); }
@@ -94,13 +104,15 @@ let optionsArt = null;
 
 // The setup screen's choices stay with the game across restarts and later levels.
 let gameOptions = {};
+const paramTokens = () => Math.max(0, Math.min(180, Math.trunc(Number(params.get('tokens') ?? 0)) || 0));
 function start(level, options = gameOptions) {
   gameOptions = options;
   // ?tokens=N is the player screen's starting token count (↑ and ↓ there, 0 to 180).
-  const tokens = [Math.max(0, Math.min(180, Math.trunc(Number(params.get('tokens') ?? 0)) || 0))];
+  const tokens = [paramTokens()];
   const header = { seed: 1, sound: sound.enabled, level, gameType: Number(params.get('type') ?? GAME.BASE), aiType: 2, tokens, screenMode: screenMode(), ...options };
   game = new Game({ levels, ...header });
   setPlayerLooks(art, options.look, options.texture);
+  lastBoardSize = options.custom?.boardSize ?? levels[level].boardSize;
   recorder = new Recorder(header);
   sound.useSet(SET.MAIN); // StartGame
   t0 = performance.now();
@@ -110,7 +122,7 @@ function start(level, options = gameOptions) {
 }
 
 // The robot the engine's selector selected (SelectPiece: a robot you buy is selected).
-function engineSelection() { return game.cursor.controller.selected.find(t => t.alive)?.id ?? null; }
+function engineSelection() { return game.cursor?.controller.selected.find(t => t.alive)?.id ?? null; }
 
 function ticks() { return 1 + Math.floor(((performance.now() - t0) * 60) / 1000); }
 
@@ -136,9 +148,14 @@ function frame() {
     if (titleSeq.done) endTitle();
     else { renderTitle(ctx, title, titleSeq); requestAnimationFrame(frame); return; }
   }
-  if (menu || setup || prefs || help) {
+  if (menu || setup || prefs || help || custom) {
     const now = Math.floor(((performance.now() - menuT0) * 60) / 1000);
-    if (menu) { menu.advance(now - menuLast); renderMenu(ctx, art, menuArt, menu); }
+    if (custom) {
+      // CheckArrowKeys: each pass with ↑ or ↓ down steps the token count.
+      if (now > menuLast) for (const [k, n] of /** @type {[string, number][]} */ ([['ArrowUp', 1], ['ArrowDown', -1]])) if (held.has(k)) custom.addTokens(n * (optionKey ? 10 : 1));
+      custom.advance(now - menuLast); renderCustom(ctx, art, customArt, custom);
+    }
+    else if (menu) { menu.advance(now - menuLast); renderMenu(ctx, art, menuArt, menu); }
     else if (prefs) { prefs.advance(now - menuLast); renderOptionsScreen(ctx, prefsArt, prefs); }
     else if (help) { if (!renderHelp(ctx, art, helpArt, help, now)) renderLoading(ctx, loadingPicture); }
     else renderSetup(ctx, art, setupArt, setup);
@@ -213,6 +230,12 @@ addEventListener('mouseup', e => {
     else if (b === 'done') toMenu();
     return;
   }
+  if (custom) {
+    const b = custom.release(customArt, customBoard(customArt, custom), [sx, sy], e.altKey);
+    if (b === 'ok') { const o = custom.options(); custom = null; start(0, o); }
+    else if (b === 'cancel') toMenu();
+    return;
+  }
   if (!setup) return;
   const b = setup.release(setupArt, [sx, sy]);
   if (b === 'ok') { const { aiType, timedPosts, blips, look, texture } = setup.options(); setup = null; start(0, { aiType, timedPosts, blips, look, texture }); }
@@ -235,14 +258,19 @@ canvas.addEventListener('mousedown', e => {
   // Menu points are window points (the canvas is the window).
   if (menu && e.button === 0) {
     const b = menu.hit(menuArt, [sx, sy]);
-    if (b === 'new') { menu = null; setup = new SetupScreen(localStorage.getItem('gridz.name') || 'Player'); }
+    if (b === 'custom') {
+      menu = null; menuT0 = performance.now(); menuLast = 0;
+      custom = new CustomLevelScreen({ ...gameOptions, boardSize: lastBoardSize, tokens: lastBank ?? paramTokens() });
+    }
+    else if (b === 'new') { menu = null; setup = new SetupScreen(localStorage.getItem('gridz.name') || 'Player'); }
     else if (b === 'quit') { menu = null; toTitle(); }
     else if (b === 'options') { menu = null; prefs = new OptionsScreen(fxLevel(), screenMode()); menuT0 = performance.now(); menuLast = 0; }
     else if (b === 'help') { menu = null; help = new HelpScreen(); menuT0 = performance.now(); menuLast = 0; }
-    return; // Saved Game, Custom Level and Net Play are not ported yet.
+    return; // Saved Game and Net Play are not ported yet.
   }
   if (help) { if (e.button === 0) help.pressed = help.hit(helpArt, [sx, sy]); return; }
   if (prefs) { if (e.button === 0) prefs.pressed = prefs.hit(prefsArt, optionsMonitor(prefsArt, prefs), [sx, sy]); return; }
+  if (custom) { if (e.button === 0) custom.pressed = custom.hit(customArt, customBoard(customArt, custom), [sx, sy]); return; }
   if (setup) { if (e.button === 0) setup.pressed = setup.hit(setupArt, [sx, sy]); return; }
   if (replaying || !game) return;
   // The summary's signs (Game Control 0x353 done, 0x354 next level, 0x355 try again): done goes
@@ -250,6 +278,7 @@ canvas.addEventListener('mousedown', e => {
   if (game.result && !game.options && e.button === 0) {
     const b = summaryButtons(game, art).find(b => sx >= b.left && sx < b.left + b.img.width && sy >= b.top && sy < b.top + b.img.height);
     if (b?.name === 'done') toTitle();
+    else if (b && game.custom) toMenu(); // a custom game is one level (AnotherLevel returns false)
     else if (b) nextLevel = true;
     if (b) return;
   }
@@ -261,11 +290,11 @@ canvas.addEventListener('contextmenu', e => e.preventDefault());
 addEventListener('keydown', e => {
   sound.unlock();
   if (titleSeq) { endTitle(); return; }
-  capsLock = e.getModifierState('CapsLock');
+  capsLock = e.getModifierState('CapsLock'); optionKey = e.altKey;
   if (e.key in KEY_CODES) { held.add(e.key); seen.add(e.key); e.preventDefault(); }
   if (e.key === 'p') { paused = !paused; still = false; }
 });
-addEventListener('keyup', e => { capsLock = e.getModifierState('CapsLock'); held.delete(e.key); });
+addEventListener('keyup', e => { capsLock = e.getModifierState('CapsLock'); optionKey = e.altKey; held.delete(e.key); });
 addEventListener('blur', () => held.clear());
 
 $('#next').onclick = () => game && start(Math.min(game.level + 1, levels.length - 1));

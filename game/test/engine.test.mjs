@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { parseLevels, LEVELS_PATH } from '../src/engine/levels.js';
+import { parseLevels, LEVELS_PATH, customSettings } from '../src/engine/levels.js';
 import { Game, KEY } from '../src/engine/game.js';
 import { runReplay } from '../src/engine/replay.js';
 import { Rng } from '../src/engine/rng.js';
@@ -433,4 +433,21 @@ test('the selection list keeps duplicates and a menu command reaches every liste
   s.item = 1;
   s.checkCommandMenu(a, g, true);
   assert.deepEqual([a.controller.stbl, b.controller.stbl], [1007, 1007]);
+});
+
+test('a custom level rolls the computer players\' robot levels from the token count', () => {
+  // A stub stream that answers range - 1 and logs each range, so every draw shows.
+  const roll = t => {
+    const ranges = [], rng = { getRandom: r => (ranges.push(r), r - 1) };
+    const s = customSettings({ boardSize: 64, enemies: 3 }, t, rng);
+    return [s.robotLevels, ranges];
+  };
+  assert.deepEqual(roll(14), [[1, 1, 1, 0, 0, 0], []]);
+  assert.deepEqual(roll(15), [[1, 1, 1, 2, 2, 2], []]);   // the tier spends all 15
+  assert.deepEqual(roll(44), [[1, 1, 1, 3, 3, 3], []]);   // 14 left over: not enough
+  assert.deepEqual(roll(45), [[2, 2, 2, 3, 3, 3], []]);
+  assert.deepEqual(roll(90), [[3, 3, 3, 4, 4, 4], [2, 2, 2]]);
+  assert.deepEqual(roll(180), [[4, 4, 4, 5, 5, 5], [3, 3, 3]]);
+  assert.deepEqual(customSettings({ boardSize: 64, enemies: 3 }, 0, null),
+    { boardSize: 64, players: 4, tokens: 0, moveTimeMin: 20, moveTimeMax: 40, robotLevels: [1, 1, 1, 0, 0, 0] });
 });

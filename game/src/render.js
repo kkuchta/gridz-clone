@@ -12,7 +12,7 @@ import { BLADE_SCRIPT } from './engine/scripts.js';
 import { ArmController, Hacker5Controller } from './engine/robots.js';
 import { toolType, TOOL_SELECT } from './engine/ui.js';
 import { world2Tile } from './engine/board.js';
-import { LABELS as MENU_LABELS, HELP_AT as MENU_HELP_AT, SETUP, OPTIONS_AT, HELP_HUB, HELP_COMPASS, TUTORIAL_TEXT, CREDIT_LINES } from './menus.js';
+import { LABELS as MENU_LABELS, HELP_AT as MENU_HELP_AT, SETUP, CUSTOM, OPTIONS_AT, HELP_HUB, HELP_COMPASS, TUTORIAL_TEXT, CREDIT_LINES } from './menus.js';
 import { MOVIE_AT, USE_AT, UNUSE_AT, OK_AT, CANCEL_AT, SLOT_AT } from './engine/robot-options.js';
 
 export const W = 640, H = 460;
@@ -1019,6 +1019,24 @@ export function renderMenu(ctx, art, menuArt, menu) {
   textLine(ctx, art, menuArt.helpLine, ...MENU_HELP_AT, 0x20, YELLOW);
 }
 
+// ChangeTextureChoice copies the whole texture (STR# 1900) into the 32 x 32 display, keeping
+// the top-left pixel of each block (a 128-pixel texture keeps columns 0, 4, 8, ...; menus-1
+// 38185, exact). A canvas scaled with smoothing off samples block centres instead.
+const swatches = new WeakMap();
+function textureSwatch(img) {
+  let c = swatches.get(img);
+  if (c) return c;
+  const src = img.getContext('2d').getImageData(0, 0, img.width, img.height), sx = img.width / 32, sy = img.height / 32;
+  c = document.createElement('canvas'); c.width = c.height = 32;
+  const x = c.getContext('2d'), out = x.createImageData(32, 32);
+  for (let v = 0; v < 32; v++) for (let h = 0; h < 32; h++) {
+    const i = (Math.floor(v * sy) * img.width + Math.floor(h * sx)) * 4;
+    out.data.set(src.data.subarray(i, i + 4), (v * 32 + h) * 4);
+  }
+  x.putImageData(out, 0, 0); swatches.set(img, c);
+  return c;
+}
+
 // The player-setup screen (menus.js SetupScreen). The colour button and robot draw with transfer
 // mode colour | 0x24, so they take the human's look; a pressed OK or Cancel shows frame 1.
 export function renderSetup(ctx, art, setupArt, screen) {
@@ -1029,13 +1047,47 @@ export function renderSetup(ctx, art, setupArt, screen) {
   const look = LOOKS[screen.look];
   ctx.drawImage(tinted(a.color, 1, look), ...at('color'));
   ctx.drawImage(tinted(a.robot, 1, look), ...at('robot'));
-  // ChangeTextureChoice copies the whole texture (STR# 1900) into the 32 x 32 display.
-  ctx.drawImage(tinted(art.textures[screen.texture], 1, look), ...at('texture'), 32, 32);
+  ctx.drawImage(textureSwatch(tinted(art.textures[screen.texture], 1, look)), ...at('texture'));
   ctx.drawImage(a.name[0], ...at('name'));
   for (const b of ['cancel', 'ok']) ctx.drawImage(a[b][screen.pressed === b ? 1 : 0], ...at(b));
   for (const b of ['smart', 'timed', 'blips']) ctx.drawImage(a[b][screen[b] ? 1 : 0], ...at(b));
   textLine(ctx, art, screen.name, ...at('nameText'), 0x11, YELLOW, 'geneva18b');
   textLine(ctx, art, a.helpLine, ...at('help'), 0x20, YELLOW);
+}
+
+// The Custom Level screen's board size sprite: its frame centred on world (28, 0, 4) seen from
+// the title's camera (mode 0x11), shrunk like any sheet, art size at depth 3 · scale. On
+// menus-1 (34609) every frame of the 8 sheet sits 2 pixels right and 1 down from that centring;
+// the decompile does not show why, so the offset is measured, not read.
+const CUSTOM_BOARD_NUDGE = [2, 1];
+export function customBoard(cart, screen) {
+  const f = cart.boards[screen.boardSize][screen.boardFrame()];
+  const [x, y, d] = project({ pos: [24, 15, -6.4], fx: 0, fz: 1, rx: -1, rz: 0 }, ...CUSTOM.board, -1);
+  const k = (ART_DEPTH * f.scale) / d;
+  const left = x - (f.full[0] * k) / 2 + CUSTOM_BOARD_NUDGE[0], top = y - (f.full[1] * k) / 2 + CUSTOM_BOARD_NUDGE[1];
+  return { f, k, left, top, w: f.full[0] * k, h: f.full[1] * k };
+}
+
+// The Custom Level screen (menus.js CustomLevelScreen), in the order ShowGameOptions makes it.
+// `a` holds the setup screen's art with this screen's over it.
+export function renderCustom(ctx, art, a, screen) {
+  ctx.imageSmoothingEnabled = false;
+  const at = k => CUSTOM[k], look = LOOKS[screen.look], down = b => (screen.pressed === b ? 1 : 0);
+  ctx.drawImage(a.bg, 0, 0);
+  const b = customBoard(a, screen);
+  drawAt(ctx, b.f.img, b.left + b.f.crop[0] * b.k, b.top + b.f.crop[1] * b.k, b.k, false);
+  ctx.drawImage(tinted(a.color, 1, look), ...at('color'));
+  ctx.drawImage(tinted(a.robot, 1, look), ...at('robot'));
+  ctx.drawImage(a.more[down('more')], ...at('more'));
+  ctx.drawImage(a.less[down('less')], ...at('less'));
+  textLine(ctx, art, `${screen.tokens}`, ...at('count'), 0x11, '#0000ff', 'geneva12b');
+  ctx.drawImage(textureSwatch(tinted(art.textures[screen.texture], 1, look)), ...at('texture'));
+  textLine(ctx, art, a.customHelp, ...at('help'), 0x20, YELLOW);
+  ctx.drawImage(a.enemies[screen.enemies], ...at('enemies'));
+  for (const n of ['cancel', 'ok']) ctx.drawImage(a[n][down(n)], ...at(n));
+  ctx.drawImage(a.overlay, ...at('overlay'));
+  ctx.drawImage(a.label, ...at('label'));
+  for (const n of ['smart', 'timed', 'blips']) ctx.drawImage(a[n][screen.boxes[n] ? 1 : 0], ...at(n));
 }
 
 // The options screen's monitor: a scale-6 sheet at world (13, 0, 4) from the title's camera, drawn

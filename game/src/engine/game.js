@@ -42,7 +42,7 @@ class CameraController extends Controller {
 }
 import { Robot, controllerFor, angleToTarget, addAngle, distance } from './robots.js';
 import { AIController, ROBOT_COMMANDS } from './ai.js';
-import { levelSettings } from './levels.js';
+import { levelSettings, customSettings } from './levels.js';
 import { TRAIL_SCRIPT, POST_SCRIPTS, TOKEN_SCRIPT, BLADE_SCRIPT } from './scripts.js';
 import { makeBulletPool } from './bullets.js';
 import { RobotOptions } from './robot-options.js';
@@ -262,7 +262,7 @@ export class Game {
   /** @param {{ levels?: object[], [option: string]: any }} [options] */
   constructor({ levels, level = 0, seed = 1, sound = true, gameType = GAME.BASE, aiType = 2,
     timedTicks = 18000, rng = null, lastTime = 0, dt = 0, bulletSeeds = undefined, tokens = [0],
-    robotChoices = DEFAULT_ROBOT_CHOICES, timedPosts = false, blips = false, screenMode = 4 } = {}) {
+    robotChoices = DEFAULT_ROBOT_CHOICES, timedPosts = false, blips = false, screenMode = 4, custom = null } = {}) {
     this.rng = rng ?? new Rng(seed);
     // GDCPrefs::GetScreenMode as the game reads it (the options screen's monitor, 2-6, after
     // Window::CheckScreenMode clamps it to the display's width / 160). It widens the piece's z
@@ -287,13 +287,17 @@ export class Game {
     this.keys = new Set();      // Mac key codes held this pass, an input
     this.mouse = [-1, -1];      // +0x30, the mouse point [h, v] the pass sees, an input
     this.events = [];           // sounds and effects for the front end, drained each frame
-    this.loadLevel(level, bulletSeeds);
+    // A custom game ({ boardSize, enemies } from the Custom Level screen) is one level built by
+    // AnotherLevel's custom branch, then CheckRobotOptions, as its OK (method 0x1ba) runs them.
+    this.custom = custom && customSettings(custom, this.tokenBank[0] ?? 0, this.rng);
+    if (this.custom) { this.level = level; this.checkRobotOptions(level, bulletSeeds); }
+    else this.loadLevel(level, bulletSeeds);
   }
 
   // LoadNextLevel @ 0x1003f070 reads the level's record; PopulateLevel1 then builds a new board,
   // players, palette and pools. The clock (lastTime, dt) and the random stream carry over.
   loadLevel(level, bulletSeeds) {
-    this.settings = levelSettings(this.levels, level);
+    this.settings = this.custom ? { ...this.custom, robotLevels: this.custom.robotLevels.slice() } : levelSettings(this.levels, level);
     this.level = level;
     this.tool = TOOL_POST;      // +0x2f8, the palette tool's state
     this.pressed = null;        // +0x26, the palette button the mouse went down on
@@ -319,6 +323,11 @@ export class Game {
   nextLevel(bulletSeeds) {
     // AnotherLevel @ 0x10040290 ends the campaign after the last record; stay on it.
     const level = Math.min(this.level + (this.result?.winner === 1 ? 1 : 0), this.levels.length - 1);
+    this.checkRobotOptions(level, bulletSeeds);
+  }
+
+  // CheckRobotOptions @ 0x1003eea0.
+  checkRobotOptions(level, bulletSeeds) {
     if ((this.tokenBank[0] ?? 0) < 5) {
       this.robotChoices = DEFAULT_ROBOT_CHOICES.slice();
       this.loadLevel(level, bulletSeeds);
@@ -1199,6 +1208,8 @@ export class Game {
 
   // ---- per-frame state for comparison with the emulator harness ----
   snapshot(full = false) {
+    // A custom game with 5 or more tokens opens on the robot options screen, before any level.
+    if (!this.board) return { frame: this.frame, now: this.lastTime, dt: this.dt, seed: this.rng.seed, draws: this.rng.draws, options: true };
     const s = {
       frame: this.frame, now: this.lastTime, dt: this.dt, seed: this.rng.seed, draws: this.rng.draws,
       players: this.players.map(p => ({ n: p.owner, energy: p.energy, rem: p.remainder,

@@ -324,7 +324,29 @@ export async function loadSetupArt() {
     box('SmartEnemyCheckBox'), box('TimedPostCheckBox'), box('BlipsCheckBox'),
     strings('1019 Default Help Line Strings'),
   ]);
-  return { bg, overlay, color, robot, name, ok, cancel, smart, timed, blips, helpLine: lines[2] };
+  return { bg, overlay, color, robot, name, ok, cancel, smart, timed, blips, helpLine: lines[2], customHelp: lines[1] };
+}
+
+// The Custom Level screen (ShowGameOptions): its background, the two overlays, the board size
+// sheets (BoardSize Button Control 2's lists: the first three sizes from Graphics/Common at
+// #Img scale 4, Large and Huge from the quilt at 5 and 6), More and Less (up, down), the
+// computer player springs (Digits32, frame n for n players) and the three "R" boxes (off, on).
+// The colour button, robot, OK, Cancel and help line are the setup screen's.
+export async function loadCustomArt() {
+  const common = (n, k) => Promise.all(Array.from({ length: k }, (_, i) => image(`${COMMON}/${n}.PICR/PICT/${1000 + i}.png`)));
+  const small = (n, scale) => common(n, 5).then(fs => fs.map(img => ({ img, scale, crop: [0, 0], full: [img.width, img.height] })));
+  const big = (n, scale) => sheet(n).then(s => s.frames.map(img => ({ img, scale, crop: img.crop, full: img.full })));
+  const [bg, overlay, label, more, less, digits, smart, timed, blips, ...sizes] = await Promise.all([
+    image(`${QUILT}/Game Options Background.PICR/PICT/1000.png`, false),
+    image(`${COMMON}/GameOptionsOverlay.PICR/PICT/1000 pressed home.PICT.png`),
+    image(`${COMMON}/ComputerPlayersLabel.PICR/PICT/1000 pressed home.PICT.png`),
+    group('MoreTokens.PICR', 2), group('LessTokens.PICR', 2), group('Digits32.PICR', 10),
+    common('SmartEnemyCheckBoxR', 2), common('TimedPostCheckBoxR', 2), common('BlipsCheckBoxR', 2),
+    small('GameSizeTiny2', 4), small('GameSizeSmall2', 4), small('GameSizeMed2', 4),
+    big('GameSizeLarge.PICR', 5), big('GameSizeHuge.PICR', 6),
+  ]);
+  const boards = Object.fromEntries([8, 16, 32, 64, 128].map((n, i) => [n, sizes[i]]));
+  return { bg, overlay, label, more, less, enemies: digits, smart, timed, blips, boards };
 }
 
 // The sound and screen options (ShowOptions): its background, the speaker, the rings, Done (up,
