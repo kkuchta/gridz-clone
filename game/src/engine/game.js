@@ -440,7 +440,8 @@ export class Game {
         ty = this.rng.getRandom(this.settings.boardSize, 'RandomTile y');
         if (!this.board.nearHomeTile(tx, ty) && !this.board.getToken(tx, ty)) break;
       }
-      const tok = this.world.add(new Thing(0x9f, 0, tileCenter2World(tx, ty)));
+      // A PieceSprite (Maker class 0x9f, template 0x5f); Sprite_gdc::__ct gives it type 0x11.
+      const tok = this.world.add(new Thing(0x11, 0, tileCenter2World(tx, ty)));
       tok.token = true;
       tok.controller = new TokenController();
       tok.buildBox(this.world);

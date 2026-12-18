@@ -383,13 +383,12 @@ export class WorkerController extends Controller {
   }
 
   // ---- guiding by the player ----
-  guide(r, g, angle, ticks) { // GuideRobot @ 0x10065fa0
+  // GuideRobot @ 0x10065fa0 plays no sound: UIPGSelector's StartDrag and EndDrag do.
+  guide(r, g, angle, ticks) {
     this.tStop = ticks | 0;
     r.rot[1] = addAngle(angle, 0);
     r.vel = [0, 0, 0];
-    this.playGuideStartSound(r, g);
     this.checkState(r, g, 0x838);
-    this.playGuideEndSound(r, g);
   }
   doDirectionMove(r, g) {
     if (this.tStop > 1) {
@@ -399,19 +398,18 @@ export class WorkerController extends Controller {
     }
     if (this.tStop > 0) this.tBored = 900;
   }
-  // PlayGuideStartSound @ 0x10066b70 and PlayGuideEndSound @ 0x10066c60 draw only with sound on.
-  // UIPGSelector::StartDrag and EndDrag play them. Inferred: one guide command is one drag, so
-  // both run around GuideRobot. IsSoundFinished is
-  // assumed true, since the simulation has no audio clock.
+  // PlayGuideStartSound @ 0x10066b70 and PlayGuideEndSound @ 0x10066c60, played only by
+  // UIPGSelector::StartDrag (0x10074ca4) and EndDrag (0x100749fc). Their gate is the SoundSystem
+  // pointer, which always exists, so they draw whatever the sound preference says.
+  // IsSoundFinished (IsThisSoundFXFinished @ 0x10012750) always answers true.
   playGuideStartSound(r, g) {
-    if (!g.soundOn) return;
     if (g.rng.getRandom(10, 'PlayGuideStartSound') < 3) {
       this.guideSound = SELECT_SND[r.type] ?? 0;
       if (this.guideSound) g.sound(this.guideSound, r);
     }
   }
   playGuideEndSound(r, g) {
-    if (!g.soundOn || !this.guideSound) return;
+    if (!this.guideSound) return;
     if (g.rng.getRandom(10, 'PlayGuideEndSound') < 3 && COMMAND_SND[r.type]) g.sound(COMMAND_SND[r.type], r);
     this.guideSound = 0;
   }
