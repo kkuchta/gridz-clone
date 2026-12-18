@@ -840,11 +840,15 @@ if (saveAt >= 0) {
   // The rate varies from about 1900 to 5000 instructions a row (selection-3's copy at 12487 had
   // reached about 230 of its 324 rows by 12488, 911k instructions in), so a copy counts as possibly
   // still running until the slowest rate would have finished it; the estimate stays at 2400.
-  const ROW_ICOUNT = 2400, ROW_SLOWEST = 5000;
+  // A row costs at least about 400 instructions however narrow: the 24 × 41 spring shows part of
+  // its copy 12,502 to 19,670 instructions in (selection-3 12554, 12864; hacker-blips-1 11468) and
+  // none of it at 14,165 (selection-3 12455), and the 100 × 100 scanner ball part of it at 41,456
+  // (bullet-seeds-1 12210), so the slowest counts 600.
+  const ROW_ICOUNT = 2400, ROW_SLOWEST = 5000, ROW_MIN = 400, ROW_MIN_SLOWEST = 600;
   const copied = (r, b) => {
     const share = (b.rect[3] - b.rect[1]) / 640, h = b.rect[2] - b.rect[0], spent = r.icount - b.icount;
-    const rows = Math.floor(spent / (ROW_ICOUNT * share));
-    return r.icount !== undefined && b.icount !== undefined && spent < ROW_SLOWEST * share * h ? [Math.max(0, Math.min(h - 1, rows))] : [];
+    const rows = Math.floor(spent / Math.max(ROW_MIN, ROW_ICOUNT * share));
+    return r.icount !== undefined && b.icount !== undefined && spent < Math.max(ROW_MIN_SLOWEST, ROW_SLOWEST * share) * h ? [Math.max(0, Math.min(h - 1, rows))] : [];
   };
   // Every screenshot in frames/ gets its pass log's rects, or none: then it shows the last pass
   // begun before it, whole. Both are the capture's own, even when it replays a source's run.
