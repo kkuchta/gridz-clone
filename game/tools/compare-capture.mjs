@@ -148,6 +148,10 @@ let frames = readJsonl('frames.jsonl').filter(f => f.pc === CHANGE_TIME)
   .map((f, i, all) => ({ icount: f.icount, now: f.now ?? f.r3, draws: [],
     lastTime: f.regions.lastTime ? parseInt(f.regions.lastTime, 16) : (all[i - 1]?.now ?? all[i - 1]?.r3 ?? 0) }));
 let cam = readJsonl('camera.jsonl');
+// TickCount (a pass's `now`) runs a fixed offset from the capture's tick, which state.jsonl's
+// lowmem Ticks gives (91486 in every capture).
+const TICK_OFFSETS = new Set(readIn(own, 'state.jsonl').filter(r => r.lowmem?.Ticks).map(r => parseInt(r.lowmem.Ticks, 16) - r.tick));
+const TICK_OFFSET = TICK_OFFSETS.size === 1 ? [...TICK_OFFSETS][0] : undefined;
 // smarter-enemies-1 logs its passes only in ai.jsonl: ChangeTime with `now`, whose lastTime on
 // entry is the previous call's now.
 if (!frames.length && !cam.length) {
@@ -202,14 +206,17 @@ const pt = hex => { const v = parseInt(hex.slice(0, 4), 16) << 16 >> 16, h = par
 const f32s = hex => [0, 1, 2].map(i => Buffer.from(hex.slice(8 * i, 8 * i + 8), 'hex').readFloatBE(0));
 // The button is down between its events. The arrow keys reach Gridz some ticks after inputs.json
 // says, so they come from the camera instead: each held arrow moves it 1.2 in that pass.
+// Without the click log (camera-1, new-game-1), the mouse rests where inputs.json last moved it
+// before the pass's tick, which puts the 3D cursor in the view when that is over the board.
+const restingMouse = (/** @type {number} */ tick) => {
+  const to = events.filter(e => e.type === 'mouse_to' && e.tick < tick).pop();
+  return to ? { mouse: [to.x, to.y] } : {};
+};
 function inputAt(i) {
   const r = passes[i];
-  // Without the click log (camera-1), the mouse rests where inputs.json last moved it, which puts
-  // the 3D cursor in the view when that is over the board.
   // Its arrows still come from the polls when they are logged (screen-mode5-1, screen-mode6-1).
   if (!r) {
-    const to = events.filter(e => e.type === 'mouse_to' && e.tick < (cam[i]?.tick ?? 0)).pop();
-    const input = to ? { mouse: [to.x, to.y] } : {};
+    const input = restingMouse(cam[i]?.tick ?? 0);
     const keys = cam[i]?.icount !== undefined ? polledKeys(cam[i].icount) : null;
     if (keys?.length) input.keys = keys;
     return input;
@@ -321,6 +328,9 @@ if (frames.length) {
     (k < 0 || d.frame < 0 ? pre : frames[k].draws).push(d.short);
   }
 }
+// Passes logged only in frames.jsonl or ai.jsonl (new-game-1, smarter-enemies-1) carry no input:
+// the mouse rests where inputs.json left it, by the pass's clock.
+if (!cam.length && !passes.length && TICK_OFFSET !== undefined) for (const f of frames) f.input ??= restingMouse(f.now - TICK_OFFSET);
 // Each shot draws twice from its bullet's own seed (GetRandomFromSeed, bullet-seeds-1). The second
 // draw's seedAfter is the seed the bullet keeps, so after that pass some engine bullet must hold it.
 const seedDraws = hookLog.filter(h => h.hook === 'GetRandomFromSeed' && h.regions?.seedAfter);
@@ -883,12 +893,8 @@ console.log(firstBad === null ? `all ${Math.min(game.length, maxFrames)} frames 
 // be drawn at the moment of any screenshot in frames/.
 const saveAt = args.indexOf('--save-replay');
 if (saveAt >= 0) {
-  // A pass's capture tick is its camera log's, or else its clock: TickCount (`now`) runs a fixed
-  // offset from the capture's tick, which state.jsonl's lowmem Ticks gives (91486 in every capture).
-  const state = readIn(own, 'state.jsonl').filter(r => r.lowmem?.Ticks);
-  const offsets = new Set(state.map(r => parseInt(r.lowmem.Ticks, 16) - r.tick));
-  const offset = offsets.size === 1 ? [...offsets][0] : undefined;
-  const out = game.map(f => ({ now: f.now, ...f.input, tick: f.cam?.tick ?? (offset === undefined ? undefined : f.now - offset) }));
+  // A pass's capture tick is its camera log's, or else its clock's (TICK_OFFSET).
+  const out = game.map(f => ({ now: f.now, ...f.input, tick: f.cam?.tick ?? (TICK_OFFSET === undefined ? undefined : f.now - TICK_OFFSET) }));
   // What the browser's replay can't reproduce yet, which game/tools/sweep.mjs reports instead of
   // sweeping: pokes capture-game.js doesn't model, and passes without a capture tick. The bank
   // poke before a robot options screen (robot-options-1's +0xa78) shows in the bank that screen's
