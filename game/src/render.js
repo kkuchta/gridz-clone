@@ -332,7 +332,7 @@ function drawSprites(ctx, game, art, ui, cam) {
   // 1, so CheckNextStep moves the frame once every pass, before that pass's Project (selection-3
   // cursor-copyframe.jsonl: frame 5 in the 12474 pass, 0 in 12481, 1 in 12490). Opponents' pieces
   // draw nothing: EnemyAI.PICR is blank.
-  const cursor = game.cursor, arrow = art.arrow.frames[everyPass(game, 'cursor', art.arrow.frames.length)];
+  const cursor = game.cursor, arrowAt = everyPass(game, 'cursor', art.arrow.frames.length), arrow = art.arrow.frames[arrowAt];
   // PrivateUpdate draws the scene before it runs CheckCursorIcon, so each pass shows the tool icon
   // the previous pass chose after its draw (enslaver-1 13380 still shows the Saw just after the
   // purchase put the post tool back), at the cursor's current position. That choice saw the tool
@@ -420,6 +420,16 @@ function drawSprites(ctx, game, art, ui, cam) {
       drawAt(ctx, img, x + (dx - (s.flip ? img.width - ax : ax)) * k, y + (dy - ay) * k, k, s.flip);
     }
     for (const o of s.over ?? []) drawFrame(ctx, o.img, o.img, x, y, copyScale(d, o.place.scale), false, o.place.dx, o.place.dy, o.flip);
+  }
+  // TestCursor3dSprite also makes the cursor's outline (Maker class 0x9c, template 0x2a: Arrow
+  // Outline Display Control, ArrowOutline.PICR), a type-2 Thing following the cursor. CheckAddToScene
+  // sends type-2 Things to the scene's own list instead of the camera's, which draws after it, so
+  // the outline shows over anything standing in front of the cursor (bullet-seeds-1 12179, play-1's
+  // post at 10463 in energy-gauge-1). It shows the cursor's frame.
+  const cur = list.find(s => !s.filler && s.img === arrow);
+  if (cur && art.arrowOutline) {
+    const o = art.arrowOutline, img = o.frames[arrowAt % o.frames.length], [x, y, d] = cur.p;
+    drawFrame(ctx, img, img, x, y, copyScale(d, o.scale), false, o.dx, o.dy, false);
   }
   ctx.restore();
 }

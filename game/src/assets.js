@@ -193,6 +193,7 @@ export async function loadArt() {
   put(image(`${QUILT}/EnergyRingBase.PICR/PICT/1000.png`, false), c => { art.ringBase = c; });
   put(image(`${COMMON}/Line.PICR/PICT/1000.png`), c => { art.line = c; });
   put(sheet('Arrow.PICR'), s => { art.arrow = s; });
+  put(sheet('ArrowOutline.PICR'), s => { art.arrowOutline = s; }); // the cursor's outline (Arrow Outline Display Control)
   put(group('MapLocation.PICR', 1), f => { art.mapLocation = f[0]; });
   put(sheet('PieceSelector.PICR'), s => { art.selector = s; });
   put(sheet('Pulse.PICR'), s => { art.pulse = s; }); // MakeWhipPulse's whip pieces
