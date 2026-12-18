@@ -83,7 +83,7 @@ The first-level phases:
 - **A later level** costs 9 for player 1, 8 for each AI player, 20 for each home and 4 for each token. A player number new to the game adds 13: 1 for its colour in the player block and 12 for its home art. The 655 ids of first-use art on the first level are the preview robots' art, the console's and the gauges'.
 - **Not yet known:** whether a second New Game after a game over or a return to the menu still pays the first-level art; nothing in the logs frees it. Also unknown: whether the AI art (the first AI player's extra 2) and player 1's home art (+12) repeat in later games.
 
-**During play, each Thing takes 2 ids, itself and its controller.** Bullets and trails come from pools made at setup and take none. No capture shows an id for an explosion, a sound, a robot's death or a post's destruction.
+**During play, each Thing takes 2 ids, itself and its controller.** Bullets and trails come from pools made at setup and take none. No capture shows an id for an explosion, a sound, a robot's death, a post's destruction, or a token being captured or lost (token-lost-1, `AddToken` at 12171 and `RemoveToken` at 21951).
 
 | Event | Ids | Things made |
 |---|---|---|
@@ -97,10 +97,12 @@ The first-level phases:
 | each AI player's first `CheckPostSpots` @ `0x10064e60` or `PostSpotAvailable` @ `0x10064f50` in a level | 1 | `CreateCollection(+0x18c)` |
 | the first time player 1's selection list is filled in a level | 2 | `UIPGSelector+0xf8` KeyedCollection and its collection; freed at the level's end |
 | the level summary after a win | 47 | panels and 7 text items; one sample, 2 players |
+| the level summary after a loss | 15 | panels and one text line, "Your domain has been destroyed."; token-lost-1 |
 
 - These counts reproduce play-1's play exactly: 77 ids from 1746 to 1822, made up of 5 robots, 27 posts, one first selection and one AI's `CheckPostSpots`.
 - The level end frees the level's Things, controllers and collections but not the art. The next level's setup starts with the counter as the summary left it.
-- The summary's 47 ids are 9 for two panels, 1 more, and 7 text items of 5 or 6 ids each. Each text item makes OffWorlds that seem to depend on its text, so a loss or another player count may differ.
+- Both summaries start with the same two panels, 4 + 5 = 9 ids. The loss summary then makes one text line of 6: TextBackground, a buffer for its empty text, Controller, a buffer for the 34-character template, and a third buffer when `MakeTextLine` sets the real text. The third rebuild happens although the text (31) is shorter than the template, which fits `MakeTextLine` changing the font size first, since `SetText` also rebuilds when the buffer is too short. The win summary's 47 are the 9, 1 more, and 7 text items of 5 or 6 ids each. Another player count may change the win summary's items.
+- In token-lost-1, Done on the loss summary was followed by a PostSprite and its controller (2 ids, tick 25516) during the teardown, and then Gridz quit with error type 2, also without hooks. So a loss followed by Done can't yet be followed further.
 
 **The front end takes a fixed number of ids per screen, plus one for each help text that grows.** From `frontend-object-ids.jsonl` in play-1, menus-1 and menus-2, which log every object from launch. The counts include each screen's default help text, and exclude hover texts (next item):
 
