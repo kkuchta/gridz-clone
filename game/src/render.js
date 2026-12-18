@@ -9,7 +9,7 @@
 import { LOOKS, lookOf, mapColor, playerTexture, robotLists, tinted, helpPage } from './assets.js';
 import { T, isRobot } from './engine/constants.js';
 import { BLADE_SCRIPT } from './engine/scripts.js';
-import { ArmController, Hacker5Controller } from './engine/robots.js';
+import { ArmController, Hacker5Controller, addAngle } from './engine/robots.js';
 import { toolType, TOOL_SELECT } from './engine/ui.js';
 import { world2Tile } from './engine/board.js';
 import { LABELS as MENU_LABELS, HELP_AT as MENU_HELP_AT, SETUP, CUSTOM, SAVED, NAME_DIALOG, OPTIONS_AT, HELP_HUB, HELP_COMPASS, TUTORIAL_TEXT, CREDIT_LINES } from './menus.js';
@@ -144,8 +144,10 @@ function drawGround(ctx, game, art, cam, buf) {
 function robotImage(sheet, frame, heading, cam) {
   let k = 0, flip = false;
   if (sheet.turn > 1) {
-    const rel = ((((heading - cam + 180) % 360) + 360) % 360);
-    k = Math.round(rel / (360 / sheet.turn)) % sheet.turn;
+    // AnimWorld::ChangeFrame @ 0x10057830: AddAngle(AddAngle(heading, 180), −bearing), then
+    // trunc(0.5 + f32(angle / step)), all in float32 (fitted-rules.md R7).
+    const rel = addAngle(addAngle(heading, 180), -cam), step = Math.fround(360 / sheet.turn);
+    k = Math.trunc(0.5 + Math.fround(rel / step)) % sheet.turn;
     if (sheet.stored < sheet.turn && k > sheet.turn / 2) { k = sheet.turn - k; flip = true; }
   }
   const i = sheet.frames[frame * sheet.stored + k] ? frame * sheet.stored + k : k;
@@ -165,8 +167,10 @@ function flailParts(art, c) {
 // Sprite_gdc::Project's view angle for a Thing at pos: half its bearing from the camera, in
 // degrees, atan(dx / dz) · 57.29578 · 0.5. The camera's heading does not enter it.
 function viewAngle(cam, pos) {
-  const dx = pos[0] - cam.pos[0], dz = pos[2] - cam.pos[2];
-  return dz === 0 ? 0 : (Math.atan(dx / dz) * 180) / Math.PI / 2;
+  const f = Math.fround, dx = f(f(pos[0]) - f(cam.pos[0])), dz = f(f(pos[2]) - f(cam.pos[2]));
+  if (dz === 0) return 0;
+  // f32(atan(f32(dx / dz))) · 57.2957763671875 · 0.5, normalised by AddAngle, plus 180 behind.
+  return addAngle(f(f(f(Math.atan(f(dx / dz))) * 57.2957763671875) * 0.5), dz > 0 ? 180 : 0);
 }
 
 // CheckCursorIcon @ 0x1003b110, as a robot type, 0x27 for the post, or 0 for no icon.
@@ -715,7 +719,9 @@ function drawHud(ctx, game, art, ui) {
     String(Math.min(p.gauge, 99999)).split('').forEach((ch, i) => ctx.drawImage(art.digits[+ch], x, bottom + 2 + 6 * i));
   }
   if (!first) drawBall(ctx, game, art);
-  textLine(ctx, art, `Level ${game.level + 1}`, 0x26, VIEW_Y + 0x2c, 0, YELLOW); // ShowLevelSummery
+  // ShowLevelSummery @ 0x10041030 adds the level line only for a saved campaign (+0xbc6); a Custom
+  // Level game has none (custom-level-1).
+  if (!ui.custom) textLine(ctx, art, `Level ${game.level + 1}`, 0x26, VIEW_Y + 0x2c, 0, YELLOW);
   // On a level's first pass the token display (an EnergyBarDirect), the gauge digits and the
   // ball have not drawn yet (play-1 tick 9649), so the
   // console's ENERGY lettering shows, and the help line (MakeHelpLine at (50, 20) in the view,
@@ -890,10 +896,13 @@ const RING_X = 6, RING_Y = 36, RING_DROP = [66, 66, 56, 51, 41, 31, 21, 16, 6, 0
 const ringFrames = new WeakMap();
 function drawTokens(ctx, game, art, ring) {
   const pl = game.human, have = pl.tokens ?? 0, captured = pl.tokensCaptured ?? 0;
-  const n = art.rings.length, target = Math.max(0, Math.min(n - 1, Math.trunc((10 * (have + captured)) / RING_RANGE)));
-  let frame = ringFrames.get(game.board) ?? 0;
-  frame += Math.sign(target - frame);
-  ringFrames.set(game.board, frame);
+  // EnergyBarDirect::AddToScene @ 0x10086d10 steps the shown frame once per draw toward
+  // trunc(f32(tokens / 180) · 10), so only on passes that draw it (fitted-rules.md R8).
+  const n = art.rings.length, target = Math.max(0, Math.min(n - 1, Math.trunc(Math.fround((have + captured) / RING_RANGE) * 10)));
+  let st = ringFrames.get(game.board);
+  if (!st) ringFrames.set(game.board, st = { frame: 0, pass: -1 });
+  if (ring && st.pass !== game.frame) { st.pass = game.frame; st.frame += Math.sign(target - st.frame); }
+  const frame = st.frame;
   if (ring) {
     ctx.drawImage(art.ringBase, RING_X, RING_Y);
     ctx.drawImage(art.rings[frame], RING_X, RING_Y + RING_DROP[frame]);

@@ -110,8 +110,8 @@ function toMenu() {
 // 0x19d). A browser lets it sound only if the page may already play audio.
 if (titleSeq) { sound.useSet(SET.TITLE); sound.play(SOUND.ROAR); }
 
-/** @type {{ selected: number | null, down?: boolean }} */
-const ui = { selected: null, down: false };
+/** @type {{ selected: number | null, down?: boolean, custom?: boolean }} */
+const ui = { selected: null, down: false, custom: false };
 let game, recorder, t0, paused = false, replaying = null;
 // A capture tick's picture is composed from several passes, so the loop must not redraw it.
 let still = false;
@@ -138,6 +138,7 @@ let gameOptions = {};
 const paramTokens = () => Math.max(0, Math.min(180, Math.trunc(Number(params.get('tokens') ?? 0)) || 0));
 function start(level, options = gameOptions) {
   gameOptions = options;
+  ui.custom = false;
   // ?tokens=N is the player screen's starting token count (↑ and ↓ there, 0 to 180).
   const tokens = [paramTokens()];
   const header = { seed: 1, sound: sound.enabled, level, gameType: Number(params.get('type') ?? GAME.BASE), aiType: 2, tokens, screenMode: screenMode(), ...options };
@@ -320,7 +321,7 @@ addEventListener('mouseup', e => {
   }
   if (custom) {
     const b = custom.release(customArt, customBoard(customArt, custom), [sx, sy], e.altKey);
-    if (b === 'ok') { const o = custom.options(); custom = null; campaign = null; start(0, o); }
+    if (b === 'ok') { const o = custom.options(); custom = null; campaign = null; start(0, o); ui.custom = true; }
     else if (b === 'cancel') toMenu();
     return;
   }
