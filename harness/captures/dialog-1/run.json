@@ -1,0 +1,65 @@
+{
+ "machine": {
+  "os_disk": "/home/user/workspace/repo/harness/work/os9/macos922.qcow2",
+  "via": "pmu",
+  "ram_mb": 256,
+  "resolution": "640x480x32",
+  "icount_shift": 5,
+  "rtc_base": "1998-01-01T12:00:00",
+  "extra_disks": [
+   "/home/user/workspace/repo/harness/work/gridz15.img"
+  ],
+  "snapshot": "start",
+  "lowmem_phys": 16384
+ },
+ "ticks": 13195,
+ "capture_every": 30,
+ "regions": {
+  "keyTable": {
+   "addr": "0xdb801d8",
+   "size": "0x40",
+   "at": [
+    1043191840
+   ],
+   "ret": true
+  }
+ },
+ "code_base": "0x3e2cdc40",
+ "frame_pcs": [
+  1043510288,
+  1043298416,
+  1043191840
+ ],
+ "pokes": [],
+ "ret_hooks": {
+  "1043191840": "HandleMenu",
+  "1043794120": "Random"
+ },
+ "rr": "replay",
+ "capture_window": [
+  [
+   10640,
+   10910
+  ],
+  [
+   11050,
+   11440
+  ],
+  [
+   11600,
+   12000
+  ],
+  [
+   12250,
+   12460
+  ],
+  [
+   12600,
+   12660
+  ],
+  [
+   12800,
+   13140
+  ]
+ ]
+}
