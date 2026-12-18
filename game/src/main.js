@@ -11,7 +11,7 @@ import { MainMenu, SetupScreen, OptionsScreen, HelpScreen, CustomLevelScreen, Sa
 import { listSaves, createSave, writeSave } from './saves.js';
 import { MenuBar, loadMenuBarArt, drawPaused, MENU_BAR_CANVAS } from './menubar.js';
 import { Sound, loadSoundSets, SET, SOUND } from './sound.js';
-import { render, renderCustom, renderSaved, renderNameDialog, customBoard, renderHelp, renderLoading, renderMenu, renderOptions, renderOptionsScreen, optionsMonitor, renderSetup, renderTitle, summaryButtons, TitleSequence, W, H } from './render.js';
+import { renderView, renderConsole, renderCustom, renderSaved, renderNameDialog, customBoard, renderHelp, renderLoading, renderMenu, renderOptions, renderOptionsScreen, optionsMonitor, renderSetup, renderTitle, summaryButtons, TitleSequence, W, H } from './render.js';
 
 const $ = s => document.querySelector(s);
 const MENU_BAR = 20;
@@ -232,7 +232,11 @@ function frame() {
     }
     if (input) {
       if (input.nextLevel) sound.useSet(SET.MAIN); // StartGame
-      game.step(input);
+      // The pass draws at the original's render point, after the updates and before the clicks,
+      // the tool and the doors take effect (Game.step's draw).
+      game.step(input, drawGame);
+      drewPass = true;
+      if (game.frame > 0 && !game.options) renderConsole(ctx, game, art, ui);
       for (const e of game.events) {
         // inScene is false for a StartSoundEffectIfInScene whose Thing the camera has not woken.
         if (e.type === 'sound' && e.inScene !== false) sound.play(e.id);
@@ -252,20 +256,27 @@ function frame() {
     }
   }
   if (game && !still) {
-    ui.selected = engineSelection();
-    ui.down = replaying ? !!replaying.frames[replaying.i - 1]?.down : down;
-    // Until a level's first pass the original still shows the loading picture (level18-1 9690).
-    if (game.frame === 0) renderLoading(ctx, loadingPicture);
-    else if (game.options) {
-      // The robot options screen's art loads the first time it shows.
-      optionsArt ??= loadOptionsArt().then(a => { optionsArt = a; });
-      if (optionsArt instanceof Promise) renderLoading(ctx, loadingPicture);
-      else renderOptions(ctx, game, art, optionsArt);
-    } else render(ctx, game, art, ui);
+    // Between passes (paused, or a finished replay) the screen keeps the last pass's picture.
+    if (!drewPass && game.frame === 0) renderLoading(ctx, loadingPicture);
+    drewPass = false;
     if (paused) drawPaused(ctx, menuBar.art);
     $('#tick').textContent = `frame ${game.frame} · tick ${game.lastTime} · dt ${game.dt} · draws ${game.rng.draws}`;
   }
   requestAnimationFrame(frame);
+}
+let drewPass = false;
+// One pass's picture, drawn from inside Game.step at its render point.
+function drawGame() {
+  ui.selected = engineSelection();
+  ui.down = replaying ? !!replaying.frames[replaying.i - 1]?.down : down;
+  // Until a level's first pass the original still shows the loading picture (level18-1 9690).
+  if (game.frame === 0) renderLoading(ctx, loadingPicture);
+  else if (game.options) {
+    // The robot options screen's art loads the first time it shows.
+    optionsArt ??= loadOptionsArt().then(a => { optionsArt = a; });
+    if (optionsArt instanceof Promise) renderLoading(ctx, loadingPicture);
+    else renderOptions(ctx, game, art, optionsArt);
+  } else renderView(ctx, game, art, ui);
 }
 
 function canvasPoint(e) {
@@ -443,12 +454,10 @@ async function showCaptureTicks(url, ticks, shot) {
   let levelStart = -Infinity;
   for (const [i, f] of rep.frames.entries()) {
     if (f.tick > end) break;
-    game.step(f);
+    game.step(f, () => { ui.selected = engineSelection(); ui.down = !!f.down; renderView(ctx, game, art, ui); });
+    renderConsole(ctx, game, art, ui);
     if (f.nextLevel) levelStart = f.tick;
     game.events.length = 0;
-    ui.selected = engineSelection();
-    ui.down = !!f.down;
-    render(ctx, game, art, ui);
     for (const s of shots) {
       for (const r of s.rects) {
         if (r.pass === f.tick) r.img = ctx.getImageData(r.x, r.y, r.w, r.h);

@@ -171,8 +171,8 @@ function viewAngle(cam, pos) {
 
 // CheckCursorIcon @ 0x1003b110, as a robot type, 0x27 for the post, or 0 for no icon.
 const OPTION_KEY = 0x3a;
-function toolIcon(game, ui, pos) {
-  if (ui.down || game.keys?.has(OPTION_KEY) || !toolType(game.tool)) return 0;
+function toolIcon(game, held, pos) {
+  if (held || !toolType(game.tool)) return 0;
   const b = game.board, [tx, tz] = world2Tile(pos), tile = b.getTileOwner(tx, tz);
   let icon = toolType(game.tool);
   if (tile === 1) { if (icon === 0x27) icon = 0; } else if (tile === 0) icon = b.ownedPostAdjacent(tx, tz, 1) ? 0x27 : 0;
@@ -308,13 +308,17 @@ function drawSprites(ctx, game, art, ui, cam) {
   // nothing: EnemyAI.PICR is blank.
   const cursor = game.cursor, arrow = art.arrow.frames[cycle(game, 'cursor', art.arrow.frames.length)];
   // PrivateUpdate draws the scene before it runs CheckCursorIcon, so each pass shows the tool icon
-  // the previous pass chose (enslaver-1 13380 still shows the Saw just after the purchase put the
-  // post tool back), at the cursor's current position.
+  // the previous pass chose after its draw (enslaver-1 13380 still shows the Saw just after the
+  // purchase put the post tool back), at the cursor's current position. That choice saw the tool
+  // and board as this draw does, but the cursor, the mouse button and Option as the previous pass
+  // had them (bullet-seeds-1 12170 shows none after the purchase click's pass); a level's first
+  // pass has none.
   let icon = 0;
   if (cursor) {
+    const held = ui.down || game.keys?.has(OPTION_KEY);
     let st = cursorIcons.get(game.board);
-    if (!st) cursorIcons.set(game.board, (st = { frame: game.frame, shown: 0, next: toolIcon(game, ui, cursor.pos) }));
-    if (st.frame !== game.frame) Object.assign(st, { frame: game.frame, shown: st.next, next: toolIcon(game, ui, cursor.pos) });
+    if (!st) cursorIcons.set(game.board, (st = { frame: game.frame, shown: 0, pos: cursor.pos.slice(), held }));
+    if (st.frame !== game.frame) Object.assign(st, { frame: game.frame, shown: toolIcon(game, st.held, st.pos), pos: cursor.pos.slice(), held });
     icon = st.shown;
   }
   if (cursor?.controller.visible) {
@@ -890,7 +894,12 @@ function drawTokens(ctx, game, art, ring) {
 }
 
 const buffers = new WeakMap();
-export function render(ctx, game, art, ui) {
+// A pass draws in two parts, as the original does: the view at the engine's render point
+// (Game.step's draw), and the Console, whose pieces go straight to the window later in the pass,
+// once the pass is over (CheckPaletteButtons, CheckGameOver and CheckGuages have run).
+export function render(ctx, game, art, ui) { renderView(ctx, game, art, ui); renderConsole(ctx, game, art, ui); }
+export function renderConsole(ctx, game, art, ui) { drawHud(ctx, game, art, ui); }
+export function renderView(ctx, game, art, ui) {
   if (!buffers.has(ctx)) {
     const data = ctx.createImageData(W, H - VIEW_Y);
     buffers.set(ctx, { data, u32: new Uint32Array(data.data.buffer) });
@@ -902,8 +911,8 @@ export function render(ctx, game, art, ui) {
   const cam = cameraPose(game);
   drawGround(ctx, game, art, cam, buf);
   drawSprites(ctx, game, art, ui, cam);
-  drawHud(ctx, game, art, ui);
-  if (sincePass(game, 'result', !!game.result)) drawSummary(ctx, game, art);
+  // CheckGameOver sets the result after the draw, so the summary shows from the next pass.
+  if (game.result) drawSummary(ctx, game, art);
 }
 
 // ShowGameSummery (Game Control state 0x359, method 0x1b0) first draws in the pass after the one
