@@ -555,16 +555,17 @@ export class AttackerController extends WorkerController {
 // (robots.md "Strikers chase targets").
 export class EnslaverController extends AttackerController {
   constructor(robot) { super(robot); this.whipTimer = 0; this.arm = null; } // +0x19e, +0x192
-  // MakeRobot's case 0x31, after the sensor: the arm Thing, whose ArmController makes the whip
-  // as it is created (MakeObject → MakeWhip), so the arm takes the next slot and the nine whip
-  // pieces the nine after it.
+  // MakeRobot's case 0x31, after the sensor: Maker::Make allocates the arm Thing, then its
+  // ArmController, whose constructor runs MakeWhip and lists the nine whip pieces; only then does
+  // Thing::Init @ 0x10000300 list the arm. So the pieces take the next nine slots and the arm the
+  // one after (enslaver-2's draw order: all eight Enslavers list robot, sensor, whip, arm).
   attachArm(r, g) {
     const arm = new Thing(ARM_TYPE, r.owner, [r.pos[0], 0, r.pos[2]]);
     g.allocate(arm, SIZE.arm, SIZE.armController); // the whip's pieces are not modelled in the heap
-    g.world.add(arm);
     const c = new ArmController(r);
     arm.controller = c;
     c.makeWhip(arm, g);
+    g.world.add(arm);
     arm.buildBox(g.world);
     c.setOwner(r.owner);
     this.arm = c;

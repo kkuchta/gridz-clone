@@ -451,3 +451,14 @@ test('a custom level rolls the computer players\' robot levels from the token co
   assert.deepEqual(customSettings({ boardSize: 64, enemies: 3 }, 0, null),
     { boardSize: 64, players: 4, tokens: 0, moveTimeMin: 20, moveTimeMax: 40, robotLevels: [1, 1, 1, 0, 0, 0] });
 });
+
+test('an Enslaver lists its nine whip pieces before its arm (MakeWhip runs before Thing::Init)', () => {
+  const g = new Game({ levels });
+  const r = g.makeRobot(0x31, 1, [39, 0, 39]);
+  const things = g.world.things, slot = t => things.indexOf(t);
+  const arm = r.controller.arm, pieces = arm.pieces, armThing = things.find(t => t?.controller === arm);
+  assert.equal(pieces.length, 9);
+  const at = slot(r);
+  // robot, sensor, then the whip from the root to the tip, then the arm, in consecutive slots
+  assert.deepEqual([...pieces, armThing].map(slot), Array.from({ length: 10 }, (_, i) => at + 2 + i));
+});
