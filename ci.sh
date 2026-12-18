@@ -25,7 +25,7 @@ done
 echo '== emulator captures'
 for c in harness/captures/*/; do
   # The captures listed here do not match end to end yet.
-  case "$c" in harness/captures/scanner-1/|harness/captures/energy-gauge-1/|harness/captures/eye-spin-1/|harness/captures/addtoscene-1/|harness/captures/digits-1/|harness/captures/gauges-1/|harness/captures/robot-options-1/|harness/captures/striker-blade-1/|harness/captures/selection-1/|harness/captures/menus-1/|harness/captures/selection-2/|harness/captures/hacker-blips-1/|harness/captures/screen-mode5-1/|harness/captures/screen-mode6-1/) continue ;; esac
+  case "$c" in harness/captures/scanner-1/|harness/captures/energy-gauge-1/|harness/captures/eye-spin-1/|harness/captures/addtoscene-1/|harness/captures/digits-1/|harness/captures/gauges-1/|harness/captures/robot-options-1/|harness/captures/striker-blade-1/|harness/captures/selection-1/|harness/captures/menus-1/|harness/captures/selection-2/|harness/captures/hacker-blips-1/) continue ;; esac
   if out=$(node game/tools/compare-capture.mjs "$c" 2>&1); then
     echo "ok   $c"
   else

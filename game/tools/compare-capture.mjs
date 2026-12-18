@@ -39,6 +39,9 @@ const readJsonl = f => (existsSync(dir + f) ? readFileSync(dir + f, 'utf8').trim
 const run = JSON.parse(readFileSync(dir + 'run.json', 'utf8'));
 // The computer players' AI: run.json's aiType (PowerGridGame +0xa60) when the capture records it.
 const AI_TYPE = Number(process.env.AI ?? run.aiType ?? 2);
+// The screen mode: these captures pick the largest the display offers, which
+// Window::CheckScreenMode caps at its width / 160 (6 for 960x720 on a 1024x768 screen).
+const SCREEN_MODE = Number(process.env.SCREEN_MODE ?? Math.min(6, Math.max(4, Math.trunc(parseInt(run.machine?.resolution ?? '640') / 160))));
 const CODE = BigInt(run.code_base ?? '0x3e2cdc40');
 // A level poke writes the level index into the game's +0x15c from GetLastLevel (code+0x48800).
 const levelPoke = (run.pokes ?? []).find(p => p.addr === 'r3+0x15c');
@@ -101,9 +104,13 @@ function inputAt(i) {
   const r = passes[i];
   // Without the click log (camera-1), the mouse rests where inputs.json last moved it, which puts
   // the 3D cursor in the view when that is over the board.
+  // Its arrows still come from the polls when they are logged (screen-mode5-1, screen-mode6-1).
   if (!r) {
     const to = events.filter(e => e.type === 'mouse_to' && e.tick < (cam[i]?.tick ?? 0)).pop();
-    return to ? { mouse: [to.x, to.y] } : {};
+    const input = to ? { mouse: [to.x, to.y] } : {};
+    const keys = cam[i]?.icount !== undefined ? polledKeys(cam[i].icount) : null;
+    if (keys?.length) input.keys = keys;
+    return input;
   }
   const end = passes[i + 1]?.tick ?? r.tick;
   const input = { mouse: pt(r.gameMouse) };
@@ -124,18 +131,9 @@ function inputAt(i) {
   // MyKeyMap every 32 ms, and GetInputs' KeyboardSnapShot copies and clears it once per pass, so a
   // pass sees a key that was down at any moment since the previous pass's snapshot: a release
   // shows one pass late (enslaver-1, ↑ up at 15730 inside the 15720 pass, still held at 15759).
-  const isDown = (k, code) => (Buffer.from(k.KeyMap, 'hex')[code >> 3] >> (code & 7)) & 1;
-  // With the polls logged, a pass sees exactly the KeyMaps CopyKeys read between the previous
-  // pass's snapshot and its own: a key down and up between two polls never shows.
-  if (keyLog.length && snapshots.length) {
-    const to = snapshots.filter(c => c <= r.icount).pop() ?? -Infinity, from = snapshots.filter(c => c < to).pop() ?? -Infinity;
-    const down = new Set();
-    for (const c of copyPolls) {
-      if (c <= from || c > to) continue;
-      const k = keyLog.filter(k => k.icount <= c).pop();
-      if (k) for (const code of ARROWS) if (isDown(k, code)) down.add(code);
-    }
-    if (down.size) input.keys = ARROWS.filter(code => down.has(code));
+  const polled = polledKeys(r.icount);
+  if (polled) {
+    if (polled.length) input.keys = polled;
     return input;
   }
   if (keyLog.length) {
@@ -157,6 +155,20 @@ function inputAt(i) {
   else if (a && b && Math.abs(Math.abs(b[2] - a[2]) - 1.2) < 1e-3) keys.push(b[2] > a[2] ? KEY.DOWN : KEY.UP);
   if (keys.length) input.keys = keys;
   return input;
+}
+const isDown = (k, code) => (Buffer.from(k.KeyMap, 'hex')[code >> 3] >> (code & 7)) & 1;
+// With the polls logged, a pass sees exactly the KeyMaps CopyKeys read between the previous
+// pass's snapshot and its own: a key down and up between two polls never shows. Null without them.
+function polledKeys(icount) {
+  if (!keyLog.length || !snapshots.length) return null;
+  const to = snapshots.filter(c => c <= icount).pop() ?? -Infinity, from = snapshots.filter(c => c < to).pop() ?? -Infinity;
+  const down = new Set();
+  for (const c of copyPolls) {
+    if (c <= from || c > to) continue;
+    const k = keyLog.filter(k => k.icount <= c).pop();
+    if (k) for (const code of ARROWS) if (isDown(k, code)) down.add(code);
+  }
+  return ARROWS.filter(code => down.has(code));
 }
 // GetRandomFromSeed calls Random on a bullet's own seed; the hook logs that call too, so the
 // Random entry right before each GetRandomFromSeed is not a draw from the global stream.
@@ -235,10 +247,6 @@ const levelOf = i => levelStarts.filter(s => s <= i).length - 1;
 const per = game.map(f => f.draws);
 
 const levels = parseLevels(readFileSync(root + LEVELS_PATH));
-const SETUP_BEFORE = 4; // draws on the title screen and menus before PopulateLevel1
-const rng = new Rng(1);
-for (let i = 0; i < SETUP_BEFORE; i++) rng.random('menus');
-rng.trace = [];
 // A Custom Level capture (custom-level-1) starts a custom game: level-start.json gives the
 // board, the players, the bank and the robot choices its robot options screen kept, so the
 // engine goes from that screen's OK straight to the level.
@@ -247,14 +255,27 @@ const start = levelStart;
 const custom = customLog.some(h => h.hook === 'SetBoardSize' || h.hook === 'AnotherLevel') && start
   ? { custom: { boardSize: start.boardSize_31c, enemies: start.enemyCount_316 - 1 }, tokens: [start.budget_aa8],
       robotChoices: start.robotChoices_a9c.map(c => parseInt(c, 16)) } : null;
-const g = new Game({ levels, level: LEVEL, aiType: AI_TYPE, sound: true, rng,
-  lastTime: game[0].lastTime, ...(custom ? { custom: custom.custom, tokens: custom.tokens } : {}) });
-if (g.options && custom) { g.options = null; g.robotChoices = custom.robotChoices; g.initSoundSet(1000); g.loadLevel(0); }
+const allPre = [...pre, ...frames.slice(0, g0).flatMap(f => f.draws)];
+// The title screen and menus draw once per sound set they load (InitSoundSet's GetRandom(6)),
+// which the engine doesn't model: four on the usual path, more after the Options screen. Their
+// count is the one after which the engine's level setup reproduces the capture's draws.
+function setUp(menuDraws) {
+  const rng = new Rng(1);
+  for (let i = 0; i < menuDraws; i++) rng.random('menus');
+  rng.trace = [];
+  const g = new Game({ levels, level: LEVEL, aiType: AI_TYPE, sound: true, rng, screenMode: SCREEN_MODE,
+    lastTime: game[0].lastTime, ...(custom ? { custom: custom.custom, tokens: custom.tokens } : {}) });
+  if (g.options && custom) { g.options = null; g.robotChoices = custom.robotChoices; g.initSoundSet(1000); g.loadLevel(0); }
+  const ok = rng.trace.every((t, i) => t[3] === allPre[menuDraws + i]) && before === menuDraws + rng.trace.length;
+  return { rng, g, ok };
+}
+let SETUP_BEFORE = 4, made = setUp(4);
+for (let k = 0; k <= before && !made.ok; k++) { const m = setUp(k); if (m.ok) { SETUP_BEFORE = k; made = m; } }
+const { rng, g } = made;
 const setup = rng.trace.length;
 console.log(`capture: ${frames.length} ChangeTime calls, game from #${g0} (now ${game[0].now}, lastTime ${game[0].lastTime}),`,
   `${before} draws before it; engine setup made ${SETUP_BEFORE + setup}`);
 // Level setup must reproduce the capture's draws in order.
-const allPre = [...pre, ...frames.slice(0, g0).flatMap(f => f.draws)];
 const setupRaw = rng.trace.map(t => t[3]);
 const setupOk = setupRaw.every((v, i) => v === allPre[SETUP_BEFORE + i]);
 console.log(`setup draws ${setupOk ? 'match' : 'differ'}:`, rng.trace.map(t => `${t[0]}(${t[1]})=${t[2]}`).join(', '));
@@ -558,7 +579,7 @@ console.log(firstBad === null ? `all ${Math.min(game.length, maxFrames)} frames 
 // be drawn at the moment of any screenshot in frames/.
 const saveAt = args.indexOf('--save-replay');
 if (saveAt >= 0) {
-  const header = { seed: 1, sound: true, level: LEVEL, aiType: AI_TYPE, lastTime: game[0].lastTime,
+  const header = { seed: 1, sound: true, level: LEVEL, aiType: AI_TYPE, lastTime: game[0].lastTime, screenMode: SCREEN_MODE,
     menuDraws: SETUP_BEFORE, ...(energyPoke ? { p2Energy: parseInt(energyPoke.bytes, 16) } : {}),
     ...(typePokes.length ? { robotTypes: Object.fromEntries(typePokes.map(p => [p.hit, parseInt(p.bytes, 16)])) } : {}) };
   const out = game.map(f => ({ now: f.now, ...f.input, tick: f.cam?.tick }));
