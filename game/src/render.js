@@ -1148,8 +1148,11 @@ export function renderTitle(ctx, title, seq, art = null) {
 // yellow at (598, 354), centred), the chosen slots, the choice buttons with their names, Use and
 // Don't Use, the help line (mode 0x20 at (0x4a, 0x66)), the robot's movie, OK and Cancel. A
 // button shows frame 1 while pressed and the disabled ones frame 2.
+const OPTION_LABELS = [['Builders', 0x39, 0xaf], ['Strikers', 0x8b, 0xaf], ['Hackers', 0xe1, 0xaf], ['Free', 0xe, 0xc9],
+  ['5', 0xe, 0xfe], ['10', 0xe, 0x133], ['20', 0xe, 0x168], ['40', 0xe, 0x19d]];
+const TOKENS_LABEL_Y = 368;
 export function renderOptions(ctx, game, art, oart) {
-  const o = game.options, down = o.pressed;
+  const o = game.options, down = game.frame > o.pressedFrame ? o.pressed : null;
   const frame = (frames, enabled, pressed) => frames[!enabled ? 2 : pressed ? 1 : 0];
   ctx.imageSmoothingEnabled = false;
   ctx.drawImage(oart.bg, 0, 0);
@@ -1161,19 +1164,33 @@ export function renderOptions(ctx, game, art, oart) {
   }
   ctx.drawImage(oart.top, 565, 88);
   textLine(ctx, art, `${o.remaining}`, 598, 354, 0x11, YELLOW);
+  textLine(ctx, art, 'Tokens', 598, TOKENS_LABEL_Y, 0x11, YELLOW); // MakeAbaci's second text line
   o.slots.forEach((id, k) => ctx.drawImage(oart.icons[id ? id - 0x758 : 0], ...SLOT_AT(k)));
   for (const b of o.buttons) {
     const i = b.id - 0x759;
     ctx.drawImage(frame(oart.choices[i], b.enabled, down?.id === b.id), b.at[0], b.at[1]);
     textLine(ctx, art, oart.names[i], b.at[0] + 25, b.at[1] + 45, 0x11, YELLOW);
   }
+  // MakeRobotChoiceButtons' highlights, BlueRect on the selected button (+0x2fe, MoveButtonHilite)
+  // and BigBlueRect on the slot holding that robot (+0x302, CheckUseButtons; hidden when no
+  // slot does), then its text lines: the column heads, "Free" and the prices, centred in yellow.
+  const sel = o.buttons.find(b => b.id === o.selectedId);
+  if (sel) ctx.drawImage(oart.hilite, ...sel.at);
+  const k = o.slots.indexOf(o.selectedId);
+  if (k >= 0) ctx.drawImage(oart.bigHilite, ...SLOT_AT(k));
+  for (const [t, x, y] of OPTION_LABELS) textLine(ctx, art, t, x, y, 0x11, YELLOW);
   ctx.drawImage(frame(oart.use, o.canUse, down?.name === 'use'), ...USE_AT);
   ctx.drawImage(frame(oart.unuse, o.canUnuse, down?.name === 'unuse'), ...UNUSE_AT);
-  textLine(ctx, art, oart.help, 0x4a, 0x66, 0x20, YELLOW);
-  // TestMovie plays the selected robot's movie (12 frames a second) in the 160 x 120 box.
+  const help = o.helpAt(game.mouse);
+  textLine(ctx, art, help ? oart.hover[help - 1] : oart.help, 0x4a, 0x66, 0x20, YELLOW);
+  // TestMovie plays the selected robot's movie in the 160 x 120 box: QuickTime runs it in real
+  // time, 5 ticks a frame, and holds the last frame until a pass's AddToScene sees it done and
+  // restarts it. robot-options-1's first movie restarts every 240 ticks on average (47 frames,
+  // 17955 to 19390), so one loop here is a frame longer than the movie. The original also
+  // advances the movie between passes, which a pass-by-pass picture can't show.
   const movie = oart.movies[o.selected - 1];
   if (movie) {
-    const n = movie.height / 120, k = Math.floor(((game.lastTime - o.selectedAt) >>> 0) / 5) % n;
+    const n = movie.height / 120, k = Math.min(n - 1, Math.floor((((game.lastTime - (o.selectedAt ?? game.lastTime)) >>> 0) % (5 * n + 5)) / 5));
     ctx.drawImage(movie, 0, k * 120, 160, 120, MOVIE_AT[0], MOVIE_AT[1], 160, 120);
   }
   ctx.drawImage(oart.ok[down?.name === 'ok' ? 1 : 0], ...OK_AT);

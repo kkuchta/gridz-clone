@@ -87,8 +87,9 @@ export class RobotOptions {
     this.selected = 0;                // +0xa90, 1-based button index
     this.pressed = null;              // the button the mouse went down on
     this.pressedFrame = 0;
+    this.releasedFrame = 0;           // the pass that saw the mouse up, 0 while held
     this.done = null;                 // 'ok' or 'cancel'
-    this.selectedAt = 0;              // lastTime when the robot's movie started
+    this.selectedAt = null;           // lastTime when the robot's movie started (the first pass's)
     // MakeAbaci: red tokens for the budget's tens at x 578, nine blue for its ones at 617.
     this.red = new Abacus(578, Math.trunc(budget / 10));
     this.blue = new Abacus(617, 9);
@@ -161,14 +162,35 @@ export class RobotOptions {
     return null;
   }
 
-  // One pass: a click presses a button, and the button acts on a later pass once the mouse is up
-  // (Game::Update's StillDown), as the palette's do.
+  // CheckHelpLine: the help string (STR# 1106) of the control under a screen point, 0 for none.
+  // OK 1, Cancel 2 and Use 7, Don't Use 8 (MakeUseButtons); a chosen slot 5 (MakeChosenPalette);
+  // a choice button 6. Like a click, it finds only controls with a command, so a disabled button
+  // or an empty slot leaves the default line (robot-options-1 19600: the mouse rests on Use, off
+  // since the robot is chosen).
+  helpAt([h, sv]) {
+    const v = sv - 20;
+    /** @param {number[]} p @param {number[]} size */
+    const inside = (p, size) => h >= p[0] && h < p[0] + size[0] && v >= p[1] && v < p[1] + size[1];
+    if (this.buttons.some(b => b.enabled && inside(b.at, CHOICE_SIZE))) return 6;
+    if (this.slots.some((id, k) => id && inside(SLOT_AT(k), SLOT_SIZE))) return 5;
+    return this.canUse && inside(USE_AT, USE_SIZE) ? 7 : this.canUnuse && inside(UNUSE_AT, USE_SIZE) ? 8
+      : inside(OK_AT, OK_SIZE) ? 1 : inside(CANCEL_AT, OK_SIZE) ? 2 : 0;
+  }
+
+  // One pass: a click presses a button. The first later pass with the mouse up releases it, and it
+  // acts two passes after that; it shows its pressed frame from the pass after the press until it
+  // acts. robot-options-1 fits this for all four clicks it logs, each down and up within 4 ticks:
+  // Don't Use 19220 acts at 19253, Use 19544 at 19576 and 19770 at 19810, Don't Use 19978 at
+  // 20023, each the 4th pass after the press; Hacker 3 (19655) moves the highlight at 19749,
+  // also the 4th. Which code holds the click back is not known.
   step(game, input) {
-    if (input.click) {
+    this.selectedAt ??= game.lastTime;
+    if (input.click && !this.pressed) {
       const p = this.hit(input.click);
-      if (p) { this.pressed = p; this.pressedFrame = game.frame; }
+      if (p) { this.pressed = p; this.pressedFrame = game.frame; this.releasedFrame = 0; }
     }
-    if (this.pressed && this.pressedFrame < game.frame && !input.down) {
+    if (this.pressed && !this.releasedFrame && this.pressedFrame < game.frame && !input.down) this.releasedFrame = game.frame;
+    if (this.pressed && this.releasedFrame && game.frame >= this.releasedFrame + 2) {
       const p = this.pressed;
       this.pressed = null;
       game.sound(27011, null); // Button Click

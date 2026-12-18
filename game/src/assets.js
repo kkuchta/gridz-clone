@@ -291,7 +291,7 @@ const CHOICE_ART = ['BuilderChoice1', 'BuilderChoice2', 'BuilderChoice3', 'Build
 const STR = '../original/resources/Gridz f/GridzTM/STR_';
 export async function loadOptionsArt() {
   const strings = name => fetch(enc(`${STR}/${name}.json`)).then(r => r.json()).then(s => s.decoded);
-  const [bg, choices, icons, use, unuse, ok, cancel, top, red, redDim, blue, blueDim, names, help, movies] = await Promise.all([
+  const [bg, choices, icons, use, unuse, ok, cancel, top, red, redDim, blue, blueDim, names, help, movies, hilite, bigHilite, hover] = await Promise.all([
     image(`${QUILT}/Robot Options Background.PICR/PICT/1000.png`, false),
     Promise.all(CHOICE_ART.map(n => group(`${n}.PICR`, 3))),
     group('BigPaletteIcons.PICR', 17),
@@ -302,8 +302,10 @@ export async function loadOptionsArt() {
     image(`${QUILT}/BlueToken.PICR/PICT/1000.png`), image(`${QUILT}/DimmedBlueToken.PICR/PICT/1000.png`),
     strings('1016 Robot Names'), strings('1019 Default Help Line Strings'),
     Promise.all(CHOICE_ART.map((_, i) => image(`assets/movies/${i + 1}.png`, false))),
+    image(`${QUILT}/BlueRect.PICR/PICT/1000.png`), image(`${QUILT}/BigBlueRect.PICR/PICT/1000.png`),
+    strings('1106 Robot Options Help Line Strings'),
   ]);
-  return { bg, choices, icons, use, unuse, ok, cancel, top, red, redDim, blue, blueDim, names, help: help[5], movies };
+  return { bg, choices, icons, use, unuse, ok, cancel, top, red, redDim, blue, blueDim, names, help: help[5], movies, hilite, bigHilite, hover };
 }
 
 // The main menu (PowerGridGame::ShowChoices): its background and buttons, the three ring labels

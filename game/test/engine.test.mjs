@@ -415,7 +415,8 @@ test('robot options spend the token budget on palette choices and keep the bank'
   g.step({ dt: 1, nextLevel: {} });
   assert.ok(g.options, 'a bank of 5 or more shows the screen');
   // Window points, top-left: builders at h 0x20, hackers at 200; levels at v 0xb7 + 0x35 k.
-  const press = (h, v) => { g.step({ dt: 1, click: [h + 5, v + 5 + 20], down: true }); g.step({ dt: 1 }); };
+  // A button acts on the 4th pass after its click (robot-options-1).
+  const press = (h, v) => { g.step({ dt: 1, click: [h + 5, v + 5 + 20], down: true }); for (let i = 0; i < 3; i++) g.step({ dt: 1 }); };
   const USE = [0x8c, 0x68], UNUSE = [0x5c, 0x68], OK = [0x166 + 0x28, 0x17f];
   press(0x20, 0xec); press(...USE);   // builder II, 5 tokens
   press(200, 0x121); press(...USE);   // hacker III, 10 tokens: 10 left
