@@ -308,15 +308,15 @@ export async function loadOptionsArt() {
 // (STR# 1021) and the help line (STR# 1019, line 1).
 export async function loadMenuArt() {
   const strings = name => fetch(enc(`${STR}/${name}.json`)).then(r => r.json()).then(s => s.decoded);
-  const [bg, options, help, newGame, saved, custom, net, quit, labels, lines] = await Promise.all([
+  const [bg, options, help, newGame, saved, custom, net, quit, labels, lines, hoverHelp] = await Promise.all([
     image(`${QUILT}/Choices Background.PICR/PICT/1000.png`, false),
     // The animated buttons' frames were cropped; each keeps its crop offset (sheet's `crop`).
     sheet('MMOptions Button.PICR').then(s => s.frames), sheet('MMHelp Button.PICR').then(s => s.frames),
     group('New Game Button.PICR', 1), group('Saved Game Button.PICR', 1), group('Custom Level Button.PICR', 1),
     sheet('MMNet Play Button.PICR').then(s => s.frames), sheet('MMQuit Button.PICR').then(s => s.frames),
-    strings('1021 Play Options'), strings('1019 Default Help Line Strings'),
+    strings('1021 Play Options'), strings('1019 Default Help Line Strings'), strings('1101 Choices Help Line Strings'),
   ]);
-  return { bg, options, help, newGame, saved, custom, net, quit, labels, helpLine: lines[0] };
+  return { bg, options, help, newGame, saved, custom, net, quit, labels, helpLine: lines[0], hoverHelp };
 }
 
 // The player-setup screen (PowerGridGame::ShowNewGameOptions): its background, the wire overlay
@@ -326,15 +326,17 @@ export async function loadMenuArt() {
 export async function loadSetupArt() {
   const strings = name => fetch(enc(`${STR}/${name}.json`)).then(r => r.json()).then(s => s.decoded);
   const box = n => Promise.all([1000, 1001].map(id => image(`${COMMON}/${n}.PICR/PICT/${id}.png`)));
-  const [bg, overlay, color, robot, name, ok, cancel, smart, timed, blips, lines] = await Promise.all([
+  const [bg, overlay, color, robot, name, ok, cancel, smart, timed, blips, lines, setupHover, customHover, savedHover] = await Promise.all([
     image(`${QUILT}/New Game Options.PICR/PICT/1000.png`, false),
     image(`${COMMON}/NewGameOverlay.PICR/PICT/1000 pressed home.PICT.png`),
     image(`${QUILT}/PlayerColorButton.PICR/PICT/1000.png`), image(`${QUILT}/ColorRobotButton.PICR/PICT/1000.png`),
     group('Player Name Button.PICR', 1), group('OKButton.PICR', 2), group('CancelButton.PICR', 2),
     box('SmartEnemyCheckBox'), box('TimedPostCheckBox'), box('BlipsCheckBox'),
-    strings('1019 Default Help Line Strings'),
+    strings('1019 Default Help Line Strings'), strings('1103 New Game Options Help Line Strings'),
+    strings('1102 Game Options Help Line Strings'), strings('1105 Load Game Screen Help Line Strings'),
   ]);
-  return { bg, overlay, color, robot, name, ok, cancel, smart, timed, blips, helpLine: lines[2], customHelp: lines[1], savedHelp: lines[4] };
+  return { bg, overlay, color, robot, name, ok, cancel, smart, timed, blips, helpLine: lines[2], customHelp: lines[1], savedHelp: lines[4],
+    setupHover, customHover, savedHover };
 }
 
 // The Custom Level screen (ShowGameOptions): its background, the two overlays, the board size

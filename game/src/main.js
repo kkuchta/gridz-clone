@@ -269,10 +269,16 @@ function showLoading() { renderLoading(ctx, loadingPicture); loadingShown = true
 // UpdateMacCursor (cursor.js): what shows under the mouse on the current screen.
 function cursorShape() {
   if (loadingShown) return 'wait';
-  if (about || controlsDialog || nameDialog || titleSeq || !pointer) return 'arrow';
+  // A modal dialog stops the passes, so the help line keeps what it showed.
+  if (about || controlsDialog || nameDialog) return 'arrow';
+  const screen = menu ?? setup ?? custom ?? saved;
+  if (screen) screen.hover = null;
+  if (titleSeq || !pointer) return 'arrow';
   const p = pointer;
   const hit = menu ? menu.hit(menuArt, p) : setup ? setup.hit(setupArt, p) : prefs ? prefs.hit(prefsArt, optionsMonitor(prefsArt, prefs), p)
     : help ? help.hit(helpArt, p) : custom ? custom.hit(customArt, customBoard(customArt, custom), p) : saved ? saved.hit(savedArt, p) : undefined;
+  // CheckHelpLine reads the same hovered Thing.
+  if (screen) screen.hover = hit;
   if (hit !== undefined) return hit ? 'hand' : 'arrow';
   if (game && !game.options) {
     const m = /** @type {[number, number]} */ ([p[0], p[1] + MENU_BAR]);

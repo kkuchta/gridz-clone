@@ -12,7 +12,7 @@ import { BLADE_SCRIPT } from './engine/scripts.js';
 import { ArmController, Hacker5Controller, addAngle } from './engine/robots.js';
 import { toolType, TOOL_SELECT } from './engine/ui.js';
 import { world2Tile } from './engine/board.js';
-import { LABELS as MENU_LABELS, HELP_AT as MENU_HELP_AT, SETUP, CUSTOM, SAVED, NAME_DIALOG, OPTIONS_AT, HELP_HUB, HELP_COMPASS, TUTORIAL_TEXT, CREDIT_LINES } from './menus.js';
+import { LABELS as MENU_LABELS, HELP_AT as MENU_HELP_AT, SETUP, CUSTOM, SAVED, NAME_DIALOG, OPTIONS_AT, helpLine, HELP_HUB, HELP_COMPASS, TUTORIAL_TEXT, CREDIT_LINES } from './menus.js';
 import { MOVIE_AT, USE_AT, UNUSE_AT, OK_AT, CANCEL_AT, SLOT_AT } from './engine/robot-options.js';
 
 // The window fills the screen under the 20-row menu bar: 640 × 460 in screen mode 4, 800 × 580 in
@@ -1147,7 +1147,7 @@ export function renderMenu(ctx, art, menuArt, menu) {
   ctx.drawImage(menuArt.bg, 0, 0);
   for (const s of menu.sprites(menuArt)) ctx.drawImage(s.img, s.x, s.y);
   menuArt.labels.forEach((t, i) => textLine(ctx, art, t, ...MENU_LABELS[i], 0x11, YELLOW));
-  textLine(ctx, art, menuArt.helpLine, ...MENU_HELP_AT, 0x20, YELLOW);
+  textLine(ctx, art, helpLine(menu, 'menu', menuArt.hoverHelp, menuArt.helpLine), ...MENU_HELP_AT, 0x20, YELLOW);
 }
 
 // ChangeTextureChoice copies the whole texture (STR# 1900) into the 32 x 32 display, keeping
@@ -1185,7 +1185,7 @@ export function renderSetup(ctx, art, setupArt, screen) {
   ctx.drawImage(a.name[0], ...at('name'));
   for (const b of ['cancel', 'ok']) ctx.drawImage(a[b][screen.pressed === b ? 1 : 0], ...at(b));
   for (const b of ['smart', 'timed', 'blips']) ctx.drawImage(a[b][screen[b] ? 1 : 0], ...at(b));
-  textLine(ctx, art, a.helpLine, ...at('help'), 0x20, YELLOW);
+  textLine(ctx, art, helpLine(screen, 'setup', a.setupHover, a.helpLine), ...at('help'), 0x20, YELLOW);
 }
 
 // The Custom Level screen's board size sprite: a plain Sprite_gdc (class 0x9c) centred (mode
@@ -1213,7 +1213,7 @@ export function renderCustom(ctx, art, a, screen) {
   ctx.drawImage(a.less[down('less')], ...at('less'));
   textLine(ctx, art, `${screen.tokens}`, ...at('count'), 0x11, '#0000ff', 'geneva12b');
   ctx.drawImage(textureSwatch(tinted(art.textures[screen.texture], 1, look)), ...at('texture'));
-  textLine(ctx, art, a.customHelp, ...at('help'), 0x20, YELLOW);
+  textLine(ctx, art, helpLine(screen, 'custom', a.customHover, a.customHelp), ...at('help'), 0x20, YELLOW);
   ctx.drawImage(a.enemies[screen.enemies], ...at('enemies'));
   for (const n of ['cancel', 'ok']) ctx.drawImage(a[n][down(n)], ...at(n));
   ctx.drawImage(a.overlay, ...at('overlay'));
@@ -1245,7 +1245,7 @@ export function renderSaved(ctx, art, a, screen) {
   const row = screen.selected - screen.topRow + 1;
   if (row < SAVED.lines) ctx.drawImage(a.indicator, lx - 20 - a.indicator.width, screen.lineY(row) - (a.indicator.height >> 1));
   for (const n of ['cancel', 'ok']) ctx.drawImage(a[n][down(n)], ...SAVED[n]);
-  textLine(ctx, art, a.savedHelp, ...SAVED.help, 0x20, YELLOW);
+  textLine(ctx, art, helpLine(screen, 'saved', a.savedHover, a.savedHelp), ...SAVED.help, 0x20, YELLOW);
 }
 
 // The name dialog (menus.js NameDialog) over whatever screen opened it. Charcoal's characters are

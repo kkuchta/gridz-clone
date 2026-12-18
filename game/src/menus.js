@@ -23,7 +23,11 @@ export const LABELS = [[0x15e, 0x75], [0x1bd, 0x8b], [0x19f, 0x14b]];
 export const HELP_AT = [0x32, 0x1c4];
 
 export class MainMenu {
-  constructor() { this.ticks = 0; this.pressed = null; }
+  constructor() {
+    this.ticks = 0; this.pressed = null;
+    /** @type {string | null} the control under the mouse, for the help line */
+    this.hover = null;
+  }
   advance(dt) { this.ticks += dt; }
   // Each visible button with its current picture.
   sprites(art) {
@@ -58,6 +62,23 @@ export class MainMenu {
 // ChangePlayerName) asks for a new name and keeps the old one when the answer is empty.
 // Smarter Enemies picks AI type 3 instead of 2 (PowerGridGame +0xa60, commands 0xa2d/0xa2e) and
 // Timed Nodes calls Board::SetTimedPosts and Hacker Blips PostSprite::SetPostBlipState.
+// CheckHelpLine @ 0x1003f1b0, after each pass's render: over a clickable Thing (CheckClickedThing's
+// +0x34) the help line shows that Thing's help string from the screen's STR# (1100 + the
+// MakeHelpLine argument), else the screen's default from STR# 1019. Each control's line, by the
+// strings' text: main menu STR# 1101, setup 1103, Custom Level 1102, Saved Game 1105. The robot
+// beside the colour button takes the colour button's line (inferred: it does the same thing).
+export const HOVER_HELP = {
+  menu: { options: 3, help: 4, new: 5, saved: 6, custom: 7, net: 8, quit: 9 },
+  setup: { ok: 1, cancel: 2, name: 3, color: 4, robot: 4, texture: 9, timed: 14, blips: 15, smart: 19 },
+  custom: { ok: 1, cancel: 2, board: 3, color: 4, robot: 4, enemies: 5, more: 6, less: 7, textureButton: 9, timed: 14, blips: 15, smart: 19 },
+  saved: { ok: 1, cancel: 2, up: 3, down: 4 },
+};
+/** The help line for a screen: the hovered control's string, else the default. */
+export const helpLine = (screen, kind, strings, fallback) => {
+  const n = HOVER_HELP[kind][screen.hover];
+  return n ? strings[n - 1] ?? '' : fallback;
+};
+
 export const SETUP = {
   overlay: [292, 11],
   color: [0x23, 0xa2], robot: [0x23 + 0x3d, 0xa2 - 3], texture: [0xd5 + 4, 0xb4 + 4], name: [0x209, 0xfe],
@@ -69,6 +90,8 @@ const LOOK_COUNT = 10, TEXTURE_COUNT = 11; // STR# 2000 (six strings a look) and
 
 export class SetupScreen {
   constructor(name = 'Player') {
+    /** @type {string | null} the control under the mouse, for the help line */
+    this.hover = null;
     this.name = name; this.look = 0; this.texture = 0;
     this.smart = false; this.timed = false; this.blips = false; this.pressed = null;
   }
@@ -307,6 +330,8 @@ const CUSTOM_BUTTONS = ['smart', 'timed', 'blips', 'ok', 'cancel', 'enemies', 't
 export class CustomLevelScreen {
   /** @param {{ boardSize?: number, tokens?: number, look?: number, texture?: number, aiType?: number, timedPosts?: boolean, blips?: boolean }} start */
   constructor({ boardSize = 8, tokens = 0, look = 0, texture = 0, aiType = 2, timedPosts = false, blips = false } = {}) {
+    /** @type {string | null} the control under the mouse, for the help line */
+    this.hover = null;
     this.ticks = 0; this.boardFrom = 0; this.pressed = null;
     this.boardSize = BOARD_SIZES.includes(boardSize) ? boardSize : 8;
     this.enemies = 1; this.tokens = tokens; this.look = look; this.texture = texture;
@@ -381,6 +406,8 @@ const SAVED_BUTTONS = ['ok', 'cancel', 'down', 'up'];
 export class SavedGameScreen {
   /** @param {import('./saves.js').Save[]} saves */
   constructor(saves) {
+    /** @type {string | null} the control under the mouse, for the help line */
+    this.hover = null;
     this.saves = saves; this.selected = 0; this.topRow = 0; this.scrollTimer = 0; this.pressed = null;
   }
   canUp() { return this.selected >= 1; }
