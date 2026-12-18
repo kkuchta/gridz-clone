@@ -37,6 +37,8 @@ const showAi = args.includes('--ai');
 const readJsonl = f => (existsSync(dir + f) ? readFileSync(dir + f, 'utf8').trim().split('\n').map(l => JSON.parse(l)) : []);
 
 const run = JSON.parse(readFileSync(dir + 'run.json', 'utf8'));
+// The computer players' AI: run.json's aiType (PowerGridGame +0xa60) when the capture records it.
+const AI_TYPE = Number(process.env.AI ?? run.aiType ?? 2);
 const CODE = BigInt(run.code_base ?? '0x3e2cdc40');
 // A level poke writes the level index into the game's +0x15c from GetLastLevel (code+0x48800).
 const levelPoke = (run.pokes ?? []).find(p => p.addr === 'r3+0x15c');
@@ -48,6 +50,12 @@ const CHANGE_TIME = Number(CODE + 0x5d7d0n);
 let frames = readJsonl('frames.jsonl').filter(f => f.pc === CHANGE_TIME)
   .map(f => ({ icount: f.icount, now: f.now ?? f.r3, lastTime: parseInt(f.regions.lastTime, 16), draws: [] }));
 const cam = readJsonl('camera.jsonl');
+// smarter-enemies-1 logs its passes only in ai.jsonl: ChangeTime with `now`, whose lastTime on
+// entry is the previous call's now.
+if (!frames.length && !cam.length) {
+  const ct = readJsonl('ai.jsonl').filter(h => h.hook === 'ChangeTime');
+  frames = ct.map((c, i) => ({ icount: c.icount, now: c.now, lastTime: ct[i - 1]?.now ?? 0, draws: [] }));
+}
 // clicks.jsonl has one ChangeTime record per camera.jsonl record. Each gives the game's mouse
 // (+0x30, v then h), the click flags (+0x0c is a click in the view) with the click point (+0x22,
 // relative to the view, whose top is screen row 154), the tool and the cursor as the pass began.
@@ -229,7 +237,7 @@ const SETUP_BEFORE = 4; // draws on the title screen and menus before PopulateLe
 const rng = new Rng(1);
 for (let i = 0; i < SETUP_BEFORE; i++) rng.random('menus');
 rng.trace = [];
-const g = new Game({ levels, level: LEVEL, aiType: Number(process.env.AI ?? 2), sound: true, rng,
+const g = new Game({ levels, level: LEVEL, aiType: AI_TYPE, sound: true, rng,
   lastTime: game[0].lastTime });
 const setup = rng.trace.length;
 console.log(`capture: ${frames.length} ChangeTime calls, game from #${g0} (now ${game[0].now}, lastTime ${game[0].lastTime}),`,
@@ -245,7 +253,13 @@ if (before !== SETUP_BEFORE + setup) {
   process.exitCode = 1;
 }
 
-let firstBad = null, firstPos = null;
+let firstBad = null, firstPos = null, firstState = null;
+// robots-state.jsonl: every robot's type, owner and float32 position, read at entry to each
+// ChangeTime, so after the pass before it. Robots are matched as a multiset, without addresses.
+// Only captures without camera.jsonl use it: there it lists every robot, while enslaver-2's lists
+// only the ones its regions cover.
+const robotStates = new Map(cam.length ? [] : readJsonl('robots-state.jsonl').map(r => [r.now, r.robots]));
+const robotKey = (type, owner, pos) => `${type}/${owner}/${pos.join(',')}`;
 // The 3D cursor and the Thing made with it (TestCursor3dSprite) are ground-level Things too:
 // drop each woken entry that sits where the cursor ended that pass (camera.jsonl rounds to 4 places).
 for (const f of game) {
@@ -385,6 +399,15 @@ for (let i = 0; i < game.length && i < maxFrames; i++) {
   // The log files a pass's allocations under the camera frame of the ChangeTime that follows it.
   const camFrame = f.cam ? f.cam.frame + 1 : undefined;
   if (camFrame >= heapFrom && camFrame <= heapTo) for (const [kind, op, addr] of g.heap.log) if (kind === 'piece') ourHeap.push([camFrame, op, addr]);
+  const want = robotStates.get(game[i + 1]?.now);
+  if (want && firstState === null) {
+    const theirs = want.map(r => robotKey(r.type, r.owner, r.pos.map(c => c.value))).sort();
+    const ours = [...g.world.each()].filter(t => isRobot(t.type) && t.alive).map(t => robotKey(t.type, t.owner, [...t.pos])).sort();
+    if (theirs.join(' ') !== ours.join(' ')) {
+      firstState = i;
+      console.log(`robot states differ after frame ${i}: capture ${theirs.filter(k => !ours.includes(k)).join(' ')}; engine ${ours.filter(k => !theirs.includes(k)).join(' ')}`);
+    }
+  }
   const mine = rng.trace.map(t => t[2]);
   const raw = rng.trace.map(t => t[3]);
   const theirs = per[i];
@@ -499,6 +522,7 @@ for (let i = 0; i < game.length && i < maxFrames; i++) {
   void mine;
 }
 if (pieceAddrs.size) console.log(firstSel === null ? `selection matches (${listAt.size} lists, ${[...flagsAt.values()].reduce((n, m) => n + m.size, 0)} flags; robots ${[...addrOf.values()].join(' ')})` : `selection first differs at game frame ${firstSel}`);
+if (robotStates.size) console.log(firstState === null ? `robot states match (${robotStates.size} passes)` : `robot states first differ after game frame ${firstState}`);
 if (cam.length) console.log(firstPos === null ? 'robot positions match' : `robot positions first differ at game frame ${firstPos}`);
 if (cam.length) console.log(firstCam === null ? 'camera positions match' : `camera positions first differ at game frame ${firstCam}`);
 if (passes.length) console.log(firstUi === null ? 'tool and cursor match' : `tool or cursor first differs at game frame ${firstUi}`);
@@ -512,14 +536,14 @@ if (allocFile) {
   }
   console.log(firstHeap === null ? `piece memory reuse matches ${allocFile} through camera frame ${heapTo} (${theirHeap.filter(r => r[1] === 'alloc').length} pieces, ${theirHeap.filter(r => r[1] === 'free').length} frees)` : `piece memory reuse first differs at camera frame ${firstHeap}`);
 }
-if (firstHeap !== null || firstBad !== null || firstPos !== null || firstCam !== null || firstUi !== null || firstPlant !== null || firstSel !== null) process.exitCode = 1;
+if (firstHeap !== null || firstBad !== null || firstPos !== null || firstCam !== null || firstUi !== null || firstPlant !== null || firstSel !== null || firstState !== null) process.exitCode = 1;
 console.log(firstBad === null ? `all ${Math.min(game.length, maxFrames)} frames match` : `first divergence at game frame ${firstBad}`);
 // --save-replay <file> writes the capture's game passes as a replay the browser can load
 // (game/?replay=<file>&tick=<T>), each tagged with the capture tick it ran at, so the clone can
 // be drawn at the moment of any screenshot in frames/.
 const saveAt = args.indexOf('--save-replay');
 if (saveAt >= 0) {
-  const header = { seed: 1, sound: true, level: LEVEL, aiType: Number(process.env.AI ?? 2), lastTime: game[0].lastTime,
+  const header = { seed: 1, sound: true, level: LEVEL, aiType: AI_TYPE, lastTime: game[0].lastTime,
     menuDraws: SETUP_BEFORE, ...(energyPoke ? { p2Energy: parseInt(energyPoke.bytes, 16) } : {}),
     ...(typePokes.length ? { robotTypes: Object.fromEntries(typePokes.map(p => [p.hit, parseInt(p.bytes, 16)])) } : {}) };
   const out = game.map(f => ({ now: f.now, ...f.input, tick: f.cam?.tick }));
