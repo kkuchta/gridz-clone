@@ -56,7 +56,7 @@ Slots after setup, in the order the Things are made. The id column is hacker-bli
 
 | Level | Ids | Checked on |
 |---|---|---|
-| first level of a new game | 1259 + 2(1 + c²) + 42n + 4t, plus 10 if t > 0 | play-1, hacker-1 and menus-2 (n = 2, t = 3: 1375), hacker-blips-1 (n = 10, t = 0: 1689), all on board 8 |
+| first level of a new game | 1259 + 2(1 + c²) + 42n + 4t, plus 10 if t > 0 | play-1, hacker-1 and menus-2 (board 8, n = 2, t = 3: 1375), hacker-blips-1 (board 8, n = 10, t = 0: 1689), level18-1 (board 32, n = 7, t = 20: 1773) |
 | a later level of the same game | 604 + (1 + c²) + 29n + 4t, plus 13 for each player number the game hasn't had yet, plus 10 if this is the game's first level with tokens | hacker-1's level 2 (n = 3, t = 3, one new player: 721) |
 
 The first-level phases:
@@ -75,7 +75,8 @@ The first-level phases:
 | tokens, when t > 0; the first also loads the token art | 14 + 4(t − 1) |
 | last two text lines | 8 |
 
-- **The area grid:** an area collection and c² cells. On the first level `InitNewBoard` makes it twice, because the title screen left a different world-per-tile, and frees the first set. A later level makes it once. The 2(1 + c²) and (1 + c²) terms are confirmed on board 8 only; the harness is replaying custom-level-1 (board 16) and level18-1 (board 32) to check them.
+- **The area grid:** an area collection and c² cells. On the first level `InitNewBoard` makes it twice, because the title screen left a different world-per-tile, and frees the first set. A later level makes it once. On a first level that comes to 35 ids on board 16 and 131 on board 32, counting the `Area` itself (custom-level-1, level18-1). level18-1 (board 32, n = 7, t = 20) takes exactly the predicted 1773.
+- **A custom level takes 3 fewer ids than its formula, for three reasons** (custom-level-1: 1416 against 1419). It makes no saved-game record (PGSavedGame, −1). It skips the one text line a standard level makes just before the homes (TextBackground, OffWorld, Controller, AnimWorld, −4). Its palette makes art (a MultiWorld) after buttons 6 and 7 as well as 3, 4 and 5 (+2). Standard levels make that art only after buttons 3 to 5, on level 1 and on levels 18 and 21 alike. A plausible reason is that Boomer (Striker III) and Crash (Hacker II) have button art of their own, but no capture tests that, so a custom palette with other robots may differ. Its "tokens" are the robot budget (`+0xaa8`), so t = 0.
 - **A later level** costs 9 for player 1, 8 for each AI player, 20 for each home and 4 for each token. A player number new to the game adds 13: 1 for its colour in the player block and 12 for its home art. The 655 ids of first-use art on the first level are the preview robots' art, the console's and the gauges'.
 - **Not yet known:** whether a second New Game after a game over or a return to the menu still pays the first-level art; nothing in the logs frees it. Also unknown: whether the AI art (the first AI player's extra 2) and player 1's home art (+12) repeat in later games.
 
