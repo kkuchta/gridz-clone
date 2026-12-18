@@ -50,27 +50,54 @@ Slots after setup, in the order the Things are made. The id column is hacker-bli
 - Setup also adds and removes 14 TextBackgrounds (slots 20–33 in play-1, at 5580–5718), a post per player that it replaces at once, and moves two Sprite_gdc Things from priority 0 to 2 and 3. None of these change the final layout.
 - play-1 adds a PieceSprite and SensorSprite2 at 9665, after the snapshot, in slots 86–87.
 
-**Object ids.** Every GDCObject, Thing or not, takes the next id from the one counter (`GetNextObjectID` @ `0x10008df0`, called from the `GDCObject` constructor). No id was skipped or set by `SetObjectID` during setup, and the camera keeps id 15 from program start. Most objects are not Things: AnimWorld, SharedCollection, Controller, MultiWorld and Collection_gdc objects, plus the bullet and trail pools. **Level setup takes 1269 + 42n ids for n players, plus 4t + 10 more when there are t > 0 tokens** (`setup-object-ids.jsonl`, both captures on board size 8). play-1 (n = 2, t = 3) takes 1375 and hacker-blips-1 (n = 10, t = 0) takes 1689, both exact. By phase, counting from the counter at setup start:
+**Object ids.** Every GDCObject, Thing or not, takes the next id from the one counter (`GetNextObjectID` @ `0x10008df0`, called from the `GDCObject` constructor). No id was skipped or set by `SetObjectID`, and the camera keeps id 15 from program start. Most objects are not Things: AnimWorld, SharedCollection, Controller, MultiWorld and Collection_gdc objects, plus the bullet and trail pools. A clone does not need to model them, only to take as many ids as the original at the same points, so that the counter wraps at 0x7fff at the same moment. The counts below come from the harness's `setup-object-ids.jsonl` and `play-object-ids.jsonl` in play-1, hacker-blips-1 and hacker-1, and menus-2's `object-ids.jsonl`.
+
+**Setup ids depend on whether the game has made the art yet.** The art objects (AnimWorld and MultiWorld) are made on first use and never destroyed, so a later level makes only the art that is new to it. Counting from the counter at the level's first setup object, with n players, t tokens and c = boardSize / 4:
+
+| Level | Ids | Checked on |
+|---|---|---|
+| first level of a new game | 1259 + 2(1 + c²) + 42n + 4t, plus 10 if t > 0 | play-1, hacker-1 and menus-2 (n = 2, t = 3: 1375), hacker-blips-1 (n = 10, t = 0: 1689), all on board 8 |
+| a later level of the same game | 604 + (1 + c²) + 29n + 4t, plus 13 for each player number the game hasn't had yet, plus 10 if this is the game's first level with tokens | hacker-1's level 2 (n = 3, t = 3, one new player: 721) |
+
+The first-level phases:
 
 | Phase | Ids |
 |---|---|
-| start to the FastBoard | 322 |
+| start (the saved-game record, the bullet and trail pools, console art) to the FastBoard | 312 + 2(1 + c²) |
 | FastBoard, player 1 (`NewPlayer`) | 24 + 24 |
-| AI players 2..n (`CreateOtherPlayer`); the first loads the AI art | 10 + 9(n − 2) |
+| AI players 2..n (`CreateOtherPlayer`); the first also loads the AI art | 10 + 9(n − 2) |
 | after the players, up to the cursor | 1 + (n + 1) |
 | cursor and selector to the first AnimGauge | 110 |
 | gauges, to RedBallDirect | 23 |
 | preview robots, to the first console Foreground | 629 |
 | console, to the first post | 123 |
 | homes: player 1, then each other player | 44 + 32(n − 1) |
-| tokens, when t > 0; the first loads the token art | 14 + 4(t − 1) |
+| tokens, when t > 0; the first also loads the token art | 14 + 4(t − 1) |
 | last two text lines | 8 |
 
-- The preview-robot phase is 629 on level 1 and on level 21, even though their robot levels differ.
-- 10 of the start-to-FastBoard ids are the area grid (`SetMapSize` @ `0x1007cf38` and `MakeAreas` @ `0x100887e0`): an area collection and (size/4)² cells, made twice because `InitNewBoard` sets the map size twice, and the first set is freed. That this phase grows to 2(1 + (size/4)²) on boards 16 and 32 is inferred from the code; no capture covers it yet.
-- **Each AI player's first think takes 7 more ids.** `AIPGController4::ComputeEnergyRatios` @ `0x100621b0`, `ComputeTilePercentRatios` and `ComputePostRatios` @ `0x10063c50` each make their collections only while the pointer is null (`+0x1d8`, `+0x184` and so on), so this happens once per AI player per level. The harness totals (1382 and 1752) include them.
+- **The area grid:** an area collection and c² cells. On the first level `InitNewBoard` makes it twice, because the title screen left a different world-per-tile, and frees the first set. A later level makes it once. The 2(1 + c²) and (1 + c²) terms are confirmed on board 8 only; the harness is replaying custom-level-1 (board 16) and level18-1 (board 32) to check them.
+- **A later level** costs 9 for player 1, 8 for each AI player, 20 for each home and 4 for each token. A player number new to the game adds 13: 1 for its colour in the player block and 12 for its home art. The 655 ids of first-use art on the first level are the preview robots' art, the console's and the gauges'.
+- **Not yet known:** whether a second New Game after a game over or a return to the menu still pays the first-level art; nothing in the logs frees it. Also unknown: whether the AI art (the first AI player's extra 2) and player 1's home art (+12) repeat in later games.
 
-A clone that makes its Things in the order above gets the same relative id order among Things, which is what the `SameType` handlers and the selection list compare. To wrap at 0x7fff where the original does, it must also take the same number of ids.
+**During play, each Thing takes 2 ids, itself and its controller.** Bullets and trails come from pools made at setup and take none. No capture shows an id for an explosion, a sound, a robot's death or a post's destruction.
+
+| Event | Ids | Things made |
+|---|---|---|
+| a post planted, by any player | 2 | PostSprite |
+| a builder, attacker or other plain robot | 4 | robot, sensor |
+| Builder 5 | 6 | robot, sensor, shadow (UnderSprite) |
+| Hacker 5 | 8 | robot (FlailPieceSprite), flail ball, sensor, shadow |
+| Enslaver | 24 | robot, sensor, arm, 9 arm pieces |
+| each AI player's first think in a level | 7 | collections in `ComputeEnergyRatios` @ `0x100621b0`, `ComputeTilePercentRatios` and `ComputePostRatios` @ `0x10063c50` |
+| each AI player's first `CheckPostSpots` @ `0x10064e60` or `PostSpotAvailable` @ `0x10064f50` in a level | 1 | `CreateCollection(+0x18c)` |
+| the first time player 1's selection list is filled in a level | 2 | `UIPGSelector+0xf8` KeyedCollection and its collection; freed at the level's end |
+| the level summary after a win | 47 | panels and 7 text items; one sample, 2 players |
+
+- These counts reproduce play-1's play exactly: 77 ids from 1746 to 1822, made up of 5 robots, 27 posts, one first selection and one AI's `CheckPostSpots`.
+- The level end frees the level's Things, controllers and collections but not the art. The next level's setup starts with the counter as the summary left it.
+- The summary's 47 ids are 9 for two panels, 1 more, and 7 text items of 5 or 6 ids each. Each text item makes OffWorlds that seem to depend on its text, so a loss or another player count may differ.
+
+A clone that makes the Things in the order above gets the same relative id order among Things, which is what the `SameType` handlers and the selection list compare. With the counts above it also takes the same absolute ids, so its counter wraps at 0x7fff when the original's does.
 
 ## Only Things that changed this frame are tested
 
