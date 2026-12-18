@@ -673,17 +673,70 @@ const MAC_POINTERS = [
   ['07c018302008701c783cfc7efefefffefefefc7e783c701c2008183007c00000', '07c01ff03ff87ffc7ffcfffefffefffefffefffe7ffc7ffc3ff81ff007c00000'],
   ['07c018303c087c047e04fe1eff7efffefdfef0fe40fc407c2078183007c00000', '07c01ff03ff87ffc7ffcfffefffefffefffefffe7ffc7ffc3ff81ff007c00000'],
 ].map(([d, m]) => ({ data: d.match(/..../g).map(h => parseInt(h, 16)), mask: m.match(/..../g).map(h => parseInt(h, 16)) }));
+// The pixels of rows 0 to `rows` where screenshot `a` and our frame `b` differ at 5 bits per
+// channel, leaving out the Mac's pointer, and their clusters: pixels whose 8 × 8 cells touch, as
+// [left, top, right, bottom, pixels, 'console' | 'view'] in window coordinates, largest first.
+function diffClusters(a, b, pointer, rows, top) {
+  const px = [], cells = new Map();
+  for (let y = 0; y < rows; y++) for (let x = 0; x < W; x++) {
+    const i = (y * W + x) * 4;
+    if ((a[i] >> 3) === (b[i] >> 3) && (a[i + 1] >> 3) === (b[i + 1] >> 3) && (a[i + 2] >> 3) === (b[i + 2] >> 3)) continue;
+    if (pointer(x, y)) continue;
+    px.push(y * W + x);
+    const key = (y >> 3) * 1000 + (x >> 3);
+    if (!cells.has(key)) cells.set(key, []);
+    cells.get(key).push(x, y);
+  }
+  const clusters = [];
+  for (const start of cells.keys()) {
+    if (!cells.has(start)) continue;
+    const c = [Infinity, Infinity, -1, -1, 0], todo = [start];
+    while (todo.length) {
+      const key = todo.pop(), xy = cells.get(key);
+      if (!xy) continue;
+      cells.delete(key);
+      for (let j = 0; j < xy.length; j += 2) {
+        c[0] = Math.min(c[0], xy[j]); c[1] = Math.min(c[1], xy[j + 1]); c[2] = Math.max(c[2], xy[j]); c[3] = Math.max(c[3], xy[j + 1]); c[4]++;
+      }
+      for (const d of [-1001, -1000, -999, -1, 1, 999, 1000, 1001]) if (cells.has(key + d)) todo.push(key + d);
+    }
+    clusters.push([...c, c[1] < top ? 'console' : 'view']);
+  }
+  return { px, clusters: clusters.sort((p, q) => q[4] - p[4]) };
+}
 // ?replay=<url>&tick=<T> holds the frame for tick T. ?replay=<url>&sweep=<capture> composes every
 // tick in the capture's shots and counts the pixels that differ from its frames/<T>.png at the 5
 // bits per channel the capture window keeps, over the Console (the rows above the view) and the view.
 async function sweepCapture(url, cap) {
-  const rep = await (await fetch(url)).json(), out = {};
+  const rep = await (await fetch(url)).json(), out = {}, kept = {};
   globalThis.sweep = out;
-  const ticks = Object.keys(rep.shots ?? {}).map(Number).sort((a, b) => a - b);
-  await showCaptureTicks(url, ticks, async (tick, c, rects, mouse, next) => {
+  const frameImage = async tick => {
     const img = new Image();
     img.src = `../harness/captures/${cap}/frames/${String(tick).padStart(6, '0')}.png`;
     await img.decode();
+    return img;
+  };
+  // A kept tick's picture as a PNG data URL: ours, the original's, and the original's dimmed with
+  // the differing pixels in red, side by side.
+  globalThis.sweepPicture = async tick => {
+    const k = kept[tick];
+    if (!k) return null;
+    const p = new OffscreenCanvas(3 * W, H), c = p.getContext('2d');
+    c.drawImage(await createImageBitmap(k.png), 0, 0);
+    const img = await frameImage(tick);
+    c.drawImage(img, W, -MENU_H);
+    c.globalAlpha = 0.35; c.drawImage(img, 2 * W, -MENU_H); c.globalAlpha = 1;
+    const m = c.getImageData(2 * W, 0, W, H);
+    for (const i of k.px) { m.data[4 * i] = 255; m.data[4 * i + 1] = 0; m.data[4 * i + 2] = 0; m.data[4 * i + 3] = 255; }
+    c.putImageData(m, 2 * W, 0);
+    const r = new FileReader();
+    r.readAsDataURL(await p.convertToBlob());
+    await new Promise(ok => { r.onload = ok; });
+    return r.result;
+  };
+  const ticks = Object.keys(rep.shots ?? {}).map(Number).sort((a, b) => a - b);
+  await showCaptureTicks(url, ticks, async (tick, c, rects, mouse, next) => {
+    const img = await frameImage(tick);
     const o = new OffscreenCanvas(W, H).getContext('2d');
     o.drawImage(img, 0, -MENU_H);
     const a = o.getImageData(0, 0, W, H).data;
@@ -716,15 +769,6 @@ async function sweepCapture(url, cap) {
       }
     }
     const pointer = (x, y) => masked[y * W + x] === 1;
-    const differs = (b, x, y, w, h) => {
-      let n = 0;
-      for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) {
-        const i = (yy * W + xx) * 4;
-        if ((a[i] >> 3) === (b[i] >> 3) && (a[i + 1] >> 3) === (b[i + 1] >> 3) && (a[i + 2] >> 3) === (b[i + 2] >> 3)) continue;
-        if (!pointer(xx, yy)) n++;
-      }
-      return n;
-    };
     // A copy still running at the screenshot shows only its first rows, and the pass log fixes that
     // row only loosely: the view's copy runs from about 2300 to 3900 instructions a row
     // (bullet-seeds-1 12219 and 12220), and a narrow Console piece's rows cost several times their
@@ -732,12 +776,13 @@ async function sweepCapture(url, cap) {
     // fits best.
     for (const r of rects) {
       if (!r.prev || r.rows === undefined) continue;
+      const miss = (d, x, y) => {
+        const i = (y * r.w + x) * 4, j = ((r.y + y) * W + r.x + x) * 4, p = d.data;
+        return ((a[j] >> 3) !== (p[i] >> 3) || (a[j + 1] >> 3) !== (p[i + 1] >> 3) || (a[j + 2] >> 3) !== (p[i + 2] >> 3)) && !pointer(r.x + x, r.y + y) ? 1 : 0;
+      };
       const rowDiff = d => Array.from({ length: r.h }, (_, y) => {
         let n = 0;
-        for (let x = 0; x < r.w; x++) {
-          const i = (y * r.w + x) * 4, j = ((r.y + y) * W + r.x + x) * 4, p = d.data;
-          if (((a[j] >> 3) !== (p[i] >> 3) || (a[j + 1] >> 3) !== (p[i + 1] >> 3) || (a[j + 2] >> 3) !== (p[i + 2] >> 3)) && !pointer(r.x + x, r.y + y)) n++;
-        }
+        for (let x = 0; x < r.w; x++) n += miss(d, x, y);
         return n;
       });
       const oldRows = rowDiff(r.prev), newRows = rowDiff(r.img);
@@ -759,10 +804,18 @@ async function sweepCapture(url, cap) {
       const i = (y * W + x) * 4;
       if (a[i] | a[i + 1] | a[i + 2]) { b[i] = a[i]; b[i + 1] = a[i + 1]; b[i + 2] = a[i + 2]; }
     }
-    const console_ = differs(b, 0, 0, W, top), view = differs(b, 0, top, W, Math.min(H, bottom + 2) - top);
-    out[tick] = { total: console_ + view, console: console_, view };
+    const { px, clusters } = diffClusters(a, b, pointer, Math.min(H, bottom + 2), top);
+    const console_ = px.filter(i => i < top * W).length, view = px.length - console_;
+    out[tick] = { total: console_ + view, console: console_, view, clusters };
     // &keep keeps each composed frame, for reading back with toDataURL.
     if (params.has('keep')) { const k = document.createElement('canvas'); k.width = W; k.height = H; k.getContext('2d').drawImage(c.canvas, 0, 0); (globalThis.frames_ ??= {})[tick] = k; }
+    // game/tools/sweep.mjs reads differing frames back through sweepPicture: up to 200 of them,
+    // kept as PNGs with their differing pixels.
+    else if (px.length && Object.keys(kept).length < 200) {
+      const k = new OffscreenCanvas(W, H);
+      k.getContext('2d').putImageData(new ImageData(b, W, H), 0, 0);
+      kept[tick] = { png: await k.convertToBlob(), px };
+    }
     $('#message').textContent = `Sweep ${Object.keys(out).length}/${ticks.length}`;
   });
   paused = true; still = true;

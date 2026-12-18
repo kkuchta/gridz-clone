@@ -3,7 +3,7 @@
 // lie, and the positions of robots and of the camera. When the capture logs the click path
 // (clicks.jsonl), the player's mouse, clicks and keys are replayed too, and the tool and the 3D
 // cursor are checked after every frame.
-// Usage: node game/tools/compare-capture.mjs [capture dir] [--frames N] [--trace] [--save-replay file]
+// Usage: node game/tools/compare-capture.mjs [capture dir] [--frames N] [--trace] [--save-replay file] [--source capture dir]
 //
 // The capture gives each frame's `now` (Controller::ChangeTime's argument) and every Random()
 // result with its instruction count, so each draw is assigned to the frame it ran in. The engine
@@ -104,7 +104,10 @@ const readIn = (d, f) => (existsSync(d + f) ? readFileSync(d + f, 'utf8').trim()
 const windowed = readIn(own, 'camera.jsonl')[0]?.frame > 0 && !existsSync(own + 'frames.jsonl') && existsSync(own + 'inputs.json');
 const spinRows = readIn(own, 'spin.jsonl');
 const captureDirs = readdirSync(root + 'harness/captures').map(n => root + 'harness/captures/' + n + '/').filter(d => d !== own);
-const source = windowed ? captureDirs.find(d => readIn(d, 'camera.jsonl')[0]?.frame === 0 && existsSync(d + 'inputs.json') &&
+// --source <capture dir> names it for a capture that logs only drawing during another's run
+// (energy-gauge-1 and addtoscene-1 are replays of play-1's recording, as their READMEs say).
+const sourceAt = args.indexOf('--source');
+const source = sourceAt >= 0 ? root + args[sourceAt + 1].replace(/\/$/, '') + '/' : windowed ? captureDirs.find(d => readIn(d, 'camera.jsonl')[0]?.frame === 0 && existsSync(d + 'inputs.json') &&
     readFileSync(d + 'inputs.json', 'utf8') === readFileSync(own + 'inputs.json', 'utf8'))
   : spinRows.length && !existsSync(own + 'camera.jsonl') ? captureDirs.find(d => {
     const nows = new Set(readIn(d, 'camera.jsonl').map(c => c.now));
@@ -886,10 +889,16 @@ console.log(firstBad === null ? `all ${Math.min(game.length, maxFrames)} frames 
 // be drawn at the moment of any screenshot in frames/.
 const saveAt = args.indexOf('--save-replay');
 if (saveAt >= 0) {
+  // What the browser's replay can't reproduce yet: a custom game, and pokes other than the level,
+  // player 2's energy and the robot types. game/tools/sweep.mjs skips such a replay.
+  const carried = new Set([levelPoke, energyPoke, ...typePokes]);
+  const out = game.map(f => ({ now: f.now, ...f.input, tick: f.cam?.tick }));
+  const missing = [...(custom ? ['the custom game'] : []), ...(run.pokes ?? []).filter(p => !carried.has(p)).map(p => `the poke at ${p.addr}`),
+    ...(out.some(f => f.tick === undefined) ? ['capture ticks (no camera.jsonl)'] : [])];
   const header = { seed: 1, sound: true, level: GAME_LEVEL, ...nextLevel, aiType: AI_TYPE, lastTime: game[0].lastTime, screenMode: SCREEN_MODE, screen: SCREEN, firstObjectId: FIRST_ID, blips: BLIPS,
     menuDraws: SETUP_BEFORE, ...(energyPoke ? { p2Energy: parseInt(energyPoke.bytes, 16) } : {}),
-    ...(typePokes.length ? { robotTypes: Object.fromEntries(typePokes.map(p => [p.hit, parseInt(p.bytes, 16)])) } : {}) };
-  const out = game.map(f => ({ now: f.now, ...f.input, tick: f.cam?.tick }));
+    ...(typePokes.length ? { robotTypes: Object.fromEntries(typePokes.map(p => [p.hit, parseInt(p.bytes, 16)])) } : {}),
+    ...(missing.length ? { missing } : {}) };
   // passes.jsonl says which pass each screenshot shows, per window rect: the view and the radar
   // (DuplicateToWindow) and each Console piece (CopyTo straight to the screen) can each come from
   // a different pass. shots maps a screenshot's tick to [top, left, bottom, right, pass] rects.
@@ -914,7 +923,7 @@ if (saveAt >= 0) {
   // Every screenshot in frames/ gets its pass log's rects, or none: then it shows the last pass
   // begun before it, whole. Both are the capture's own, even when it replays a source's run.
   const logged = existsSync(own + 'passes.jsonl') ? Object.fromEntries(readFileSync(own + 'passes.jsonl', 'utf8').trim().split('\n')
-    .map(l => JSON.parse(l)).map(r => [r.tick, [...r.blits.filter(b => b.pass).map(b => [...b.rect, b.pass.tick, ...copied(r, b)]), ...(r.console ?? []).map(c => [...c.rect, c.pass, ...copied(r, c)])]])) : {};
+    .map(l => JSON.parse(l)).map(r => [r.tick, [...(r.blits ?? []).filter(b => b.pass).map(b => [...b.rect, b.pass.tick, ...copied(r, b)]), ...(r.console ?? []).map(c => [...c.rect, c.pass, ...copied(r, c)])]])) : {};
   const shots = Object.fromEntries((existsSync(own + 'frames') ? readdirSync(own + 'frames') : []).filter(n => /^\d+\.png$/.test(n)).map(n => parseInt(n, 10)).map(t => [t, logged[t] ?? []]));
   writeFileSync(args[saveAt + 1], JSON.stringify({ header, frames: out, shots }));
 }
