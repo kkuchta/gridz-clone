@@ -153,13 +153,25 @@ function robotImage(sheet, frame, heading, cam) {
 }
 
 // RotateBlades and RotateFlail (AnimWorld::ChangeFrame) turn an angle into one of the sheet's
-// headings; HeloBlades stores 4 of its 12 and repeats them.
+// headings. HeloBlades stores 4 of its 12 (s = 4): headings s to 2(s − 1) − 1 show turn/2 − k
+// and from 3(s − 1) on turn − k, both mirrored, while 2(s − 1) to 3(s − 1) − 1 show k − 2(s − 1).
+// ChangeFrame writes the mirror flag (+0x15a) only in the mirrored ranges and never clears it, so
+// once the blades have mirrored they stay mirrored. Hacker5Chain stores all 24.
+const partFlips = new WeakMap();
 function flailParts(art, c) {
-  const heading = (sheet, angle) => sheet.frames[(((Math.round(angle / (360 / sheet.turn)) % sheet.turn) + sheet.turn) % sheet.turn) % sheet.stored];
-  return {
-    under: [{ img: heading(art.heloBlades, c.blades), place: art.heloBlades }],
-    over: [{ img: heading(art.flailChain, c.flail), place: art.flailChain }],
+  const flips = partFlips.get(c) ?? {};
+  partFlips.set(c, flips);
+  const heading = (sheet, angle, key) => {
+    const n = sheet.turn, s = sheet.stored, k = (((Math.round(angle / (360 / n)) % n) + n) % n);
+    let i = k;
+    if (s < n) {
+      if (k >= s && k < 2 * (s - 1)) { i = n / 2 - k; flips[key] = true; }
+      else if (k >= 2 * (s - 1) && k < 3 * (s - 1)) i = k - 2 * (s - 1);
+      else if (k >= 3 * (s - 1)) { i = n - k; flips[key] = true; }
+    }
+    return { img: sheet.frames[i], place: sheet, flip: !!flips[key] };
   };
+  return { under: [heading(art.heloBlades, c.blades, 'blades')], over: [heading(art.flailChain, c.flail, 'flail')] };
 }
 
 // Sprite_gdc::Project's view angle for a Thing at pos: half its bearing from the camera, in
@@ -364,7 +376,7 @@ function drawSprites(ctx, game, art, ui, cam) {
       const sel = art.selector, ring = sel.frames[((game.lastTime - game.dt) >>> 3) % sel.frames.length];
       drawFrame(ctx, ring, ring, x, y, (ART_DEPTH * sel.scale) / d, true, 0, 0, s.flip);
     }
-    for (const u of s.under ?? []) drawFrame(ctx, u.img, u.img, x, y, (ART_DEPTH * u.place.scale) / d, false, u.place.dx, u.place.dy, false);
+    for (const u of s.under ?? []) drawFrame(ctx, u.img, u.img, x, y, (ART_DEPTH * u.place.scale) / d, false, u.place.dx, u.place.dy, u.flip);
     const img = s.owner ? tinted(s.img, s.owner) : s.img;
     if (s.img.full) drawFrame(ctx, img, s.img, x, y, k, s.center, dx, dy, s.flip);
     else {
@@ -373,7 +385,7 @@ function drawSprites(ctx, game, art, ui, cam) {
       // the sheet's offset; a mirrored frame mirrors its anchor.
       drawAt(ctx, img, x + (dx - (s.flip ? img.width - ax : ax)) * k, y + (dy - ay) * k, k, s.flip);
     }
-    for (const o of s.over ?? []) drawFrame(ctx, o.img, o.img, x, y, (ART_DEPTH * o.place.scale) / d, false, o.place.dx, o.place.dy, false);
+    for (const o of s.over ?? []) drawFrame(ctx, o.img, o.img, x, y, (ART_DEPTH * o.place.scale) / d, false, o.place.dx, o.place.dy, o.flip);
   }
   ctx.restore();
 }
