@@ -1,0 +1,135 @@
+{"hook": "DoClick", "tick": 4824, "icount": 44631059965, "r3": "0xdbaea40", "r4": "0xd70064", "r5": "0x34", "lr": "code+0x10ad4"}
+{"hook": "Controller::CheckState", "tick": 4825, "icount": 44631519547, "this": "0xdd88f10", "newState": 10, "lr": "code+0x5e994"}
+{"hook": "Controller::CheckState", "tick": 4835, "icount": 44636316784, "this": "0xdd88f10", "newState": 10, "lr": "code+0x5e994"}
+{"hook": "Controller::CheckState", "tick": 4903, "icount": 44670097736, "this": "0xdd85d20", "newState": 7, "lr": "code+0x5e994"}
+{"hook": "Controller::CheckState", "tick": 4903, "icount": 44670098213, "this": "0xdd88e10", "newState": 7, "lr": "code+0x5e994"}
+{"hook": "Controller::CheckState", "tick": 4927, "icount": 44682233316, "this": "0xdd894e0", "newState": 9, "lr": "code+0x5e994"}
+{"hook": "Controller::CheckState", "tick": 4928, "icount": 44682287843, "this": "0xdd894e0", "newState": 9, "lr": "code+0x5e994"}
+{"hook": "Controller::CheckState", "tick": 4928, "icount": 44682315079, "this": "0xdd894e0", "newState": 9, "lr": "code+0x5e994"}
+{"hook": "Controller::CheckState", "tick": 4928, "icount": 44682342727, "this": "0xdd894e0", "newState": 9, "lr": "code+0x5e994"}
+{"hook": "Controller::CheckState", "tick": 4928, "icount": 44682398879, "this": "0xdd894e0", "newState": 9, "lr": "code+0x5e994"}
+{"hook": "DoClick", "tick": 5328, "icount": 44868518331, "r3": "0xdbaea40", "r4": "0xd5002d", "r5": "0x34", "lr": "code+0x10ad4"}
+{"hook": "DoClick", "tick": 5449, "icount": 44923361877, "r3": "0xdbaea40", "r4": "0xe400a6", "r5": "0x34", "lr": "code+0x10ad4"}
+{"hook": "DoClick", "tick": 5568, "icount": 44977109776, "r3": "0xdbaea40", "r4": "0x14f00c8", "r5": "0x34", "lr": "code+0x10ad4"}
+{"hook": "Controller::CheckState", "tick": 5577, "icount": 44981314554, "this": "0xdd894e0", "newState": 9, "lr": "code+0x5e994"}
+{"hook": "DoClick", "tick": 5696, "icount": 45038096945, "r3": "0xdbaea40", "r4": "0x156005f", "r5": "0x34", "lr": "code+0x10ad4"}
+{"hook": "DoClick", "tick": 5853, "icount": 45110889629, "r3": "0xdbaea40", "r4": "0xe1020d", "r5": "0x34", "lr": "code+0x10ad4"}
+{"hook": "Controller::CheckState", "tick": 5862, "icount": 45115355506, "this": "0xdd85c60", "newState": 7, "lr": "code+0x5e994"}
+{"hook": "DoClick", "tick": 5975, "icount": 45163622803, "r3": "0xdbaea40", "r4": "0xe1020d", "r5": "0x34", "lr": "code+0x10ad4"}
+{"hook": "Controller::CheckState", "tick": 5985, "icount": 45168384535, "this": "0xdd85d20", "newState": 7, "lr": "code+0x5e994"}
+{"hook": "DoClick", "tick": 6068, "icount": 45205403904, "r3": "0xdbaea40", "r4": "0xe1020d", "r5": "0x34", "lr": "code+0x10ad4"}
+{"hook": "Controller::CheckState", "tick": 6077, "icount": 45209601469, "this": "0xdd88e10", "newState": 7, "lr": "code+0x5e994"}
+{"hook": "DoClick", "tick": 6163, "icount": 45245985818, "r3": "0xdbaea40", "r4": "0xe1020d", "r5": "0x34", "lr": "code+0x10ad4"}
+{"hook": "Controller::CheckState", "tick": 6173, "icount": 45250591133, "this": "0xdd85c60", "newState": 7, "lr": "code+0x5e994"}
+{"hook": "DoClick", "tick": 6261, "icount": 45288951888, "r3": "0xdbaea40", "r4": "0xe1020d", "r5": "0x34", "lr": "code+0x10ad4"}
+{"hook": "Controller::CheckState", "tick": 6271, "icount": 45293644519, "this": "0xdd85d20", "newState": 7, "lr": "code+0x5e994"}
+{"hook": "DoClick", "tick": 6355, "icount": 45330600758, "r3": "0xdbaea40", "r4": "0xe1020d", "r5": "0x34", "lr": "code+0x10ad4"}
+{"hook": "Controller::CheckState", "tick": 6365, "icount": 45335382170, "this": "0xdd88e10", "newState": 7, "lr": "code+0x5e994"}
+{"hook": "DoClick", "tick": 6480, "icount": 45387451161, "r3": "0xdbaea40", "r4": "0x1a90247", "r5": "0x34", "lr": "code+0x10ad4"}
+{"hook": "Controller::CheckState", "tick": 6482, "icount": 45388223008, "this": "0xdd8a720", "newState": 2, "lr": "code+0x5e994"}
+{"hook": "Controller::CheckState", "tick": 6489, "icount": 45391672440, "this": "0xdd8a720", "newState": 2, "lr": "code+0x5e994"}
+{"hook": "DoClick", "tick": 7197, "icount": 45745512540, "r3": "0xdbaea40", "r4": "0x6e004b", "r5": "0x34", "lr": "code+0x10ad4"}
+{"hook": "DoClick", "tick": 7732, "icount": 46009806683, "r3": "0xdbaea40", "r4": "0x5f0055", "r5": "0x34", "lr": "code+0x10ad4"}
+{"hook": "Controller::CheckState", "tick": 7734, "icount": 46010318107, "this": "0xdd87e50", "newState": 15, "lr": "code+0x5e994"}
+{"hook": "Controller::CheckState", "tick": 7744, "icount": 46015226974, "this": "0xdd87e50", "newState": 15, "lr": "code+0x5e994"}
+{"hook": "DoClick", "tick": 8182, "icount": 46225851277, "r3": "0xdbaea40", "r4": "0x4b013d", "r5": "0x34", "lr": "code+0x10ad4"}
+{"hook": "Controller::CheckState", "tick": 8183, "icount": 46226257040, "this": "0xdbb98b0", "newState": 2, "lr": "code+0x5e994"}
+{"hook": "Controller::CheckState", "tick": 8191, "icount": 46229893745, "this": "0xdbb98b0", "newState": 2, "lr": "code+0x5e994"}
+{"hook": "Controller::CheckState", "tick": 8274, "icount": 46271556549, "this": "0xdd24f10", "newState": 3, "lr": "code+0x5e994"}
+{"hook": "DoClick", "tick": 8554, "icount": 46406631029, "r3": "0xdbaea40", "r4": "0x1ae0177", "r5": "0x34", "lr": "code+0x10ad4"}
+{"hook": "Controller::CheckState", "tick": 8555, "icount": 46406884484, "this": "0xdd23be0", "newState": 3, "lr": "code+0x5e994"}
+{"hook": "Controller::CheckState", "tick": 8562, "icount": 46410167699, "this": "0xdd23be0", "newState": 3, "lr": "code+0x5e994"}
+{"hook": "DoClick", "tick": 8797, "icount": 46528292709, "r3": "0xdbaea40", "r4": "0x1ae0177", "r5": "0x34", "lr": "code+0x10ad4"}
+{"hook": "Controller::CheckState", "tick": 8798, "icount": 46528609935, "this": "0xdd23be0", "newState": 3, "lr": "code+0x5e994"}
+{"hook": "Controller::CheckState", "tick": 8807, "icount": 46532987209, "this": "0xdd23be0", "newState": 3, "lr": "code+0x5e994"}
+{"hook": "DoClick", "tick": 9642, "icount": 46911861237, "r3": "0xdbaea40", "r4": "0x1ae0177", "r5": "0x34", "lr": "code+0x10ad4"}
+{"hook": "Controller::CheckState", "tick": 9643, "icount": 46912176574, "this": "0xe0ee3f0", "newState": 3, "lr": "code+0x5e994"}
+{"hook": "Controller::CheckState", "tick": 9651, "icount": 46916189088, "this": "0xe0ee3f0", "newState": 3, "lr": "code+0x5e994"}
+{"hook": "DoClick", "tick": 10546, "icount": 47325448442, "r3": "0xdbaea40", "r4": "0x1ae0177", "r5": "0x34", "lr": "code+0x10ad4"}
+{"hook": "Controller::CheckState", "tick": 10547, "icount": 47325730737, "this": "0xe18e4f0", "newState": 3, "lr": "code+0x5e994"}
+{"hook": "Controller::CheckState", "tick": 10554, "icount": 47329421496, "this": "0xe18e4f0", "newState": 3, "lr": "code+0x5e994"}
+{"hook": "DoClick", "tick": 11451, "icount": 47747558125, "r3": "0xdbaea40", "r4": "0x1ae0177", "r5": "0x34", "lr": "code+0x10ad4"}
+{"hook": "Controller::CheckState", "tick": 11452, "icount": 47747905906, "this": "0xe178b30", "newState": 3, "lr": "code+0x5e994"}
+{"hook": "Controller::CheckState", "tick": 11461, "icount": 47752172691, "this": "0xe178b30", "newState": 3, "lr": "code+0x5e994"}
+{"hook": "DoClick", "tick": 12358, "icount": 48157380862, "r3": "0xdbaea40", "r4": "0x1ae0177", "r5": "0x34", "lr": "code+0x10ad4"}
+{"hook": "Controller::CheckState", "tick": 12359, "icount": 48157664552, "this": "0xe2bd970", "newState": 3, "lr": "code+0x5e994"}
+{"hook": "Controller::CheckState", "tick": 12366, "icount": 48161485243, "this": "0xe2bd970", "newState": 3, "lr": "code+0x5e994"}
+{"hook": "DoClick", "tick": 13263, "icount": 48573088226, "r3": "0xdbaea40", "r4": "0x1ae0177", "r5": "0x34", "lr": "code+0x10ad4"}
+{"hook": "Controller::CheckState", "tick": 13264, "icount": 48573394417, "this": "0xe29d250", "newState": 3, "lr": "code+0x5e994"}
+{"hook": "Controller::CheckState", "tick": 13271, "icount": 48577019307, "this": "0xe29d250", "newState": 3, "lr": "code+0x5e994"}
+{"hook": "DoClick", "tick": 14167, "icount": 48987153494, "r3": "0xdbaea40", "r4": "0x1ae0177", "r5": "0x34", "lr": "code+0x10ad4"}
+{"hook": "Controller::CheckState", "tick": 14168, "icount": 48987476842, "this": "0xe3dec30", "newState": 3, "lr": "code+0x5e994"}
+{"hook": "Controller::CheckState", "tick": 14180, "icount": 48993218755, "this": "0xe3dec30", "newState": 3, "lr": "code+0x5e994"}
+{"hook": "DoClick", "tick": 15073, "icount": 49405630863, "r3": "0xdbaea40", "r4": "0x1ae0177", "r5": "0x34", "lr": "code+0x10ad4"}
+{"hook": "Controller::CheckState", "tick": 15074, "icount": 49405918434, "this": "0xe483290", "newState": 3, "lr": "code+0x5e994"}
+{"hook": "Controller::CheckState", "tick": 15082, "icount": 49409858916, "this": "0xe483290", "newState": 3, "lr": "code+0x5e994"}
+{"hook": "DoClick", "tick": 15978, "icount": 49832784106, "r3": "0xdbaea40", "r4": "0x1ae0177", "r5": "0x34", "lr": "code+0x10ad4"}
+{"hook": "Controller::CheckState", "tick": 15979, "icount": 49833044862, "this": "0xe474e00", "newState": 3, "lr": "code+0x5e994"}
+{"hook": "Controller::CheckState", "tick": 15989, "icount": 49837792748, "this": "0xe474e00", "newState": 3, "lr": "code+0x5e994"}
+{"hook": "DoClick", "tick": 16881, "icount": 50250653488, "r3": "0xdbaea40", "r4": "0x1ae0177", "r5": "0x34", "lr": "code+0x10ad4"}
+{"hook": "Controller::CheckState", "tick": 16882, "icount": 50250910403, "this": "0xe5b7830", "newState": 3, "lr": "code+0x5e994"}
+{"hook": "Controller::CheckState", "tick": 16889, "icount": 50254548201, "this": "0xe5b7830", "newState": 3, "lr": "code+0x5e994"}
+{"hook": "DoClick", "tick": 17786, "icount": 50663055230, "r3": "0xdbaea40", "r4": "0x1ae0177", "r5": "0x34", "lr": "code+0x10ad4"}
+{"hook": "Controller::CheckState", "tick": 17787, "icount": 50663309362, "this": "0xe58df50", "newState": 3, "lr": "code+0x5e994"}
+{"hook": "Controller::CheckState", "tick": 17795, "icount": 50667158570, "this": "0xe58df50", "newState": 3, "lr": "code+0x5e994"}
+{"hook": "DoClick", "tick": 18693, "icount": 51072276727, "r3": "0xdbaea40", "r4": "0x1ae0177", "r5": "0x34", "lr": "code+0x10ad4"}
+{"hook": "Controller::CheckState", "tick": 18694, "icount": 51072569945, "this": "0xe6d5040", "newState": 3, "lr": "code+0x5e994"}
+{"hook": "Controller::CheckState", "tick": 18703, "icount": 51076960081, "this": "0xe6d5040", "newState": 3, "lr": "code+0x5e994"}
+{"hook": "DoClick", "tick": 19599, "icount": 51489980416, "r3": "0xdbaea40", "r4": "0x1ae0177", "r5": "0x34", "lr": "code+0x10ad4"}
+{"hook": "Controller::CheckState", "tick": 19600, "icount": 51490300135, "this": "0xe7796a0", "newState": 3, "lr": "code+0x5e994"}
+{"hook": "Controller::CheckState", "tick": 19607, "icount": 51493949840, "this": "0xe7796a0", "newState": 3, "lr": "code+0x5e994"}
+{"hook": "DoClick", "tick": 20505, "icount": 51900228407, "r3": "0xdbaea40", "r4": "0x1ae0177", "r5": "0x34", "lr": "code+0x10ad4"}
+{"hook": "Controller::CheckState", "tick": 20506, "icount": 51900548054, "this": "0xe763ea0", "newState": 3, "lr": "code+0x5e994"}
+{"hook": "Controller::CheckState", "tick": 20513, "icount": 51904158980, "this": "0xe763ea0", "newState": 3, "lr": "code+0x5e994"}
+{"hook": "DoClick", "tick": 21405, "icount": 52308388574, "r3": "0xdbaea40", "r4": "0x1ae0177", "r5": "0x34", "lr": "code+0x10ad4"}
+{"hook": "Controller::CheckState", "tick": 21406, "icount": 52308708874, "this": "0xe763ea0", "newState": 3, "lr": "code+0x5e994"}
+{"hook": "Controller::CheckState", "tick": 21414, "icount": 52312652831, "this": "0xe763ea0", "newState": 3, "lr": "code+0x5e994"}
+{"hook": "DoClick", "tick": 22313, "icount": 52720490629, "r3": "0xdbaea40", "r4": "0x1ae0177", "r5": "0x34", "lr": "code+0x10ad4"}
+{"hook": "Controller::CheckState", "tick": 22314, "icount": 52720775040, "this": "0xe9ae8c0", "newState": 3, "lr": "code+0x5e994"}
+{"hook": "Controller::CheckState", "tick": 22323, "icount": 52725272647, "this": "0xe9ae8c0", "newState": 3, "lr": "code+0x5e994"}
+{"hook": "DoClick", "tick": 23217, "icount": 53134526210, "r3": "0xdbaea40", "r4": "0x1ae0177", "r5": "0x34", "lr": "code+0x10ad4"}
+{"hook": "Controller::CheckState", "tick": 23218, "icount": 53134779088, "this": "0xea88d50", "newState": 3, "lr": "code+0x5e994"}
+{"hook": "Controller::CheckState", "tick": 23225, "icount": 53138324751, "this": "0xea88d50", "newState": 3, "lr": "code+0x5e994"}
+{"hook": "DoClick", "tick": 24123, "icount": 53546874093, "r3": "0xdbaea40", "r4": "0x1ae0177", "r5": "0x34", "lr": "code+0x10ad4"}
+{"hook": "Controller::CheckState", "tick": 24124, "icount": 53547229845, "this": "0xeb5c5e0", "newState": 3, "lr": "code+0x5e994"}
+{"hook": "Controller::CheckState", "tick": 24132, "icount": 53551096848, "this": "0xeb5c5e0", "newState": 3, "lr": "code+0x5e994"}
+{"hook": "Controller::CheckState", "tick": 24271, "icount": 53621428380, "this": "0xe76caa0", "newState": 3, "lr": "code+0x5e994"}
+{"hook": "DoClick", "tick": 25027, "icount": 53936020434, "r3": "0xdbaea40", "r4": "0x1ae0177", "r5": "0x34", "lr": "code+0x10ad4"}
+{"hook": "DoClick", "tick": 25930, "icount": 54310428440, "r3": "0xdbaea40", "r4": "0x1ae0177", "r5": "0x34", "lr": "code+0x10ad4"}
+{"hook": "DoClick", "tick": 26836, "icount": 54684609005, "r3": "0xdbaea40", "r4": "0x1ae0177", "r5": "0x34", "lr": "code+0x10ad4"}
+{"hook": "DoClick", "tick": 27769, "icount": 55071550274, "r3": "0xdbaea40", "r4": "0x1ae00f5", "r5": "0x34", "lr": "code+0x10ad4"}
+{"hook": "Controller::CheckState", "tick": 27770, "icount": 55071824606, "this": "0xeb67fa0", "newState": 3, "lr": "code+0x5e994"}
+{"hook": "Controller::CheckState", "tick": 27776, "icount": 55074808397, "this": "0xeb67fa0", "newState": 3, "lr": "code+0x5e994"}
+{"hook": "DoClick", "tick": 29068, "icount": 55578739167, "r3": "0xdbaea40", "r4": "0x1c10142", "r5": "0x34", "lr": "code+0x10ad4"}
+{"hook": "Controller::CheckState", "tick": 29069, "icount": 55579019509, "this": "0xed09d30", "newState": 3, "lr": "code+0x5e994"}
+{"hook": "Controller::CheckState", "tick": 29078, "icount": 55583371121, "this": "0xed09d30", "newState": 3, "lr": "code+0x5e994"}
+{"hook": "DoClick", "tick": 29500, "icount": 55785706806, "r3": "0xdbaea40", "r4": "0x19501cc", "r5": "0x34", "lr": "code+0x10ad4"}
+{"hook": "Controller::CheckState", "tick": 29501, "icount": 55786080919, "this": "0xede6a70", "newState": 2, "lr": "code+0x5e994"}
+{"hook": "Controller::CheckState", "tick": 29508, "icount": 55789715104, "this": "0xede6a70", "newState": 2, "lr": "code+0x5e994"}
+{"hook": "DoClick", "tick": 29941, "icount": 56007587071, "r3": "0xdbaea40", "r4": "0xcd01c0", "r5": "0x34", "lr": "code+0x10ad4"}
+{"hook": "Controller::CheckState", "tick": 29942, "icount": 56008259769, "this": "0xef81ea0", "newState": 1, "lr": "code+0x5e994"}
+{"hook": "Controller::CheckState", "tick": 29951, "icount": 56012649571, "this": "0xef81ea0", "newState": 1, "lr": "code+0x5e994"}
+{"hook": "Controller::CheckState", "tick": 30364, "icount": 56220534089, "this": "0xf029630", "newState": 3, "lr": "code+0x5e994"}
+{"hook": "Controller::CheckState", "tick": 30364, "icount": 56220534633, "this": "0xf0298a0", "newState": 3, "lr": "code+0x5e994"}
+{"hook": "DoClick", "tick": 31882, "icount": 56895945479, "r3": "0xdbaea40", "r4": "0x1ae01db", "r5": "0x34", "lr": "code+0x10ad4"}
+{"hook": "Controller::CheckState", "tick": 31883, "icount": 56896428429, "this": "0xf029ff0", "newState": 2, "lr": "code+0x5e994"}
+{"hook": "Controller::CheckState", "tick": 31892, "icount": 56900558857, "this": "0xf029ff0", "newState": 2, "lr": "code+0x5e994"}
+{"hook": "DoClick", "tick": 33112, "icount": 57508181682, "r3": "0xdbaea40", "r4": "0x12c01a2", "r5": "0x34", "lr": "code+0x10ad4"}
+{"hook": "Controller::CheckState", "tick": 33114, "icount": 57508913310, "this": "0xf030720", "newState": 1, "lr": "code+0x5e994"}
+{"hook": "Controller::CheckState", "tick": 33122, "icount": 57513101847, "this": "0xf030720", "newState": 1, "lr": "code+0x5e994"}
+{"hook": "DoClick", "tick": 34640, "icount": 58197802252, "r3": "0xdbaea40", "r4": "0x1ae01db", "r5": "0x34", "lr": "code+0x10ad4"}
+{"hook": "Controller::CheckState", "tick": 34641, "icount": 58198587278, "this": "0xf01bf00", "newState": 2, "lr": "code+0x5e994"}
+{"hook": "Controller::CheckState", "tick": 34650, "icount": 58202790626, "this": "0xf01bf00", "newState": 2, "lr": "code+0x5e994"}
+{"hook": "DoClick", "tick": 35884, "icount": 58816918535, "r3": "0xdbaea40", "r4": "0xb40159", "r5": "0x34", "lr": "code+0x10ad4"}
+{"hook": "Controller::CheckState", "tick": 35886, "icount": 58817476874, "this": "0xf172200", "newState": 1, "lr": "code+0x5e994"}
+{"hook": "Controller::CheckState", "tick": 35895, "icount": 58821983347, "this": "0xf172200", "newState": 1, "lr": "code+0x5e994"}
+{"hook": "DoClick", "tick": 38281, "icount": 59869166826, "r3": "0xdbaea40", "r4": "0x119017e", "r5": "0x34", "lr": "code+0x10ad4"}
+{"hook": "DoClick", "tick": 38427, "icount": 59937253805, "r3": "0xdbaea40", "r4": "0x1180250", "r5": "0x34", "lr": "code+0x10ad4"}
+{"hook": "Controller::CheckState", "tick": 38428, "icount": 59937624912, "this": "0xf01cae0", "newState": 1, "lr": "code+0x5e994"}
+{"hook": "Controller::CheckState", "tick": 38437, "icount": 59941739192, "this": "0xf01cae0", "newState": 1, "lr": "code+0x5e994"}
+{"hook": "DoClick", "tick": 39167, "icount": 60293360123, "r3": "0xdbaea40", "r4": "0x1190244", "r5": "0x34", "lr": "code+0x10ad4"}
+{"hook": "Controller::CheckState", "tick": 39168, "icount": 60293747932, "this": "0xf01cae0", "newState": 1, "lr": "code+0x5e994"}
+{"hook": "Controller::CheckState", "tick": 39176, "icount": 60297654050, "this": "0xf01cae0", "newState": 1, "lr": "code+0x5e994"}
+{"hook": "DoClick", "tick": 39764, "icount": 60576463095, "r3": "0xdbaea40", "r4": "0x1b0022b", "r5": "0x34", "lr": "code+0x10ad4"}
+{"hook": "Controller::CheckState", "tick": 39766, "icount": 60577159048, "this": "0xf133880", "newState": 2, "lr": "code+0x5e994"}
+{"hook": "Controller::CheckState", "tick": 39774, "icount": 60581266415, "this": "0xf133880", "newState": 2, "lr": "code+0x5e994"}

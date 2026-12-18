@@ -1,0 +1,79 @@
+{"name": "main", "kind": "wait", "tick": 4766, "shot": "004766-main.png"}
+{"name": "options", "kind": "click", "x": 100, "y": 215, "press": 4816, "mouse": {"x": 100, "y": 215}, "tick": 5060, "shot": "005060-options.png"}
+{"name": "up1", "kind": "key", "key": "up", "press": 5075, "tick": 5075, "shot": "005075-up1.png"}
+{"name": "up2", "kind": "key", "key": "up", "press": 5090, "tick": 5090, "shot": "005090-up2.png"}
+{"name": "up3", "kind": "key", "key": "up", "press": 5105, "tick": 5105, "shot": "005105-up3.png"}
+{"name": "up4", "kind": "key", "key": "up", "press": 5120, "tick": 5120, "shot": "005120-up4.png"}
+{"name": "up5", "kind": "key", "key": "up", "press": 5135, "tick": 5135, "shot": "005135-up5.png"}
+{"name": "up6", "kind": "key", "key": "up", "press": 5150, "tick": 5150, "shot": "005150-up6.png"}
+{"name": "up7", "kind": "key", "key": "up", "press": 5165, "tick": 5165, "shot": "005165-up7.png"}
+{"name": "up8", "kind": "key", "key": "up", "press": 5180, "tick": 5180, "shot": "005180-up8.png"}
+{"name": "up9", "kind": "key", "key": "up", "press": 5195, "tick": 5195, "shot": "005195-up9.png"}
+{"name": "up10", "kind": "key", "key": "up", "press": 5210, "tick": 5210, "shot": "005210-up10.png"}
+{"name": "up11", "kind": "key", "key": "up", "press": 5225, "tick": 5225, "shot": "005225-up11.png"}
+{"name": "up12", "kind": "key", "key": "up", "press": 5240, "tick": 5240, "shot": "005240-up12.png"}
+{"name": "down1", "kind": "key", "key": "down", "press": 5255, "tick": 5255, "shot": "005255-down1.png"}
+{"name": "down2", "kind": "key", "key": "down", "press": 5270, "tick": 5270, "shot": "005270-down2.png"}
+{"name": "altup", "kind": "key", "key": "alt-up", "press": 5300, "tick": 5300, "shot": "005300-altup.png"}
+{"name": "opt-ball-left", "kind": "click", "x": 45, "y": 213, "press": 5325, "mouse": {"x": 45, "y": 213}, "tick": 5419, "shot": "005419-opt-ball-left.png"}
+{"name": "opt-ball-mid", "kind": "click", "x": 170, "y": 228, "press": 5444, "mouse": {"x": 166, "y": 228}, "tick": 5538, "shot": "005538-opt-ball-mid.png"}
+{"name": "opt-speaker", "kind": "click", "x": 200, "y": 335, "press": 5563, "mouse": {"x": 200, "y": 335}, "tick": 5657, "shot": "005657-opt-speaker.png"}
+{"name": "opt-dots", "kind": "click", "x": 95, "y": 342, "press": 5687, "mouse": {"x": 95, "y": 342}, "tick": 5781, "shot": "005781-opt-dots.png"}
+{"name": "opt-screen", "kind": "click", "x": 525, "y": 225, "press": 5846, "mouse": {"x": 525, "y": 225}, "tick": 5970, "shot": "005970-opt-screen.png"}
+{"name": "opt-screen1", "kind": "click", "x": 525, "y": 225, "press": 5971, "mouse": {"x": 525, "y": 225}, "tick": 6065, "shot": "006065-opt-screen1.png"}
+{"name": "opt-screen2", "kind": "click", "x": 525, "y": 225, "press": 6066, "mouse": {"x": 525, "y": 225}, "tick": 6160, "shot": "006160-opt-screen2.png"}
+{"name": "opt-screen3", "kind": "click", "x": 525, "y": 225, "press": 6161, "mouse": {"x": 525, "y": 225}, "tick": 6255, "shot": "006255-opt-screen3.png"}
+{"name": "opt-screen4", "kind": "click", "x": 525, "y": 225, "press": 6256, "mouse": {"x": 525, "y": 225}, "tick": 6350, "shot": "006350-opt-screen4.png"}
+{"name": "opt-screen5", "kind": "click", "x": 525, "y": 225, "press": 6351, "mouse": {"x": 525, "y": 225}, "tick": 6445, "shot": "006445-opt-screen5.png"}
+{"name": "opt-done", "kind": "click", "x": 583, "y": 425, "press": 6475, "mouse": {"x": 583, "y": 425}, "tick": 6719, "shot": "006719-opt-done.png"}
+{"name": "main2", "kind": "wait", "tick": 7119, "shot": "007119-main2.png"}
+{"name": "help", "kind": "click", "x": 75, "y": 110, "press": 7193, "mouse": {"x": 75, "y": 110}, "tick": 7597, "shot": "007597-help.png"}
+{"name": "help", "kind": "click", "x": 85, "y": 95, "press": 7729, "mouse": {"x": 85, "y": 96}, "tick": 8133, "shot": "008133-help.png"}
+{"name": "help-howto", "kind": "click", "x": 317, "y": 75, "press": 8178, "mouse": {"x": 317, "y": 75}, "tick": 8482, "shot": "008482-help-howto.png"}
+{"name": "help-next1", "kind": "click", "x": 375, "y": 430, "press": 8548, "mouse": {"x": 375, "y": 430}, "tick": 8792, "shot": "008792-help-next1.png"}
+{"name": "help-next2", "kind": "click", "x": 375, "y": 430, "press": 8793, "mouse": {"x": 375, "y": 430}, "tick": 9037, "shot": "009037-help-next2.png"}
+{"name": "help-page2", "kind": "wait", "tick": 9637, "shot": "009637-help-page2.png"}
+{"name": "help-p3", "kind": "click", "x": 375, "y": 430, "press": 9638, "mouse": {"x": 375, "y": 430}, "tick": 10542, "shot": "010542-help-p3.png"}
+{"name": "help-p4", "kind": "click", "x": 375, "y": 430, "press": 10543, "mouse": {"x": 375, "y": 430}, "tick": 11447, "shot": "011447-help-p4.png"}
+{"name": "help-p5", "kind": "click", "x": 375, "y": 430, "press": 11448, "mouse": {"x": 375, "y": 430}, "tick": 12352, "shot": "012352-help-p5.png"}
+{"name": "help-p6", "kind": "click", "x": 375, "y": 430, "press": 12353, "mouse": {"x": 375, "y": 430}, "tick": 13257, "shot": "013257-help-p6.png"}
+{"name": "help-p7", "kind": "click", "x": 375, "y": 430, "press": 13258, "mouse": {"x": 375, "y": 430}, "tick": 14162, "shot": "014162-help-p7.png"}
+{"name": "help-p8", "kind": "click", "x": 375, "y": 430, "press": 14163, "mouse": {"x": 375, "y": 430}, "tick": 15067, "shot": "015067-help-p8.png"}
+{"name": "help-p9", "kind": "click", "x": 375, "y": 430, "press": 15068, "mouse": {"x": 375, "y": 430}, "tick": 15972, "shot": "015972-help-p9.png"}
+{"name": "help-p10", "kind": "click", "x": 375, "y": 430, "press": 15973, "mouse": {"x": 375, "y": 430}, "tick": 16877, "shot": "016877-help-p10.png"}
+{"name": "help-p11", "kind": "click", "x": 375, "y": 430, "press": 16878, "mouse": {"x": 375, "y": 430}, "tick": 17782, "shot": "017782-help-p11.png"}
+{"name": "help-p12", "kind": "click", "x": 375, "y": 430, "press": 17783, "mouse": {"x": 375, "y": 430}, "tick": 18687, "shot": "018687-help-p12.png"}
+{"name": "help-p13", "kind": "click", "x": 375, "y": 430, "press": 18688, "mouse": {"x": 375, "y": 430}, "tick": 19592, "shot": "019592-help-p13.png"}
+{"name": "help-p14", "kind": "click", "x": 375, "y": 430, "press": 19593, "mouse": {"x": 375, "y": 430}, "tick": 20497, "shot": "020497-help-p14.png"}
+{"name": "help-p15", "kind": "click", "x": 375, "y": 430, "press": 20498, "mouse": {"x": 375, "y": 430}, "tick": 21402, "shot": "021402-help-p15.png"}
+{"name": "help-p16", "kind": "click", "x": 375, "y": 430, "press": 21403, "mouse": {"x": 375, "y": 430}, "tick": 22307, "shot": "022307-help-p16.png"}
+{"name": "help-p17", "kind": "click", "x": 375, "y": 430, "press": 22308, "mouse": {"x": 375, "y": 430}, "tick": 23212, "shot": "023212-help-p17.png"}
+{"name": "help-p18", "kind": "click", "x": 375, "y": 430, "press": 23213, "mouse": {"x": 375, "y": 430}, "tick": 24117, "shot": "024117-help-p18.png"}
+{"name": "help-p19", "kind": "click", "x": 375, "y": 430, "press": 24118, "mouse": {"x": 375, "y": 430}, "tick": 25022, "shot": "025022-help-p19.png"}
+{"name": "help-p20", "kind": "click", "x": 375, "y": 430, "press": 25023, "mouse": {"x": 375, "y": 430}, "tick": 25927, "shot": "025927-help-p20.png"}
+{"name": "help-p21", "kind": "click", "x": 375, "y": 430, "press": 25928, "mouse": {"x": 375, "y": 430}, "tick": 26832, "shot": "026832-help-p21.png"}
+{"name": "help-p22", "kind": "click", "x": 375, "y": 430, "press": 26833, "mouse": {"x": 375, "y": 430}, "tick": 27737, "shot": "027737-help-p22.png"}
+{"name": "help-prev", "kind": "click", "x": 245, "y": 430, "press": 27764, "mouse": {"x": 245, "y": 430}, "tick": 28668, "shot": "028668-help-prev.png"}
+{"name": "help-done", "kind": "click", "x": 320, "y": 460, "press": 28688, "mouse": {"x": 319, "y": 460}, "tick": 28992, "shot": "028992-help-done.png"}
+{"name": "cs-esc", "kind": "key", "key": "esc", "press": 29052, "tick": 29052, "shot": "029052-cs-esc.png"}
+{"name": "help-done2", "kind": "click", "x": 322, "y": 449, "press": 29063, "mouse": {"x": 322, "y": 450}, "tick": 29467, "shot": "029467-help-done2.png"}
+{"name": "hub-done", "kind": "click", "x": 460, "y": 405, "press": 29494, "mouse": {"x": 460, "y": 405}, "tick": 29898, "shot": "029898-hub-done.png"}
+{"name": "saved-open", "kind": "click", "x": 448, "y": 205, "press": 29936, "mouse": {"x": 448, "y": 205}, "tick": 30340, "shot": "030340-saved-open.png"}
+{"name": "saved-list", "kind": "wait", "tick": 31840, "shot": "031840-saved-list.png"}
+{"name": "saved-cancel", "kind": "click", "x": 475, "y": 430, "press": 31877, "mouse": {"x": 475, "y": 429}, "tick": 33081, "shot": "033081-saved-cancel.png"}
+{"name": "custom-open", "kind": "click", "x": 418, "y": 300, "press": 33105, "mouse": {"x": 418, "y": 301}, "tick": 34609, "shot": "034609-custom-open.png"}
+{"name": "custom-cancel", "kind": "click", "x": 475, "y": 430, "press": 34634, "mouse": {"x": 475, "y": 429}, "tick": 35838, "shot": "035838-custom-cancel.png"}
+{"name": "newgame-open", "kind": "click", "x": 345, "y": 180, "press": 35881, "mouse": {"x": 345, "y": 180}, "tick": 38185, "shot": "038185-newgame-open.png"}
+{"name": "name-cleared", "kind": "wait", "tick": 38257, "shot": "038257-name-cleared.png"}
+{"name": "name-click", "kind": "click", "x": 382, "y": 281, "press": 38277, "mouse": {"x": 382, "y": 279}, "tick": 38311, "shot": "038311-name-click.png"}
+{"name": "name-bs3", "kind": "wait", "tick": 38359, "shot": "038359-name-bs3.png"}
+{"name": "name-a", "kind": "wait", "tick": 38395, "shot": "038395-name-a.png"}
+{"name": "name-button", "kind": "click", "x": 580, "y": 281, "press": 38425, "mouse": {"x": 592, "y": 280}, "tick": 38629, "shot": "038629-name-button.png"}
+{"name": "name-typed", "kind": "wait", "tick": 38895, "shot": "038895-name-typed.png"}
+{"name": "name-ok", "kind": "click", "x": 434, "y": 281, "press": 38925, "mouse": {"x": 434, "y": 281}, "tick": 39129, "shot": "039129-name-ok.png"}
+{"name": "name2-button", "kind": "click", "x": 580, "y": 281, "press": 39160, "mouse": {"x": 580, "y": 281}, "tick": 39364, "shot": "039364-name2-button.png"}
+{"name": "name2-typed", "kind": "wait", "tick": 39498, "shot": "039498-name2-typed.png"}
+{"name": "name2-ok", "kind": "click", "x": 434, "y": 281, "press": 39528, "mouse": {"x": 435, "y": 281}, "tick": 39732, "shot": "039732-name2-ok.png"}
+{"name": "setup-ok", "kind": "click", "x": 555, "y": 432, "press": 39759, "mouse": {"x": 555, "y": 431}, "tick": 45263, "shot": "045263-setup-ok.png"}
+{"name": "filemenu", "kind": "wait", "tick": 45398, "shot": "045398-filemenu.png"}
+{"name": "err108-ok", "kind": "click", "x": 458, "y": 282, "press": 45485, "mouse": {"x": 458, "y": 282}, "tick": 47989, "shot": "047989-err108-ok.png"}
