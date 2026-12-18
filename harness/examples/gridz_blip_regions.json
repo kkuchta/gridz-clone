@@ -1,0 +1,42 @@
+{
+ "thing": {
+  "addr": "r3",
+  "size": "0x140",
+  "at": [
+   "code+0x84f80",
+   "code+0x85160",
+   "code+0x8bef0",
+   "code+0x8efe0"
+  ]
+ },
+ "bt1": {
+  "addr": "r1",
+  "deref": [
+   "0x8"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x84f80",
+   "code+0x85160",
+   "code+0x8bef0",
+   "code+0x8efe0",
+   "code+0x2fac0"
+  ]
+ },
+ "rect5": {
+  "addr": "r5",
+  "size": 8,
+  "at": [
+   "code+0x54390",
+   "code+0x54590"
+  ]
+ },
+ "rect6": {
+  "addr": "r6",
+  "size": 8,
+  "at": [
+   "code+0x50500",
+   "code+0x50c60"
+  ]
+ }
+}

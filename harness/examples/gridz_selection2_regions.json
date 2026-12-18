@@ -1,0 +1,260 @@
+{
+ "ball130": {
+  "addr": "r3+0x130",
+  "size": "0x50",
+  "at": [
+   "code+0xd690"
+  ]
+ },
+ "callThis": {
+  "addr": "r30+0x130",
+  "size": "0x50",
+  "at": [
+   "code+0xda44"
+  ]
+ },
+ "callDstRect": {
+  "addr": "r6",
+  "size": 8,
+  "at": [
+   "code+0xda44",
+   "code+0x53f70"
+  ]
+ },
+ "callSrcRect": {
+  "addr": "r7",
+  "size": 8,
+  "at": [
+   "code+0xda44",
+   "code+0x53f70"
+  ]
+ },
+ "callF0": {
+  "fpr": 0,
+  "at": [
+   "code+0xda44"
+  ]
+ },
+ "callF1": {
+  "fpr": 1,
+  "at": [
+   "code+0xda44"
+  ]
+ },
+ "callF3": {
+  "fpr": 3,
+  "at": [
+   "code+0xda44"
+  ]
+ },
+ "callStack": {
+  "addr": "r1+0x48",
+  "size": "0x30",
+  "at": [
+   "code+0xda44"
+  ]
+ },
+ "ctThis": {
+  "addr": "r3",
+  "size": "0x80",
+  "at": [
+   "code+0x53f70"
+  ]
+ },
+ "cp2Rect6": {
+  "addr": "r6",
+  "size": 8,
+  "at": [
+   "code+0x52450",
+   "code+0x51b10"
+  ]
+ },
+ "cp2Rect7": {
+  "addr": "r7",
+  "size": 8,
+  "at": [
+   "code+0x52450",
+   "code+0x51b10"
+  ]
+ },
+ "cuRect7": {
+  "addr": "r7",
+  "size": 8,
+  "at": [
+   "code+0x54990"
+  ]
+ },
+ "cuRect8": {
+  "addr": "r8",
+  "size": 8,
+  "at": [
+   "code+0x54990"
+  ]
+ },
+ "tblTVector": {
+  "addr": "r12",
+  "size": 8,
+  "at": [
+   "code+0x51f68"
+  ]
+ },
+ "name4": {
+  "addr": "r4",
+  "size": "0x40",
+  "at": [
+   "code+0x50750",
+   "code+0x52e40",
+   "code+0x5180",
+   "code+0x531c0"
+  ]
+ },
+ "uDstPM": {
+  "addr": "r5+0x2",
+  "deref": [
+   "0x0",
+   "0x0"
+  ],
+  "size": "0x32",
+  "at": [
+   "code+0x54990"
+  ]
+ },
+ "selFlag": {
+  "addr": "r3+0x14a",
+  "size": 2,
+  "at": [
+   "code+0x89e40"
+  ]
+ },
+ "cprect6": {
+  "addr": "r6",
+  "size": 8,
+  "at": [
+   "code+0x503a0",
+   "code+0x50500",
+   "code+0x506e0",
+   "code+0x50c60",
+   "code+0x50ea0",
+   "code+0x51150",
+   "code+0x51940",
+   "code+0x52210",
+   "code+0x52810"
+  ]
+ },
+ "cprect7": {
+  "addr": "r7",
+  "size": 8,
+  "at": [
+   "code+0x503a0",
+   "code+0x50500",
+   "code+0x506e0",
+   "code+0x50c60",
+   "code+0x50ea0",
+   "code+0x51150",
+   "code+0x51940",
+   "code+0x52210",
+   "code+0x52810"
+  ]
+ },
+ "cprect8": {
+  "addr": "r8",
+  "size": 8,
+  "at": [
+   "code+0x503a0",
+   "code+0x50500",
+   "code+0x506e0",
+   "code+0x50c60",
+   "code+0x50ea0",
+   "code+0x51150",
+   "code+0x51940",
+   "code+0x52210",
+   "code+0x52810"
+  ]
+ },
+ "selType": {
+  "addr": "r3+0x10",
+  "size": 2,
+  "at": [
+   "code+0x89e40"
+  ]
+ },
+ "selOwner": {
+  "addr": "r3+0x134",
+  "size": 2,
+  "at": [
+   "code+0x89e40"
+  ]
+ },
+ "selr": {
+  "addr": "r3+0xe8",
+  "size": "0x40",
+  "at": [
+   "code+0x745f0",
+   "code+0x74d30",
+   "code+0x74f10",
+   "code+0x753e0",
+   "code+0x757b0",
+   "code+0x75a10",
+   "code+0x74c00"
+  ]
+ },
+ "coll": {
+  "addr": "r3+0xf8",
+  "deref": [
+   "0x0"
+  ],
+  "size": "0x20",
+  "at": [
+   "code+0x745f0",
+   "code+0x74d30",
+   "code+0x74f10",
+   "code+0x753e0",
+   "code+0x757b0",
+   "code+0x75a10",
+   "code+0x74c00"
+  ]
+ },
+ "collData": {
+  "addr": "r3+0xf8",
+  "deref": [
+   "0x14",
+   "0x0"
+  ],
+  "size": "0x20",
+  "at": [
+   "code+0x745f0",
+   "code+0x74d30",
+   "code+0x74f10",
+   "code+0x753e0",
+   "code+0x757b0",
+   "code+0x75a10",
+   "code+0x74c00"
+  ]
+ },
+ "collData2": {
+  "addr": "r3+0xf8",
+  "deref": [
+   "0x14",
+   "0x0",
+   "0x0"
+  ],
+  "size": "0x20",
+  "at": [
+   "code+0x745f0",
+   "code+0x74d30",
+   "code+0x74f10",
+   "code+0x753e0",
+   "code+0x757b0",
+   "code+0x75a10",
+   "code+0x74c00"
+  ]
+ },
+ "rect5": {
+  "addr": "r5",
+  "size": 8,
+  "at": [
+   "code+0x54390",
+   "code+0x54590"
+  ]
+ }
+}

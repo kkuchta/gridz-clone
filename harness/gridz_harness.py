@@ -407,6 +407,8 @@ class Session:
         self.capture_screens = capture_screens
         self.state_log = open(os.path.join(run_dir, "state.jsonl"), "w")
         self.input_log = open(os.path.join(run_dir, "inputs_applied.jsonl"), "w")
+        self.key_log = open(os.path.join(run_dir, "keys.jsonl"), "w")
+        self.last_keymap = None
         self.last_ticks = None
         self.tick = -1
         self.typing = []  # pending sendkey combos
@@ -565,11 +567,27 @@ class Session:
                     self.interrupted = gprs(regs)
                 if "watch:" not in reply:
                     continue
-            ticks = int.from_bytes(self.low(TICKS_ADDR, 4), "big")
+            low = self.low(TICKS_ADDR, 0x1A)  # Ticks (0x16A) through KeyMap (0x174..0x183)
+            ticks = int.from_bytes(low[:4], "big")
             if ticks != self.last_ticks:
                 self.last_ticks = ticks
                 self.tick += 1
+                self.log_keys(low[0xA:])
                 return ticks
+
+    def log_keys(self, keymap):
+        """Logs each change of the guest's KeyMap: the tick a key really went down or up.
+        A sendkey reaches the guest later than it was sent when an earlier sendkey's
+        hold is still queued (QEMU waits the hold time again after each release)."""
+        if keymap == self.last_keymap:
+            return
+        old = self.last_keymap or bytes(16)
+        bits = lambda km: {i * 8 + b for i in range(16) for b in range(8) if km[i] >> b & 1}
+        self.key_log.write(json.dumps({"tick": self.tick, "guest_ticks": self.last_ticks, "icount": self.icount(),
+                                       "KeyMap": keymap.hex(), "down": sorted(bits(keymap) - bits(old)),
+                                       "up": sorted(bits(old) - bits(keymap))}) + "\n")
+        self.key_log.flush()
+        self.last_keymap = keymap
 
     def sample(self, secs):
         """Runs the guest freely for secs without the Ticks watchpoint, interrupts it, and

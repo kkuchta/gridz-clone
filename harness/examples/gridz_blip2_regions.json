@@ -1,0 +1,38 @@
+{
+ "thing": {
+  "addr": "r3",
+  "size": "0x140",
+  "at": [
+   "code+0x8fe70",
+   "code+0x8fbd0",
+   "code+0x8fe20",
+   "code+0x8feb0",
+   "code+0x8ff80",
+   "code+0x8fd90",
+   "code+0x20a0"
+  ]
+ },
+ "mapOut": {
+  "addr": "r4",
+  "size": 2,
+  "at": [
+   "code+0x8c000"
+  ]
+ },
+ "bt1": {
+  "addr": "r1",
+  "deref": [
+   "0x8"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x8fe70",
+   "code+0x8fbd0",
+   "code+0x8fe20",
+   "code+0x8feb0",
+   "code+0x8ff80",
+   "code+0x8fd90",
+   "code+0x20a0"
+  ]
+ }
+}

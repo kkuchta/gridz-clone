@@ -1,0 +1,40 @@
+# Capture: a rectangle drag selecting two frozen builders, then an unselect click
+
+[`selection-1`](../selection-1/)'s game with a slower drag. Player 1 buys two builders and picks the Select tool, then holds the button for 200 ticks while dragging a box over the home tile, and finally clicks empty board. Every tick from 11570 to 11990 is saved.
+
+**This capture changes the game with three pokes,** kept in `run.json` under `pokes`:
+
+| Poke | Effect |
+|---|---|
+| `--poke 'code+0x3b2c0#700:r3+0x30a>0x14>0x0>0x14e=00001000'` | Player 1's energy becomes 4096 (tick 10761). |
+| `--poke 'code+0x32e20#1:0x3e332e70=4e800020'` | At the first `PlayerMakeRobot` (tick 11280), code+0x65230 (`RobotWorkerController::PrivateChange`) becomes `blr`, so the builders stay on the home tile. |
+| `--poke 'code+0x29c30#9:0x3e332e70=93e1fffc'` | At the 9th `DoClick` (tick 11966, the unselect click) the original instruction comes back. |
+
+The game object is 0xdbaea40, the code base 0x3e2cdc40, and the cursor's controller (`UIPGSelector`) 0xdf41660.
+
+## Files
+
+- `frames/TICK.png`: every tick from 11570 to 11990, PNG8 (lossless for these frames).
+- `passes.jsonl`: for each frame, the game pass whose window blit is the last one before the screenshot.
+- `selector.jsonl`: in instruction order, `ChangeTime`, `DoClick`, and every call of `UIPGSelector::StartDrag` (code+0x74c00), `HandleDragRect` (code+0x753e0), `ShowSelectionRect` (code+0x757b0), `UnselectPieces` (code+0x74f10), `PossibleTarget` (code+0x745f0), `CheckForAnotherSelection` (code+0x75a10), `SelectPiece` (code+0x74d30) and `PieceSprite::UnselectPiece` (code+0x8a210), with r3, r4 and lr. Selector rows carry `dragging_e8` (+0xe8), `rectMode_f7` (+0xf7), `sensor_120` (+0x120, the rectangle's sensor), and the selected-piece collection at +0xf8: `selectedCount` (the collection's +0x10), its first 0x20 bytes (`coll`) and the first 0x20 bytes of its data (`collData`). These are read at the call's entry. `SelectPiece`, `HandleDragRect` and `UnselectPieces` also have `return` rows.
+- `selection.jsonl` and `ball-inside.jsonl`: as in `selection-1`. `selFlag` reads two bytes at Thing+0x14a; the select flag is the high byte (+0x14a), so 0x01xx means selected.
+- `inputs.json`, `inputs_applied.jsonl`, `run.json`, `state.jsonl`, `qemu_args.json`: the recording.
+
+## Timeline
+
+| Tick | Input | Game |
+|---|---|---|
+| 11198–11261, 11350–11415 | Buy two builders. | Each purchase selects its builder: `StartDrag` → `SelectPiece` at 11280 (0xe127930) and 11436 (0xe128940). |
+| 11478 | Click the Select tool (96,172). | `DoClick` at 11500. |
+| 11560 | Press at (215,250); the cursor moves to (430,405) at 3 px a tick. | `DoClick` at 11581, `StartDrag` at 11587: +0xe8 = 1, +0xf7 = 1, and `UnselectPieces` clears 0xe128940 (its byte goes to 0 at 11592). |
+| 11589–11648 | | Each pass: `HandleDragRect(0)` → `UnselectPieces` (from code+0x75600) → `ShowSelectionRect`. The sensor reports nothing yet. |
+| 11649 | | The rectangle reaches the builders: `PossibleTarget` → `CheckForAnotherSelection` → `SelectPiece` for 0xe127930, then 0xe128940. Both select bytes are 1 from 11651. |
+| 11649–11755 | | Each pass the list is emptied and refilled. From 11667 the sensor reports each builder twice per pass, once through code+0x8f564 and once through code+0x330e4, so the count reaches 4 before the next pass empties it. |
+| 11760 | Release. | `HandleDragRect(1)` at 11762 ends the rectangle; the list keeps 2 entries. |
+| 11960 | Click empty board (560,450). | `DoClick` at 11966, `StartDrag` → `UnselectPieces` at 11973; both bytes are 0 at 11978. |
+
+## What it shows
+
+- **Gridz handles a click 20–30 ticks after the button event**, so a drag must hold the button longer than that. `selection-1` released after 23 ticks and selected nothing.
+- **`PieceSelector.PICR` is drawn under each selected robot every pass**, 88 draws in all: at 11576 and 11584 for 0xe128940, before the drag clears it, then about two per pass from 11651 to 11969. The two builders stand almost on the same spot, so their rings overlap in the frames.
+- **The rectangle is `RectSelection.PICR`**, drawn 252 times in the window.

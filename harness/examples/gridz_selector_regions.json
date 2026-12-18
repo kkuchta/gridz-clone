@@ -1,0 +1,93 @@
+{
+ "selr": {
+  "addr": "r3+0xe8",
+  "size": "0x40",
+  "at": [
+   "code+0x745f0",
+   "code+0x74d30",
+   "code+0x74f10",
+   "code+0x753e0",
+   "code+0x757b0",
+   "code+0x75a10"
+  ]
+ },
+ "coll": {
+  "addr": "r3+0xf8",
+  "deref": [
+   "0x0"
+  ],
+  "size": "0x20",
+  "at": [
+   "code+0x745f0",
+   "code+0x74d30",
+   "code+0x74f10",
+   "code+0x753e0",
+   "code+0x757b0",
+   "code+0x75a10"
+  ]
+ },
+ "collData": {
+  "addr": "r3+0xf8",
+  "deref": [
+   "0x14",
+   "0x0"
+  ],
+  "size": "0x20",
+  "at": [
+   "code+0x745f0",
+   "code+0x74d30",
+   "code+0x74f10",
+   "code+0x753e0",
+   "code+0x757b0",
+   "code+0x75a10"
+  ]
+ },
+ "collData2": {
+  "addr": "r3+0xf8",
+  "deref": [
+   "0x14",
+   "0x0",
+   "0x0"
+  ],
+  "size": "0x20",
+  "at": [
+   "code+0x745f0",
+   "code+0x74d30",
+   "code+0x74f10",
+   "code+0x753e0",
+   "code+0x757b0",
+   "code+0x75a10"
+  ]
+ },
+ "bt1": {
+  "addr": "r1",
+  "deref": [
+   "0x8"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x745f0",
+   "code+0x74d30",
+   "code+0x74f10",
+   "code+0x753e0",
+   "code+0x757b0",
+   "code+0x75a10"
+  ]
+ },
+ "bt2": {
+  "addr": "r1",
+  "deref": [
+   "0x0",
+   "0x8"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x745f0",
+   "code+0x74d30",
+   "code+0x74f10",
+   "code+0x753e0",
+   "code+0x757b0",
+   "code+0x75a10"
+  ]
+ }
+}
