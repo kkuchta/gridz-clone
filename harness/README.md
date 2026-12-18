@@ -47,6 +47,16 @@ Over VNC (`:5901`): quit the Setup Assistant, drag `Gridz ƒ` from the Gridz CD 
 
 `prepare` writes `work/machine.qcow2`, an overlay on the OS disk, so the OS disk is never modified. Every `play` starts from a fresh copy of the overlay.
 
+**Bigger displays (Gridz screen modes 5 and 6).** Gridz can't use a screen bigger than the Mac's, and Mac OS keeps 640×480 from `work/machine.qcow2`. `make_machine.py` builds a second machine with no one at VNC: it cold-boots that disk at a bigger size, picks the size from the Control Strip, selects the Gridz™ icon and saves its own `start` snapshot. Point any command at it with `GRIDZ_WORK`:
+
+```sh
+python3 harness/make_machine.py 800x600 --menu-y 334 --icon 150,145
+python3 harness/make_machine.py 1024x768 --menu-y 346 --icon 164,162
+GRIDZ_WORK=harness/work-800x600 python3 harness/gridz_harness.py live --name mode5
+```
+
+`--inspect` stops with the resolution menu open and saves `menu.png`, to find `--menu-y`; leaving out `--icon` saves `desktop.png`, to find the icon. The Control Strip offers no 960×720, so mode 6 runs on the 1024×768 machine, where Gridz centres its 960×720 window. On both machines, built from a cold boot, the code base is `0x3e37dc40` (physical `0xa71fc40`), not the 640×480 machine's.
+
 ## Recording
 
 ```sh

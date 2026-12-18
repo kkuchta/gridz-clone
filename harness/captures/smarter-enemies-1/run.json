@@ -34,5 +34,6 @@
  "ret_hooks": {
   "1043794120": "Random"
  },
- "rr": "record"
+ "rr": "record",
+ "aiType": 3
 }

@@ -28,7 +28,9 @@ import sys
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-WORK = os.path.join(HERE, "work")
+# GRIDZ_WORK selects another machine (its machine.json, disk overlay and "start" snapshot),
+# such as one with a bigger display; QEMU itself always comes from harness/work.
+WORK = os.environ.get("GRIDZ_WORK") or os.path.join(HERE, "work")
 MACHINE_JSON = os.path.join(WORK, "machine.json")
 
 # Mac OS low-memory globals read on every tick (big-endian).
@@ -44,7 +46,7 @@ LOWMEM = {
 TICKS_ADDR = 0x16A
 
 # Stock QEMU drops input sent while the VM is paused; build_qemu.sh builds one that queues it.
-QEMU = os.path.join(WORK, "qemu", "bin", "qemu-system-ppc")
+QEMU = os.path.join(HERE, "work", "qemu", "bin", "qemu-system-ppc")
 
 
 # ---------------------------------------------------------------- QMP client
@@ -244,6 +246,11 @@ def start_qemu(m, run_dir, rr=None, display=None):
     return proc
 
 
+def machine_disk(m):
+    """The machine's disk overlay, which holds its "start" snapshot."""
+    return os.path.join(m.get("work", WORK), "machine.qcow2")
+
+
 def load_machine():
     if not os.path.exists(MACHINE_JSON):
         sys.exit(f"{MACHINE_JSON} is missing: run `prepare` first.")
@@ -319,7 +326,7 @@ def settle_snapshot(m, limit=20000):
     undone before saving.
     """
     run_dir = fresh_run_dir("settle")
-    shutil.copy(os.path.join(WORK, "machine.qcow2"), os.path.join(run_dir, "machine.qcow2"))
+    shutil.copy(machine_disk(m), os.path.join(run_dir, "machine.qcow2"))
     proc, sess = open_session(m, run_dir, None, {}, False)
     try:
         for delta in (1, -1):
@@ -776,7 +783,7 @@ def start_recording(a, n):
         m["snapshot"] = None
     run_dir = fresh_run_dir(a.name)
     # Each run gets its own copy of the machine image so every run starts from identical disk state.
-    shutil.copy(os.path.join(WORK, "machine.qcow2"), os.path.join(run_dir, "machine.qcow2"))
+    shutil.copy(machine_disk(m), os.path.join(run_dir, "machine.qcow2"))
     regions = load_regions(a.regions, a.code_base)
     frame_pcs = [resolve(x, a.code_base) for x in a.frame_pc or []]
     ret_hooks = {}
@@ -903,7 +910,7 @@ def cmd_replay(a):
     m = meta["machine"]
     run_dir = fresh_run_dir(a.name)
     shutil.copy(os.path.join(src, "replay.bin"), os.path.join(run_dir, "replay.bin"))
-    shutil.copy(os.path.join(WORK, "machine.qcow2"), os.path.join(run_dir, "machine.qcow2"))
+    shutil.copy(machine_disk(m), os.path.join(run_dir, "machine.qcow2"))
     meta["rr"] = "replay"
     # Hooks only stop and read the guest, so a replay may use different ones than the recording.
     if a.frame_pc:
@@ -952,7 +959,7 @@ def cmd_locate(a):
             ram = f.read()
     else:
         run_dir = fresh_run_dir("locate")
-        shutil.copy(os.path.join(WORK, "machine.qcow2"), os.path.join(run_dir, "machine.qcow2"))
+        shutil.copy(machine_disk(m), os.path.join(run_dir, "machine.qcow2"))
         proc = start_qemu(m, run_dir)
         qmp = QMP(os.path.join(run_dir, "qmp.sock"), proc=proc)
         try:
