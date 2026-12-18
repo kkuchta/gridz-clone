@@ -482,8 +482,11 @@ class Session:
     def addr_of(self, r, regs):
         addr = region_addr(r["addr"], regs)
         # "deref": [o1, o2, ...] follows pointers: addr = *addr + o1, then *addr + o2, ...
+        # An offset may be "rN*S", a register times a constant, to index an array.
         for off in r.get("deref", []):
-            addr = (int.from_bytes(self.gdb.read(addr, 4), "big") + int(str(off), 0)) & 0xFFFFFFFF
+            reg, _, scale = str(off).partition("*")
+            off = regs[reg] * int(scale, 0) if scale else int(str(off), 0)
+            addr = (int.from_bytes(self.gdb.read(addr, 4), "big") + off) & 0xFFFFFFFF
         return addr
 
     def apply_pokes(self, regs):

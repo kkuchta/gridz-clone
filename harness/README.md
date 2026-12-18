@@ -158,7 +158,7 @@ Each capture except `digits-1` and `gauges-1`, whose recordings are gone, has a 
 
 ## Hooks
 
-Addresses are offsets into PEF section 0 (code), as the decompile gives them (Ghidra address − 0x10000000). `--code-base` turns `code+0x…` into a guest virtual address. Region addresses can be absolute or relative to a register at the stop, such as `r2+0x537c` (r2 is the app's TOC inside its own code). Register-relative regions are only read at hook stops. A region `{"fpr": N}` reads floating-point register fN as an 8-byte double. A region with `"deref": [o1, o2, …]` follows a pointer chain: it reads the word at the address and adds `o1`, then reads the word there and adds `o2`, and so on. A region that can't be read at a stop is logged as `null`.
+Addresses are offsets into PEF section 0 (code), as the decompile gives them (Ghidra address − 0x10000000). `--code-base` turns `code+0x…` into a guest virtual address. Region addresses can be absolute or relative to a register at the stop, such as `r2+0x537c` (r2 is the app's TOC inside its own code). Register-relative regions are only read at hook stops. A region `{"fpr": N}` reads floating-point register fN as an 8-byte double. A region with `"deref": [o1, o2, …]` follows a pointer chain: it reads the word at the address and adds `o1`, then reads the word there and adds `o2`, and so on. An offset can be `rN*S`, register rN times S, to index an array: `{"addr": "r3+0x14", "deref": ["r4*4", "0"]}` reads item r4 of the word array that `r3+0x14` points to. A region that can't be read at a stop is logged as `null`.
 
 | Hook | Offset | What it logs |
 |---|---|---|
