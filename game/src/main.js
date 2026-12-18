@@ -9,22 +9,36 @@ import { GAME } from './engine/constants.js';
 import { loadArt, loadCustomArt, loadSavedArt, loadHelpArt, loadLoadingPicture, loadMenuArt, loadOptionsArt, loadOptionsScreenArt, loadSetupArt, loadTitleArt, robotLists, setPlayerLooks } from './assets.js';
 import { MainMenu, SetupScreen, OptionsScreen, HelpScreen, CustomLevelScreen, SavedGameScreen, NameDialog } from './menus.js';
 import { listSaves, createSave, writeSave } from './saves.js';
+import { MenuBar, loadMenuBarArt, drawPaused, MENU_BAR_CANVAS } from './menubar.js';
 import { Sound, loadSoundSets, SET, SOUND } from './sound.js';
 import { render, renderCustom, renderSaved, renderNameDialog, customBoard, renderHelp, renderLoading, renderMenu, renderOptions, renderOptionsScreen, optionsMonitor, renderSetup, renderTitle, summaryButtons, TitleSequence, W, H } from './render.js';
 
 const $ = s => document.querySelector(s);
+const MENU_BAR = 20;
 /** @type {HTMLCanvasElement} */
 const canvas = $('#board'), ctx = canvas.getContext('2d');
 canvas.width = W; canvas.height = H;
-// The game window is a fixed 640 x 460 under the original's 640 x 480 screen's menu bar. Show it
-// at the largest whole number of device pixels per game pixel that fits beside the page's
-// controls, or shrunk evenly when even 1 does not fit, so it never stretches out of shape.
+/** @type {HTMLCanvasElement} */
+const barCanvas = $('#menubar');
+barCanvas.width = MENU_BAR_CANVAS.w; barCanvas.height = MENU_BAR_CANVAS.h;
+const params = new URLSearchParams(location.search);
+// The Restart, Next level and replay controls are ours, not the original's: ?debug shows them, as
+// do the capture views that report through them.
+if (params.has('debug') || params.has('replay') || params.has('sweep')) $('#debug').hidden = false;
+// The game window is a fixed 640 x 460 under the original's 640 x 480 screen's 20-row menu bar.
+// Show the screen at the largest whole number of device pixels per game pixel that fits beside
+// the page's controls, or shrunk evenly when even 1 does not fit, so it never stretches out of
+// shape. The menu bar's canvas lies over the top, tall enough for the File menu to drop.
 function fitCanvas() {
-  const dpr = devicePixelRatio || 1, rest = document.body.getBoundingClientRect().height - canvas.getBoundingClientRect().height;
-  const fit = Math.min((innerWidth - 24) / W, (innerHeight - rest) / H) * dpr;
+  const screen = $('#screen'), dpr = devicePixelRatio || 1;
+  const rest = document.body.getBoundingClientRect().height - screen.getBoundingClientRect().height;
+  const fit = Math.min((innerWidth - 24) / W, (innerHeight - rest) / (H + MENU_BAR)) * dpr;
   const k = (fit >= 1 ? Math.floor(fit) : Math.max(fit, 0.25)) / dpr;
   canvas.style.width = `${W * k}px`;
   canvas.style.height = `${H * k}px`;
+  screen.style.paddingTop = `${MENU_BAR * k}px`;
+  barCanvas.style.width = `${MENU_BAR_CANVAS.w * k}px`;
+  barCanvas.style.height = `${MENU_BAR_CANVAS.h * k}px`;
 }
 addEventListener('resize', fitCanvas);
 fitCanvas();
@@ -34,7 +48,6 @@ fitCanvas();
 const loadingPicture = await loadLoadingPicture();
 renderLoading(ctx, loadingPicture);
 const levels = parseLevels(new Uint8Array(await (await fetch('../' + encodeURI(LEVELS_PATH))).arrayBuffer()));
-const params = new URLSearchParams(location.search);
 const showTitle = !params.has('level') && !params.has('replay');
 // The game art loads behind the title, which needs only its own art; a level waits for both.
 const artLoad = loadArt();
@@ -107,7 +120,6 @@ let still = false;
 let mouse = [-1, -1], click = null, down = false;
 // A summary button pressed since the last pass: the engine leaves the level before the next pass.
 let nextLevel = false;
-const MENU_BAR = 20;
 const held = new Set();
 // Keys down at any moment since the last pass read them (MyKeyMap, which CopyKeys ORs into).
 let seen = new Set();
@@ -157,7 +169,22 @@ function keys() {
 
 function menuKeys() { const k = new Set([...held, ...seen]); seen = new Set(held); return k; }
 
+// HandleMenu's File menu: Pause (item 1) toggles the pause; Quit (item 3) unpauses and sends the
+// game 0x353, the summary's Done, which ends the game the same way.
+function togglePause() { if (!game) return; paused = !paused; still = false; }
+function quit() {
+  paused = false; still = false; nameDialog = null;
+  if (game || menu || setup || prefs || help || custom || saved) toTitle();
+}
+const menuBar = new MenuBar(await loadMenuBarArt(), barCanvas, {
+  isPaused: () => !!game && paused,
+  choose: item => (item === 'pause' ? togglePause() : quit()),
+});
+
 function frame() {
+  menuBar.draw();
+  // MenuSelect keeps the event loop while a menu is down: nothing runs or redraws until it closes.
+  if (menuBar.open) { requestAnimationFrame(frame); return; }
   if (titleSeq) {
     const now = Math.floor(((performance.now() - titleT0) * 60) / 1000);
     titleSeq.advance(now - titleLast);
@@ -231,6 +258,7 @@ function frame() {
       if (optionsArt instanceof Promise) renderLoading(ctx, loadingPicture);
       else renderOptions(ctx, game, art, optionsArt);
     } else render(ctx, game, art, ui);
+    if (paused) drawPaused(ctx, menuBar.art);
     $('#tick').textContent = `frame ${game.frame} · tick ${game.lastTime} · dt ${game.dt} · draws ${game.rng.draws}`;
   }
   requestAnimationFrame(frame);
@@ -342,7 +370,8 @@ addEventListener('keydown', e => {
   // The modal dialog takes every key while it is up (ModalDialog).
   if (nameDialog) { const b = nameDialog.key(e); if (b) closeNameDialog(b); e.preventDefault(); return; }
   if (e.key in KEY_CODES) { held.add(e.key); seen.add(e.key); e.preventDefault(); }
-  if (e.key === 'p') { paused = !paused; still = false; }
+  // The File menu's command keys (MenuKey): ⌘P pauses, ⌘Q quits. Ctrl stands in for ⌘.
+  if ((e.metaKey || e.ctrlKey) && (e.key === 'p' || e.key === 'q')) { e.preventDefault(); if (e.key === 'p') togglePause(); else quit(); }
 });
 addEventListener('keyup', e => { capsLock = e.getModifierState('CapsLock'); optionKey = e.altKey; held.delete(e.key); });
 addEventListener('blur', () => held.clear());

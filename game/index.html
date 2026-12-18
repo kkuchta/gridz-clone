@@ -5,7 +5,12 @@
 <title>Gridz</title>
 <style>
   body { margin: 0; background: #000; color: #ccc; font: 12px/1.4 Geneva, Verdana, sans-serif; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px; }
-  #board { image-rendering: pixelated; cursor: crosshair; flex: none; }
+  #screen { position: relative; flex: none; }
+  #board, #menubar { image-rendering: pixelated; display: block; }
+  #board { cursor: crosshair; }
+  #menubar { position: absolute; top: 0; left: 0; z-index: 1; pointer-events: none; }
+  #debug { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  #debug[hidden] { display: none; }
   .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
   button { background: #223; color: #ddd; border: 1px solid #446; padding: 3px 8px; cursor: pointer; }
   #message { min-height: 18px; color: #ff0; font-weight: bold; }
@@ -13,14 +18,16 @@
 </style>
 </head>
 <body>
-<canvas id="board"></canvas>
+<div id="screen"><canvas id="menubar"></canvas><canvas id="board"></canvas></div>
+<div id="debug" hidden>
 <div id="message"></div>
 <div class="row"><button id="restart">Restart</button><button id="next">Next level</button>
   <label><input type="checkbox" id="sound" checked> Sound</label>
   <button id="save">Save replay</button><button id="verify">Verify replay</button>
   <label>Load <input type="file" id="load" accept=".json"></label></div>
-<p>Pick a tool on the console, or press 1–5. With the post, click a tile corner. With a robot, click one of your tiles. Click one of your robots, then right-click to steer it. The arrow keys slide the camera, faster with Shift and Caps Lock. P pauses.</p>
+<p>Pick a tool on the console, or press 1–5. With the post, click a tile corner. With a robot, click one of your tiles. Click one of your robots, then right-click to steer it. The arrow keys slide the camera, faster with Shift and Caps Lock. ⌘P or Ctrl+P pauses.</p>
 <div id="tick"></div>
+</div>
 <script type="module" src="src/main.js"></script>
 </body>
 </html>
