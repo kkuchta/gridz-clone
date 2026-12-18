@@ -851,12 +851,29 @@ export class Hacker2Controller extends BreakerController {
   }
 }
 
+// AnimWorld::ChangeFrame @ 0x10057830 for a sheet storing `stored` of `turn` headings:
+// k = trunc(0.5 + angle / step) mod turn. A sheet storing 4 of 12 mirrors k from 4 to 5 (frame
+// 6 - k) and from 9 (frame 12 - k); k under 4 shows frame k and 6 to 8 frame k - 6, and those
+// leave the mirror flag as it was (flip false here means "unchanged").
+export function changeFrame(angle, stored, turn) {
+  const k = Math.trunc(0.5 + f32(angle / f32(360 / turn))) % turn;
+  if (stored === turn) return { frame: k, flip: false };
+  if (k < 4) return { frame: k, flip: false };
+  if (k < 6) return { frame: 6 - k, flip: true };
+  if (k < 9) return { frame: k - 6, flip: false };
+  return { frame: 12 - k, flip: true };
+}
+
 // Hacker5Controller (flail, hovers). The flail ball is a type-0x24 Thing that the controller
 // moves every frame; FlailBall_Post (Game.flailBallPost) does its damage.
 export class Hacker5Controller extends BreakerController {
   constructor(robot) {
     super(robot);
     this.blades = 0; this.flail = 0; // FlailPieceSprite +0x14e, +0x152
+    // AnimWorld::ChangeFrame's results for the two sheets: frame indices +0x156 and +0x158, and
+    // the blades' mirror flag +0x15a, which is set but never cleared. HeloBlades.PICR stores 4
+    // of 12 headings; Hacker5Chain.PICR stores all 24, so the flail's flag (+0x15c) stays 0.
+    this.bladesFrame = 0; this.flailFrame = 0; this.bladesFlip = false;
     this.ball = null;                // +0x178
     this.ballTimer = -1;             // +0x17e
   }
@@ -872,6 +889,9 @@ export class Hacker5Controller extends BreakerController {
     // Per frame, not per tick.
     this.blades = addAngle(this.blades, 30);
     this.flail = addAngle(this.flail, 15);
+    const blades = changeFrame(this.blades, 4, 12), flail = changeFrame(this.flail, 24, 24);
+    this.bladesFrame = blades.frame; this.flailFrame = flail.frame;
+    if (blades.flip) this.bladesFlip = true;
     const changed = super.privateChange(r, g);
     const b = this.ball;
     if (b && b.alive) {
