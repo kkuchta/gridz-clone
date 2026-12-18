@@ -420,7 +420,7 @@ export class WorkerController extends Controller {
   // Thing, the current target too, becomes the target with a fresh 300-tick lock.
   setTarget(t, g) {
     if (!t) { this.target = null; return; }
-    if (t === this.blacklist) {
+    if (t.addr === this.blacklist) { // compared by address (alloc160)
       this.lock = (this.lock + g.dt) << 16 >> 16;
       if (this.lock > 0) { this.lock = 0; this.blacklist = null; }
       return;
@@ -436,7 +436,7 @@ export class WorkerController extends Controller {
     if (ok) {
       if (t.owner === r.owner) ok = false;
       this.lock = (this.lock - g.dt) << 16 >> 16;
-      if (this.lock < 1) { this.lock = -120; ok = false; this.blacklist = t; }
+      if (this.lock < 1) { this.lock = -120; ok = false; this.blacklist = t.addr; }
     }
     if (!ok) this.target = null;
   }
@@ -702,8 +702,10 @@ export class BreakerController extends WorkerController {
     if (g.board.timedPosts) A = f32(A * 0.25);
     const b = g.board, [tx, ty] = world2Tile(r.pos);
     let best = -Infinity, pick = null;
-    for (let cy = ty * 2 - 8; cy <= ty * 2 + 6; cy += 2) {
-      for (let cx = tx * 2 - 8; cx <= tx * 2 + 6; cx += 2) {
+    // x is the outer loop and z the inner one, which settles ties between posts on either side
+    // of the heading (level21-1 pass 278).
+    for (let cx = tx * 2 - 8; cx <= tx * 2 + 6; cx += 2) {
+      for (let cy = ty * 2 - 8; cy <= ty * 2 + 6; cy += 2) {
         if (cx < 0 || cy < 0 || cx >= b.stride || cy >= b.stride) continue;
         const i = b.idx(cx, cy), o = b.owner[i];
         if (o === 0 || o === 0xfe || o === r.owner) continue;

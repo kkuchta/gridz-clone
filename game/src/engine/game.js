@@ -259,6 +259,7 @@ export class Game {
     timedTicks = 18000, rng = null, lastTime = 0, dt = 0, bulletSeeds = undefined, tokens = [0],
     robotChoices = DEFAULT_ROBOT_CHOICES, timedPosts = false, blips = false } = {}) {
     this.rng = rng ?? new Rng(seed);
+    this.free160 = []; this.nextAddr = 1; // alloc160
     this.soundOn = sound;
     this.gameType = gameType;
     this.aiType = aiType;
@@ -434,6 +435,7 @@ export class Game {
   // for strikers, 0x30 for hackers), so every level-1 robot senses 9 units around it.
   makeRobot(type, owner, pos) {
     const r = new Robot(type, owner, pos);
+    this.alloc160(r);
     r.controller = controllerFor(type, r);
     // Parts made with the controller, such as Hacker5's flail ball, join the Thing list before the
     // robot does, so they take the lower slot (enslaver-2's camera wakes each ball just before its
@@ -487,6 +489,7 @@ export class Game {
   // ---- hooks the Board calls ----
   makePost(px, py, owner, timed, armor) {
     const post = this.world.add(new Post(px, py, owner, armor));
+    this.alloc160(post);
     post.game = this;
     post.timed = timed;
     post.buildBox(this.world);
@@ -494,8 +497,13 @@ export class Game {
     if (pl) pl.inactivePosts++; // PostSprite::SetOwner
     return post;
   }
+  // An approximation of the MSL heap (gridz-reference.md, "Memory"): robots and posts are 0x160
+  // blocks, and a freed block becomes its chunk's rover, so the next one made takes the most
+  // recently freed address. Only RobotWorkerController's blacklist (+0xb0) compares addresses.
+  alloc160(t) { t.addr = this.free160.pop() ?? this.nextAddr++; }
   removeThing(t) {
     if (!t.alive) return;
+    if (t.addr !== undefined) this.free160.push(t.addr);
     const pl = this.players[t.owner - 1];
     if (pl && t.type === T.POST) { if (t.postActive) pl.activePosts--; else pl.inactivePosts--; }
     if (pl && isRobot(t.type)) pl.robots[t.type]--; // RemoveRobotFromPlayer
