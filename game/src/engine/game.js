@@ -281,13 +281,15 @@ export class Game {
   /** @param {{ levels?: object[], [option: string]: any }} [options] */
   constructor({ levels, level = 0, seed = 1, sound = true, gameType = GAME.BASE, aiType = 2,
     rng = null, lastTime = 0, dt = 0, bulletSeeds = undefined, tokens = [0],
-    robotChoices = DEFAULT_ROBOT_CHOICES, timedPosts = false, blips = false, screenMode = 4, custom = null, resume = false } = {}) {
+    robotChoices = DEFAULT_ROBOT_CHOICES, timedPosts = false, blips = false, screenMode = 4, screen = undefined, custom = null, resume = false } = {}) {
     this.rng = rng ?? new Rng(seed);
     // GDCPrefs::GetScreenMode as the game reads it (the options screen's monitor, 2-6, after
     // Window::CheckScreenMode clamps it to the display's width / 160). It widens the piece's z
     // limits (ExpandLimits) as well as the view, so replays record it.
     this.screenMode = screenMode;
-    this.view = viewRect(screenMode); // the 3D view's screen rect and the Console's offset
+    // The 3D view's screen rect and the Console's offset; `screen` is a display larger than the
+    // mode's own (a capture's stand-in machine).
+    this.view = viewRect(screenMode, screen);
     this.heap = new Heap(); // addresses for the blacklist (heap.js)
     // Camera::Init's view list, made once in Game::Setup: its capacity and, once it has grown,
     // its two arrays' blocks (the first ones predate the model).

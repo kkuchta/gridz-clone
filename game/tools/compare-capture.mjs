@@ -98,7 +98,9 @@ if (!frames.length && !cam.length) {
 // clicks.jsonl has one ChangeTime record per camera.jsonl record. Each gives the game's mouse
 // (+0x30, v then h), the click flags (+0x0c is a click in the view) with the click point (+0x22,
 // relative to the view's corner, VIEW.top and VIEW.left on the screen), the tool and the cursor as the pass began.
-const VIEW = viewRect(SCREEN_MODE);
+// The machine's display, when larger than the mode's (screen-mode6-1's 1024 x 768 stand-in).
+const SCREEN = run.machine?.resolution ? run.machine.resolution.split('x').slice(0, 2).map(Number) : undefined;
+const VIEW = viewRect(SCREEN_MODE, SCREEN);
 const clickLog = readJsonl('clicks.jsonl');
 const passes = clickLog.filter(r => r.hook === 'ChangeTime');
 // scanner-1 logs its passes only in clicks.jsonl: one ChangeTime record each, as the camera log's.
@@ -351,7 +353,7 @@ function setUp(menuDraws) {
   const rng = new Rng(1);
   for (let i = 0; i < menuDraws; i++) rng.random('menus');
   rng.trace = [];
-  const g = new Game({ levels, level: GAME_LEVEL, aiType: AI_TYPE, sound: true, rng, screenMode: SCREEN_MODE,
+  const g = new Game({ levels, level: GAME_LEVEL, aiType: AI_TYPE, sound: true, rng, screenMode: SCREEN_MODE, screen: SCREEN,
     lastTime: game[0].lastTime, ...(custom ? { custom: custom.custom, tokens: custom.tokens } : {}), ...nextLevel });
   if (g.options && custom) { g.options = null; g.robotChoices = custom.robotChoices; g.initSoundSet(1000); g.loadLevel(0); }
   const ok = rng.trace.every((t, i) => t[3] === allPre[menuDraws + i]) && before === menuDraws + rng.trace.length;
@@ -761,7 +763,7 @@ console.log(firstBad === null ? `all ${Math.min(game.length, maxFrames)} frames 
 // be drawn at the moment of any screenshot in frames/.
 const saveAt = args.indexOf('--save-replay');
 if (saveAt >= 0) {
-  const header = { seed: 1, sound: true, level: GAME_LEVEL, ...nextLevel, aiType: AI_TYPE, lastTime: game[0].lastTime, screenMode: SCREEN_MODE,
+  const header = { seed: 1, sound: true, level: GAME_LEVEL, ...nextLevel, aiType: AI_TYPE, lastTime: game[0].lastTime, screenMode: SCREEN_MODE, screen: SCREEN,
     menuDraws: SETUP_BEFORE, ...(energyPoke ? { p2Energy: parseInt(energyPoke.bytes, 16) } : {}),
     ...(typePokes.length ? { robotTypes: Object.fromEntries(typePokes.map(p => [p.hit, parseInt(p.bytes, 16)])) } : {}) };
   const out = game.map(f => ({ now: f.now, ...f.input, tick: f.cam?.tick }));

@@ -10,16 +10,18 @@ import { ROBOT_COMMANDS } from './ai.js';
 const f32 = Math.fround;
 
 // The 3D view in screen coordinates, placed by PGScene::SetViewOffset @ 0x10006b30 for screen
-// mode m on its screen (640 x 480, 800 x 600 or 1024 x 768; gridz-reference.md, "Screen modes 5
+// mode m on its screen (640 x 480, 800 x 600 or 960 x 720; gridz-reference.md, "Screen modes 5
 // and 6"): 160m x 81m, at column trunc(trunc((sw - 160m) / 2) / 32) * 32 and row
 // (sh - 120m) / 2 + 5m + 134. Mode 4 gives (154, 0) to (478, 640). The view's registration column
 // is its W / 2, and the Console (radar, palette, signs' rows) moves with the window by `console`
-// against mode 4: (80, 5) in mode 5 and (192, 34) in mode 6. play-1's logged cursor matches mode 4
-// to the bit in every frame it is on the ground; screen-mode5-1 and screen-mode6-1's parked mouse
-// puts it where their cameras wake it.
-const SCREENS = { 4: [640, 480], 5: [800, 600], 6: [1024, 768] };
-export function viewRect(mode = 4) {
-  const m = SCREENS[mode] ? mode : 4, [sw, sh] = SCREENS[m];
+// against mode 4: (80, 5) in mode 5 and (160, 10) in mode 6. A larger screen moves it all
+// (screen-mode6-1 drew mode 6 on a 1024 x 768 screen: the console at (192, 34)). play-1's logged
+// cursor matches mode 4 to the bit in every frame it is on the ground; the screen-mode captures'
+// parked mouse puts it where their cameras wake it.
+const SCREENS = { 4: [640, 480], 5: [800, 600], 6: [960, 720] };
+/** @param {number} [mode] @param {number[]} [screen] the display's width and height, if larger */
+export function viewRect(mode = 4, screen = undefined) {
+  const m = SCREENS[mode] ? mode : 4, [sw, sh] = screen ?? SCREENS[m];
   const left = Math.trunc(Math.trunc((sw - 160 * m) / 2) / 32) * 32, top = (sh - 120 * m) / 2 + 5 * m + 134;
   return { top, left, bottom: top + 81 * m, right: left + 160 * m, regH: left + 80 * m,
     console: [left + (160 * m - 640) / 2, top - 154] };

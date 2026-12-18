@@ -403,9 +403,13 @@ test('the screen mode moves the human piece\'s z limits (ExpandLimits)', () => {
 test('the screen mode places the view and moves the Console\'s hit tests with it (SetViewOffset)', () => {
   // gridz-reference.md, "Screen modes 5 and 6": view top and left, registration column, and the
   // Console's offset against mode 4.
-  const want = { 4: [154, 0, 478, 320, [0, 0]], 5: [159, 0, 564, 400, [80, 5]], 6: [188, 32, 674, 512, [192, 34]] };
-  for (const [mode, [top, left, bottom, regH, consoleOff]] of Object.entries(want)) {
-    const g = new Game({ levels, level: 0, screenMode: Number(mode) });
+  // Mode 6 fills a 960 x 720 screen (screen-mode6-2); on a 1024 x 768 one it moves by (32, 24)
+  // (screen-mode6-1).
+  const want = { 4: [154, 0, 478, 320, [0, 0]], 5: [159, 0, 564, 400, [80, 5]], 6: [164, 0, 650, 480, [160, 10]],
+    '6@1024x768': [188, 32, 674, 512, [192, 34]] };
+  for (const [key, [top, left, bottom, regH, consoleOff]] of Object.entries(want)) {
+    const [mode, size] = key.split('@');
+    const g = new Game({ levels, level: 0, screenMode: Number(mode), screen: size?.split('x').map(Number) });
     assert.deepEqual([g.view.top, g.view.left, g.view.bottom, g.view.regH, g.view.console], [top, left, bottom, regH, consoleOff]);
     // A radar click 100 pixels into the port lands on tile (6, 6) of 8, wherever the Console is.
     let now = 100;
