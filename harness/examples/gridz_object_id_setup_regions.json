@@ -1,0 +1,8 @@
+{
+ "idCounter": {"addr": "r2-0x3688", "size": 2, "at": ["code+0x8df0"], "ret": true},
+ "idMask": {"addr": "r2-0x3686", "size": 2, "at": ["code+0x8df0"], "ret": true},
+ "ctorObject": {"addr": "r3", "size": 8, "at": ["code+0x89e0"], "ret": true},
+ "setIdObject": {"addr": "r3", "size": 8, "at": ["code+0x8d40"], "ret": true},
+ "counterGlobal": {"addr": "0xdb77788", "size": 4, "at": ["code+0x5d7d0"]},
+ "inUseCollection": {"addr": "0xdb800f4", "size": 4, "at": ["code+0x5d7d0"]}
+}

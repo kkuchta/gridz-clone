@@ -913,6 +913,21 @@ def cmd_live(a):
     finish_recording(a, m, run_dir, proc, sess)
 
 
+def memsave_virtual(qmp, start, end, path):
+    """Saves guest logical memory start..end through the MMU (Mac OS maps the heap page by page, so
+    ram.bin offsets are not addresses). Unmapped pages are zero-filled."""
+    tmp = path + ".page"
+    with open(path, "wb") as out:
+        for a in range(start, end, 0x1000):
+            try:
+                qmp.cmd("memsave", val=a, size=0x1000, filename=tmp)
+                with open(tmp, "rb") as f:
+                    out.write(f.read())
+            except RuntimeError:
+                out.write(bytes(0x1000))
+    os.unlink(tmp)
+
+
 def cmd_replay(a):
     src = os.path.join(HERE, "out", a.source)
     with open(os.path.join(src, "run.json")) as f:
@@ -951,6 +966,8 @@ def cmd_replay(a):
         run_ticks(sess, meta["ticks"], {}, meta["capture_every"], window=window, window_pcs=window_pcs)
         if a.dump_ram:
             sess.qmp.cmd("pmemsave", val=0, size=m["ram_mb"] << 20, filename=os.path.join(run_dir, "ram.bin"))
+        if a.memsave:
+            memsave_virtual(sess.qmp, *(int(x, 0) for x in a.memsave.split(":")), os.path.join(run_dir, "virt.bin"))
     finally:
         stop_qemu(proc, sess)
     os.unlink(os.path.join(run_dir, "machine.qcow2"))
@@ -1092,6 +1109,8 @@ def main():
     rp.add_argument("--window-hook", action="append", metavar="ADDR", help="arm this --frame-pc or --ret-hook "
                     "only on --window ticks, for code that runs too often to hook everywhere")
     rp.add_argument("--dump-ram", action="store_true", help="save guest RAM to ram.bin after the last tick")
+    rp.add_argument("--memsave", metavar="FROM:TO", help="save guest logical memory FROM..TO to virt.bin "
+                    "after the last tick, through the MMU")
     rp.set_defaults(func=cmd_replay)
 
     st = sub.add_parser("settle", help="re-save snapshot 'start' once guest input works (prepare runs this)")

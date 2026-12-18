@@ -75,6 +75,19 @@ From a replay with `examples/gridz_thing_slots_snapshot_regions.json` over ticks
 
 After setup, play-1 (2 players) holds 86 priority-0 Things and the priority-1 `PGCamera`: 26 Foreground, 17 PieceSprite, 13 Sprite_gdc, 8 PostSprite, 5 AnimGauge, 4 SensorSprite2, 4 ForegroundDirect, 3 TextBackground, 2 VerticalGuageDirect, 2 PlayerPieceSprite, and one each of PGCamera, EnergyBarDirect and RedBallDirect. Setup removes 41 Things (23 PieceSprite, 14 TextBackground, 2 PostSprite, 2 Sprite_gdc). Two more Things (a PieceSprite and a SensorSprite2 in slots 86–87) are added at 9665, after the snapshot.
 
+## Object ids made during setup (`setup-object-ids.jsonl`)
+
+From a replay with `examples/gridz_object_id_setup_regions.json` that hooks `GDCObject::GetNextObjectID` (code+0x8df0), the `GDCObject` constructor (code+0x89e0) and `GDCObject::SetObjectID` (code+0x8d40), ending at tick 9649 with `--memsave 0xd800000:0xe400000`. Rows run from tick 4826 on, in instruction order:
+
+- `ChangeTime` rows give the id counter global (`0x100aed48`, runtime `0xdb77788`) and its mask. The first row is the last frame before setup, at 4825.
+- `GDCObjectCtor` rows give the new `object`, the `id` it took (the counter, stored at `+6`), and the base `GDCObject` vtable it has then. `lr` is the constructor that called it (such as `__ct__5ThingFv`, `__ct__10ControllerFv`, `__ct__9OffScreenFv` or `__ct__14Collection_gdcFv`), and `caller` is one frame further up, the class's own constructor. `finalVtable` and `finalClass` come from memory at the end of the replay; `finalIdMatches` is false when the object no longer carries its id there (freed or reused), and then the final class is not this object's.
+- `GetNextObjectID` rows follow each constructor call: `high_r3` (entry r3), `prev_r4` (the previous counter, entry r4), `id` (the return, which becomes the new counter), `lr` (always the `GDCObject` constructor here) and `caller` (that constructor's caller).
+- `SetObjectID` rows would give the object, its vtable, the new id and the caller, but setup never calls it.
+
+The counter is 364 at 4825 and 1735 at 9621. Setup constructs 1382 objects with ids 364–1745 (ticks 4829–9631), one per call, in order. Every id comes from the constructor's `GetNextObjectID(0, counter)`: the high bits are 0 and no id is skipped as in use. 27 objects no longer hold their id at 9649.
+
+By final class: 595 AnimWorld, 124 SharedCollection, 76 Controller, 74 MultiWorld, 65 TrailSprite, 65 TrailController, 64 Collection_gdc, 50 BulletSprite, 50 BulletController, 40 PieceSprite, 26 Foreground, 17 TextBackground, 15 Sprite_gdc, 10 PostSprite, 10 PGButtonController, 8 FollowController, 7 OffWorld, 6 GaugeController, 5 AnimGauge, and 4 or fewer of each other class.
+
 ## What it shows
 
 - **A click acts in the first frame after `DoClick`, at the mouse's position then, not at the click point.** Each frame the cursor first follows the camera to (39, 11, 51), then moves to the ground under the mouse, with v = mouse v − 154 and h = mouse h. The plant at 10461 uses the cursor from that same frame, (48.10, 0, 41.90), and plants corner (8, 7). The click at (432, 293) reached `DoClick` at 10540, but by the next frame the mouse was at (365, 225), heading for the wrench. So the plant at 10558 used cursor (45.88, 0, 21.67) and corner (8, 4).
