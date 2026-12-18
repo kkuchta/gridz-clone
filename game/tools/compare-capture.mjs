@@ -8,7 +8,7 @@
 // The capture gives each frame's `now` (Controller::ChangeTime's argument) and every Random()
 // result with its instruction count, so each draw is assigned to the frame it ran in. The engine
 // starts from the capture's own `lastTime` and RNG position at the first game frame.
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { Game } from '../src/engine/game.js';
 import { Rng } from '../src/engine/rng.js';
 import { parseLevels, LEVELS_PATH } from '../src/engine/levels.js';
@@ -30,7 +30,24 @@ Game.prototype.cameraThing = function (cam, t) {
 
 const root = new URL('../../', import.meta.url).pathname;
 const args = process.argv.slice(2);
-const dir = root + (args.find(a => !a.startsWith('--') && Number.isNaN(Number(a))) ?? 'harness/captures/new-game-1').replace(/\/$/, '') + '/';
+const own = root + (args.find(a => !a.startsWith('--') && Number.isNaN(Number(a))) ?? 'harness/captures/new-game-1').replace(/\/$/, '') + '/';
+const readIn = (d, f) => (existsSync(d + f) ? readFileSync(d + f, 'utf8').trim().split('\n').map(l => JSON.parse(l)) : []);
+// A window capture (striker-blade-1) replays another capture's recording and logs only a few
+// hundred ticks of it, from camera frame 744 on. The engine replays the whole source capture,
+// the one with the same inputs.json that logs from frame 0, and also checks the window's draws.
+const windowed = readIn(own, 'camera.jsonl')[0]?.frame > 0 && !existsSync(own + 'frames.jsonl') && existsSync(own + 'inputs.json');
+const source = windowed && readdirSync(root + 'harness/captures').map(n => root + 'harness/captures/' + n + '/')
+  .find(d => d !== own && readIn(d, 'camera.jsonl')[0]?.frame === 0 && existsSync(d + 'inputs.json') &&
+    readFileSync(d + 'inputs.json', 'utf8') === readFileSync(own + 'inputs.json', 'utf8'));
+const dir = source || own;
+if (source) console.log(`a window of ${source.slice(root.length)}'s recording: replaying that capture`);
+// Each blade MakeBlade makes, as the window's draws show it: the type 0x11 Things first drawn
+// after the first MakeBlade, by the camera frame of the pass that drew them.
+const firstBlade = source ? readIn(own, 'strike.jsonl').find(h => h.hook === 'MakeBlade')?.icount ?? Infinity : Infinity;
+const windowDraws = source ? readIn(own, 'draws.jsonl').filter(r => r.hook === 'Sprite_gdc::AddToScene:CopyFrameCall' && r.type === 0x11) : [];
+const bladeThings = new Set(windowDraws.filter(r => r.icount > firstBlade).map(r => r.thing));
+for (const r of windowDraws) if (r.icount < firstBlade) bladeThings.delete(r.thing);
+const bladeDraws = new Map(windowDraws.filter(r => bladeThings.has(r.thing)).map(r => [r.frame, r.pos]));
 const maxFrames = Number(args[args.indexOf('--frames') + 1]) || Infinity;
 const trace = args.includes('--trace');
 const showAi = args.includes('--ai');
@@ -50,8 +67,10 @@ const CHANGE_TIME = Number(CODE + 0x5d7d0n);
 // camera-1 logs ChangeTime in camera.jsonl instead of frames.jsonl.
 /** @typedef {{ icount?: number, now: number, lastTime: number, draws: number[], cam?: any, dup?: boolean, input?: object, idx?: number }} Frame */
 /** @type {Frame[]} */
+// Without a lastTime region (robot-options-1), lastTime on entry is the previous call's now.
 let frames = readJsonl('frames.jsonl').filter(f => f.pc === CHANGE_TIME)
-  .map(f => ({ icount: f.icount, now: f.now ?? f.r3, lastTime: parseInt(f.regions.lastTime, 16), draws: [] }));
+  .map((f, i, all) => ({ icount: f.icount, now: f.now ?? f.r3, draws: [],
+    lastTime: f.regions.lastTime ? parseInt(f.regions.lastTime, 16) : (all[i - 1]?.now ?? all[i - 1]?.r3 ?? 0) }));
 const cam = readJsonl('camera.jsonl');
 // smarter-enemies-1 logs its passes only in ai.jsonl: ChangeTime with `now`, whose lastTime on
 // entry is the previous call's now.
@@ -216,7 +235,15 @@ frames = frames.filter((f, i) => {
 // Game frames start at the first ChangeTime after the level loads (the clock jumps).
 // A custom game's robot options screen also follows a jump; level-start.json names its first pass.
 const levelStart = existsSync(dir + 'level-start.json') ? JSON.parse(readFileSync(dir + 'level-start.json', 'utf8')) : null;
-const g0 = levelStart ? frames.findIndex(f => f.now === levelStart.now) : frames.findIndex((f, i) => i > 0 && f.now - frames[i - 1].now > 600);
+// robot-options-1 logs no clicks, so its level 1 can't be replayed; it is hacker-1's level 1,
+// whose draws it repeats. Its game starts at the next level, set up as the robot options screen's
+// OK left it: the first pass after that level's first MakeRobot, with the bank and the choices.
+const optionsLog = readJsonl('options.jsonl');
+const shownOptions = optionsLog.find(h => h.hook === 'ShowRobotOptions');
+const afterOptions = shownOptions && optionsLog.find(h => h.hook === 'MakeRobot' && h.icount > shownOptions.icount);
+const g0 = levelStart ? frames.findIndex(f => f.now === levelStart.now)
+  : afterOptions ? frames.findIndex(f => f.icount > afterOptions.icount)
+  : frames.findIndex((f, i) => i > 0 && f.now - frames[i - 1].now > 600);
 const game = frames.slice(g0);
 const before = pre.length + frames.slice(0, g0).reduce((n, f) => n + f.draws.length, 0);
 // A later level starts where the clock jumps again: the summary screen's button (state 0x354
@@ -259,18 +286,32 @@ const allPre = [...pre, ...frames.slice(0, g0).flatMap(f => f.draws)];
 // The title screen and menus draw once per sound set they load (InitSoundSet's GetRandom(6)),
 // which the engine doesn't model: four on the usual path, more after the Options screen. Their
 // count is the one after which the engine's level setup reproduces the capture's draws.
+const lastOptions = afterOptions && optionsLog.filter(h => h.choicesA9C && h.icount < afterOptions.icount).pop();
+const typeOfButton = id => (id ? id - 0x759 + 0x28 : 0);
+// The hooks read +0xa9c on entry, so a last Don't Use still lists its robot; the spent count
+// +0xaac doesn't, so drop the choice whose price is the difference (robot-options-1: Builder 2,
+// leaving (0, 0x75e, 0x763, 0x765, 0, 0) as the README's live read at OK has it).
+const price = id => [0, 5, 10, 20, 40][(id - 0x759) % 5];
+const finalChoices = row => {
+  const ids = row.choicesA9C.slice(), over = ids.reduce((n, id) => n + (id ? price(id) : 0), 0) - row.aac;
+  const k = over > 0 ? ids.findLastIndex(id => id && price(id) === over) : -1;
+  if (k >= 0) ids[k] = 0;
+  return ids;
+};
+const nextLevel = lastOptions ? { tokens: [lastOptions.aa8], robotChoices: finalChoices(lastOptions).map(typeOfButton) } : {};
+const GAME_LEVEL = afterOptions ? LEVEL + 1 : LEVEL;
 function setUp(menuDraws) {
   const rng = new Rng(1);
   for (let i = 0; i < menuDraws; i++) rng.random('menus');
   rng.trace = [];
-  const g = new Game({ levels, level: LEVEL, aiType: AI_TYPE, sound: true, rng, screenMode: SCREEN_MODE,
-    lastTime: game[0].lastTime, ...(custom ? { custom: custom.custom, tokens: custom.tokens } : {}) });
+  const g = new Game({ levels, level: GAME_LEVEL, aiType: AI_TYPE, sound: true, rng, screenMode: SCREEN_MODE,
+    lastTime: game[0].lastTime, ...(custom ? { custom: custom.custom, tokens: custom.tokens } : {}), ...nextLevel });
   if (g.options && custom) { g.options = null; g.robotChoices = custom.robotChoices; g.initSoundSet(1000); g.loadLevel(0); }
   const ok = rng.trace.every((t, i) => t[3] === allPre[menuDraws + i]) && before === menuDraws + rng.trace.length;
   return { rng, g, ok };
 }
 let SETUP_BEFORE = 4, made = setUp(4);
-for (let k = 0; k <= before && !made.ok; k++) { const m = setUp(k); if (m.ok) { SETUP_BEFORE = k; made = m; } }
+for (let k = before; k >= 0 && !made.ok; k--) { const m = setUp(k); if (m.ok) { SETUP_BEFORE = k; made = m; } }
 const { rng, g } = made;
 const setup = rng.trace.length;
 console.log(`capture: ${frames.length} ChangeTime calls, game from #${g0} (now ${game[0].now}, lastTime ${game[0].lastTime}),`,
@@ -354,7 +395,7 @@ if (typePokes.length) {
     return buy(poke ? parseInt(poke.bytes, 16) : type, cost, pos, visible);
   };
 }
-let firstCam = null, firstUi = null, firstPlant = null, firstSel = null;
+let firstBlade_ = null, firstCam = null, firstUi = null, firstPlant = null, firstSel = null;
 // The selection (selection-2's and selection-3's logs): selector.jsonl's UIPGSelector records carry
 // the cursor's list of selected pieces (+0xf8: count and addresses, duplicates kept). The first
 // StartDrag or HandleDragRect of a pass runs before anything selects in it, so it shows the list
@@ -431,7 +472,16 @@ for (let i = 0; i < game.length && i < maxFrames; i++) {
   wokenRobots = [];
   // The select flags as the pass's draw saw them: AddToScene logs them there.
   const drawnSel = new Map();
-  g.step({ now: f.now, ...f.input }, gg => { for (const t of gg.world.each()) drawnSel.set(t, !!t.selected); });
+  let blades = [];
+  g.step({ now: f.now, ...f.input }, gg => {
+    for (const t of gg.world.each()) drawnSel.set(t, !!t.selected);
+    blades = [...gg.world.each()].filter(t => t.controller?.constructor.name === 'BladeController').map(t => [...t.pos]);
+  });
+  const bladeWant = f.cam && bladeDraws.get(f.cam.frame);
+  if (bladeWant && firstBlade_ === null && !blades.some(p => p.every((v, j) => Math.abs(v - bladeWant[j]) < 1e-4))) {
+    firstBlade_ = i;
+    console.log(`blade differs at frame ${i}: capture draws one at ${JSON.stringify(bladeWant)}, engine has ${JSON.stringify(blades)}`);
+  }
   // The log files a pass's allocations under the camera frame of the ChangeTime that follows it.
   const camFrame = f.cam ? f.cam.frame + 1 : undefined;
   if (camFrame >= heapFrom && camFrame <= heapTo) for (const [kind, op, addr] of g.heap.log) if (kind === 'piece') ourHeap.push([camFrame, op, addr]);
@@ -572,14 +622,15 @@ if (allocFile) {
   }
   console.log(firstHeap === null ? `piece memory reuse matches ${allocFile} through camera frame ${heapTo} (${theirHeap.filter(r => r[1] === 'alloc').length} pieces, ${theirHeap.filter(r => r[1] === 'free').length} frees)` : `piece memory reuse first differs at camera frame ${firstHeap}`);
 }
-if (firstHeap !== null || firstBad !== null || firstPos !== null || firstCam !== null || firstUi !== null || firstPlant !== null || firstSel !== null || firstState !== null) process.exitCode = 1;
+if (bladeDraws.size) console.log(firstBlade_ === null ? `the window's ${bladeDraws.size} blade draws match` : `blades first differ at game frame ${firstBlade_}`);
+if (firstBlade_ !== null || firstHeap !== null || firstBad !== null || firstPos !== null || firstCam !== null || firstUi !== null || firstPlant !== null || firstSel !== null || firstState !== null) process.exitCode = 1;
 console.log(firstBad === null ? `all ${Math.min(game.length, maxFrames)} frames match` : `first divergence at game frame ${firstBad}`);
 // --save-replay <file> writes the capture's game passes as a replay the browser can load
 // (game/?replay=<file>&tick=<T>), each tagged with the capture tick it ran at, so the clone can
 // be drawn at the moment of any screenshot in frames/.
 const saveAt = args.indexOf('--save-replay');
 if (saveAt >= 0) {
-  const header = { seed: 1, sound: true, level: LEVEL, aiType: AI_TYPE, lastTime: game[0].lastTime, screenMode: SCREEN_MODE,
+  const header = { seed: 1, sound: true, level: GAME_LEVEL, ...nextLevel, aiType: AI_TYPE, lastTime: game[0].lastTime, screenMode: SCREEN_MODE,
     menuDraws: SETUP_BEFORE, ...(energyPoke ? { p2Energy: parseInt(energyPoke.bytes, 16) } : {}),
     ...(typePokes.length ? { robotTypes: Object.fromEntries(typePokes.map(p => [p.hit, parseInt(p.bytes, 16)])) } : {}) };
   const out = game.map(f => ({ now: f.now, ...f.input, tick: f.cam?.tick }));
