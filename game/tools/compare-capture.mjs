@@ -845,8 +845,9 @@ if (saveAt >= 0) {
   // A row costs at least about 400 instructions however narrow: the 24 × 41 spring shows part of
   // its copy 12,502 to 19,670 instructions in (selection-3 12554, 12864; hacker-blips-1 11468) and
   // none of it at 14,165 (selection-3 12455), and the 100 × 100 scanner ball part of it at 41,456
-  // (bullet-seeds-1 12210), so the slowest counts 600.
-  const ROW_ICOUNT = 2400, ROW_SLOWEST = 5000, ROW_MIN = 400, ROW_MIN_SLOWEST = 600;
+  // (bullet-seeds-1 12210). The top coil gauge, 76 × 16, still lacks its last rows 16,241
+  // instructions in (selection-3 12394), so the slowest counts 1100.
+  const ROW_ICOUNT = 2400, ROW_SLOWEST = 5000, ROW_MIN = 400, ROW_MIN_SLOWEST = 1100;
   const copied = (r, b) => {
     const share = (b.rect[3] - b.rect[1]) / 640, h = b.rect[2] - b.rect[0], spent = r.icount - b.icount;
     const rows = Math.floor(spent / Math.max(ROW_MIN, ROW_ICOUNT * share));

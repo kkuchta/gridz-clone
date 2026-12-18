@@ -146,7 +146,7 @@ function toMenu() {
 // 0x19d). A browser lets it sound only if the page may already play audio.
 if (titleSeq) { sound.useSet(SET.TITLE); sound.play(SOUND.ROAR); }
 
-/** @type {{ selected: number | null, down?: boolean, custom?: boolean, texts?: { level?: string, tokens?: string, values?: string[] } }} */
+/** @type {{ selected: number | null, down?: boolean, custom?: boolean, texts?: { level?: string, tokens?: string, values?: string[] }, beforeBall?: (ctx: CanvasRenderingContext2D) => void }} */
 const ui = { selected: null, down: false, custom: false };
 let game, recorder, t0, paused = false, replaying = null;
 // A capture tick's picture is composed from several passes, so the loop must not redraw it.
@@ -610,12 +610,28 @@ async function showCaptureTicks(url, ticks, shot) {
     // set: [tick, 'level' | 'tokens' | 'values', text or texts]. A pass shows those set before it.
     for (const [t, key, text] of h.texts ?? []) if (t < f.tick) (ui.texts ??= {})[key] = text;
     game.step(f, () => { ui.selected = engineSelection(); ui.down = !!f.down; renderView(ctx, game, art, ui); });
+    // The coil gauges copy to the window before the ball (BALL_RECT), so where a gauge's rect
+    // overlaps the ball's, a screenshot showing the gauge from a later pass than the ball shows the
+    // gauge's own pixels (selection-3 12305: the top gauge's corner at (524, 19)).
+    let preBall = null;
+    ui.beforeBall = c => { preBall = c.getImageData(BALL_RECT.x, BALL_RECT.y, BALL_RECT.w, BALL_RECT.h); };
     renderConsole(ctx, game, art, ui);
+    ui.beforeBall = undefined;
     if (f.nextLevel) levelStart = f.tick;
     game.events.length = 0;
     for (const s of shots) {
       for (const r of s.rects) {
-        if (r.pass === f.tick) r.img = ctx.getImageData(r.x, r.y, r.w, r.h);
+        if (r.pass === f.tick) {
+          r.img = ctx.getImageData(r.x, r.y, r.w, r.h);
+          if (preBall && r.y < BALL_RECT.y + BALL_RECT.h && r.y + r.h > BALL_RECT.y && r.x < BALL_RECT.x + BALL_RECT.w && r.x + r.w > BALL_RECT.x && r.x < BALL_RECT.x) {
+            for (let y = Math.max(r.y, BALL_RECT.y); y < Math.min(r.y + r.h, BALL_RECT.y + BALL_RECT.h); y++) {
+              for (let x = Math.max(r.x, BALL_RECT.x); x < Math.min(r.x + r.w, BALL_RECT.x + BALL_RECT.w); x++) {
+                const i = ((y - r.y) * r.w + x - r.x) * 4, j = ((y - BALL_RECT.y) * BALL_RECT.w + x - BALL_RECT.x) * 4;
+                for (let k = 0; k < 4; k++) r.img.data[i + k] = preBall.data[j + k];
+              }
+            }
+          }
+        }
         if (r.rows !== undefined && rep.frames[i + 1]?.tick === r.pass) r.prev = ctx.getImageData(r.x, r.y, r.w, r.h);
       }
       if (f.tick !== s.last) continue;
@@ -634,6 +650,8 @@ async function showCaptureTicks(url, ticks, shot) {
     }
   }
 }
+// The red ball's window rect in the Console, mode 4 (hacker-1 console-draws.jsonl: (39, 524, 139, 624)).
+const BALL_RECT = { x: 524, y: 39 - MENU_H, w: 100, h: 100 };
 // The Mac's pointers, CURS 2000 (arrow), 2050 (hand) and the busy ball's 6520-6527 (acur, shown
 // while a level loads or its summary draws: hacker-1 12900, 14400): 16 rows of data, then of mask.
 const MAC_POINTERS = [

@@ -795,6 +795,9 @@ function drawHud(ctx, game, art, ui) {
     if (lost) continue;
     String(Math.min(p.gauge, 99999)).split('').forEach((ch, i) => ctx.drawImage(art.digits[+ch], x, bottom + 2 + 6 * i));
   }
+  // The ball copies to the window after the coil gauges, over the top gauge's corner; a capture
+  // view that shows a gauge from a later pass than the ball needs the gauge as it was before.
+  ui.beforeBall?.(ctx);
   if (!first) drawBall(ctx, game, art);
   // ShowLevelSummery @ 0x10041030 adds the level line only for a saved campaign (+0xbc6); a Custom
   // Level game has none (custom-level-1).
