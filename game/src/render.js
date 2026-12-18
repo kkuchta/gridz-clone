@@ -12,7 +12,7 @@ import { BLADE_SCRIPT } from './engine/scripts.js';
 import { ArmController, Hacker5Controller } from './engine/robots.js';
 import { toolType, TOOL_SELECT } from './engine/ui.js';
 import { world2Tile } from './engine/board.js';
-import { LABELS as MENU_LABELS, HELP_AT as MENU_HELP_AT, SETUP, CUSTOM, OPTIONS_AT, HELP_HUB, HELP_COMPASS, TUTORIAL_TEXT, CREDIT_LINES } from './menus.js';
+import { LABELS as MENU_LABELS, HELP_AT as MENU_HELP_AT, SETUP, CUSTOM, SAVED, OPTIONS_AT, HELP_HUB, HELP_COMPASS, TUTORIAL_TEXT, CREDIT_LINES } from './menus.js';
 import { MOVIE_AT, USE_AT, UNUSE_AT, OK_AT, CANCEL_AT, SLOT_AT } from './engine/robot-options.js';
 
 export const W = 640, H = 460;
@@ -720,7 +720,7 @@ function glyphCanvas(g, color) {
   }
   return c;
 }
-function textLine(ctx, art, text, x, y, mode, color, font = 'geneva9b') {
+function textLine(ctx, art, text, x, y, mode, color, font = 'geneva9b', underline = false) {
   const size = FONT_SIZE[font], glyphs = art.glyphs[font] ?? {};
   const fallback = `bold ${size}px ${font.startsWith('monaco') ? 'Monaco, Menlo, monospace' : 'Geneva, Verdana, sans-serif'}`;
   ctx.font = fallback;
@@ -744,6 +744,19 @@ function textLine(ctx, art, text, x, y, mode, color, font = 'geneva9b') {
       if (g?.rows.length) ctx.drawImage(glyphCanvas(g, c), px + g.lb, base + dx + g.top);
       else if (!g) { ctx.fillStyle = c; ctx.fillText(ch, px, base + dx); }
       px += advance(ch);
+    }
+    // QuickDraw's underline: the row under the baseline across the string, broken a pixel either
+    // side of any descender crossing it (menus-1 31840's column headings).
+    if (underline) {
+      const gap = new Set();
+      let gx = pen + dx;
+      for (const ch of text) {
+        const g = glyphs[ch];
+        g?.rows.forEach((row, r) => { if (base + g.top + r === base + 1) [...row].forEach((v, i) => { if (v === '#') for (const d of [-1, 0, 1]) gap.add(gx + g.lb + i + d); }); });
+        gx += advance(ch);
+      }
+      ctx.fillStyle = c;
+      for (let ux = pen + dx; ux < pen + dx + width; ux++) if (!gap.has(ux)) ctx.fillRect(ux, base + dx + 1, 1, 1);
     }
   }
   ctx.restore();
@@ -1096,6 +1109,33 @@ export function renderCustom(ctx, art, a, screen) {
   ctx.drawImage(a.overlay, ...at('overlay'));
   ctx.drawImage(a.label, ...at('label'));
   for (const n of ['smart', 'timed', 'blips']) ctx.drawImage(a[n][screen.boxes[n] ? 1 : 0], ...at(n));
+}
+
+// The Saved Game screen (menus.js SavedGameScreen), in the order ShowLoadSavedGame makes it.
+// `a` holds the setup screen's art with this screen's over it.
+export function renderSaved(ctx, art, a, screen) {
+  ctx.imageSmoothingEnabled = false;
+  const [lx] = SAVED.list, down = b => (screen.pressed === b ? 1 : 0);
+  ctx.drawImage(a.bg, 0, 0);
+  for (const [t, dx, mode] of SAVED.columns) textLine(ctx, art, t, lx + dx, screen.lineY(0), mode, YELLOW, 'geneva9b', true);
+  for (const [k, s] of screen.rows()) {
+    const y = screen.lineY(k), clock = (t, sep) => {
+      const d = new Date(t), h = d.getHours() % 12 || 12;
+      return `${d.getMonth() + 1}/${d.getDate()}/${d.getFullYear()}${sep}${h}:${String(d.getMinutes()).padStart(2, '0')} ${d.getHours() < 12 ? 'AM' : 'PM'}`;
+    };
+    textLine(ctx, art, s.name, lx + 50, y - 13, 0x10, YELLOW);
+    const boomer = tinted(a.boomer, 1, LOOKS[s.look] ?? LOOKS[0]);
+    ctx.drawImage(boomer, lx - (boomer.width >> 1), y - (boomer.height >> 1));
+    textLine(ctx, art, `${s.level + 1}`, lx + 150, y, 0x10, YELLOW);
+    textLine(ctx, art, `${s.tokens}`, lx + 200, y, 0x10, YELLOW);
+    textLine(ctx, art, clock(s.start, '  '), lx + 250, y, 0x10, YELLOW);
+    textLine(ctx, art, clock(s.last, ' '), lx + 375, y, 0x10, YELLOW);
+  }
+  for (const b of ['up', 'down']) ctx.drawImage(a[b][screen.enabled(b) ? down(b) : 2], ...SAVED[b]);
+  const row = screen.selected - screen.topRow + 1;
+  if (row < SAVED.lines) ctx.drawImage(a.indicator, lx - 20 - a.indicator.width, screen.lineY(row) - (a.indicator.height >> 1));
+  for (const n of ['cancel', 'ok']) ctx.drawImage(a[n][down(n)], ...SAVED[n]);
+  textLine(ctx, art, a.savedHelp, ...SAVED.help, 0x20, YELLOW);
 }
 
 // The options screen's monitor: a scale-6 sheet at world (13, 0, 4) from the title's camera, drawn

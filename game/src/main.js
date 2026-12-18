@@ -6,10 +6,11 @@ import { Game, KEY } from './engine/game.js';
 import { Recorder, runReplay } from './engine/replay.js';
 import { Rng } from './engine/rng.js';
 import { GAME } from './engine/constants.js';
-import { loadArt, loadCustomArt, loadHelpArt, loadLoadingPicture, loadMenuArt, loadOptionsArt, loadOptionsScreenArt, loadSetupArt, loadTitleArt, robotLists, setPlayerLooks } from './assets.js';
-import { MainMenu, SetupScreen, OptionsScreen, HelpScreen, CustomLevelScreen } from './menus.js';
+import { loadArt, loadCustomArt, loadSavedArt, loadHelpArt, loadLoadingPicture, loadMenuArt, loadOptionsArt, loadOptionsScreenArt, loadSetupArt, loadTitleArt, robotLists, setPlayerLooks } from './assets.js';
+import { MainMenu, SetupScreen, OptionsScreen, HelpScreen, CustomLevelScreen, SavedGameScreen } from './menus.js';
+import { listSaves, createSave, writeSave } from './saves.js';
 import { Sound, loadSoundSets, SET, SOUND } from './sound.js';
-import { render, renderCustom, customBoard, renderHelp, renderLoading, renderMenu, renderOptions, renderOptionsScreen, optionsMonitor, renderSetup, renderTitle, summaryButtons, TitleSequence, W, H } from './render.js';
+import { render, renderCustom, renderSaved, customBoard, renderHelp, renderLoading, renderMenu, renderOptions, renderOptionsScreen, optionsMonitor, renderSetup, renderTitle, summaryButtons, TitleSequence, W, H } from './render.js';
 
 const $ = s => document.querySelector(s);
 /** @type {HTMLCanvasElement} */
@@ -51,8 +52,8 @@ let titleSeq = showTitle ? new TitleSequence() : null, titleT0 = performance.now
 const firstLevel = Number(params.get('level') ?? 1) - 1;
 // A title skipped before the game art is in shows the loading picture until it is. The main
 // menu follows; New Game opens the player-setup screen, whose OK starts the first level.
-const menuArtLoad = showTitle ? Promise.all([loadMenuArt(), loadSetupArt(), loadOptionsScreenArt(), loadHelpArt(), loadCustomArt()]) : null;
-let menuArt = null, setupArt = null, prefsArt = null, helpArt = null, customArt = null;
+const menuArtLoad = showTitle ? Promise.all([loadMenuArt(), loadSetupArt(), loadOptionsScreenArt(), loadHelpArt(), loadCustomArt(), loadSavedArt()]) : null;
+let menuArt = null, setupArt = null, prefsArt = null, helpArt = null, customArt = null, savedArt = null;
 /** @type {MainMenu | null} */
 let menu = null;
 /** @type {SetupScreen | null} */
@@ -63,6 +64,13 @@ let prefs = null;
 let help = null;
 /** @type {CustomLevelScreen | null} */
 let custom = null;
+/** @type {SavedGameScreen | null} */
+let saved = null;
+// The campaign's save file (PowerGridGame +0xbc6): made by New Game, picked on Saved Game, none
+// for a custom game. `savedWin` is the level whose win it has recorded.
+/** @type {import('./saves.js').Save | null} */
+let campaign = null;
+const savedWins = new WeakSet();
 // What the Custom Level screen starts from: the last game's board size (+0x31c, 8 before any
 // game) and the token bank's item 0, which the summary and the screen itself change.
 let lastBoardSize = 8, lastBank = null;
@@ -71,13 +79,13 @@ let optionKey = false;
 let menuT0 = 0, menuLast = 0;
 async function endTitle() {
   titleSeq = null; renderLoading(ctx, loadingPicture);
-  art = await artLoad; let c; [menuArt, setupArt, prefsArt, helpArt, c] = await menuArtLoad;
-  customArt = { ...setupArt, ...c };
+  art = await artLoad; let c, l; [menuArt, setupArt, prefsArt, helpArt, c, l] = await menuArtLoad;
+  customArt = { ...setupArt, ...c }; savedArt = { ...setupArt, ...l };
   toMenu();
 }
 function toMenu() {
   if (game) lastBank = game.tokenBank[0] ?? 0;
-  game = null; setup = null; prefs = null; help = null; custom = null; menu = new MainMenu(); menuT0 = performance.now(); menuLast = 0; }
+  game = null; setup = null; prefs = null; help = null; custom = null; saved = null; menu = new MainMenu(); menuT0 = performance.now(); menuLast = 0; }
 // The Presents screen before the title loads the title sound set and roars (PowerGridGame::DoMethod
 // 0x19d). A browser lets it sound only if the page may already play audio.
 if (titleSeq) { sound.useSet(SET.TITLE); sound.play(SOUND.ROAR); }
@@ -140,6 +148,8 @@ function keys() {
   return k.sort((a, b) => a - b);
 }
 
+function menuKeys() { const k = new Set([...held, ...seen]); seen = new Set(held); return k; }
+
 function frame() {
   if (titleSeq) {
     const now = Math.floor(((performance.now() - titleT0) * 60) / 1000);
@@ -148,11 +158,14 @@ function frame() {
     if (titleSeq.done) endTitle();
     else { renderTitle(ctx, title, titleSeq); requestAnimationFrame(frame); return; }
   }
-  if (menu || setup || prefs || help || custom) {
+  if (menu || setup || prefs || help || custom || saved) {
     const now = Math.floor(((performance.now() - menuT0) * 60) / 1000);
-    if (custom) {
+    // The keys down since the last pass, as the game reads them (keys()).
+    const down = now > menuLast ? menuKeys() : new Set();
+    if (saved) { saved.advance(now - menuLast, down.has('ArrowUp'), down.has('ArrowDown')); renderSaved(ctx, art, savedArt, saved); }
+    else if (custom) {
       // CheckArrowKeys: each pass with ↑ or ↓ down steps the token count.
-      if (now > menuLast) for (const [k, n] of /** @type {[string, number][]} */ ([['ArrowUp', 1], ['ArrowDown', -1]])) if (held.has(k)) custom.addTokens(n * (optionKey ? 10 : 1));
+      for (const [k, n] of /** @type {[string, number][]} */ ([['ArrowUp', 1], ['ArrowDown', -1]])) if (down.has(k)) custom.addTokens(n * (optionKey ? 10 : 1));
       custom.advance(now - menuLast); renderCustom(ctx, art, customArt, custom);
     }
     else if (menu) { menu.advance(now - menuLast); renderMenu(ctx, art, menuArt, menu); }
@@ -188,6 +201,15 @@ function frame() {
         else if (e.type === 'quit') toTitle();
       }
       game.events.length = 0;
+      // ShowGameSummery after a win: the save file moves on a level and keeps what this one
+      // banked and chose (WriteSavedGameData).
+      if (campaign && game.result?.winner === 1 && !savedWins.has(game.board)) {
+        savedWins.add(game.board);
+        const h = game.human;
+        Object.assign(campaign, { level: game.level + 1, tokens: (h.tokens + h.tokensCaptured) << 16 >> 16,
+          robots: game.robotChoices.slice(), aiType: game.aiType, timedPosts: game.timedPosts, blips: game.blips });
+        writeSave(campaign);
+      }
     }
   }
   if (game && !still) {
@@ -230,15 +252,33 @@ addEventListener('mouseup', e => {
     else if (b === 'done') toMenu();
     return;
   }
+  if (saved) {
+    const r = saved.release(savedArt, [sx, sy]);
+    if (r?.cancel) toMenu();
+    else if (r) {
+      // CheckSavedGameList then AnotherLevel: no save, or a save past the last level, goes back to
+      // the main menu.
+      const s = r.ok;
+      if (!s || s.level < 0 || s.level >= levels.length) { toMenu(); return; }
+      saved = null; campaign = s;
+      start(s.level, { tokens: [s.tokens], ...(s.robots.length ? { robotChoices: s.robots } : {}), aiType: s.aiType,
+        timedPosts: s.timedPosts, blips: s.blips, look: s.look, texture: gameOptions.texture ?? 0, resume: true });
+    }
+    return;
+  }
   if (custom) {
     const b = custom.release(customArt, customBoard(customArt, custom), [sx, sy], e.altKey);
-    if (b === 'ok') { const o = custom.options(); custom = null; start(0, o); }
+    if (b === 'ok') { const o = custom.options(); custom = null; campaign = null; start(0, o); }
     else if (b === 'cancel') toMenu();
     return;
   }
   if (!setup) return;
   const b = setup.release(setupArt, [sx, sy]);
-  if (b === 'ok') { const { aiType, timedPosts, blips, look, texture } = setup.options(); setup = null; start(0, { aiType, timedPosts, blips, look, texture }); }
+  if (b === 'ok') {
+    const { aiType, timedPosts, blips, look, texture } = setup.options();
+    campaign = createSave({ name: setup.name, look, aiType, timedPosts, blips }); // NewSavedGameFile
+    setup = null; start(0, { aiType, timedPosts, blips, look, texture });
+  }
   else if (b === 'name') {
     // DoEnterStringDialog: an empty answer or Cancel keeps the name.
     const n = prompt('Enter your name:', setup.name);
@@ -258,7 +298,8 @@ canvas.addEventListener('mousedown', e => {
   // Menu points are window points (the canvas is the window).
   if (menu && e.button === 0) {
     const b = menu.hit(menuArt, [sx, sy]);
-    if (b === 'custom') {
+    if (b === 'saved') { menu = null; menuT0 = performance.now(); menuLast = 0; saved = new SavedGameScreen(listSaves()); }
+    else if (b === 'custom') {
       menu = null; menuT0 = performance.now(); menuLast = 0;
       custom = new CustomLevelScreen({ ...gameOptions, boardSize: lastBoardSize, tokens: lastBank ?? paramTokens() });
     }
@@ -266,10 +307,11 @@ canvas.addEventListener('mousedown', e => {
     else if (b === 'quit') { menu = null; toTitle(); }
     else if (b === 'options') { menu = null; prefs = new OptionsScreen(fxLevel(), screenMode()); menuT0 = performance.now(); menuLast = 0; }
     else if (b === 'help') { menu = null; help = new HelpScreen(); menuT0 = performance.now(); menuLast = 0; }
-    return; // Saved Game and Net Play are not ported yet.
+    return; // Net Play is not ported.
   }
   if (help) { if (e.button === 0) help.pressed = help.hit(helpArt, [sx, sy]); return; }
   if (prefs) { if (e.button === 0) prefs.pressed = prefs.hit(prefsArt, optionsMonitor(prefsArt, prefs), [sx, sy]); return; }
+  if (saved) { if (e.button === 0) saved.pressed = saved.hit(savedArt, [sx, sy]); return; }
   if (custom) { if (e.button === 0) custom.pressed = custom.hit(customArt, customBoard(customArt, custom), [sx, sy]); return; }
   if (setup) { if (e.button === 0) setup.pressed = setup.hit(setupArt, [sx, sy]); return; }
   if (replaying || !game) return;

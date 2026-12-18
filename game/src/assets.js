@@ -324,7 +324,7 @@ export async function loadSetupArt() {
     box('SmartEnemyCheckBox'), box('TimedPostCheckBox'), box('BlipsCheckBox'),
     strings('1019 Default Help Line Strings'),
   ]);
-  return { bg, overlay, color, robot, name, ok, cancel, smart, timed, blips, helpLine: lines[2], customHelp: lines[1] };
+  return { bg, overlay, color, robot, name, ok, cancel, smart, timed, blips, helpLine: lines[2], customHelp: lines[1], savedHelp: lines[4] };
 }
 
 // The Custom Level screen (ShowGameOptions): its background, the two overlays, the board size
@@ -347,6 +347,17 @@ export async function loadCustomArt() {
   ]);
   const boards = Object.fromEntries([8, 16, 32, 64, 128].map((n, i) => [n, sizes[i]]));
   return { bg, overlay, label, more, less, enemies: digits, smart, timed, blips, boards };
+}
+
+// The Saved Game screen (ShowLoadSavedGame): its background, the row's colour robot, the
+// selection arrow and the scroll buttons (up, down, disabled). OK, Cancel and the help lines are
+// the setup screen's.
+export async function loadSavedArt() {
+  const [bg, boomer, indicator, up, down] = await Promise.all([
+    image(`${QUILT}/Load Game BG.PICR/PICT/1000.png`, false), image(`${QUILT}/LittleBoomer.PICR/PICT/1000.png`),
+    image(`${QUILT}/ListIndicator.PICR/PICT/1000.png`), group('ScrollUpButton.PICR', 3), group('ScrollDownButton.PICR', 3),
+  ]);
+  return { bg, boomer, indicator, up, down };
 }
 
 // The sound and screen options (ShowOptions): its background, the speaker, the rings, Done (up,

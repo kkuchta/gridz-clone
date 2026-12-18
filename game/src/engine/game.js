@@ -262,7 +262,7 @@ export class Game {
   /** @param {{ levels?: object[], [option: string]: any }} [options] */
   constructor({ levels, level = 0, seed = 1, sound = true, gameType = GAME.BASE, aiType = 2,
     timedTicks = 18000, rng = null, lastTime = 0, dt = 0, bulletSeeds = undefined, tokens = [0],
-    robotChoices = DEFAULT_ROBOT_CHOICES, timedPosts = false, blips = false, screenMode = 4, custom = null } = {}) {
+    robotChoices = DEFAULT_ROBOT_CHOICES, timedPosts = false, blips = false, screenMode = 4, custom = null, resume = false } = {}) {
     this.rng = rng ?? new Rng(seed);
     // GDCPrefs::GetScreenMode as the game reads it (the options screen's monitor, 2-6, after
     // Window::CheckScreenMode clamps it to the display's width / 160). It widens the piece's z
@@ -290,7 +290,9 @@ export class Game {
     // A custom game ({ boardSize, enemies } from the Custom Level screen) is one level built by
     // AnotherLevel's custom branch, then CheckRobotOptions, as its OK (method 0x1ba) runs them.
     this.custom = custom && customSettings(custom, this.tokenBank[0] ?? 0, this.rng);
-    if (this.custom) { this.level = level; this.checkRobotOptions(level, bulletSeeds); }
+    // A saved campaign resumed from the Saved Game screen goes through CheckRobotOptions too
+    // (its OK is method 0x1ba); a new game's bank is empty, so it starts the level directly.
+    if (this.custom || resume) { this.level = level; this.checkRobotOptions(level, bulletSeeds); }
     else this.loadLevel(level, bulletSeeds);
   }
 

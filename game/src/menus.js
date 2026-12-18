@@ -351,3 +351,81 @@ export class CustomLevelScreen {
     return null;
   }
 }
+
+// The Saved Game screen (PowerGridGame::ShowLoadSavedGame @ 0x1003fc00): Load Game BG.PICR,
+// the list (MakeSavedGameList(0x4b, 5): a ListController at window (75, 5) with bounds top 50,
+// bottom 410 and lines 60 apart, so six lines: the column headings and five rows), OK and
+// Cancel as on the setup screen, and the help line (STR# 1019 line 5) at (0x32, 0x1bc).
+// - Headings (MakeColumnHeadings) on line 0, Geneva 9 bold underlined, yellow: "Color" centred
+//   on the list's x, the rest from their left edges at +50, +150, +200, +250 and +375.
+// - A row k (1-5) sits on v = 55 + 60k: a LittleBoomer.PICR in the save's colour centred on the
+//   list's x, the player's name at +50 (13 rows higher), the level (+1), the tokens and the two
+//   times (FillLineObjects' "%d/%d/%d  %d:%02d %s" and "%d/%d/%d %d:%02d %s"). Rows past the
+//   list are hidden. No capture shows a filled row yet.
+// - ListIndicator.PICR marks the selected row: right edge at the list's x - 20, centred on its
+//   line (menus-1 31840: (8, 106), exact).
+// - Selection (+0x92) and top row (+0x94): ↑ and ↓, read every 7 ticks (CheckScrollTime), and
+//   the scroll buttons (0x254, 0x96) and (0x254, 0xee) step it; the buttons show frame 2,
+//   disabled, at either end. Clicking a row does nothing (CheckMouseClick is empty).
+// - OK (method 0x1ba) loads the selected save (CheckSavedGameList): bank item 0 = its tokens,
+//   its robot choices, difficulty, timed posts and blips, then AnotherLevel resumes its level.
+//   With no save it goes back to the main menu.
+export const SAVED = {
+  list: [75, 5], top: 50, spacing: 60, lines: 6, up: [0x254, 0x96], down: [0x254, 0xee],
+  cancel: [0x1e9 - 0x28, 0x17f], ok: [0x1e9 + 0x28, 0x17f], help: [0x32, 0x1bc],
+  columns: /** @type {[string, number, number][]} */ ([['Color', 0, 0x11], ['Player Name', 50, 0x10], ['Level', 150, 0x10], ['Tokens', 200, 0x10],
+    ['Game Start Time', 250, 0x10], ['Last Game Time', 375, 0x10]]),
+};
+const SAVED_BUTTONS = ['ok', 'cancel', 'down', 'up'];
+
+export class SavedGameScreen {
+  /** @param {import('./saves.js').Save[]} saves */
+  constructor(saves) {
+    this.saves = saves; this.selected = 0; this.topRow = 0; this.scrollTimer = 0; this.pressed = null;
+  }
+  canUp() { return this.selected >= 1; }
+  canDown() { return this.selected < this.saves.length - 1; }
+  // CheckScrolling @ 0x100927f0: keep the selection among the five rows shown.
+  select(n) {
+    const rows = SAVED.lines, k = n - this.topRow + 1;
+    if (k < 1) this.topRow = n;
+    else if (k >= rows) this.topRow = n - rows + 2;
+    this.selected = n;
+  }
+  // ListController::PrivateChange @ 0x100924d0, once a pass.
+  advance(dt, up, down) {
+    this.scrollTimer -= dt;
+    if (this.scrollTimer >= 1) return;
+    this.scrollTimer = 7;
+    let n = this.selected;
+    if (up) n = Math.max(0, n - 1);
+    if (down) n = Math.min(this.saves.length - 1, n + 1);
+    this.select(n);
+  }
+  // The rows shown: [row number 1-5, save].
+  rows() {
+    const out = [];
+    for (let k = 1; k < SAVED.lines; k++) { const s = this.saves[this.topRow + k - 1]; if (s) out.push([k, s]); }
+    return out;
+  }
+  // The window row of line k.
+  lineY(k) { return SAVED.list[1] + SAVED.top + k * SAVED.spacing; }
+  enabled(b) { return b === 'up' ? this.canUp() : b === 'down' ? this.canDown() : true; }
+  hit(art, [h, v]) {
+    return SAVED_BUTTONS.find(b => {
+      const img = art[b][0], [x, y] = SAVED[b];
+      return this.enabled(b) && h >= x && v >= y && h < x + img.width && v < y + img.height;
+    }) ?? null;
+  }
+  // A release over the pressed button acts; OK returns the selected save (or null when the list
+  // is empty) and Cancel 'cancel'.
+  release(art, point) {
+    const b = this.pressed; this.pressed = null;
+    if (!b || this.hit(art, point) !== b) return undefined;
+    if (b === 'up') this.select(Math.max(0, this.selected - 1));
+    else if (b === 'down') this.select(Math.min(this.saves.length - 1, this.selected + 1));
+    else if (b === 'ok') return { ok: this.saves[this.selected] ?? null };
+    else return { cancel: true };
+    return undefined;
+  }
+}
