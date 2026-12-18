@@ -23,17 +23,8 @@ for r in game/test/replays/*.json; do
   fi
 done
 echo '== emulator captures'
-for c in harness/captures/*/; do
-  # Not engine checks: energy-gauge-1, addtoscene-1 and digits-1 log only drawing, and menus-1
-  # only the front end, and menus-2 only the menu bar, dialog-1 only menus and dialogs, win-1 only object ids (no click log). command-menu-1 logs only the command menu's geometry.
-  # gauges-1 can't be replayed; gauges-2 diverges at game frame 35 (DoRandomMove draws).
-  case "$c" in harness/captures/energy-gauge-1/|harness/captures/addtoscene-1/|harness/captures/digits-1/|harness/captures/menus-1/|harness/captures/gauges-1/|harness/captures/menus-2/|harness/captures/command-menu-1/|harness/captures/gauges-2/|harness/captures/dialog-1/|harness/captures/win-1/) continue ;; esac
-  if out=$(node game/tools/compare-capture.mjs "$c" 2>&1); then
-    echo "ok   $c"
-  else
-    echo "FAIL $c: the engine no longer matches the original's capture"
-    echo "$out" | tail -4 | cut -c1-400
-    fail=1
-  fi
-done
+# Every capture with game passes must match; captures that log only drawing, menus or ids are listed apart.
+# Full per-capture logs land in /tmp/compare-capture/.
+# gauges-2 diverges at game frame 35 (AI player 9 buys a builder a pass early).
+node game/tools/compare-capture.mjs --all --known gauges-2 || fail=1
 exit $fail

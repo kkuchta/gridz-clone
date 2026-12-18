@@ -38,6 +38,62 @@ Game.prototype.makeRobot = function (type, owner, pos) { ourMade.push(`${passNow
 
 const root = new URL('../../', import.meta.url).pathname;
 const args = process.argv.slice(2);
+if (args.includes('--all')) { await compareAll(); process.exit(); }
+
+// --all [--logs DIR] [--known a,b]: compares every capture, each in its own process, keeps each one's full
+// output in DIR (default /tmp/compare-capture), and prints one summary: the captures that match,
+// then each kind of discrepancy (its numbers blanked) with the captures that show it and one
+// example. Captures that log no game passes are listed apart. Discrepancies in --known captures
+// are shown but don't fail the run.
+async function compareAll() {
+  const { execFile } = await import('node:child_process');
+  const { mkdirSync, readdirSync: ls } = await import('node:fs');
+  const opt = name => (args.includes(name) ? args[args.indexOf(name) + 1] : undefined);
+  const logs = opt('--logs') ?? '/tmp/compare-capture';
+  const known = new Set(opt('--known')?.split(','));
+  mkdirSync(logs, { recursive: true });
+  const names = ls(root + 'harness/captures').filter(n => existsSync(`${root}harness/captures/${n}/run.json`)).sort();
+  const results = new Map();
+  let next = 0;
+  const worker = async () => {
+    for (let n; (n = names[next++]);) {
+      results.set(n, await new Promise(done => execFile(process.execPath, [new URL(import.meta.url).pathname, `harness/captures/${n}`],
+        { cwd: root, maxBuffer: 1 << 28 }, (err, out, errOut) => done({ code: err ? (err.code ?? 1) : 0, out: out + errOut }))));
+      writeFileSync(`${logs}/${n}.log`, results.get(n).out);
+    }
+  };
+  await Promise.all(Array.from({ length: 4 }, worker));
+  // A finding: a line naming a discrepancy, or the error a crash ends with.
+  const findings = ({ code, out }) => {
+    const lines = out.split('\n');
+    const found = lines.filter(l => /\bdiffer|divergence|no engine bullet|^frame \d+ now .*: capture \d+ draws, engine/.test(l) && !/^\s*raw:/.test(l));
+    if (code && !found.length) found.push(`exit ${code}: ` + (lines.find(l => /^\w*Error\b/.test(l)) ?? lines.filter(Boolean).at(-1) ?? 'no output'));
+    return found;
+  };
+  const kind = l => l.replace(/\[[^\]]*\]|\{[^}]*\}/g, '[…]').replace(/-?\d+(\.\d+)?/g, 'N').replace(/(?<=: ).{80,}/, m => m.slice(0, 80) + '…');
+  const groups = new Map();
+  const ok = [], skipped = [];
+  for (const n of names) {
+    const r = results.get(n), found = findings(r);
+    if (/^not replayable/m.test(r.out)) { skipped.push(n); continue; }
+    if (!found.length) { ok.push(n); continue; }
+    const seen = new Set();
+    for (const l of found) {
+      const k = kind(l);
+      if (seen.has(k)) continue;
+      seen.add(k);
+      if (!groups.has(k)) groups.set(k, { captures: [], example: `${n}: ${l.slice(0, 240)}` });
+      groups.get(k).captures.push(n);
+    }
+  }
+  console.log(`${names.length} captures: ${ok.length} match (${ok.join(', ')})`);
+  if (skipped.length) console.log(`${skipped.length} log no game passes (${skipped.join(', ')})`);
+  for (const [k, g] of [...groups].sort((a, b) => b[1].captures.length - a[1].captures.length)) {
+    console.log(`\n${g.captures.length} × ${k}\n  in ${g.captures.map(n => (known.has(n) ? n + ' (known)' : n)).join(', ')}\n  e.g. ${g.example}`);
+  }
+  console.log(`\nfull logs: ${logs}/NAME.log`);
+  process.exitCode = [...groups.values()].some(g => g.captures.some(n => !known.has(n))) ? 1 : 0;
+}
 const own = root + (args.find(a => !a.startsWith('--') && Number.isNaN(Number(a))) ?? 'harness/captures/new-game-1').replace(/\/$/, '') + '/';
 const readIn = (d, f) => (existsSync(d + f) ? readFileSync(d + f, 'utf8').trim().split('\n').map(l => JSON.parse(l)) : []);
 // A window capture (striker-blade-1) replays another capture's recording and logs only a few
@@ -306,6 +362,8 @@ const g0 = levelStart ? frames.findIndex(f => f.now === levelStart.now)
   : afterOptions ? frames.findIndex(f => f.icount > afterOptions.icount)
   : frames.findIndex((f, i) => i > 0 && f.now - frames[i - 1].now > 600);
 const game = frames.slice(g0);
+// Drawing-, menu- and id-only captures log no game passes.
+if (!game.length) { console.log('not replayable: the capture logs no game passes'); process.exit(0); }
 const before = pre.length + frames.slice(0, g0).reduce((n, f) => n + f.draws.length, 0);
 // A later level starts where the clock jumps again: the summary screen's button (state 0x354
 // Next Level, 0x355 Try Again) clears the level, and the next one loads before its first pass.
