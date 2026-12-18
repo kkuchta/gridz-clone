@@ -82,7 +82,12 @@ const f32s = hex => [0, 1, 2].map(i => Buffer.from(hex.slice(8 * i, 8 * i + 8), 
 // says, so they come from the camera instead: each held arrow moves it 1.2 in that pass.
 function inputAt(i) {
   const r = passes[i];
-  if (!r) return {};
+  // Without the click log (camera-1), the mouse rests where inputs.json last moved it, which puts
+  // the 3D cursor in the view when that is over the board.
+  if (!r) {
+    const to = events.filter(e => e.type === 'mouse_to' && e.tick < (cam[i]?.tick ?? 0)).pop();
+    return to ? { mouse: [to.x, to.y] } : {};
+  }
   const end = passes[i + 1]?.tick ?? r.tick;
   const input = { mouse: pt(r.gameMouse) };
   // gameClickFlags is +0xc (a click in the view) then +0xd (on the radar); gameLastClick is
