@@ -424,7 +424,7 @@ Builder3, 4, and 5 also override `TurnToBestDirection` (slot 0x74), but no build
 
 ## The Enslaver's whip is a nine-segment chain
 
-`MakeRobot` gives the Enslaver an `ArmController` (`0x1007aa10`) that follows the robot and owns nine `PieceSprite` segments (`MakeWhipPulse`). Only the last one, at `+0xc6`, collides: its box is replaced by `SetBLLnFUROffsets((2, 3, 2), (2, 3, 2))`, a box from (−2, −3, −2) to (2, 3, 2), and it is set to always rebuild. `ArmController::PrivateChange` @ `0x1007ab80`, each frame the arm updates:
+`MakeRobot` gives the Enslaver an `ArmController` (`0x1007aa10`) that follows the robot and owns nine `PieceSprite` segments (`MakeWhipPulse`). **The nine segments take Thing-list slots before the arm Thing.** `Maker::Make` @ `0x10007860` makes the arm Thing and then its controller, and `ArmController`'s constructor builds the whip (`MakeWhip`), which lists each segment. Only after that does `Make` call the arm Thing's `Init` (vtable slot 0x14, `Thing::Init` @ `0x10000300`), which lists the arm. So the list order is robot, sensor, the nine segments, then the arm, even though the arm's memory comes first. All eight Enslavers in enslaver-2's `draw-order.jsonl` file in that order, for example 0xe178b80 (robot), 0xe178e90 (sensor), segments 0xe1792d0 to 0xe17a1d0, then the arm 0xe179080. Only the last one, at `+0xc6`, collides: its box is replaced by `SetBLLnFUROffsets((2, 3, 2), (2, 3, 2))`, a box from (−2, −3, −2) to (2, 3, 2), and it is set to always rebuild. `ArmController::PrivateChange` @ `0x1007ab80`, each frame the arm updates:
 
 ```text
 FollowController::PrivateChange()                 // follow the enslaver
