@@ -106,6 +106,7 @@ export function screenToWorld(game, sx, sy) {
 // original's FastBoard. Unowned tiles use the board texture, owned ones their player's texture.
 // Walls have no art of their own (CreateWallX/Z store no Thing, and FastBoard copies only tile
 // images): an owned tile's texture has its border built in, and that border is the wall you see.
+const fix = v => Math.round(v * 65536) / 65536;
 function drawGround(ctx, game, art, cam, buf) {
   const b = game.board, N = b.N, out = buf.u32, w = W, rows = H - VIEW_Y, h = cam.pos[1];
   const tex = [art.board];
@@ -116,7 +117,12 @@ function drawGround(ctx, game, art, cam, buf) {
     if (dy <= 0 || h <= 0 || row >= VIEW_H) { out.fill(BLACK, o, o + w); continue; }
     const d = (h * F) / dy, k = d / F;
     let X = (cam.pos[0] + cam.fx * d + cam.rx * k * -CX) / 6, Z = (cam.pos[2] + cam.fz * d + cam.rz * k * -CX) / 6;
-    const sx = (cam.rx * k) / 6, sz = (cam.rz * k) / 6;
+    let sx = (cam.rx * k) / 6, sz = (cam.rz * k) / 6;
+    // FastBoard steps in 16.16 fixed point: the row starts at its tile coordinates rounded to
+    // 1/65536 of a tile, and each column adds a step rounded to 1/65536 of a texel. A tile edge
+    // that falls on a row then lands on the same side as the original's (play-1 15690's near
+    // grid line, a row higher than the exact depth puts it).
+    X = fix(X); Z = fix(Z); sx = fix(sx * 128) / 128; sz = fix(sz * 128) / 128;
     const reach = d <= FAR ? (F * SIDE) / d : -1; // columns inside the drawn window
     for (let x = 0; x < w; x++, o++, X += sx, Z += sz) {
       const tx = Math.floor(X), tz = Math.floor(Z);
