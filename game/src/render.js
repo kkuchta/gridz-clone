@@ -338,11 +338,26 @@ function drawSprites(ctx, game, art, ui, cam) {
   // filed later whose slot is taken lands after the ones holding it: at play-1 16020 the cursor,
   // filed last (priority 2), is pushed past a post and a nearer robot and draws over the robot,
   // while at 14490 it gets its own slot behind a post 0.23 units nearer.
+  // Every Thing that is woken or always in the scene files, except type 2, whether or not it draws:
+  // sensors, player pieces, the Enslaver's arm (Blank.PICR), hidden rectangle markers, and robots
+  // IsLocationVisible culls only while drawing. They take slots and push later Things further
+  // back (enslaver-2 draw-order.jsonl: 251-276 filed a pass, highest slot 2105).
+  const filed = new Set(list.map(s => s.slot));
+  const always = t => t === cursor || t.rectPart || whip.has(t) || t.type === T.PLAYER;
+  game.world.things.forEach((t, i) => {
+    if (!t?.alive || filed.has(i) || t.type === 2 || !(t.woken || always(t))) return;
+    const f = Math.fround, dx = f(f(t.pos[0]) - f(cam.pos[0])), dz = f(f(t.pos[2]) - f(cam.pos[2]));
+    list.push({ slot: i, z: dx * cam.fx + dz * cam.fz, filler: true });
+  });
   list.sort((a, b) => a.slot - b.slot);
   const used = new Set();
   for (const s of list) {
     if (s.ground) continue;
-    let i = ((((Math.trunc(Math.fround(65536 * Math.fround(-s.z))) + 0x40000001) >>> 0) >>> 14) & 0x7ff);
+    // fctiwz saturates (NaN gives the most negative integer), and a Thing at or behind the camera
+    // (z ≥ 0) keys 0.
+    const v = Math.trunc(Math.fround(65536 * Math.fround(-s.z)));
+    const q = Number.isNaN(v) ? -0x80000000 : Math.max(-0x80000000, Math.min(0x7fffffff, v));
+    let i = s.z <= 0 ? 0 : ((((q + 0x40000001) | 0) >> 14) & 0x7ff);
     while (used.has(i)) i++;
     used.add(i);
     s.at = i;
@@ -352,6 +367,7 @@ function drawSprites(ctx, game, art, ui, cam) {
   ctx.save();
   ctx.beginPath(); ctx.rect(0, VIEW_Y, W, VIEW_H); ctx.clip();
   for (const s of list) {
+    if (s.filler) continue;
     const [x, y, d] = s.p, { scale, dx, dy } = s.place, k = (ART_DEPTH * scale) / d;
     if (s.selected) {
       // PieceSprite::AddToScene draws the selection image under the robot, centred on its ground
