@@ -150,50 +150,34 @@ export class MenuBar {
 // Tall enough for the Edit menu, the longest (rows 19-130).
 export const MENU_BAR_CANVAS = { w: 640, h: 131 };
 
-// Game::AboutGame: the About dialog, DLOG 2002 (a dBoxProc box at screen rect 57,165,405,469) with
-// DITL 2002's items. ModalDialog holds the event loop until OK, Return or Enter, so the caller
-// runs no passes meanwhile. ^0 is vers 1's short string; the game counts as registered, with no
-// name, so ^1-^3 are empty. The frame and the text are drawn in the Platinum look, not cut from a
-// capture.
-const ABOUT = { top: 57, left: 165, w: 304, h: 348, ok: [318, 120, 338, 188] };
-/** @type {[number[], string[]][]} */
-const ABOUT_TEXT = [
-  [[244, 100, 292, 264], ['Copyright © 1997 - 2001 ', 'Green Dragon Creations, Inc.', 'www.greendragon.com']],
-  [[152, 12, 164, 60], ['1.5.1']],
-  [[173, 12, 194, 104], ['Registered to:']],
-];
+// Game::AboutGame: the About dialog, DLOG/DITL 2002, cut from dialog-1 (game/tools/
+// extract-about-dialog.py) with the registration lines (^1-^3) empty: the clone counts as
+// registered to no one. The Dialog Manager shows its 304 x 348 content at (167, 75), centred, not
+// at the DLOG's (165, 57), so on a larger screen it moves by half the extra size. ModalDialog holds
+// the event loop until OK, Return or Enter, so the caller runs no passes meanwhile. The part of the
+// screen the Apple menu covered stays near-white until the game redraws (dialog-1 10740).
+const ABOUT = { left: 167, top: 75, ok: [318, 120, 338, 188] };
 export async function loadAboutArt() {
-  const dir = '../original/resources/Gridz f/GridzTM/PICT';
-  const [pict, logo] = await Promise.all(['1000 Try 1.png', '1001 GDC Logo.png'].map(f => picture(enc(`${dir}/${f}`))));
-  return { pict, logo };
+  const [box, okDown] = await Promise.all([picture('assets/about-dialog.png'), picture('assets/about-ok-pressed.png')]);
+  return { box, okDown };
 }
 export class AboutDialog {
-  constructor(art) { this.art = art; this.pressed = false; }
-  // The point in dialog coordinates from a game-window point (the window starts at screen row 20).
-  local([x, y]) { return [x - ABOUT.left, y + BAR_H - ABOUT.top]; }
+  /** @param {{ box: HTMLImageElement, okDown: HTMLImageElement }} art @param {number[]} [menuBox] @param {number[]} [shift] */
+  constructor(art, menuBox, shift = [0, 0]) { this.art = art; this.pressed = false; this.menuBox = menuBox; this.shift = shift; }
+  // A game-window point in the dialog's content coordinates (the window starts at screen row 20).
+  local([x, y]) { return [x - this.shift[0] - ABOUT.left, y - this.shift[1] + BAR_H - ABOUT.top]; }
   onOk(p) { const [x, y] = this.local(p), [t, l, b, r] = ABOUT.ok; return x >= l && x < r && y >= t && y < b; }
   press(p) { this.pressed = this.onOk(p); }
   // True when the release closes the dialog (TrackControl: released on the button it went down on).
   release(p) { const hit = this.pressed && this.onOk(p); this.pressed = false; return hit; }
   draw(ctx) {
+    if (this.menuBox) { const [l, t, r, b] = this.menuBox; ctx.fillStyle = '#f8f8f8'; ctx.fillRect(l, t - BAR_H, r - l, b - t); }
     ctx.save();
-    ctx.translate(ABOUT.left, ABOUT.top - BAR_H);
-    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, ABOUT.w, ABOUT.h);
-    ctx.fillStyle = '#fff'; ctx.fillRect(1, 1, ABOUT.w - 2, ABOUT.h - 2);
-    ctx.fillStyle = '#ddd'; ctx.fillRect(2, 2, ABOUT.w - 3, ABOUT.h - 3);
-    ctx.fillStyle = '#888'; ctx.fillRect(ABOUT.w - 2, 2, 1, ABOUT.h - 3); ctx.fillRect(2, ABOUT.h - 2, ABOUT.w - 3, 1);
-    ctx.drawImage(this.art.pict, 64, 3);
-    ctx.drawImage(this.art.logo, 32, 236);
-    ctx.fillStyle = '#000'; ctx.font = '12px Charcoal, Chicago, Geneva, Verdana, sans-serif'; ctx.textBaseline = 'alphabetic';
-    for (const [[t, l], lines] of ABOUT_TEXT) lines.forEach((s, i) => ctx.fillText(s, l, t + 12 + 16 * i));
-    // The default button: OK with its heavy ring.
-    const [t, l, b, r] = ABOUT.ok;
-    ctx.lineWidth = 3; ctx.strokeStyle = '#000';
-    ctx.beginPath(); ctx.roundRect(l - 3.5, t - 3.5, r - l + 7, b - t + 7, 7); ctx.stroke();
-    ctx.lineWidth = 1; ctx.fillStyle = this.pressed ? '#555' : '#eee';
-    ctx.beginPath(); ctx.roundRect(l + 0.5, t + 0.5, r - l - 1, b - t - 1, 4); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = this.pressed ? '#fff' : '#000'; ctx.textAlign = 'center';
-    ctx.fillText('OK', (l + r) / 2, t + 14);
+    ctx.translate(this.shift[0] + ABOUT.left, this.shift[1] + ABOUT.top - BAR_H);
+    ctx.drawImage(this.art.box, -3, -3);
+    // TrackControl shows OK held down while the mouse is on it.
+    const [t, l] = ABOUT.ok;
+    if (this.pressed) ctx.drawImage(this.art.okDown, l, t);
     ctx.restore();
   }
 }

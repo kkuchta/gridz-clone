@@ -272,7 +272,7 @@ const menuBar = new MenuBar(await loadMenuBarArt(), barCanvas, {
   choose: async (m, item) => {
     if (item === 'pause') togglePause();
     else if (item === 'quit') quit();
-    else if (item === 'about') about = new AboutDialog(await aboutArt);
+    else if (item === 'about') about = new AboutDialog(await aboutArt, menuBar.art.menus.apple.box, [(W - 640) / 2, (H + 20 - 480) / 2]);
     else if (item === 'default') { localStorage.setItem('gridz.controls', JSON.stringify(DEFAULT_CONTROLS)); chooseControls([...DEFAULT_CONTROLS]); }
     else if (item === 'custom') { const t = savedControls(); chooseControls(t); controlsDialog = new ControlsDialog(await controlsArt, t.slice(), menuBar.art.menus.controls.box, [(W - 640) / 2, (H + 20 - 480) / 2]); }
   },
