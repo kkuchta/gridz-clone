@@ -523,7 +523,7 @@ function buttonPress(game) {
   }
   if (st.button && !st.button.active) st.button = null;
   // What this pass draws: the held button shows frame 3, and a click shows from the next pass.
-  st.shown = { button: st.button, k: st.k, held: game.pressed ?? st.held };
+  st.shown = { button: st.button, k: st.k, held: game.pressed ?? st.held, tool: st.tool };
   const released = st.held && !game.pressed ? st.held : null;
   const auto = !released && game.tool !== st.tool ? game.palette.find(b => b.tool === game.tool) : null;
   const clicked = released ?? auto;
@@ -580,7 +580,9 @@ function drawHud(ctx, game, art, ui) {
   });
   // Palette (MakePalette): ten buttons, each under a door 3 pixels above it that slides up to
   // open (doorFrame). Over them the Green Dots highlight, 1 pixel below the chosen button,
-  // alternates its two 5-tick frames.
+  // alternates its two 5-tick frames. Like the button loop it moves on the pass after the click
+  // that changes the tool (enslaver-1 13380 still marks the Saw after the purchase that put the
+  // post tool back; hacker-1 10860).
   const first = levelPass(game) <= 1;
   const press = buttonPress(game);
   game.palette.forEach((button, i) => {
@@ -589,7 +591,7 @@ function drawHud(ctx, game, art, ui) {
     if (typeof tool === 'number' && tool !== 0x27) robotLists(art, tool); // load before the ball shows it
     ctx.drawImage(art.doors[doorFrame(game, i, tool !== undefined && button.active)], x, PALETTE_Y - 3);
   });
-  const chosen = game.palette.findIndex(b => b.tool === game.tool);
+  const chosen = game.palette.findIndex(b => b.tool === press.shown.tool);
   const dots = art.greenDots[cycle(game, 'dots', 2)];
   if (chosen >= 0) ctx.drawImage(dots, PALETTE_X + 32 * chosen, PALETTE_Y + 1);
   // Radar (Board::DrawMap) at (0x120, 5): one cell per tile in the owner's colour, unowned ones
