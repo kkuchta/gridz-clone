@@ -1,0 +1,9 @@
+{
+ "fcdCtl": {"addr": "r3", "size": "0x150", "at": ["code+0x67d70"]},
+ "fcdThing": {"addr": "r3+0xc", "deref": ["0"], "size": "0x180", "at": ["code+0x67d70"]},
+ "fcdCtlRet": {"addr": "r3", "size": "0x150", "ret": true, "at": ["code+0x67d70"]},
+ "obDist": {"fpr": 1, "at": ["code+0x670f0"]},
+ "obAngle": {"fpr": 2, "at": ["code+0x670f0"]},
+ "wpThing3": {"addr": "r3+0x64", "size": 12, "at": ["code+0x30ac0"]},
+ "wpThing4": {"addr": "r4+0x64", "size": 12, "at": ["code+0x30ac0"]}
+}

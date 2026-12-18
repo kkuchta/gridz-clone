@@ -38,3 +38,9 @@ The game object is 0xdbaea40, the code base 0x3e2cdc40, and the cursor's control
 - **Gridz handles a click 20–30 ticks after the button event**, so a drag must hold the button longer than that. `selection-1` released after 23 ticks and selected nothing.
 - **`PieceSelector.PICR` is drawn under each selected robot every pass**, 88 draws in all: at 11576 and 11584 for 0xe128940, before the drag clears it, then about two per pass from 11651 to 11969. The two builders stand almost on the same spot, so their rings overlap in the frames.
 - **The rectangle is `RectSelection.PICR`**, drawn 252 times in the window.
+
+## Builder obstacle scans (`find-clear.jsonl`)
+
+From a replay with `examples/gridz_find_clear_regions.json` over a short window, in instruction order. Rows cover `ChangeTime`, `Random` returns, and `RobotWorkerController::FindClearDirection` (code+0x67d70) at entry and return. Entry rows give the controller `r3`, its Thing (`+0xc`), the Thing's `+0x64` position, the sector weights `+0xd2` (12 shorts), repel `+0xea` and attract `+0x11a` (12 floats each), and the Thing's first 0x180 bytes as `thingBytes`. Return rows give `r3` and the controller fields again. The file also has `AddObstacle` (code+0x670f0; `dist_f1`, `angle_f2` and `weight_r4` are the arguments, with `lr`), `Board::PlantPost`, `ActivatePost`, `DamagePost` and `RepairPost` (arguments and returns), and `Worker_Post` (code+0x30ac0; `r3`, `r4` and both Things' `+0x64`).
+
+Ticks 10470–10610. Only controller `0xe1246e0` (Thing `0xe124580`, player 2's builder) runs `FindClearDirection`, at 10498, 10526, 10552 and 10594. Its position at 10594 is (19.42, 0, 1.0), working post `0xe1251d0` at (18, 0, 0). The first three calls return 1. **At 10594 it returns 0**, with weights `[0,1,0,0,0,10,0,0,0,0,0,0]`, and the next `Random` comes right after it (from code+0x13198). All 164 `AddObstacle` calls in the window come from this controller.
