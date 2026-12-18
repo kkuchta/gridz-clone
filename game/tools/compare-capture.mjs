@@ -82,7 +82,7 @@ const levelPoke = (run.pokes ?? []).find(p => p.addr === 'r3+0x15c');
 const LEVEL = levelPoke ? parseInt(levelPoke.bytes, 16) : 0;
 const CHANGE_TIME = Number(CODE + 0x5d7d0n);
 // camera-1 logs ChangeTime in camera.jsonl instead of frames.jsonl.
-/** @typedef {{ icount?: number, now: number, lastTime: number, draws: number[], cam?: any, dup?: boolean, input?: object, idx?: number, seeds?: number[], bullets?: number[][] }} Frame */
+/** @typedef {{ icount?: number, now: number, lastTime: number, draws: number[], cam?: any, dup?: boolean, input?: object, idx?: number, seeds?: number[], bullets?: number[][], sites?: (number | null)[] }} Frame */
 /** @type {Frame[]} */
 // Without a lastTime region (robot-options-1), lastTime on entry is the previous call's now.
 let frames = readJsonl('frames.jsonl').filter(f => f.pc === CHANGE_TIME)
@@ -223,6 +223,8 @@ function polledKeys(icount) {
 // Random entry right before each GetRandomFromSeed is not a draw from the global stream.
 const hookLog = readJsonl('hooks.jsonl');
 const draws = hookLog.filter((h, i) => h.hook === 'Random' && hookLog[i + 1]?.hook !== 'GetRandomFromSeed');
+// A draw's call site: Random's return address against the code base, when the hook logs it.
+const siteOf = d => (d.entry_lr === undefined ? null : Number(BigInt(d.entry_lr) - CODE));
 let pre = [];
 if (frames.length) {
   // Assign each draw to the last ChangeTime before it, by instruction count.
@@ -230,6 +232,7 @@ if (frames.length) {
   for (const d of draws) {
     while (k + 1 < frames.length && frames[k + 1].icount <= d.icount) k++;
     (k < 0 ? pre : frames[k].draws).push(d.short);
+    if (k >= 0) (frames[k].sites ??= []).push(siteOf(d));
   }
 } else if (cam[0]?.icount !== undefined) {
   // camera.jsonl records with instruction counts: assign each draw to the last one before it.
@@ -238,6 +241,7 @@ if (frames.length) {
   for (const d of draws) {
     while (k + 1 < frames.length && frames[k + 1].icount <= d.icount) k++;
     (k < 0 ? pre : frames[k].draws).push(d.short);
+    if (k >= 0) (frames[k].sites ??= []).push(siteOf(d));
   }
 } else {
   // camera-1 logs no instruction counts. A hook's `frame` counts every breakpoint hit: one per
@@ -277,6 +281,7 @@ frames = frames.filter((f, i) => {
   if (i === 0 || f.now !== p.now || f.lastTime !== p.lastTime) return true;
   let j = i - 1; while (frames[j].dup) j--;
   frames[j].draws.push(...f.draws); f.dup = true;
+  if (f.sites) (frames[j].sites ??= []).push(...f.sites);
   if (!frames[j].cam?.camera) frames[j].cam = f.cam;
   return false;
 });
@@ -483,6 +488,12 @@ const theirMade = madeRobotsAll.map(r => {
   const type = Number(r.type ?? r.entry_r4), player = Number(r.player ?? r.entry_r5);
   return `${game.findLastIndex(f => f.icount !== undefined && f.icount <= r.icount)}:${type.toString(16)}/${player}`;
 });
+// draw-sites.json: each engine draw label's call sites in the original, as code offsets of
+// Random's return address. --learn-sites adds the sites of draws whose values match.
+const SITES_PATH = new URL('draw-sites.json', import.meta.url);
+const SITES = existsSync(SITES_PATH) ? JSON.parse(readFileSync(SITES_PATH, 'utf8')) : {};
+const learnSites = args.includes('--learn-sites');
+let firstSite = null;
 let firstCursor = null, firstBullet = null, firstSeed = null, firstSpin = null, firstBlade_ = null, firstCam = null, firstUi = null, firstPlant = null, firstSel = null;
 // The selection (selection-2's and selection-3's logs): selector.jsonl's UIPGSelector records carry
 // the cursor's list of selected pieces (+0xf8: count and addresses, duplicates kept). The first
@@ -609,6 +620,20 @@ for (let i = 0; i < game.length && i < maxFrames; i++) {
   const raw = rng.trace.map(t => t[3]);
   const theirs = per[i];
   const same = raw.length === theirs.length && raw.every((v, j) => v === theirs[j]);
+  // Each draw must come from a call site its label is known to use (draw-sites.json): equal values
+  // from another caller mean the engine's state drifted (hacker-blips-1: two robots updating in
+  // swapped slot order draw the same numbers from each other's sites).
+  if (same && f.sites?.length === raw.length && firstSite === null) {
+    for (const [j, site] of f.sites.entries()) {
+      const label = rng.trace[j][0], known = SITES[label];
+      if (learnSites && site !== null && !known?.includes(site)) (SITES[label] ??= []).push(site);
+      // A label no matching capture has drawn yet is not checked.
+      if (learnSites || site === null || !known || known.includes(site)) continue;
+      firstSite = i;
+      console.log(`draw ${j} of frame ${i} ("${label}") comes from code+${site.toString(16)} in the capture; the label's known call sites are ${known.map(k => 'code+' + k.toString(16)).join(', ') || 'none'}`);
+      break;
+    }
+  }
   if (trace || (!same && firstBad === null)) {
     console.log(`frame ${i} now ${f.now} dt ${g.dt}: capture ${theirs.length} draws, engine ${raw.length}`,
       rng.trace.map(t => `${t[0]}(${t[1]})=${t[2]}`).join(', '));
@@ -756,7 +781,9 @@ if (theirMade.length) {
 }
 if (game.some(f => f.bullets)) console.log(firstBullet === null ? `all ${game.reduce((n, f) => n + (f.bullets?.length ?? 0), 0)} bullet updates start where the engine's bullets are` : `bullets first differ at game frame ${firstBullet}`);
 if (!passes.length && cam.some(c => c.woken)) console.log(firstCursor === null ? 'the 3D cursor is where the capture wakes it' : `the 3D cursor first differs at game frame ${firstCursor}`);
-if (firstCursor !== null || firstMade !== null || firstBullet !== null || firstSeed !== null || firstSpin !== null || firstBlade_ !== null || firstHeap !== null || firstBad !== null || firstPos !== null || firstCam !== null || firstUi !== null || firstPlant !== null || firstSel !== null || firstState !== null) process.exitCode = 1;
+if (per.some((_, i) => game[i]?.sites)) console.log(firstSite === null ? 'draw call sites match' : `draw call sites first differ at game frame ${firstSite}`);
+if (learnSites) writeFileSync(SITES_PATH, JSON.stringify(Object.fromEntries(Object.entries(SITES).sort()), null, 0).replace(/\],/g, '],\n') + '\n');
+if (firstSite !== null || firstCursor !== null || firstMade !== null || firstBullet !== null || firstSeed !== null || firstSpin !== null || firstBlade_ !== null || firstHeap !== null || firstBad !== null || firstPos !== null || firstCam !== null || firstUi !== null || firstPlant !== null || firstSel !== null || firstState !== null) process.exitCode = 1;
 console.log(firstBad === null ? `all ${Math.min(game.length, maxFrames)} frames match` : `first divergence at game frame ${firstBad}`);
 // --save-replay <file> writes the capture's game passes as a replay the browser can load
 // (game/?replay=<file>&tick=<T>), each tagged with the capture tick it ran at, so the clone can

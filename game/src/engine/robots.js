@@ -344,7 +344,7 @@ export class WorkerController extends Controller {
     if (this.tRand < 1) {
       this.tRand = 12;
       if (this.dir === 0) this.dir = g.rng.random('DoRandomMove dir') < 0 ? 1 : -1;
-      else if (g.rng.random('DoRandomMove stop') < 0) this.dir = 0;
+      else if (g.rng.random(this.dir < 0 ? 'DoRandomMove stop left' : 'DoRandomMove stop right') < 0) this.dir = 0;
     }
     r.prior = r.pos.slice();
     let d;
