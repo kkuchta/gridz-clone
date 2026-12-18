@@ -1,7 +1,7 @@
 // Pixel sweep: draws every screenshot of every emulator capture with the clone and reports where
 // the pictures differ, grouped so a discrepancy that recurs over many frames reads as one line.
 //
-// Usage: node game/tools/sweep.mjs [capture ...] [--jobs N] [--reuse]
+// Usage: node game/tools/sweep.mjs [capture ...] [--jobs N] [--reuse] [--ticks T,T,...]
 //
 // For each capture under harness/captures with frames/, compare-capture.mjs --save-replay writes
 // the replay (--reuse keeps one already built); a capture it can't replay is listed as not swept,
@@ -13,8 +13,11 @@
 //   summary.md            per capture: total, frames differing, change since the last run, and
 //                         its largest groups (clusters that overlap over the frames) with examples
 //   <capture>.json        every shot's totals and clusters, for drill-down
-//   pictures/<capture>-<tick>.png  each example: ours | the original's | the differing pixels in red
+//   pictures/<capture>-<tick>.png  each example, and each differing shot --ticks names: ours |
+//                         the original's | the differing pixels in red
 //   replays/<capture>.json
+// Shots the replay marks as skipped (the view copied before the pass log began, or taken after the
+// game stopped) are listed under "Shots not drawn" instead of counted.
 // Coordinates are the game window's (the screenshot's, 20 rows lower for the menu bar).
 // Chrome is $CHROME, else agent-browser's.
 import { spawn } from 'node:child_process';
@@ -26,6 +29,7 @@ const root = new URL('../../', import.meta.url).pathname;
 const args = process.argv.slice(2);
 const opt = name => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
 const JOBS = Number(opt('--jobs') ?? 3), REUSE = args.includes('--reuse');
+const TICKS = (opt('--ticks') ?? '').split(',').filter(Boolean).map(Number);
 const out = join(root, '.sweep');
 for (const d of ['replays', 'pictures']) mkdirSync(join(out, d), { recursive: true });
 const all = readdirSync(join(root, 'harness/captures')).filter(c => existsSync(join(root, 'harness/captures', c, 'frames'))).sort();
@@ -60,10 +64,13 @@ await pool(caps, 4, async cap => {
     notSwept[cap] = (lines.find(l => /^\w*Error\b/.test(l)) ?? lines.filter(l => !/^\s+at |^Node\.js /.test(l)).pop() ?? `exit ${code}`).slice(0, 160);
   }
 });
+const skipped = {};
 for (const cap of caps) {
   const file = join(out, 'replays', cap + '.json');
-  const missing = !notSwept[cap] && existsSync(file) && JSON.parse(readFileSync(file, 'utf8')).header.missing;
-  if (missing) notSwept[cap] = `the replay lacks ${[...new Set(missing)].join(', ')}`;
+  if (notSwept[cap] || !existsSync(file)) continue;
+  const rep = JSON.parse(readFileSync(file, 'utf8'));
+  if (rep.header.missing) notSwept[cap] = `the replay lacks ${[...new Set(rep.header.missing)].join(', ')}`;
+  else if (Object.keys(rep.skipped ?? {}).length) skipped[cap] = rep.skipped;
 }
 
 // 2. The server and the browser.
@@ -136,6 +143,10 @@ async function sweep(cap) {
       if (url) writeFileSync(join(out, 'pictures', `${cap}-${g.worst.tick}.png`), Buffer.from(url.split(',')[1], 'base64'));
       g.picture = url ? `pictures/${cap}-${g.worst.tick}.png` : null;
     }
+    for (const t of TICKS) {
+      const url = shots[t]?.total ? await evaluate(`sweepPicture(${t})`) : null;
+      if (url) writeFileSync(join(out, 'pictures', `${cap}-${t}.png`), Buffer.from(url.split(',')[1], 'base64'));
+    }
     writeFileSync(join(out, cap + '.json'), JSON.stringify(shots));
     results[cap] = { shots, groups };
   } catch (e) {
@@ -203,6 +214,15 @@ for (const c of Object.keys(results).filter(c => totals[c]).sort((p, q) => total
       `${g.frames > 1 ? ` (${g.first}–${g.last})` : ''}; worst ${g.worst.tick} (${g.worst.px} px)${g.picture ? ` [picture](${g.picture})` : ''}`);
   }
   if (groups.length > 5) lines.push(`- ${groups.length - 5} more groups, ${groups.slice(5).reduce((s, g) => s + g.px, 0)} px`);
+  lines.push('');
+}
+if (Object.keys(skipped).length) {
+  lines.push('## Shots not drawn', '');
+  for (const [c, ticks] of Object.entries(skipped).sort()) {
+    const by = {};
+    for (const [t, why] of Object.entries(ticks)) (by[why] ??= []).push(Number(t));
+    for (const [why, ts] of Object.entries(by)) lines.push(`- ${c}: ${ts.length} shot${ts.length > 1 ? 's' : ''}, ${why} (${ts.length > 4 ? `${ts[0]}–${ts.at(-1)}` : ts.join(', ')})`);
+  }
   lines.push('');
 }
 if (Object.keys(notSwept).length) {

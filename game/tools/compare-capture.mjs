@@ -15,7 +15,7 @@ import { parseLevels, LEVELS_PATH } from '../src/engine/levels.js';
 import { isRobot } from '../src/engine/constants.js';
 import { KEY } from '../src/engine/game.js';
 import { viewRect } from '../src/engine/ui.js';
-import { WorkerController } from '../src/engine/robots.js';
+import { newCaptureGame, applyCapturePokes } from '../src/capture-game.js';
 
 // Remember the pass in which the engine's camera last woke each Thing: the camera logs what it
 // wakes during collisions, so a Thing hidden later in the pass (the selection rectangle's
@@ -430,13 +430,14 @@ const idLog = ['setup-object-ids.jsonl', 'play-object-ids.jsonl', 'object-ids.js
 const BLIPS = readJsonl('blips.jsonl').some(r => r.hook === 'PowerGridGame::MakeHackerBlip');
 const ctors = idLog.filter(r => r.hook === 'GDCObjectCtor');
 const FIRST_ID = afterOptions ? undefined : (ctors.find(r => /SavedGameFile/.test(r.caller)) ?? ctors[0])?.id;
+// The game as the capture set it up; --save-replay writes it into the replay's header.
+const SETUP = { level: GAME_LEVEL, aiType: AI_TYPE, sound: true, screenMode: SCREEN_MODE, screen: SCREEN, firstObjectId: FIRST_ID, blips: BLIPS,
+  lastTime: game[0].lastTime, ...(custom ? { custom: custom.custom, tokens: custom.tokens, customChoices: custom.robotChoices } : {}), ...nextLevel };
 function setUp(menuDraws) {
   const rng = new Rng(1);
   for (let i = 0; i < menuDraws; i++) rng.random('menus');
   rng.trace = [];
-  const g = new Game({ levels, level: GAME_LEVEL, aiType: AI_TYPE, sound: true, rng, screenMode: SCREEN_MODE, screen: SCREEN, firstObjectId: FIRST_ID, blips: BLIPS,
-    lastTime: game[0].lastTime, ...(custom ? { custom: custom.custom, tokens: custom.tokens } : {}), ...nextLevel });
-  if (g.options && custom) { g.options = null; g.robotChoices = custom.robotChoices; g.initSoundSet(1000); g.loadLevel(0); }
+  const g = newCaptureGame(levels, SETUP, rng);
   const ok = rng.trace.every((t, i) => t[3] === allPre[menuDraws + i]) && before === menuDraws + rng.trace.length;
   return { rng, g, ok };
 }
@@ -518,46 +519,23 @@ if (cam.length) {
   if (!same) process.exitCode = 1;
 }
 
-// An energy poke at the first AIPGController4::PrivateChange (code+0x613c0) sets player 2's
-// energy (+0x14e) as the first game pass begins.
+// The capture's pokes (capture-game.js says what each does), as game passes: CheckGuages runs once
+// in each ChangeTime pass from launch, so its nth call is in pass n - 1 (selection-1 and -2: 700,
+// tick 10795), and DoClick counts from launch, menu clicks included, so the thaw comes from
+// clicks.jsonl.
 const energyPoke = (run.pokes ?? []).find(p => p.pc === Number(CODE + 0x613c0n) && p.addr === 'r4+0x14e');
-if (energyPoke) g.players[1].energy = parseInt(energyPoke.bytes, 16);
-// Type pokes at PlayerMakeRobot's entry (code+0x32e20, r4) change the robot the nth purchase makes;
-// the price stays the chosen tool's.
 const typePokes = (run.pokes ?? []).filter(p => p.pc === Number(CODE + 0x32e20n) && p.addr === 'r4');
-if (typePokes.length) {
-  const buy = g.playerMakeRobot.bind(g);
-  let hit = 0;
-  g.playerMakeRobot = (type, cost, pos, visible) => {
-    const poke = typePokes.find(p => p.hit === hit + 1);
-    hit++;
-    return buy(poke ? parseInt(poke.bytes, 16) : type, cost, pos, visible);
-  };
-}
-// An energy poke at the nth CheckGuages entry (code+0x3b2c0) sets player 1's energy (the game's
-// +0x30a player list, item 0, +0x14e). CheckGuages runs once in each ChangeTime pass from launch,
-// so the nth call is in pass n - 1 (selection-1 and -2: 700, tick 10795).
 const gaugePoke = (run.pokes ?? []).find(p => p.pc === Number(CODE + 0x3b2c0n) && p.addr === 'r3+0x30a' && p.deref?.join() === '0x14,0x0,0x14e');
-if (gaugePoke) {
-  const check = g.checkGauges.bind(g);
-  g.checkGauges = () => { if (passNow === gaugePoke.hit - 1 - g0) g.human.energy = parseInt(gaugePoke.bytes, 16); check(); };
-}
-// A code poke that writes blr (4e800020) over RobotWorkerController::PrivateChange (code+0x65230)
-// at the nth PlayerMakeRobot freezes every robot's shared frame step; the subclasses' own steps
-// before it (attack cooldowns, Hacker5's spin) still run. A later poke at the mth DoClick
-// (code+0x29c30) writes the first instruction back (selection-1 and -2). The blr returns r3, the
-// controller's address, so the robot counts as changed.
 const STEP = '0x' + (CODE + 0x65230n).toString(16);
 const freeze = (run.pokes ?? []).find(p => p.addr === STEP && p.bytes === '4e800020' && p.pc === Number(CODE + 0x32e20n));
 const thaw = (run.pokes ?? []).find(p => p.addr === STEP && p.bytes !== '4e800020' && p.pc === Number(CODE + 0x29c30n));
-let frozen = false;
-if (freeze) {
-  const step = WorkerController.prototype.privateChange;
-  WorkerController.prototype.privateChange = function (r, gg) { return frozen ? true : step.call(this, r, gg); };
-  const buy = g.playerMakeRobot.bind(g);
-  let hit = 0;
-  g.playerMakeRobot = (...a) => { if (++hit === freeze.hit) frozen = true; return buy(...a); };
-}
+const POKES = {
+  ...(energyPoke ? { p2Energy: parseInt(energyPoke.bytes, 16) } : {}),
+  ...(typePokes.length ? { robotTypes: Object.fromEntries(typePokes.map(p => [p.hit, parseInt(p.bytes, 16)])) } : {}),
+  ...(gaugePoke ? { gaugeEnergy: [gaugePoke.hit - 1 - g0, parseInt(gaugePoke.bytes, 16)] } : {}),
+  ...(freeze ? { freeze: [freeze.hit, thaw ? game.findIndex(f => doClicks[thaw.hit - 1]?.icount < f.icount) : -1] } : {}),
+};
+const beforePass = applyCapturePokes(g, POKES);
 // robots.jsonl: every MakeRobot, as (pass, type, player) in order; the same in every capture's
 // format (type and player, or entry_r4 and entry_r5).
 const theirMade = madeRobotsAll.map(r => {
@@ -658,8 +636,7 @@ for (let i = 0; i < game.length && i < maxFrames; i++) {
   bulletStarts = [];
   passNow = i;
   let blades = [];
-  // DoClick counts from launch, menu clicks included, so the thaw comes from clicks.jsonl.
-  if (thaw && doClicks[thaw.hit - 1]?.icount < f.icount) frozen = false;
+  beforePass(i);
   if (i > 0 && !levelStarts.includes(i) && idsAt.has(f.now) && firstIds === null && idsAt.get(f.now) !== g.world.nextId) {
     firstIds = i;
     console.log(`object ids differ before frame ${i}: capture counter ${idsAt.get(f.now)}, engine ${g.world.nextId}`);
@@ -889,16 +866,21 @@ console.log(firstBad === null ? `all ${Math.min(game.length, maxFrames)} frames 
 // be drawn at the moment of any screenshot in frames/.
 const saveAt = args.indexOf('--save-replay');
 if (saveAt >= 0) {
-  // What the browser's replay can't reproduce yet: a custom game, and pokes other than the level,
-  // player 2's energy and the robot types. game/tools/sweep.mjs skips such a replay.
-  const carried = new Set([levelPoke, energyPoke, ...typePokes]);
-  const out = game.map(f => ({ now: f.now, ...f.input, tick: f.cam?.tick }));
-  const missing = [...(custom ? ['the custom game'] : []), ...(run.pokes ?? []).filter(p => !carried.has(p)).map(p => `the poke at ${p.addr}`),
-    ...(out.some(f => f.tick === undefined) ? ['capture ticks (no camera.jsonl)'] : [])];
-  const header = { seed: 1, sound: true, level: GAME_LEVEL, ...nextLevel, aiType: AI_TYPE, lastTime: game[0].lastTime, screenMode: SCREEN_MODE, screen: SCREEN, firstObjectId: FIRST_ID, blips: BLIPS,
-    menuDraws: SETUP_BEFORE, ...(energyPoke ? { p2Energy: parseInt(energyPoke.bytes, 16) } : {}),
-    ...(typePokes.length ? { robotTypes: Object.fromEntries(typePokes.map(p => [p.hit, parseInt(p.bytes, 16)])) } : {}),
-    ...(missing.length ? { missing } : {}) };
+  // A pass's capture tick is its camera log's, or else its clock: TickCount (`now`) runs a fixed
+  // offset from the capture's tick, which state.jsonl's lowmem Ticks gives (91486 in every capture).
+  const state = readIn(own, 'state.jsonl').filter(r => r.lowmem?.Ticks);
+  const offsets = new Set(state.map(r => parseInt(r.lowmem.Ticks, 16) - r.tick));
+  const offset = offsets.size === 1 ? [...offsets][0] : undefined;
+  const out = game.map(f => ({ now: f.now, ...f.input, tick: f.cam?.tick ?? (offset === undefined ? undefined : f.now - offset) }));
+  // What the browser's replay can't reproduce yet, which game/tools/sweep.mjs reports instead of
+  // sweeping: pokes capture-game.js doesn't model, and passes without a capture tick. The bank
+  // poke before a robot options screen (robot-options-1's +0xa78) shows in the bank that screen's
+  // OK kept, which the setup carries.
+  const carried = new Set([levelPoke, energyPoke, ...typePokes, gaugePoke, freeze, thaw,
+    ...(lastOptions ? (run.pokes ?? []).filter(p => p.addr === 'r3+0xa78') : [])]);
+  const missing = [...(run.pokes ?? []).filter(p => !carried.has(p)).map(p => `the poke at code+0x${(BigInt(p.pc) - CODE).toString(16)} (${p.addr})`),
+    ...(out.some(f => f.tick === undefined) ? ['capture ticks'] : [])];
+  const header = { seed: 1, ...SETUP, menuDraws: SETUP_BEFORE, ...POKES, ...(missing.length ? { missing } : {}) };
   // passes.jsonl says which pass each screenshot shows, per window rect: the view and the radar
   // (DuplicateToWindow) and each Console piece (CopyTo straight to the screen) can each come from
   // a different pass. shots maps a screenshot's tick to [top, left, bottom, right, pass] rects.
@@ -922,8 +904,24 @@ if (saveAt >= 0) {
   };
   // Every screenshot in frames/ gets its pass log's rects, or none: then it shows the last pass
   // begun before it, whole. Both are the capture's own, even when it replays a source's run.
-  const logged = existsSync(own + 'passes.jsonl') ? Object.fromEntries(readFileSync(own + 'passes.jsonl', 'utf8').trim().split('\n')
-    .map(l => JSON.parse(l)).map(r => [r.tick, [...(r.blits ?? []).filter(b => b.pass).map(b => [...b.rect, b.pass.tick, ...copied(r, b)]), ...(r.console ?? []).map(c => [...c.rect, c.pass, ...copied(r, c)])]])) : {};
-  const shots = Object.fromEntries((existsSync(own + 'frames') ? readdirSync(own + 'frames') : []).filter(n => /^\d+\.png$/.test(n)).map(n => parseInt(n, 10)).map(t => [t, logged[t] ?? []]));
-  writeFileSync(args[saveAt + 1], JSON.stringify({ header, frames: out, shots }));
+  const rows = existsSync(own + 'passes.jsonl') ? readFileSync(own + 'passes.jsonl', 'utf8').trim().split('\n').map(l => JSON.parse(l)) : [];
+  const logged = Object.fromEntries(rows.map(r => [r.tick, [...(r.blits ?? []).filter(b => b.pass).map(b => [...b.rect, b.pass.tick, ...copied(r, b)]), ...(r.console ?? []).map(c => [...c.rect, c.pass, ...copied(r, c)])]]));
+  // Some screenshots can't be drawn, and the sweep lists them instead of counting them:
+  // - one taken before the first game pass (the menus, robot-options-1's options screen);
+  // - a logged one during the game whose row has no window blit, so its pass is unknown: the view
+  //   was copied before the blit hooks began (hacker-blips-1 11300, the first row of its window) or
+  //   while they were off (screen-mode6-2 after 16800);
+  // - one taken longer after the last pass than any pass took: the game had stopped (token-lost-1
+  //   26100 on, Gridz's crash alert in the Finder).
+  const ticks = out.map(f => f.tick).filter(t => t !== undefined), first = Math.min(...ticks), last = Math.max(...ticks);
+  const longest = Math.max(0, ...ticks.slice(1).map((t, i) => t - ticks[i]));
+  const skipped = {}, shots = {};
+  for (const t of (existsSync(own + 'frames') ? readdirSync(own + 'frames') : []).filter(n => /^\d+\.png$/.test(n)).map(n => parseInt(n, 10))) {
+    const row = rows.find(r => r.tick === t);
+    if (t < first) skipped[t] = 'before the game started';
+    else if (row && !(row.blits ?? []).some(b => b.pass)) skipped[t] = 'the pass log has no view copy for it';
+    else if (t > last + longest) skipped[t] = 'after the game stopped';
+    else shots[t] = logged[t] ?? [];
+  }
+  writeFileSync(args[saveAt + 1], JSON.stringify({ header, frames: out, shots, skipped }));
 }

@@ -9,6 +9,7 @@ import { ControlsDialog, loadControlsDialogArt } from './controls-dialog.js';
 import { MacCursor } from './cursor.js';
 import { inView, paletteButtonAt } from './engine/ui.js';
 import { Recorder, runReplay } from './engine/replay.js';
+import { newCaptureGame, applyCapturePokes } from './capture-game.js';
 import { Rng } from './engine/rng.js';
 import { GAME } from './engine/constants.js';
 import { loadArt, loadCustomArt, loadSavedArt, loadHelpArt, loadLoadingPicture, loadMenuArt, loadOptionsArt, loadOptionsScreenArt, loadSetupArt, loadTitleArt, robotLists, setPlayerLooks } from './assets.js';
@@ -581,20 +582,15 @@ async function showCaptureTicks(url, ticks, shot) {
   const rep = await (await fetch(url)).json(), h = rep.header;
   const rng = new Rng(h.seed);
   for (let i = 0; i < (h.menuDraws ?? 0); i++) rng.random('menus');
-  game = new Game({ levels, ...h, rng });
+  game = newCaptureGame(levels, h, rng);
   useScreenMode(h.screenMode ?? 4, h.screen);
   setPlayerLooks(art, h.look, h.texture);
   // Every pass renders at once below, so the robot art the scanner ball counts frames in must
   // already be loaded.
   for (let t = 0x28; t <= 0x36; t++) robotLists(art, t);
   await Promise.all(Object.values(art.robots));
-  if (h.p2Energy !== undefined) game.players[1].energy = h.p2Energy;
-  // The capture's type pokes: purchase n (from 1) makes robotTypes[n] instead of the tool's robot.
-  if (h.robotTypes) {
-    const buy = game.playerMakeRobot.bind(game);
-    let n = 0;
-    game.playerMakeRobot = (type, ...rest) => buy(h.robotTypes[++n] ?? type, ...rest);
-  }
+  // The capture's pokes, as compare-capture.mjs applies them.
+  const beforePass = applyCapturePokes(game, h);
   // Render every pass, as the live loop does: the palette doors and Green Dots step once per draw.
   // With the capture's passes.jsonl (rep.shots), each window rect the original copies (the view,
   // the radar, each Console piece) shows the pass that last copied it, so render through the
@@ -616,6 +612,7 @@ async function showCaptureTicks(url, ticks, shot) {
     // A capture that pokes what its texts show (digits-1) lists the strings with the tick each was
     // set: [tick, 'level' | 'tokens' | 'values', text or texts]. A pass shows those set before it.
     for (const [t, key, text] of h.texts ?? []) if (t < f.tick) (ui.texts ??= {})[key] = text;
+    beforePass(i);
     game.step(f, () => { ui.selected = engineSelection(); ui.down = !!f.down; renderView(ctx, game, art, ui); });
     // The coil gauges copy to the window before the ball (BALL_RECT), so where a gauge's rect
     // overlaps the ball's, a screenshot showing the gauge from a later pass than the ball shows the
