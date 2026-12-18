@@ -126,6 +126,42 @@ Only the division rule fits all five. The cursor's offset sits next to a whole r
 
 `re/scripts/check-sprite-projection.mjs` recomputes the depth and point of every `PieceSprite::AddToScene` logged in the captures' `addtoscene-gates.jsonl`. All 4 depths match the logged f31 bit for bit, and all 4 points match the logged shorts. Those 4 draws don't separate the rules; the table above does.
 
+### Sprites are drawn back to front by this pass's z, shadows first
+
+**A sprite files into the camera's view list by the z its own `Project` wrote in the same pass, just before it is filed.** `CheckAddToScene` @ `0x10001db0` calls vtable slot 0x34 and then `Camera::AddToView`. Slot 0x34 is `Sprite_gdc::Project` @ `0x10085160` in both `PieceSprite`'s vtable (`0x100b4f78`) and `Sprite_gdc`'s (`0x100b4b44`), so robots, posts, tokens, whip pieces, the cursor and bullets all file by a fresh z.
+
+- **The key is `ProjectedZSort` @ `0x10001880`:** `((int)fctiwz(f32(65536 · z)) + 0x40000001) >> 14 & 0x7ff`, where z is `+0x84`, the camera-relative z after heading rotation, negative ahead. That gives 4 slots per unit, with farther sprites on lower slots. The 65536 is the float at `[r2−0x736c]+0x20` (`0x100a3238`).
+- **`OrderedCollection::Add` @ `0x10045e30` takes the first free slot at or above the key.** `RenderInViewThings` draws slots 0 to 0x7ff in order, so nearer sprites draw later and on top. A sprite filed later in Thing-list order whose slot is taken moves up past the sprites holding it.
+- **Shadows draw first.** `UnderSprite::Project` @ `0x10085bc0` saves the real z in `+0x134` and files by −99.0 (TOC −0x6ff4 → `0x100ab3dc` → `0x100a49a4`), key 1652. Culling keeps real sprites at z ≥ −36, key ≥ 1904, so a shadow always draws before them. `UnderSprite::AddToScene` restores the real z before drawing.
+
+Two enslaver-2 cases don't follow this rule as the clone models it. At pass 14301 a builder at depth 20.41 draws over a Hacker 5 at 19.69. At pass 11265 an Enslaver at 13.67 draws over whip pieces at 10.3–13.0. No class in either case has its own `Project`, and nothing writes `+0x84` between `Project` and `Add`. A recording that logs `Add`'s key and returned slot for those passes is requested from the harness.
+
+### Clipped sprites keep the source rows and columns an integer division leaves
+
+`OffScreen::Copy(UChar*, …)` @ `0x10054990` clips the destination rect `D` to the port's bounds and shrinks the source rect `S` in proportion. The steps run one edge after another, each using the rects as the step before left them:
+
+```text
+for edge in left, right, top, bottom:            // 0x10054a64, 0x10054adc, 0x10054b54, 0x10054bcc
+  c = pixels of D beyond that edge; if c <= 0 continue
+  q = trunc(c * size(S) / size(D))               // mullw, divw (int32)
+  drop q from S: the near end for left/top, the far end for right/bottom,
+                 the opposite end when the frame is mirrored on that axis
+  D loses c on that edge
+```
+
+The kept source size is `ceil((D − c) · S / D)`. The port's h bounds are offset by the 16-byte gap before the view's pixels (vtable slot 0x24 minus `baseAddr`), so the game view clips h to [16, 656) in the coordinates the rect uses.
+
+The scalers then step through the kept source:
+- **Normal frames** (`0x1004e000`, `0x1004e260`, `0x1004e530`, `0x1004e7d0`): the steps are `X2Fix(f32(sw / dw))` and `X2Fix(f32(sh / dh))`. Destination pixel i reads source `(i · step) >> 16` from 0.
+- **Mirrored frames** (`ScalePixMapTransparentHFlip` @ `0x1004fb50`): float accumulators start at 0.0 (`[r2−0x71c8]+4`). Destination column dw − 1 − i reads `fctiwz(acc)`, then acc += `f32(sw / dw)`.
+- Source byte 0 is transparent in both.
+
+This matches every logged draw in bullet-seeds-1's `draws.jsonl`. At 12201 the bottom edge cuts 35 of 46 rows, and q = trunc(35 · 90 / 46) = 68 leaves 22 source rows for 11.
+
+### A lost player's gauge keeps its bar and loses its digits
+
+`PlayerPieceSprite::PlayerHasLost` @ `0x1008c9e0` runs once, guarded by `+0x190`. It removes the player from the board and removes its pieces, then calls `UIPGController::ClearBar` @ `0x10078590` on the piece's controller, which sets the gauge's score `+0x15a` to −1. `VerticalGuageDirect::AddToScene` @ `0x1006e140` always draws the bar from `+0x1c`, clamped to 0–100. It calls `DrawScore` only when `+0x15a ≠ −1`. `UIPGController::PrivateChange` also sets −1 each pass while `IsInGame` (`+0x18e`) is 0.
+
 ### The controller clock gives every entity the same delta
 
 `Controller::ChangeTime(now)` @ `0x1005d7d0`:
