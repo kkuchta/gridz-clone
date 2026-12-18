@@ -167,7 +167,15 @@ function robotImage(sheet, frame, heading, cam) {
     // trunc(0.5 + f32(angle / step)), all in float32 (fitted-rules.md R7).
     const rel = addAngle(addAngle(heading, 180), -cam), step = Math.fround(360 / sheet.turn);
     k = Math.trunc(0.5 + Math.fround(rel / step)) % sheet.turn;
-    if (sheet.stored < sheet.turn && k > sheet.turn / 2) { k = sheet.turn - k; flip = true; }
+    const half = sheet.turn / 2;
+    if (sheet.stored < sheet.turn && sheet.turn !== 2 * (sheet.stored - 1)) {
+      // A sheet whose stored frames cover only a quarter turn (ActiveToken.PICR: 7 of 24, 0° to
+      // 90°) repeats them in four ranges, mirrored in the second and fourth (gridz-reference.md,
+      // "A sprite's view comes from half its bearing").
+      const q = half + sheet.stored - 1;
+      if (k >= q) { k = sheet.turn - k; flip = true; } else if (k >= half) k -= half;
+      else if (k >= sheet.stored) { k = half - k; flip = true; }
+    } else if (sheet.stored < sheet.turn && k > half) { k = sheet.turn - k; flip = true; }
   }
   const i = sheet.frames[frame * sheet.stored + k] ? frame * sheet.stored + k : k;
   return { img: sheet.frames[i], flip };
@@ -256,10 +264,13 @@ function drawSprites(ctx, game, art, ui, cam) {
     if (whip.has(t)) add(slot, t.pos, art.pulse.frames[0], art.pulse, t.owner, { center: true });
     // A token on an owned tile is in Token Control's state 1001, whose list draws ActiveToken.PICR,
     // the upright ring, turned by the token's spin (camera-1 14340); back on an unowned tile it lies
-    // flat again (Token.PICR). Both take TokenController's owner colour.
+    // flat again (Token.PICR). TokenController sets the owner's colour each update, but the list's
+    // step, which ends every pass of 10 ticks or more, then puts back its own mode 0x24, so the
+    // ring shows in its own red (camera-1 14340: player 2's token). The flat token is grey, which
+    // the colour remap leaves alone.
     else if (t.token && t.controller?.alst === 1001 && art.activeToken) {
       const { img, flip } = robotImage(art.activeToken, 0, t.rot[1], viewAngle(cam, t.pos));
-      add(slot, t.pos, img, art.activeToken, t.tokenOwner ?? 0, { flip });
+      add(slot, t.pos, img, art.activeToken, 0, { flip });
     } else if (t.token) add(slot, t.pos, art.token.frames[0], art.token, t.tokenOwner ?? 0);
     // MakeRobot gives Builder 5 and Hacker 5 a shadow (T.SHADOW, which its ShadowController keeps
     // on the ground under the robot while it runs; it is not always-update, so it shows only while
