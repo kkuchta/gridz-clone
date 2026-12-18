@@ -20,10 +20,6 @@ const VIEW_Y = 134, CX = 320, CY = 133, F = 192;
 // The 3D view is 324 rows tall (the offscreen's bottom edge, v 324); the two rows under it stay
 // black in every capture.
 const VIEW_H = 324;
-// FastBoard draws a window of the board: up to 378/128 tiles to either side of the camera
-// (BuildRectangleOffsets) and about 42.5 units ahead (fitted to the screenshots).
-// IsLocationVisible hides Things outside it.
-const SIDE = (378 / 128) * 6, FAR = 42.5;
 // Camera::GetScale(d) is d · 2 / 6 (SetScale z over SetCameraDistance), and AnimWorld::DrawFrame
 // shrinks a sheet's art by its #Img scale over that, so art draws at its own size at depth
 // 3 · scale: 9 for robots and posts, 6 for tokens and the home robot.
@@ -105,32 +101,40 @@ export function screenToWorld(game, sx, sy) {
 // original's FastBoard. Unowned tiles use the board texture, owned ones their player's texture.
 // Walls have no art of their own (CreateWallX/Z store no Thing, and FastBoard copies only tile
 // images): an owned tile's texture has its border built in, and that border is the wall you see.
-const fix = v => Math.round(v * 65536) / 65536;
+// DrawBoardTilesPPC_BoardBuffer_NoRotation @ 0x1005cb30 walks the view's rows in 16.16 fixed
+// point from the bottom up. View row R lies at depth trunc(−192 · camY / (R + 1));
+// FixMul by 0x5555 (a third), twice, turns that into the texel step per column (depth / 9; a tile
+// is 128 texels) and FixMul by 0x155555 (128 / 6) turns world units into texels. A row starts at
+// camX · 128/6 − 320 · step and its texel row is camZ · 128/6 − depth · 128/6. Rows stop 768 texels
+// past the bottom row's (323) depth, and each side blanks whole 4-pixel blocks, ((half − 378) / step + 2)
+// >> 2 of them, where half = 320 · step (BuildRectangleOffsets' 378 texels).
+const X2Fix = v => Math.round(v * 65536);
+const fixMul = (a, b) => Math.floor((a * b) / 65536);
 function drawGround(ctx, game, art, cam, buf) {
-  const b = game.board, N = b.N, out = buf.u32, w = W, rows = H - VIEW_Y, h = cam.pos[1];
+  const b = game.board, N = b.N, out = buf.u32, w = W, rows = H - VIEW_Y;
   const tex = [art.board];
   for (const p of game.players) tex[p.owner] = playerTexture(art, p.owner);
+  const Y = X2Fix(cam.pos[1]), X0 = fixMul(X2Fix(cam.pos[0]), 0x155555), Z0 = fixMul(X2Fix(cam.pos[2]), 0x155555);
+  const zOf = R => fixMul(Math.trunc((-192 * Y) / (R + 1)) * 64, 0x5555);
+  const limit = zOf(VIEW_H - 1) - 768 * 65536;
   for (let row = 0; row < rows; row++) {
-    const dy = VIEW_Y + row - CY;
     let o = row * w;
-    if (dy <= 0 || h <= 0 || row >= VIEW_H) { out.fill(BLACK, o, o + w); continue; }
-    const d = (h * F) / dy, k = d / F;
-    let X = (cam.pos[0] + cam.fx * d + cam.rx * k * -CX) / 6, Z = (cam.pos[2] + cam.fz * d + cam.rz * k * -CX) / 6;
-    let sx = (cam.rx * k) / 6, sz = (cam.rz * k) / 6;
-    // FastBoard steps in 16.16 fixed point: the row starts at its tile coordinates rounded to
-    // 1/65536 of a tile, and each column adds a step rounded to 1/65536 of a texel. A tile edge
-    // that falls on a row then lands on the same side as the original's (play-1 15690's near
-    // grid line, a row higher than the exact depth puts it).
-    X = fix(X); Z = fix(Z); sx = fix(sx * 128) / 128; sz = fix(sz * 128) / 128;
-    const reach = d <= FAR ? (F * SIDE) / d : -1; // columns inside the drawn window
-    for (let x = 0; x < w; x++, o++, X += sx, Z += sz) {
-      const tx = Math.floor(X), tz = Math.floor(Z);
-      if (tx < 0 || tz < 0 || tx >= N || tz >= N || Math.abs(x - CX) > reach) { out[o] = BLACK; continue; }
-      const fx = X - tx, fz = Z - tz;
-      const owner = b.owner[b.tileIdx(tx, tz)];
+    const z = zOf(row);
+    if (row >= VIEW_H || Y <= 0 || z - limit < 1) { out.fill(BLACK, o, o + w); continue; }
+    const step = fixMul(fixMul(Math.trunc((-192 * Y) / (row + 1)), -0x5555), 0x5555);
+    const half = fixMul(step, 320 * 65536);
+    const blank = half > 378 * 65536 ? (Math.trunc((half - 378 * 65536) / step) + 2) >> 2 : 0;
+    const tz = (z + Z0) >> 16, tileZ = Math.floor(tz / 128), fz = ((tz % 128) + 128) % 128;
+    let X = X0 - half + step * 4 * blank;
+    out.fill(BLACK, o, o + 4 * blank); o += 4 * blank;
+    for (let x = 4 * blank; x < w - 4 * blank; x++, o++, X += step) {
+      const tx = Math.floor(X / 65536), tileX = Math.floor(tx / 128);
+      if (tileX < 0 || tileZ < 0 || tileX >= N || tileZ >= N) { out[o] = BLACK; continue; }
+      const owner = b.owner[b.tileIdx(tileX, tileZ)];
       const t = (owner && owner !== 0xfe && tex[owner]) || art.board;
-      out[o] = t[((fz * 128) | 0) * 128 + ((fx * 128) | 0)];
+      out[o] = t[fz * 128 + (tx - tileX * 128)];
     }
+    out.fill(BLACK, o, o + 4 * blank);
   }
   ctx.putImageData(buf.data, 0, VIEW_Y);
 }
