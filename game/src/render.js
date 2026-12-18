@@ -359,8 +359,10 @@ function drawSprites(ctx, game, art, ui, cam) {
       // (time >> 3) mod 3 (AnimWorld::ChangeFrame, shift and count from the #Img header) from the
       // time it was passed, the previous pass's; the ring's source rows in bullet-seeds-1's
       // draws.jsonl give frames 1, 0, 1, 2, 0 at 10923, 12185, 12194, 12201, 12208.
+      // It passes the robot's own mirror flags (+0x116, +0x117), so the ring flips with the robot
+      // (bullet-seeds-1 10923: the Striker 4 and its ring both go through the mirrored scaler).
       const sel = art.selector, ring = sel.frames[((game.lastTime - game.dt) >>> 3) % sel.frames.length];
-      drawFrame(ctx, ring, ring, x, y, (ART_DEPTH * sel.scale) / d, true, 0, 0, false);
+      drawFrame(ctx, ring, ring, x, y, (ART_DEPTH * sel.scale) / d, true, 0, 0, s.flip);
     }
     for (const u of s.under ?? []) drawFrame(ctx, u.img, u.img, x, y, (ART_DEPTH * u.place.scale) / d, false, u.place.dx, u.place.dy, false);
     const img = s.owner ? tinted(s.img, s.owner) : s.img;
