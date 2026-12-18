@@ -328,8 +328,11 @@ export class SelectorController extends Controller {
         this.menu = { top, n, rect: { top: top - 8, left: h - (w >> 1) - 4, bottom: top + 14 * (n + 1) + 8, right: h + (w >> 1) + 4 } };
         this.item = -1;
       } else {
-        const k = Math.floor((this.view[0] - this.menu.top) / 14);
-        this.item = k >= 0 && k <= this.menu.n ? k + 1 : -1;
+        // FindIndex over the items' rects, each the menu width wide: the 4-pixel side margin
+        // and the 8-pixel top and bottom margins pick nothing.
+        const k = Math.floor((this.view[0] - this.menu.top) / 14), h = this.view[1];
+        const inside = h >= this.menu.rect.left + 4 && h < this.menu.rect.right - 4;
+        this.item = inside && k >= 0 && k <= this.menu.n ? k + 1 : -1;
       }
     } else if (this.menu) {
       t.commandNumber = this.item;
