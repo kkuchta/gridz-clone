@@ -124,9 +124,11 @@ export class WorkerController extends Controller {
   preScan(_r, _g) {}
 
   // CheckTileOwner @ 0x100663b0: a robot on another player's tile is destroyed.
+  // CheckTileOwner @ 0x100663b0 compares only with 0 and the robot's owner, so a robot off the
+  // map (GetTileOwner's 0xfe) or on a blocked tile is destroyed too.
   checkTileOwner(r, g) {
     const o = g.board.getTileOwnerAt(r.pos);
-    if (o !== 0 && o !== 0xfe && o !== r.owner) {
+    if (o !== 0 && o !== r.owner) {
       g.fire(r); // no sound: the original only fires a trail and deletes the robot
       g.removeThing(r);
       return true;
@@ -593,7 +595,7 @@ export class EnslaverController extends AttackerController {
   attachArm(r, g) {
     const arm = new Thing(ARM_TYPE, r.owner, [r.pos[0], 0, r.pos[2]]);
     arm.pieceSprite = true;
-    g.allocate(arm, SIZE.arm, SIZE.armController); // the whip's pieces are not modelled in the heap
+    g.allocate(arm, SIZE.arm, SIZE.armController); // then MakeWhip @ 0x1007afe0 allocates the pieces
     const c = new ArmController(r);
     arm.controller = c;
     c.makeWhip(arm, g);
@@ -665,6 +667,7 @@ export class ArmController extends Controller {
   makeWhip(arm, g) {
     for (let i = 0; i < 9; i++) {
       const p = new Thing(ARM_TYPE, 1, arm.pos.slice(), i === 8 ? [[-2, -3, -2], [2, 3, 2]] : undefined);
+      g.allocate(p, SIZE.piece, SIZE.controller);
       p.controller = new Controller();
       p.pieceSprite = true;
       g.world.add(p);
@@ -675,7 +678,7 @@ export class ArmController extends Controller {
   }
   setOwner(o) { this.owner = o; for (const p of this.pieces) if (p.alive) p.owner = o; } // @ 0x1007b100
   startWhip() { this.whipping = true; this.timer = 0; } // @ 0x1007b2a0
-  disposeWhip(g) { for (const p of this.pieces) g.world.remove(p); this.pieces = []; } // @ 0x1007b1b0
+  disposeWhip(g) { for (const p of this.pieces) { g.deallocate(p); g.world.remove(p); } this.pieces = []; } // @ 0x1007b1b0
   privateChange(arm, g) { // @ 0x1007ab80
     // FollowController::PrivateChange: face the Enslaver and sit at the offset in its frame.
     const t = this.target?.alive ? this.target : null;
@@ -913,6 +916,7 @@ export class Hacker5Controller extends BreakerController {
   // MakeFlailBall @ 0x10073250, from MakeObject, before the robot joins the Thing list.
   attach(r, g) {
     const b = new Thing(T.FLAIL_BALL, r.owner, [0, 0, 0], [[-0.5, -1, -0.5], [0.5, 1, 0.5]]);
+    g.allocate(b, SIZE.piece, SIZE.controller); // a PieceSprite and a plain Controller
     b.force = true; // SetAlwaysChanges
     g.world.add(b);
     b.buildBox(g.world);

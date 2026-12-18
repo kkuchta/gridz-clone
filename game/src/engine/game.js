@@ -481,11 +481,10 @@ export class Game {
   makeRobot(type, owner, pos) {
     const r = new Robot(type, owner, pos);
     r.pieceSprite = type !== 0x36; // Maker class 0x9f; Hacker 5 is a FlailPieceSprite (0xa1)
-    // Maker::Make allocates the piece, then its controller (heap.js). Hacker 5's controller makes
-    // its flail ball as it attaches.
-    this.allocate(r, SIZE.piece, ROBOT_CONTROLLER[type]);
+    // Maker::Make allocates the piece (Hacker 5's a FlailPieceSprite), then its controller
+    // (heap.js). Hacker 5's controller makes its flail ball as it attaches.
+    this.allocate(r, type === 0x36 ? SIZE.flail : SIZE.piece, ROBOT_CONTROLLER[type]);
     r.controller = controllerFor(type, r);
-    if (type === 0x36) this.allocate({}, SIZE.flail);
     // Parts made with the controller, such as Hacker5's flail ball, join the Thing list before the
     // robot does, so they take the lower slot (enslaver-2's camera wakes each ball just before its
     // hacker).
@@ -565,7 +564,8 @@ export class Game {
   // method 700 deletes it.
   makeHackerBlip(post) {
     const [tx, tz] = world2Tile(post.pos), N = this.settings.boardSize;
-    const b = this.world.add(new Thing(0, 0, [Math.trunc((128 * tx) / N), Math.trunc((128 * tz) / N), 0]));
+    const b = this.allocate(new Thing(0, 0, [Math.trunc((128 * tx) / N), Math.trunc((128 * tz) / N), 0]), SIZE.blip, SIZE.controller);
+    this.world.add(b);
     b.blip = true;
     b.alwaysUpdates = true;
     b.controller = new BlipController();
@@ -606,7 +606,7 @@ export class Game {
     const pl = this.players[t.owner - 1];
     if (pl && t.type === T.POST) { if (t.postActive) pl.activePosts--; else pl.inactivePosts--; }
     if (pl && isRobot(t.type)) pl.robots[t.type]--; // RemoveRobotFromPlayer
-    if (t.controller?.ball) { this.world.remove(t.controller.ball); t.controller.ball = null; }
+    if (t.controller?.ball) { this.deallocate(t.controller.ball); this.world.remove(t.controller.ball); t.controller.ball = null; }
     this.world.remove(t);
   }
   sound(id, thing) { this.emit('sound', { id, pos: thing?.pos ?? null }); }
