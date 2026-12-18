@@ -485,6 +485,64 @@ The result is stored as `+0xa5c = 1` and winner `+0xa5e` (1-based), then state 0
 
 **Striker against another player's robot** (`Striker_Robot` @ `0x10030d00`): same owner means a plain bump (`Robot_Robot`). Otherwise, if the striker `CanAttack()`, the target takes `ApplyDamage(-weapons)` (slot 0x8c). When that destroys it, the target explodes, plays its destroy sound, has its target cleared, and is deleted. **Two strikers** (`Striker_Striker` @ `0x10034a20`) both hit each other in the same call (A on B first, then B on A), and either or both can die.
 
+## Memory: Things share one heap with text, display, and collections
+
+**A new Thing gets a dead Thing's address only through MSL `malloc` block reuse, and the same heap serves text buffers, display objects, and collection arrays.** So a clone cannot tell from game state alone whether a robot that remembers a dead target by address will mistake a new Thing for it. The rest of this section gives the allocator's exact rules, the evidence, and what a clone can do instead.
+
+### Things come from `operator new`, not a pool
+
+Robots, their controllers, sensors (`SensorSprite2`), shadows, follow controllers, blades, flail pieces (`FlailPieceSprite`), and posts are all made by `Maker`/`MakeObject` through `operator new` @ `0x1009c350`, which calls `malloc` @ `0x1009d790` → `0x1009d6d0`. `operator delete` calls `free` @ `0x1009d7d0` → `0x1009d730`. Only bullets (`0x100b8ae0`) and trails (`0x100b8ac4`) are pools.
+
+Every `malloc` caller is Gridz code; the Mac OS has its own Memory Manager and never calls it. Besides `operator new`, seven functions call `malloc` directly: `OrderedCollection::ICollection` and `Collection_gdc::ICollection` (a collection's storage array), `Buffer::InitBuffer`, `OffScreen::IOffScreen`, `OffScreen::InitFromQuilt`, `OffWorld::MakeOffScreen`, and `AlignWorld::MakeOffScreen`.
+
+### The heap is next-fit inside 64 KB chunks
+
+For a request of `n` bytes, `malloc` @ `0x1009d6d0` does this:
+
+- `n == 0` returns null.
+- `n < 0x4d` goes to a small-block allocator (`0x1009d3c0`) with size classes 4, 12, 28, 44, 60, and 76 (table at `0x100a4be0`). Each class takes pages of `k·(s+4) + 0x1c` bytes, where `k = min(0xfe4 / (s+4), 256)`, from the same chunks as large blocks. It shrinks `k` to fit an existing free block (no fewer than 10 items) before it makes a new chunk. A page whose last item is freed goes back to its chunk (`0x1009d580` → `0x1009d180`).
+- Otherwise the block size is `max(0x60, (n + 0x17) & ~0xF)`, and the caller gets block + 8 (`0x1009cfc0`).
+
+Chunks form a ring, and the heap remembers a current chunk (heap+0). A large request tries the current chunk first, then each chunk around the ring (chunk+4). The first chunk with a fitting block serves it and becomes current. If none fits, `NewPtr` makes a new chunk of `max(0x10000, (block + 0x2f) & ~0xF)` bytes, which becomes current (`0x1009cf30`). **Freeing does not change the current chunk.**
+
+Inside a chunk, free blocks form a circular list with a rover, kept in the chunk's last word:
+
+- **Allocate** (`0x1009ca30`): walk from the rover and take the first free block of at least the block size. If more than 0x5f bytes would be left over, split it: the caller gets the front part, and the rest goes into the list after it. The rover moves to the block after the winner, which is the leftover when it split.
+- **Free** (`0x1009cb10`): insert the block just before the rover and make it the rover. Then merge it with the free block physically before it (the merged block becomes the rover) and with the free block physically after it. A chunk that becomes entirely free goes back to the OS with `DisposePtr` (`0x1009d180`).
+
+So **a freed block becomes its chunk's rover, and the next large request that goes to that chunk and fits takes the dead object's address, whatever kind of object it is.**
+
+Block sizes of the objects seen mid-game:
+
+| Object | `new` size | Block |
+| --- | --- | --- |
+| `PieceSprite` (robot) | 334 | 0x160 |
+| `PostSprite` | 340 | 0x160 |
+| `RobotWorkerController` | 370 | 0x180 |
+| `RobotBreaker` controller | 376 | 0x180 |
+| Hacker 5 controller | 386 | 0x190 |
+| `SensorSprite2` | 308 | 0x140 |
+| `FollowController` | 166 | 0xb0 |
+| `Controller` | 118 | 0x80, plus its collection array |
+| `TextBackground` | 554 | 0x240 |
+| `TextBackground::SetText` buffer | 172 | 0xc0 |
+| `Foreground` | 284 | 0x130 |
+| `MultiWorld` | 184 | 0xc0 |
+
+A dead robot's 0x160 block fits a new robot, post, sensor, text buffer, or controller, so any of them can take its address first.
+
+### The hacker-1 capture follows these rules
+
+`re/scripts/check-heap-next-fit.py` replays `harness/captures/hacker-1/allocs.jsonl` through this model. It models only the chunks created during the log, which start empty. **1059 of the 1206 large `new`s that land in those chunks land exactly where next-fit predicts.** The capture hooks `operator new` and `delete`, not `malloc`, so the direct `malloc` callers above and the small-block pages are invisible to it. The misses match that: they land past the prediction by repeating gaps. A `Controller` always lands one 0xf0 block past it, most likely a collection array allocated just before it through `ICollection` (inferred).
+
+During level-1 play (ticks 9700 to 13093), display and text code allocates from the same chunks as Things. In those ticks the capture shows 23 `SetText` buffers, 7 `TextBackground`s, `Foreground` and `MultiWorld` objects, and 21 `Controller`s, along with posts, robots, and sensors. A freed robot's block came back as a `FlailPieceSprite`, and other freed blocks as `Foreground` objects and `SetText` buffers.
+
+### A clone can only approximate address reuse
+
+Address equality depends on the order and size of every `malloc` and `free` since the app launched, including those made by text, menus, collections and their growth, offscreen buffers, and earlier levels. Absolute addresses don't matter, but block identity does. Matching it exactly would mean mirroring every heap allocation the original makes, in order and at its size, from launch. **That is not practical, and this reference does not attempt it.**
+
+An approximation the clone could try (untested): keep a next-fit model that holds only robots and their parts. When a Thing a robot has marked dies, let the next Thing whose block fits in the dead Thing's block (after merging with free neighbours) inherit the mark. Text, display, and collection allocations in between will sometimes take the block first, so this rule will be wrong some of the time. A capture of `malloc` @ `code+0x9d790` (r3 = size in, pointer out) and `free` @ `code+0x9d7d0` (r3 = address) would show how often.
+
 ## Open items
 
 These are not mapped yet. Each one names where to start.
