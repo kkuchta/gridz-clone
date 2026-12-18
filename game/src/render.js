@@ -332,6 +332,9 @@ function drawSprites(ctx, game, art, ui, cam) {
   // 1, so CheckNextStep moves the frame once every pass, before that pass's Project (selection-3
   // cursor-copyframe.jsonl: frame 5 in the 12474 pass, 0 in 12481, 1 in 12490). Opponents' pieces
   // draw nothing: EnemyAI.PICR is blank.
+  // The tool icon is the type-0x11 priority-3 Thing that follows the cursor (slot 769 after
+  // TestCursor3dSprite's type-2 outline in 768, level18-1 setup-thing-slots.jsonl).
+  const iconThing = game.world.things.find((t, i) => i >= 768 && t?.type === 0x11);
   const cursor = game.cursor, arrowAt = everyPass(game, 'cursor', art.arrow.frames.length), arrow = art.arrow.frames[arrowAt];
   // PrivateUpdate draws the scene before it runs CheckCursorIcon, so each pass shows the tool icon
   // the previous pass chose after its draw (enslaver-1 13380 still shows the Saw just after the
@@ -354,11 +357,12 @@ function drawSprites(ctx, game, art, ui, cam) {
     // with Select; over your own tile the robot tool's (the post tool shows none); over an
     // unowned tile next to your post, player 1's post, unless you have no energy; else none.
     const at = [cursor.pos[0], cursor.pos[1] + 2, cursor.pos[2]];
-    // The icon is priority 3 (slots from 768), so it files after everything else.
-    if (icon === 0x27) add(768, at, art.posts[lookOf(1).pole].planted, art.postPlace, 1);
+    // The icon is priority 3, so it files after everything else.
+    const iconSlot = slots.get(iconThing) ?? 768;
+    if (icon === 0x27) add(iconSlot, at, art.posts[lookOf(1).pole].planted, art.postPlace, 1);
     else if (icon) {
       const sheet = robotLists(art, icon)?.[1000]?.sheet;
-      if (sheet) { const { img, flip } = robotImage(sheet, 0, 180, viewAngle(cam, at)); add(768, at, img, sheet, 1, { flip }); }
+      if (sheet) { const { img, flip } = robotImage(sheet, 0, 180, viewAngle(cam, at)); add(iconSlot, at, img, sheet, 1, { flip }); }
     }
   }
   // The camera's in-view list (CheckAddToScene sends only type-2 Things, such as text lines,
@@ -372,11 +376,15 @@ function drawSprites(ctx, game, art, ui, cam) {
   // sensors, player pieces, the Enslaver's arm (Blank.PICR), hidden rectangle markers, and robots
   // IsLocationVisible culls only while drawing. They take slots and push later Things further
   // back (enslaver-2 draw-order.jsonl: 251-276 filed a pass, highest slot 2105).
+  // The tool icon files every pass at the cursor, with or without a picture, and FastBoard keys
+  // 49151 (its +0x84), so it takes a front slot (selection-3 draw-order.jsonl, 12400-12418).
   const filed = new Set(list.map(s => s.slot));
-  const always = t => t.alwaysInScene || t === cursor || t.rectPart || whip.has(t) || t.type === T.PLAYER;
+  const always = t => t.alwaysInScene || t === cursor || t.rectPart || whip.has(t) || t.type === T.PLAYER || t.type === 0x12 || t === iconThing;
   game.world.things.forEach((t, i) => {
     if (!t?.alive || filed.has(i) || t.type === 2 || !(t.woken || always(t))) return;
-    const f = Math.fround, dx = f(f(t.pos[0]) - f(cam.pos[0])), dz = f(f(t.pos[2]) - f(cam.pos[2]));
+    if (t.type === 0x12) { list.push({ slot: i, z: -49151, filler: true }); return; }
+    const at = t === iconThing && cursor ? cursor.pos : t.pos;
+    const f = Math.fround, dx = f(f(at[0]) - f(cam.pos[0])), dz = f(f(at[2]) - f(cam.pos[2]));
     list.push({ slot: i, z: dx * cam.fx + dz * cam.fz, filler: true });
   });
   list.sort((a, b) => a.slot - b.slot);
