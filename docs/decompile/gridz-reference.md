@@ -78,7 +78,7 @@ Nothing limits the frame rate. The game updates as fast as the machine renders, 
 - **`PieceSprite::AddToScene`** @ `0x10089e40` draws nothing when any of these fail, in this order:
   1. `board->IsLocationVisible(x, z)` (slot 0xb0) on the Thing's current x and z.
   2. The anim world `+0xf2` is non-null.
-  3. The scale from `+0x84` is above the threshold at `[r2−0x6fc4]+4`.
+  3. The scale from `+0x84` is above the threshold at `[r2−0x6fc4]+4` (`0x100a4a2c`, 0.0). See the next section.
   4. The scene returns an image for field `+0xfc` (slot 0x48).
 
   The screen point then comes from `+0x7c` and `+0x80` (harness `addtoscene-1`).
@@ -88,6 +88,43 @@ Nothing limits the frame rate. The game updates as fast as the machine renders, 
 **The harness confirms these rules** (`addtoscene-gates.jsonl` in `harness/captures/bullet-seeds-1` and `play-1`). `FastBoard::AddToScene` ran before every robot's `AddToScene` in every logged pass, so culling used the current camera. bullet-seeds-1's new Builder 4 (0xe127d60) is added and drawn in its first woken pass, which starts at tick 12170. `IsLocationVisible` returns 1, and the draw is computed at tick 12174 from its current position (39.47, 0, 40.54), at v 201, h 328. play-1's builder bought at 15964 (0xe128c20) is first drawn in the next pass (tick 15967), at its current position (43.26, 0, 42.26), not its prior position (42.30, 0, 41.89).
 
 **A screenshot shows a pass's image only several ticks after the pass starts.** A pass draws over several ticks, and the image reaches the screen at the end. In bullet-seeds-1 the screen is unchanged from 12169 to 12176 and changes at 12177–12179, for the pass that started at 12170. It changes at 12188–12190 for the pass at 12181, and at 12196–12198 for the pass at 12189. So the screenshot at tick T shows the last pass whose image finished by T. That is usually the pass before the one whose start tick is closest to T. To compare a clone's render with a capture, match each screenshot to the pass whose image had landed by its tick, using the screen-change ticks, not the nearest pass start.
+
+### Sprites are placed by float32 division, truncated toward zero
+
+**Every sprite's screen point is `reg + trunc(f32(f32(offset · scale) / depth))`, with depth computed in float32 from the camera-relative z.** It is a true `fdivs`, not a multiplication by a reciprocal, and `fctiwz` truncates toward zero, not down. `PieceSprite::AddToScene` @ `0x10089e40` (robots, posts, tokens, the home tower) and `Sprite_gdc::AddToScene` @ `0x10084f80` (the 3D cursor, its tool icon, bullets, trails, pulse rings) run the same instructions (`0x10089f00`–`0x10089f4c` and `0x10085004`–`0x10085054`). They differ only in the visibility test before it and the depth threshold: the float at `[r2−0x6fc4]+4` = 0.0 for PieceSprite and `[r2−0x6ff8]+0x14` = 0.0 for Sprite_gdc.
+
+The constants are the globals in [player.md](player.md)'s cursor table: `sX` = 64, `sY` = −64, `sZ` = 2 (`SetScale`) and `dist` = −6 (`SetCameraDistance`). Every line below rounds to float32:
+
+```text
+// Sprite_gdc::Project @ 0x10085160, with s = camera+0x114 (FastSinDegrees of its heading),
+// c = camera+0x118 (FastCosDegrees); heading 0 offline, so s = 0, c = 1 and x, z are dx, dz.
+dx = thing.x - cam.x;  dy = thing.y - cam.y;  dz = thing.z - cam.z      // fsubs
+x  = fmadds(dx, c, dz * -s)          // +0x7c; fmadds rounds once
+y  = dy                              // +0x80
+z  = fmadds(dx, s, dz * c)           // +0x84
+// Camera::GetScale @ 0x10003cc0
+depth = z <= -0.2f ? (z * sZ) / dist : 0     // fmuls, fdivs: (z · 2) / −6
+if !(depth > 0) draw nothing
+// AddToScene
+h = regH + trunc((x * sX) / depth)           // fmuls, fdivs, fctiwz
+v = regV + trunc((y * sY) / depth)
+```
+
+`reg` is `HalfScene::GetRegistrationPoint` (slot 0x44): view-local v = 0 (the view's top row, screen row 154 on the Mac) and h = 320. The image's own offset (slot 0x28 of the frame) is added to that point next, and `MultiWorld::CopyFrame` lays the frame out from there.
+
+In real arithmetic the offsets are 192 · dx / −dz and 192 · −dy / −dz. Float32 rounding of `depth`, then of the quotient, decides which side of a whole pixel a near-integer quotient lands on:
+
+| Case | Quotient (division rule) | Placed at | Exact quotient | Reciprocal `f32(192 · f32(1/−z)) · r` |
+|---|---|---|---|---|
+| enslaver-1 17850, post 13.2 ahead (camera (15, 11, 19.2)) | 160 | v 160 | 159.99999 → 159 | 160 |
+| enslaver-1 17850, post 19.2 ahead | 110 | v 110 | 109.99999 → 109 | 110 |
+| camera-1 14340, cursor, mouse at view v 278 (camera (39, 11, 51)) | 279 | v 279 | 278.99998 → 278 | 279 |
+| play-1 13290, cursor, mouse at view (111, 229) (camera (36.6, 11, 48.6)) | 111.99999 | v 111 | 111.99999 → 111 | 112 |
+| play-1 13290, tool icon 2 units above that cursor, h offset | −90.99999 | h 320 − 90 | −90.99999 → −90 | −91 |
+
+Only the division rule fits all five. The cursor's offset sits next to a whole row by construction: `UIGroundLocation::PrivateChange` sets dz = −2112 / (v + 1), so the projection back is 704 / depth ≈ v + 1, and rounding picks v or v + 1. The reciprocal and division rules agree on every post on the tile grid at all 66 camera positions in the captures, and on random robot positions. They differ near ties: with the camera at z 29.6 and height 11, a point on the ground at z 12 lands on v 120 by division and on 119 by the reciprocal. The truncation goes toward zero, so a negative offset (left of centre, or above the registration row) rounds toward the centre, not down.
+
+`re/scripts/check-sprite-projection.mjs` recomputes the depth and point of every `PieceSprite::AddToScene` logged in the captures' `addtoscene-gates.jsonl`. All 4 depths match the logged f31 bit for bit, and all 4 points match the logged shorts. Those 4 draws don't separate the rules; the table above does.
 
 ### The controller clock gives every entity the same delta
 
