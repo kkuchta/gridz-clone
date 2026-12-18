@@ -55,3 +55,7 @@ From a replay of the whole run with `examples/gridz_object_id_frontend_regions.j
 
 Objects made per step of `steps.jsonl` (from that step's press to the next): 291 before the main menu; Options 33, its Done 115; Help 60, How to Play 76, each further page 31–160 (the Help hub's Done 116); Saved Game 185, its Cancel 116; Custom Level 105, its Cancel 116; New Game 71; the name dialog's OK 1; the setup screen's OK 3.
 
+
+## Text calls on the name steps (`stringwidth.jsonl`)
+
+Ticks 38180–39740, from a replay of the recording with `examples/gridz_stringwidth_glue_regions.json` and the Toolbox glue hooked: `SetPort` (code+0xa1728, `port`), `TextFont`, `TextSize`, `TextFace`, `TextMode` (code+0xa16e0, 0xa16f8, 0xa1710, 0xa1b60, `value`), `DrawString` (code+0xa1908, `text`, with the current port's font, size and face), `StringWidth` (glue code+0xa1b48, `text`, `width` as returned, `returnTick`) and `TextBackground::SetText:StringWidth` (code+0x90a68, right after the call: `width`, the text, `portRect`, its TextStyle `font`/`size`/`style`, and `moveToH`, the pen h it draws at), plus `ChangeTime` rows (`now`). Only the sample text calls StringWidth: "The quick brown fox Jumps over 0123456789" is 452 and "3456789 a lazy dog" 198 in Geneva 18 bold, both in a 504-wide port at h 17. The two help lines, "Choose your color, enter your name, and click “OK”." and "Click here to choose a new player name.", are drawn with `DrawString` (Geneva 9 bold, caller code+0x4b788) without a StringWidth call on these steps.

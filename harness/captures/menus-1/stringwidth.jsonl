@@ -1,0 +1,1207 @@
+{"hook":"SetPort","tick":38181,"icount":59820184428,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":38181,"icount":59820186638,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":38181,"icount":59820186776,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":38181,"icount":59820186916,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":38181,"icount":59820187397,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":38181,"icount":59820188661,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":38182,"icount":59820237262,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":38182,"icount":59820269439,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":38184,"icount":59820807356,"now":129670}
+{"hook":"SetPort","tick":38185,"icount":59821592037,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":38187,"icount":59822731536,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":38187,"icount":59822733746,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":38187,"icount":59822733884,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":38187,"icount":59822734024,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":38187,"icount":59822734505,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":38187,"icount":59822735769,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":38188,"icount":59822789475,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":38188,"icount":59822821867,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":38189,"icount":59823589685,"now":129675}
+{"hook":"SetPort","tick":38191,"icount":59824389079,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":38193,"icount":59825594956,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":38193,"icount":59825597166,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":38193,"icount":59825597304,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":38193,"icount":59825597444,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":38193,"icount":59825597925,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":38193,"icount":59825599189,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":38193,"icount":59825632932,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":38193,"icount":59825664964,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":38196,"icount":59826843766,"now":129682}
+{"hook":"SetPort","tick":38197,"icount":59827642648,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":38200,"icount":59828766722,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":38200,"icount":59828768932,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":38200,"icount":59828769070,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":38200,"icount":59828769210,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":38200,"icount":59828769691,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":38200,"icount":59828770955,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":38200,"icount":59828804249,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":38200,"icount":59828880540,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":38202,"icount":59830079808,"now":129688}
+{"hook":"SetPort","tick":38204,"icount":59830900652,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":38206,"icount":59832016261,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":38206,"icount":59832018471,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":38206,"icount":59832018609,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":38206,"icount":59832018749,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":38206,"icount":59832019230,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":38206,"icount":59832020494,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":38206,"icount":59832053788,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":38206,"icount":59832085820,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":38208,"icount":59832893802,"now":129694}
+{"hook":"SetPort","tick":38210,"icount":59833687211,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":38212,"icount":59834812219,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":38212,"icount":59834814429,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":38212,"icount":59834814567,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":38212,"icount":59834814707,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":38212,"icount":59834815188,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":38212,"icount":59834816452,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":38212,"icount":59834849746,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":38212,"icount":59834881778,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":38214,"icount":59836011878,"now":129700}
+{"hook":"SetPort","tick":38216,"icount":59836847803,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":38218,"icount":59837935291,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":38218,"icount":59837937501,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":38218,"icount":59837937639,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":38218,"icount":59837937779,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":38218,"icount":59837938260,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":38218,"icount":59837939524,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":38218,"icount":59837973258,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":38218,"icount":59838005290,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":38220,"icount":59838798671,"now":129706}
+{"hook":"SetPort","tick":38221,"icount":59839597813,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":38224,"icount":59840736273,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":38224,"icount":59840738483,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":38224,"icount":59840738621,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":38224,"icount":59840738761,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":38224,"icount":59840739242,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":38224,"icount":59840740506,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":38224,"icount":59840773800,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":38224,"icount":59840806272,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":38226,"icount":59841964155,"now":129712}
+{"hook":"SetPort","tick":38228,"icount":59842779597,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":38230,"icount":59843906859,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":38230,"icount":59843909069,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":38230,"icount":59843909207,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":38230,"icount":59843909347,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":38230,"icount":59843909828,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":38230,"icount":59843911092,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":38230,"icount":59843944386,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":38230,"icount":59843978271,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":38231,"icount":59844177256,"now":129717}
+{"hook":"SetPort","tick":38232,"icount":59844918697,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":38235,"icount":59846070521,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":38235,"icount":59846072731,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":38235,"icount":59846072869,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":38235,"icount":59846073009,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":38235,"icount":59846073490,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":38235,"icount":59846074754,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":38235,"icount":59846108048,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":38235,"icount":59846140520,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":38235,"icount":59846334565,"now":129721}
+{"hook":"SetPort","tick":38237,"icount":59847098872,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":38239,"icount":59848238096,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":38239,"icount":59848240306,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":38239,"icount":59848240444,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":38239,"icount":59848240584,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":38239,"icount":59848241065,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":38239,"icount":59848242329,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":38239,"icount":59848275623,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":38239,"icount":59848307655,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":38240,"icount":59848509411,"now":129726}
+{"hook":"SetPort","tick":38241,"icount":59849275383,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":38243,"icount":59850366798,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":38243,"icount":59850369008,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":38243,"icount":59850369146,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":38243,"icount":59850369286,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":38243,"icount":59850369767,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":38243,"icount":59850371031,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":38243,"icount":59850404325,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":38243,"icount":59850436357,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":38244,"icount":59850668442,"now":129730}
+{"hook":"SetPort","tick":38246,"icount":59851478745,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":38248,"icount":59852586306,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":38248,"icount":59852588516,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":38248,"icount":59852588654,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":38248,"icount":59852588794,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":38248,"icount":59852589275,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":38248,"icount":59852590539,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":38248,"icount":59852624273,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":38248,"icount":59852656305,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":38248,"icount":59852859893,"now":129734}
+{"hook":"SetPort","tick":38250,"icount":59853588005,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":38252,"icount":59854763507,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":38252,"icount":59854765717,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":38252,"icount":59854765855,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":38252,"icount":59854765995,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":38252,"icount":59854766476,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":38252,"icount":59854767740,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":38252,"icount":59854801034,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":38252,"icount":59854833066,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":38253,"icount":59855040340,"now":129739}
+{"hook":"SetPort","tick":38254,"icount":59855790549,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":38257,"icount":59856905611,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":38257,"icount":59856907821,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":38257,"icount":59856907959,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":38257,"icount":59856908099,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":38257,"icount":59856908580,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":38257,"icount":59856909844,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":38257,"icount":59856943138,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":38257,"icount":59856975170,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":38258,"icount":59857749900,"now":129744}
+{"hook":"SetPort","tick":38260,"icount":59858572102,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":38262,"icount":59859712390,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":38262,"icount":59859714600,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":38262,"icount":59859714738,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":38262,"icount":59859714878,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":38262,"icount":59859715359,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":38262,"icount":59859716623,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":38262,"icount":59859765509,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":38262,"icount":59859812017,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":38264,"icount":59860567445,"now":129750}
+{"hook":"SetPort","tick":38266,"icount":59861395311,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":38268,"icount":59862571588,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":38268,"icount":59862573798,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":38268,"icount":59862573936,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":38268,"icount":59862574076,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":38268,"icount":59862574557,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":38268,"icount":59862575821,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":38268,"icount":59862609315,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":38268,"icount":59862641796,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":38269,"icount":59863233231,"now":129755}
+{"hook":"SetPort","tick":38271,"icount":59864085738,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":38273,"icount":59865253887,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":38273,"icount":59865256097,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":38273,"icount":59865256235,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":38273,"icount":59865256375,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":38273,"icount":59865256856,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":38273,"icount":59865258120,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":38273,"icount":59865291614,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":38274,"icount":59865338614,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":38275,"icount":59866159544,"now":129761}
+{"hook":"SetPort","tick":38277,"icount":59866994813,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":38279,"icount":59868148127,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":38279,"icount":59868150337,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":38279,"icount":59868150475,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":38279,"icount":59868150615,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":38279,"icount":59868151096,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":38279,"icount":59868152360,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":38279,"icount":59868185854,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":38279,"icount":59868217886,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"SetPort","tick":38281,"icount":59869166284,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":38281,"icount":59869166664,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":38281,"icount":59869167904,"now":129767}
+{"hook":"SetPort","tick":38283,"icount":59869995898,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":38285,"icount":59871098631,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":38285,"icount":59871100841,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":38285,"icount":59871100979,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":38285,"icount":59871101119,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":38285,"icount":59871101600,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":38285,"icount":59871102864,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":38285,"icount":59871136358,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":38285,"icount":59871168390,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":38286,"icount":59871635072,"now":129772}
+{"hook":"SetPort","tick":38287,"icount":59872350481,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":38290,"icount":59873519221,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":38290,"icount":59873521431,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":38290,"icount":59873521569,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":38290,"icount":59873521709,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":38290,"icount":59873522190,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":38290,"icount":59873523454,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":38290,"icount":59873571753,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":38290,"icount":59873618260,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":38292,"icount":59874466636,"now":129778}
+{"hook":"SetPort","tick":38293,"icount":59875214527,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":38296,"icount":59876345015,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":38296,"icount":59876347225,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":38296,"icount":59876347363,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":38296,"icount":59876347503,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":38296,"icount":59876347984,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":38296,"icount":59876349248,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":38296,"icount":59876382742,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":38296,"icount":59876415223,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":38299,"icount":59877308185,"now":129785}
+{"hook":"SetPort","tick":38300,"icount":59878091979,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":38302,"icount":59879208521,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":38302,"icount":59879210731,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":38302,"icount":59879210869,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":38302,"icount":59879211009,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":38302,"icount":59879211490,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":38302,"icount":59879212754,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":38302,"icount":59879246679,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":38303,"icount":59879294171,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":38305,"icount":59879866455,"now":129791}
+{"hook":"SetPort","tick":38306,"icount":59880659666,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":38309,"icount":59881759210,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":38309,"icount":59881761420,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":38309,"icount":59881761558,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":38309,"icount":59881761698,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":38309,"icount":59881762179,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":38309,"icount":59881763443,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":38309,"icount":59881796737,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":38309,"icount":59881828769,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":38311,"icount":59882301750,"now":129797}
+{"hook":"SetPort","tick":38312,"icount":59883116989,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":38314,"icount":59884218962,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":38314,"icount":59884221172,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":38314,"icount":59884221310,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":38314,"icount":59884221450,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":38314,"icount":59884221931,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":38314,"icount":59884223195,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":38315,"icount":59884271356,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":38315,"icount":59884303533,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":38316,"icount":59885068907,"now":129802}
+{"hook":"SetPort","tick":38318,"icount":59885868206,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":38320,"icount":59887005825,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":38320,"icount":59887008035,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":38320,"icount":59887008173,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":38320,"icount":59887008313,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":38320,"icount":59887008794,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":38320,"icount":59887010058,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":38320,"icount":59887043352,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":38320,"icount":59887075384,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":38323,"icount":59888394769,"now":129809}
+{"hook":"SetPort","tick":38325,"icount":59889229954,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":38327,"icount":59890333877,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":38327,"icount":59890336087,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":38327,"icount":59890336225,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":38327,"icount":59890336365,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":38327,"icount":59890336846,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":38327,"icount":59890338110,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":38327,"icount":59890437991,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":38327,"icount":59890470644,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":38328,"icount":59891191785,"now":129814}
+{"hook":"SetPort","tick":38330,"icount":59891947833,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":38332,"icount":59893081550,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":38332,"icount":59893083760,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":38332,"icount":59893083898,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":38332,"icount":59893084038,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":38332,"icount":59893084519,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":38332,"icount":59893085783,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":38332,"icount":59893119077,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":38332,"icount":59893188188,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":38333,"icount":59893368854,"now":129819}
+{"hook":"SetPort","tick":38334,"icount":59894104171,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":38337,"icount":59895269584,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":38337,"icount":59895271794,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":38337,"icount":59895271932,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":38337,"icount":59895272072,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":38337,"icount":59895272553,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":38337,"icount":59895273817,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":38337,"icount":59895307111,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":38337,"icount":59895339503,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":38338,"icount":59895954193,"now":129824}
+{"hook":"SetPort","tick":38340,"icount":59896682552,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":38342,"icount":59897829453,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":38342,"icount":59897831663,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":38342,"icount":59897831801,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":38342,"icount":59897831941,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":38342,"icount":59897832422,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":38342,"icount":59897833686,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":38342,"icount":59897866980,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":38342,"icount":59897899461,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":38342,"icount":59898048595,"now":129828}
+{"hook":"SetPort","tick":38344,"icount":59898846352,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":38346,"icount":59899959941,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":38346,"icount":59899962151,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":38346,"icount":59899962289,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":38346,"icount":59899962429,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":38346,"icount":59899962910,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":38346,"icount":59899964616,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":38346,"icount":59899997910,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":38346,"icount":59900029942,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":38348,"icount":59900629675,"now":129834}
+{"hook":"SetPort","tick":38349,"icount":59901431622,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":38352,"icount":59902550270,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":38352,"icount":59902552480,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":38352,"icount":59902552618,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":38352,"icount":59902552758,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":38352,"icount":59902553239,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":38352,"icount":59902554503,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":38352,"icount":59902587797,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":38352,"icount":59902620193,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":38355,"icount":59903621842,"now":129841}
+{"hook":"SetPort","tick":38356,"icount":59904335811,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":38358,"icount":59905420869,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":38358,"icount":59905423079,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":38358,"icount":59905423217,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":38358,"icount":59905423357,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":38358,"icount":59905423838,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":38358,"icount":59905425102,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":38358,"icount":59905495294,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":38359,"icount":59905542273,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":38361,"icount":59906577828,"now":129847}
+{"hook":"SetPort","tick":38363,"icount":59907342354,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":38365,"icount":59908481948,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":38365,"icount":59908484158,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":38365,"icount":59908484296,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":38365,"icount":59908484436,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":38365,"icount":59908484917,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":38365,"icount":59908486181,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":38365,"icount":59908519475,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":38365,"icount":59908551507,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":38365,"icount":59908777134,"now":129851}
+{"hook":"SetPort","tick":38367,"icount":59909586156,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":38369,"icount":59910679213,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":38369,"icount":59910681423,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":38369,"icount":59910681561,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":38369,"icount":59910681701,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":38369,"icount":59910682182,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":38369,"icount":59910683446,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":38369,"icount":59910716740,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":38370,"icount":59910812965,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":38372,"icount":59911393183,"now":129858}
+{"hook":"SetPort","tick":38373,"icount":59912140779,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":38375,"icount":59913335790,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":38375,"icount":59913338000,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":38375,"icount":59913338138,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":38375,"icount":59913338278,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":38375,"icount":59913338759,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":38376,"icount":59913354846,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":38376,"icount":59913388140,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":38376,"icount":59913420172,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":38378,"icount":59913952056,"now":129864}
+{"hook":"SetPort","tick":38379,"icount":59914737463,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":38381,"icount":59915830753,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":38381,"icount":59915832963,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":38381,"icount":59915833101,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":38381,"icount":59915833241,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":38381,"icount":59915833722,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":38381,"icount":59915834986,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":38381,"icount":59915868280,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":38381,"icount":59915900752,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":38385,"icount":59916888570,"now":129871}
+{"hook":"SetPort","tick":38386,"icount":59917637645,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":38388,"icount":59918778725,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":38388,"icount":59918780935,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":38388,"icount":59918781073,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":38388,"icount":59918781213,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":38388,"icount":59918781694,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":38388,"icount":59918782958,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":38388,"icount":59918816252,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":38389,"icount":59918863511,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":38391,"icount":59919369874,"now":129877}
+{"hook":"SetPort","tick":38392,"icount":59920167116,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":38394,"icount":59921264545,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":38394,"icount":59921266755,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":38394,"icount":59921266893,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":38394,"icount":59921267033,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":38394,"icount":59921267514,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":38394,"icount":59921268778,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":38394,"icount":59921302072,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":38395,"icount":59921348954,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":38397,"icount":59922279972,"now":129883}
+{"hook":"SetPort","tick":38399,"icount":59923099956,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":38401,"icount":59924302993,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":38401,"icount":59924305203,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":38401,"icount":59924305341,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":38401,"icount":59924305481,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":38401,"icount":59924305962,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":38401,"icount":59924307226,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":38401,"icount":59924354892,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":38402,"icount":59924401737,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":38403,"icount":59924993833,"now":129889}
+{"hook":"SetPort","tick":38405,"icount":59925872534,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":38407,"icount":59927059722,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":38407,"icount":59927061932,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":38407,"icount":59927062070,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":38407,"icount":59927062210,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":38407,"icount":59927077023,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":38407,"icount":59927078287,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":38407,"icount":59927126156,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":38407,"icount":59927158333,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":38408,"icount":59927671538,"now":129894}
+{"hook":"SetPort","tick":38410,"icount":59928571073,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":38413,"icount":59929791790,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":38413,"icount":59929794000,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":38413,"icount":59929794138,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":38413,"icount":59929794278,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":38413,"icount":59929794759,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":38413,"icount":59929796023,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":38413,"icount":59929829517,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":38413,"icount":59929882328,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":38415,"icount":59931107995,"now":129901}
+{"hook":"SetPort","tick":38417,"icount":59931928604,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":38419,"icount":59933066012,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":38419,"icount":59933082553,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":38419,"icount":59933082691,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":38419,"icount":59933082831,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":38419,"icount":59933083312,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":38419,"icount":59933085197,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":38419,"icount":59933133065,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":38419,"icount":59933165242,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":38420,"icount":59933727613,"now":129906}
+{"hook":"SetPort","tick":38422,"icount":59934582141,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":38425,"icount":59935790459,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":38425,"icount":59935792669,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":38425,"icount":59935792807,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":38425,"icount":59935792947,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":38425,"icount":59935793428,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":38425,"icount":59935794692,"text":"Click here to choose a new player name.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":38425,"icount":59935823335,"text":"Click here to choose a new player name.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":38425,"icount":59935849198,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"SetPort","tick":38427,"icount":59937253263,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":38427,"icount":59937253643,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":38427,"icount":59937292504,"now":129913}
+{"hook":"SetPort","tick":38429,"icount":59938023169,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":38432,"icount":59939216673,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":38432,"icount":59939218883,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":38432,"icount":59939219021,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":38432,"icount":59939219161,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":38432,"icount":59939219642,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":38432,"icount":59939220906,"text":"Click here to choose a new player name.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":38432,"icount":59939248231,"text":"Click here to choose a new player name.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":38432,"icount":59939274094,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":38433,"icount":59939726514,"now":129919}
+{"hook":"SetPort","tick":38434,"icount":59940546640,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":38437,"icount":59941644518,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":38437,"icount":59941646728,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":38437,"icount":59941646866,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":38437,"icount":59941647006,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":38437,"icount":59941647487,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":38437,"icount":59941648751,"text":"Click here to choose a new player name.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":38437,"icount":59941712542,"text":"Click here to choose a new player name.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":38437,"icount":59941738550,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"SetPort","tick":38440,"icount":59943315461,"port":"0xdd211a0","lr":"code+8daf0"}
+{"hook":"SetPort","tick":38451,"icount":59948816330,"port":"0xdd211a0","lr":"code+8da28"}
+{"hook":"SetPort","tick":38455,"icount":59950965860,"port":"0xdd211a0","lr":"code+8d950"}
+{"hook":"SetPort","tick":38455,"icount":59950990711,"port":"0xdd211a0","lr":"code+8d9c0"}
+{"hook":"SetPort","tick":38934,"icount":60187027433,"port":"0xdc23060","lr":"code+8d570"}
+{"hook":"SetPort","tick":38939,"icount":60189535540,"port":"0xdc23060","lr":"code+50280"}
+{"hook":"SetPort","tick":38939,"icount":60189535938,"port":"0xdd1f580","lr":"code+502a4"}
+{"hook":"SetPort","tick":38939,"icount":60189536612,"port":"0xdc23060","lr":"code+502c8"}
+{"hook":"SetPort","tick":38939,"icount":60189542241,"port":"0xdd1f580","lr":"code+50358"}
+{"hook":"TextFont","tick":38939,"icount":60189547663,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":38939,"icount":60189547801,"value":18,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":38939,"icount":60189548087,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":38939,"icount":60189548568,"value":1,"lr":"code+90a50"}
+{"hook":"StringWidth","tick":38939,"icount":60189548709,"text":"The quick brown fox Jumps over 0123456789","lr":"code+90a68","port":"0xdd1f580","font":3,"size":18,"face":1,"width":452,"returnTick":38939}
+{"hook":"TextBackground::SetText:StringWidth","tick":38939,"icount":60189550112,"text":"The quick brown fox Jumps over 0123456789","width":452,"portRect":[0,0,27,504],"font":3,"size":18,"style":1,"moveToH":17}
+{"hook":"DrawString","tick":38939,"icount":60189551250,"text":"The quick brown fox Jumps over 0123456789","lr":"code+4b788","port":"0xdd1f580","font":3,"size":18,"face":1}
+{"hook":"DrawString","tick":38939,"icount":60189639129,"text":"The quick brown fox Jumps over 0123456789","lr":"code+4b788","port":"0xdd1f580","font":3,"size":18,"face":1}
+{"hook":"SetPort","tick":38939,"icount":60189687407,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"SetPort","tick":38939,"icount":60189958231,"port":"0xdc23060","lr":"code+4a6fc"}
+{"hook":"ChangeTime","tick":38939,"icount":60189963437,"now":130425}
+{"hook":"SetPort","tick":38941,"icount":60190713643,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":38943,"icount":60191902477,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":38943,"icount":60191904687,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":38943,"icount":60191904825,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":38943,"icount":60191904965,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":38943,"icount":60191905446,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":38943,"icount":60191906710,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":38943,"icount":60191942137,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":38943,"icount":60191974169,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":38946,"icount":60193208570,"now":130432}
+{"hook":"SetPort","tick":38947,"icount":60193979177,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":38950,"icount":60195094898,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":38950,"icount":60195097108,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":38950,"icount":60195097246,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":38950,"icount":60195097386,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":38950,"icount":60195097867,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":38950,"icount":60195099131,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":38950,"icount":60195134882,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":38950,"icount":60195166914,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"SetPort","tick":38950,"icount":60195369724,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":38950,"icount":60195370258,"port":"0xdc23060","lr":"code+4a90c"}
+{"hook":"SetPort","tick":38951,"icount":60195655305,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"ChangeTime","tick":38955,"icount":60197912956,"now":130441}
+{"hook":"SetPort","tick":38957,"icount":60198700901,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":38959,"icount":60199835203,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":38959,"icount":60199837413,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":38959,"icount":60199837551,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":38959,"icount":60199837691,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":38959,"icount":60199838172,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":38959,"icount":60199839436,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":38959,"icount":60199872730,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":38959,"icount":60199906608,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":38962,"icount":60201324987,"now":130448}
+{"hook":"SetPort","tick":38964,"icount":60202101699,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":38966,"icount":60203190739,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":38966,"icount":60203192949,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":38966,"icount":60203193087,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":38966,"icount":60203193227,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":38966,"icount":60203193708,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":38966,"icount":60203194972,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":38966,"icount":60203228266,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":38966,"icount":60203260298,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":38968,"icount":60203758768,"now":130454}
+{"hook":"SetPort","tick":38969,"icount":60204566665,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":38972,"icount":60205668127,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":38972,"icount":60205670337,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":38972,"icount":60205670475,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":38972,"icount":60205670615,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":38972,"icount":60205671096,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":38972,"icount":60205672360,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":38972,"icount":60205705654,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":38972,"icount":60205738046,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":38974,"icount":60206276386,"now":130460}
+{"hook":"SetPort","tick":38975,"icount":60207047317,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":38977,"icount":60208136470,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":38977,"icount":60208138680,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":38977,"icount":60208138818,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":38977,"icount":60208138958,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":38977,"icount":60208139439,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":38977,"icount":60208140703,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":38977,"icount":60208173997,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":38977,"icount":60208206469,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":38980,"icount":60208780989,"now":130466}
+{"hook":"SetPort","tick":38981,"icount":60209551772,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":38983,"icount":60210668819,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":38983,"icount":60210671029,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":38983,"icount":60210671167,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":38983,"icount":60210671307,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":38983,"icount":60210671788,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":38983,"icount":60210673052,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":38983,"icount":60210706346,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":38984,"icount":60210753840,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":38986,"icount":60211279895,"now":130472}
+{"hook":"SetPort","tick":38987,"icount":60212067027,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":38989,"icount":60213156542,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":38989,"icount":60213158752,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":38989,"icount":60213158890,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":38989,"icount":60213159030,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":38989,"icount":60213159511,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":38989,"icount":60213160775,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":38989,"icount":60213230526,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":38990,"icount":60213277516,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":38992,"icount":60214193369,"now":130478}
+{"hook":"SetPort","tick":38993,"icount":60214959432,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":38996,"icount":60216063227,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":38996,"icount":60216065437,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":38996,"icount":60216065575,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":38996,"icount":60216065715,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":38996,"icount":60216066196,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":38996,"icount":60216067460,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":38996,"icount":60216100754,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":38996,"icount":60216132786,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":38998,"icount":60216659877,"now":130484}
+{"hook":"SetPort","tick":38999,"icount":60217430606,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":39001,"icount":60218546371,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":39001,"icount":60218548581,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":39001,"icount":60218548719,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":39001,"icount":60218548859,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":39001,"icount":60218549340,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":39001,"icount":60218550604,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":39001,"icount":60218583898,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":39001,"icount":60218616370,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":39004,"icount":60219185933,"now":130490}
+{"hook":"SetPort","tick":39005,"icount":60219957037,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":39007,"icount":60221074083,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":39007,"icount":60221076293,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":39007,"icount":60221076431,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":39007,"icount":60221076571,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":39007,"icount":60221077052,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":39007,"icount":60221078316,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":39007,"icount":60221111610,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":39008,"icount":60221159509,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":39010,"icount":60221725853,"now":130496}
+{"hook":"SetPort","tick":39011,"icount":60222527362,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":39014,"icount":60223665935,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":39014,"icount":60223668145,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":39014,"icount":60223668283,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":39014,"icount":60223668423,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":39014,"icount":60223668904,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":39014,"icount":60223670168,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":39014,"icount":60223703462,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":39014,"icount":60223735854,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":39016,"icount":60224306728,"now":130502}
+{"hook":"SetPort","tick":39017,"icount":60225043443,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":39019,"icount":60226168792,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":39019,"icount":60226171002,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":39019,"icount":60226171140,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":39019,"icount":60226171280,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":39019,"icount":60226171761,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":39019,"icount":60226173025,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":39019,"icount":60226206319,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":39020,"icount":60226270919,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":39023,"icount":60227623309,"now":130509}
+{"hook":"SetPort","tick":39024,"icount":60228359582,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":39027,"icount":60229524974,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":39027,"icount":60229527184,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":39027,"icount":60229527322,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":39027,"icount":60229527462,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":39027,"icount":60229527943,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":39027,"icount":60229529207,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":39027,"icount":60229562501,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":39027,"icount":60229594533,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":39029,"icount":60230116790,"now":130515}
+{"hook":"SetPort","tick":39030,"icount":60230856870,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":39032,"icount":60231996842,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":39032,"icount":60231999052,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":39032,"icount":60231999190,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":39032,"icount":60231999330,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":39032,"icount":60231999811,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":39032,"icount":60232001075,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":39032,"icount":60232034369,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":39032,"icount":60232068118,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":39035,"icount":60232663447,"now":130521}
+{"hook":"SetPort","tick":39036,"icount":60233451061,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":39038,"icount":60234536017,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":39038,"icount":60234538227,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":39038,"icount":60234538365,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":39038,"icount":60234538505,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":39038,"icount":60234538986,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":39038,"icount":60234540250,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":39039,"icount":60234588332,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":39039,"icount":60234620364,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":39041,"icount":60235231679,"now":130527}
+{"hook":"SetPort","tick":39042,"icount":60236002542,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":39044,"icount":60237077591,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":39044,"icount":60237079801,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":39044,"icount":60237079939,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":39044,"icount":60237080079,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":39044,"icount":60237080560,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":39044,"icount":60237081824,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":39044,"icount":60237116179,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":39044,"icount":60237148211,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":39047,"icount":60237787238,"now":130533}
+{"hook":"SetPort","tick":39048,"icount":60238558762,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":39050,"icount":60239647254,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":39050,"icount":60239649464,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":39050,"icount":60239649602,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":39050,"icount":60239649742,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":39050,"icount":60239650223,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":39050,"icount":60239651487,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":39050,"icount":60239684781,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":39050,"icount":60239716813,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":39054,"icount":60240812380,"now":130540}
+{"hook":"SetPort","tick":39055,"icount":60241585470,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":39057,"icount":60242702677,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":39057,"icount":60242704887,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":39057,"icount":60242705025,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":39057,"icount":60242705165,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":39057,"icount":60242705646,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":39057,"icount":60242706910,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":39057,"icount":60242740204,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":39057,"icount":60242772676,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":39060,"icount":60243312576,"now":130546}
+{"hook":"SetPort","tick":39061,"icount":60244085327,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":39063,"icount":60245191498,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":39063,"icount":60245193708,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":39063,"icount":60245193846,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":39063,"icount":60245193986,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":39063,"icount":60245194467,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":39063,"icount":60245195731,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":39063,"icount":60245229025,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":39063,"icount":60245262774,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":39066,"icount":60245840075,"now":130552}
+{"hook":"SetPort","tick":39067,"icount":60246573958,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":39069,"icount":60247721418,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":39069,"icount":60247723628,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":39069,"icount":60247723766,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":39069,"icount":60247723906,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":39069,"icount":60247724387,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":39069,"icount":60247725651,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":39070,"icount":60247773896,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":39070,"icount":60247806073,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":39072,"icount":60248389330,"now":130558}
+{"hook":"SetPort","tick":39073,"icount":60249189374,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":39075,"icount":60250278315,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":39075,"icount":60250280525,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":39075,"icount":60250280663,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":39075,"icount":60250280803,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":39075,"icount":60250281284,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":39075,"icount":60250282548,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":39076,"icount":60250330639,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":39076,"icount":60250362671,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":39078,"icount":60250889155,"now":130564}
+{"hook":"SetPort","tick":39079,"icount":60251658604,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":39081,"icount":60252794645,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":39081,"icount":60252796855,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":39081,"icount":60252796993,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":39081,"icount":60252797133,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":39081,"icount":60252797614,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":39081,"icount":60252798878,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":39081,"icount":60252832172,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":39082,"icount":60252880054,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":39086,"icount":60255134711,"now":130572}
+{"hook":"SetPort","tick":39088,"icount":60255886227,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":39090,"icount":60257080447,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":39090,"icount":60257082657,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":39090,"icount":60257082795,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":39090,"icount":60257082935,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":39090,"icount":60257083416,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":39090,"icount":60257084680,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":39090,"icount":60257117974,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":39090,"icount":60257150006,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":39092,"icount":60258011301,"now":130578}
+{"hook":"SetPort","tick":39093,"icount":60258783897,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":39096,"icount":60259950765,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":39096,"icount":60259952975,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":39096,"icount":60259953113,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":39096,"icount":60259953253,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":39096,"icount":60259953734,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":39096,"icount":60259954998,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":39096,"icount":60259988292,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":39096,"icount":60260020324,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":39098,"icount":60260533108,"now":130584}
+{"hook":"SetPort","tick":39099,"icount":60261303788,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":39101,"icount":60262414955,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":39101,"icount":60262417165,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":39101,"icount":60262417303,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":39101,"icount":60262417443,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":39101,"icount":60262417924,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":39101,"icount":60262419188,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":39101,"icount":60262452482,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":39102,"icount":60262595160,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":39104,"icount":60263123861,"now":130590}
+{"hook":"SetPort","tick":39105,"icount":60263895768,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":39108,"icount":60265078989,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":39108,"icount":60265081199,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":39108,"icount":60265081337,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":39108,"icount":60265081477,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":39108,"icount":60265081958,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":39108,"icount":60265083222,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":39108,"icount":60265116516,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":39108,"icount":60265148548,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":39110,"icount":60265626266,"now":130596}
+{"hook":"SetPort","tick":39111,"icount":60266399346,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":39113,"icount":60267547857,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":39113,"icount":60267550067,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":39113,"icount":60267550205,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":39113,"icount":60267550345,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":39113,"icount":60267550826,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":39113,"icount":60267552521,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":39114,"icount":60267600807,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":39114,"icount":60267632839,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":39116,"icount":60268164524,"now":130602}
+{"hook":"SetPort","tick":39117,"icount":60268898793,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":39119,"icount":60270079548,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":39119,"icount":60270081758,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":39119,"icount":60270081896,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":39119,"icount":60270082036,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":39119,"icount":60270082517,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":39119,"icount":60270083781,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":39120,"icount":60270132355,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":39120,"icount":60270164387,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":39122,"icount":60270981333,"now":130608}
+{"hook":"SetPort","tick":39123,"icount":60271753820,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":39126,"icount":60272912499,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":39126,"icount":60272914709,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":39126,"icount":60272914847,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":39126,"icount":60272914987,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":39126,"icount":60272915468,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":39126,"icount":60272916732,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":39126,"icount":60272950026,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":39126,"icount":60272984150,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":39128,"icount":60273483575,"now":130614}
+{"hook":"SetPort","tick":39129,"icount":60274254528,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":39132,"icount":60275502874,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":39132,"icount":60275505084,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":39132,"icount":60275505222,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":39132,"icount":60275505362,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":39132,"icount":60275505843,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":39132,"icount":60275507107,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":39132,"icount":60275540843,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":39132,"icount":60275574603,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":39133,"icount":60276196963,"now":130619}
+{"hook":"SetPort","tick":39135,"icount":60277008060,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":39137,"icount":60278225293,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":39137,"icount":60278227503,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":39137,"icount":60278227641,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":39137,"icount":60278227781,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":39137,"icount":60278228262,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":39137,"icount":60278229526,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":39137,"icount":60278264704,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":39137,"icount":60278296736,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":39138,"icount":60278765600,"now":130624}
+{"hook":"SetPort","tick":39140,"icount":60279602670,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":39142,"icount":60280788312,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":39142,"icount":60280790522,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":39142,"icount":60280790660,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":39142,"icount":60280790800,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":39142,"icount":60280791281,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":39142,"icount":60280792545,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":39142,"icount":60280826039,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":39143,"icount":60280909194,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":39144,"icount":60281767671,"now":130630}
+{"hook":"SetPort","tick":39146,"icount":60282610228,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":39148,"icount":60283747004,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":39148,"icount":60283749214,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":39148,"icount":60283749352,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":39148,"icount":60283749492,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":39148,"icount":60283749973,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":39148,"icount":60283751237,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":39148,"icount":60283785171,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":39148,"icount":60283817203,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":39150,"icount":60284693835,"now":130636}
+{"hook":"SetPort","tick":39152,"icount":60285512756,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":39154,"icount":60286688020,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":39154,"icount":60286690230,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":39154,"icount":60286690368,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":39154,"icount":60286690508,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":39154,"icount":60286690989,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":39154,"icount":60286692253,"text":"Click here to choose a new player name.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":39154,"icount":60286720896,"text":"Click here to choose a new player name.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":39154,"icount":60286746759,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":39156,"icount":60287730093,"now":130642}
+{"hook":"SetPort","tick":39158,"icount":60288557850,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":39160,"icount":60289667168,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":39160,"icount":60289669378,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":39160,"icount":60289669516,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":39160,"icount":60289669656,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":39160,"icount":60289670137,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":39160,"icount":60289671401,"text":"Click here to choose a new player name.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":39160,"icount":60289698726,"text":"Click here to choose a new player name.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":39160,"icount":60289724589,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":39161,"icount":60290247668,"now":130647}
+{"hook":"SetPort","tick":39163,"icount":60291032097,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":39165,"icount":60292153749,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":39165,"icount":60292155959,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":39165,"icount":60292156097,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":39165,"icount":60292156237,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":39165,"icount":60292156718,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":39165,"icount":60292157982,"text":"Click here to choose a new player name.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":39165,"icount":60292185307,"text":"Click here to choose a new player name.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":39165,"icount":60292211170,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"SetPort","tick":39167,"icount":60293359581,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":39167,"icount":60293359961,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":39168,"icount":60293375527,"now":130654}
+{"hook":"SetPort","tick":39169,"icount":60294146820,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":39171,"icount":60295265665,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":39171,"icount":60295267875,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":39171,"icount":60295268013,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":39171,"icount":60295268153,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":39171,"icount":60295268634,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":39171,"icount":60295269898,"text":"Click here to choose a new player name.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":39172,"icount":60295346656,"text":"Click here to choose a new player name.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":39172,"icount":60295372664,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":39172,"icount":60295651760,"now":130658}
+{"hook":"SetPort","tick":39174,"icount":60296479761,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":39176,"icount":60297595987,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":39176,"icount":60297598197,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":39176,"icount":60297598335,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":39176,"icount":60297598475,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":39176,"icount":60297598956,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":39176,"icount":60297600220,"text":"Click here to choose a new player name.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":39176,"icount":60297627545,"text":"Click here to choose a new player name.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":39176,"icount":60297653408,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"SetPort","tick":39178,"icount":60298566144,"port":"0xdd211a0","lr":"code+8daf0"}
+{"hook":"SetPort","tick":39189,"icount":60304020823,"port":"0xdd211a0","lr":"code+8da28"}
+{"hook":"SetPort","tick":39192,"icount":60305654896,"port":"0xdd211a0","lr":"code+8d950"}
+{"hook":"SetPort","tick":39192,"icount":60305679739,"port":"0xdd211a0","lr":"code+8d9c0"}
+{"hook":"SetPort","tick":39537,"icount":60475103015,"port":"0xdc23060","lr":"code+8d570"}
+{"hook":"SetPort","tick":39537,"icount":60475103545,"port":"0xdd1f580","lr":"code+50358"}
+{"hook":"TextFont","tick":39537,"icount":60475108967,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":39537,"icount":60475109105,"value":18,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":39537,"icount":60475109245,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":39537,"icount":60475109726,"value":1,"lr":"code+90a50"}
+{"hook":"StringWidth","tick":39537,"icount":60475109867,"text":"3456789 a lazy dog","lr":"code+90a68","port":"0xdd1f580","font":3,"size":18,"face":1,"width":198,"returnTick":39537}
+{"hook":"TextBackground::SetText:StringWidth","tick":39537,"icount":60475111155,"text":"3456789 a lazy dog","width":198,"portRect":[0,0,27,504],"font":3,"size":18,"style":1,"moveToH":17}
+{"hook":"DrawString","tick":39537,"icount":60475112293,"text":"3456789 a lazy dog","lr":"code+4b788","port":"0xdd1f580","font":3,"size":18,"face":1}
+{"hook":"DrawString","tick":39537,"icount":60475146937,"text":"3456789 a lazy dog","lr":"code+4b788","port":"0xdd1f580","font":3,"size":18,"face":1}
+{"hook":"SetPort","tick":39537,"icount":60475173695,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"SetPort","tick":39538,"icount":60475395204,"port":"0xdc23060","lr":"code+4a6fc"}
+{"hook":"ChangeTime","tick":39538,"icount":60475400410,"now":131024}
+{"hook":"SetPort","tick":39539,"icount":60476166030,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":39541,"icount":60477282790,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":39541,"icount":60477285000,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":39541,"icount":60477285138,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":39541,"icount":60477285278,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":39541,"icount":60477285759,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":39541,"icount":60477287023,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":39542,"icount":60477373658,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":39542,"icount":60477406284,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":39544,"icount":60478630452,"now":131030}
+{"hook":"SetPort","tick":39546,"icount":60479405259,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":39548,"icount":60480492713,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":39548,"icount":60480494923,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":39548,"icount":60480495061,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":39548,"icount":60480495201,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":39548,"icount":60480495682,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":39548,"icount":60480496946,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":39548,"icount":60480532337,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":39548,"icount":60480578744,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"SetPort","tick":39548,"icount":60480749760,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":39548,"icount":60480750294,"port":"0xdc23060","lr":"code+4a90c"}
+{"hook":"SetPort","tick":39549,"icount":60481070420,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"ChangeTime","tick":39553,"icount":60483284551,"now":131039}
+{"hook":"SetPort","tick":39555,"icount":60484100505,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":39557,"icount":60485217087,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":39557,"icount":60485219297,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":39557,"icount":60485219435,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":39557,"icount":60485219575,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":39557,"icount":60485220056,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":39557,"icount":60485221320,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":39557,"icount":60485254614,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":39557,"icount":60485286646,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":39560,"icount":60486214019,"now":131046}
+{"hook":"SetPort","tick":39561,"icount":60487002108,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":39563,"icount":60488103189,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":39563,"icount":60488105399,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":39563,"icount":60488105537,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":39563,"icount":60488105677,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":39563,"icount":60488106158,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":39563,"icount":60488107422,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":39563,"icount":60488140716,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":39564,"icount":60488187583,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":39566,"icount":60488728280,"now":131052}
+{"hook":"SetPort","tick":39567,"icount":60489492822,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":39570,"icount":60490667031,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":39570,"icount":60490669241,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":39570,"icount":60490669379,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":39570,"icount":60490669519,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":39570,"icount":60490670000,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":39570,"icount":60490671264,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":39570,"icount":60490719555,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":39570,"icount":60490751732,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":39572,"icount":60491277387,"now":131058}
+{"hook":"SetPort","tick":39573,"icount":60492095277,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":39576,"icount":60493211073,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":39576,"icount":60493213283,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":39576,"icount":60493213421,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":39576,"icount":60493213561,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":39576,"icount":60493214042,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":39576,"icount":60493215306,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":39576,"icount":60493248600,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":39576,"icount":60493280632,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":39578,"icount":60493789116,"now":131064}
+{"hook":"SetPort","tick":39579,"icount":60494591840,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":39581,"icount":60495694097,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":39581,"icount":60495696307,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":39581,"icount":60495696445,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":39581,"icount":60495696585,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":39581,"icount":60495697066,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":39581,"icount":60495698330,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":39582,"icount":60495748460,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":39582,"icount":60495780637,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":39585,"icount":60496712477,"now":131071}
+{"hook":"SetPort","tick":39586,"icount":60497528463,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":39589,"icount":60498658691,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":39589,"icount":60498660901,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":39589,"icount":60498661039,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":39589,"icount":60498661179,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":39589,"icount":60498661660,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":39589,"icount":60498662924,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":39589,"icount":60498696578,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":39589,"icount":60498728610,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":39592,"icount":60499906892,"now":131078}
+{"hook":"SetPort","tick":39593,"icount":60500638328,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":39595,"icount":60501777556,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":39595,"icount":60501779766,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":39595,"icount":60501779904,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":39595,"icount":60501780044,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":39595,"icount":60501780525,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":39595,"icount":60501781789,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":39595,"icount":60501815083,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":39596,"icount":60501861982,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":39598,"icount":60502417274,"now":131084}
+{"hook":"SetPort","tick":39599,"icount":60503183831,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":39601,"icount":60504269378,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":39601,"icount":60504271588,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":39601,"icount":60504271726,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":39601,"icount":60504271866,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":39601,"icount":60504272347,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":39601,"icount":60504273611,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":39601,"icount":60504306905,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":39602,"icount":60504355412,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":39604,"icount":60504924737,"now":131090}
+{"hook":"SetPort","tick":39605,"icount":60505690528,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":39607,"icount":60506777125,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":39607,"icount":60506779335,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":39607,"icount":60506779473,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":39607,"icount":60506779613,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":39607,"icount":60506780094,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":39607,"icount":60506781358,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":39607,"icount":60506814652,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":39607,"icount":60506846684,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":39610,"icount":60507482607,"now":131096}
+{"hook":"SetPort","tick":39611,"icount":60508263859,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":39613,"icount":60509365072,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":39613,"icount":60509367282,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":39613,"icount":60509367420,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":39613,"icount":60509367560,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":39613,"icount":60509368041,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":39614,"icount":60509384102,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":39614,"icount":60509417836,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":39614,"icount":60509449868,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":39616,"icount":60510018580,"now":131102}
+{"hook":"SetPort","tick":39617,"icount":60510771926,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":39619,"icount":60511911013,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":39619,"icount":60511913223,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":39619,"icount":60511913361,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":39619,"icount":60511913501,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":39619,"icount":60511913982,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":39619,"icount":60511915246,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":39620,"icount":60511963346,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":39620,"icount":60511995742,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":39623,"icount":60512992758,"now":131109}
+{"hook":"SetPort","tick":39624,"icount":60513775556,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":39626,"icount":60514863800,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":39626,"icount":60514866010,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":39626,"icount":60514866148,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":39626,"icount":60514866288,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":39626,"icount":60514866769,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":39626,"icount":60514868033,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":39627,"icount":60514916165,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":39627,"icount":60514949961,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":39629,"icount":60515492484,"now":131115}
+{"hook":"SetPort","tick":39630,"icount":60516294588,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":39632,"icount":60517387099,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":39632,"icount":60517389309,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":39632,"icount":60517389447,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":39632,"icount":60517389587,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":39632,"icount":60517390068,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":39632,"icount":60517391332,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":39633,"icount":60517439440,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":39633,"icount":60517471617,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":39635,"icount":60518052266,"now":131121}
+{"hook":"SetPort","tick":39636,"icount":60518804582,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":39638,"icount":60519905323,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":39638,"icount":60519907533,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":39638,"icount":60519907671,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":39638,"icount":60519907811,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":39638,"icount":60519908292,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":39638,"icount":60519909556,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":39638,"icount":60519942850,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":39638,"icount":60519974882,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":39641,"icount":60520578900,"now":131127}
+{"hook":"SetPort","tick":39642,"icount":60521309350,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":39644,"icount":60522454127,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":39644,"icount":60522456337,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":39644,"icount":60522456475,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":39644,"icount":60522456615,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":39644,"icount":60522457096,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":39644,"icount":60522458360,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":39644,"icount":60522492275,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":39645,"icount":60522539148,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":39647,"icount":60523404762,"now":131133}
+{"hook":"SetPort","tick":39648,"icount":60524201863,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":39651,"icount":60525316830,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":39651,"icount":60525319040,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":39651,"icount":60525319178,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":39651,"icount":60525319318,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":39651,"icount":60525319799,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":39651,"icount":60525321063,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":39651,"icount":60525354357,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":39651,"icount":60525386389,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":39654,"icount":60526555410,"now":131140}
+{"hook":"SetPort","tick":39655,"icount":60527287384,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":39657,"icount":60528431130,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":39657,"icount":60528433340,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":39657,"icount":60528433478,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":39657,"icount":60528433618,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":39657,"icount":60528434099,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":39657,"icount":60528435363,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":39657,"icount":60528470374,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":39658,"icount":60528517355,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":39660,"icount":60529067981,"now":131146}
+{"hook":"SetPort","tick":39661,"icount":60529850839,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":39663,"icount":60530937100,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":39663,"icount":60530939310,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":39663,"icount":60530939448,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":39663,"icount":60530939588,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":39663,"icount":60530940069,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":39663,"icount":60530941764,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":39664,"icount":60531002374,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":39664,"icount":60531034406,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":39666,"icount":60531574698,"now":131152}
+{"hook":"SetPort","tick":39667,"icount":60532340936,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":39669,"icount":60533420624,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":39669,"icount":60533422834,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":39669,"icount":60533422972,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":39669,"icount":60533423112,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":39669,"icount":60533423593,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":39669,"icount":60533424857,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":39669,"icount":60533458772,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":39669,"icount":60533490804,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":39672,"icount":60534074039,"now":131158}
+{"hook":"SetPort","tick":39673,"icount":60534857296,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":39675,"icount":60535945926,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":39675,"icount":60535948136,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":39675,"icount":60535948274,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":39675,"icount":60535948414,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":39675,"icount":60535948895,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":39675,"icount":60535950159,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":39675,"icount":60535983453,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":39676,"icount":60536092273,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":39678,"icount":60536624353,"now":131164}
+{"hook":"SetPort","tick":39679,"icount":60537355863,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":39681,"icount":60538493629,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":39681,"icount":60538495839,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":39681,"icount":60538495977,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":39681,"icount":60538496117,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":39681,"icount":60538496598,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":39681,"icount":60538497862,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":39682,"icount":60538546014,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":39682,"icount":60538578191,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":39685,"icount":60539591721,"now":131171}
+{"hook":"SetPort","tick":39686,"icount":60540360206,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":39688,"icount":60541484504,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":39688,"icount":60541486714,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":39688,"icount":60541486852,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":39688,"icount":60541486992,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":39688,"icount":60541487473,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":39688,"icount":60541488737,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":39688,"icount":60541522471,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":39688,"icount":60541554503,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":39693,"icount":60543802690,"now":131179}
+{"hook":"SetPort","tick":39695,"icount":60544670424,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":39697,"icount":60545758891,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":39697,"icount":60545761101,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":39697,"icount":60545761239,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":39697,"icount":60545761379,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":39697,"icount":60545761860,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":39697,"icount":60545763124,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":39698,"icount":60545811251,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":39698,"icount":60545843428,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":39700,"icount":60546336152,"now":131186}
+{"hook":"SetPort","tick":39701,"icount":60547153986,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":39704,"icount":60548291557,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":39704,"icount":60548293767,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":39704,"icount":60548293905,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":39704,"icount":60548294045,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":39704,"icount":60548294526,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":39704,"icount":60548295790,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":39704,"icount":60548329084,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":39704,"icount":60548361116,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":39705,"icount":60548962096,"now":131191}
+{"hook":"SetPort","tick":39707,"icount":60549811004,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":39709,"icount":60550950737,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":39709,"icount":60550952947,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":39709,"icount":60550953085,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":39709,"icount":60550953225,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":39709,"icount":60550953706,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":39709,"icount":60550954970,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":39709,"icount":60550988264,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":39709,"icount":60551020296,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":39712,"icount":60552051709,"now":131198}
+{"hook":"SetPort","tick":39714,"icount":60552862834,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":39716,"icount":60553949891,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":39716,"icount":60553952101,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":39716,"icount":60553952239,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":39716,"icount":60553952379,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":39716,"icount":60553952860,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":39716,"icount":60553954124,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":39716,"icount":60553987418,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":39716,"icount":60554019450,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":39719,"icount":60554632510,"now":131205}
+{"hook":"SetPort","tick":39720,"icount":60555335408,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":39722,"icount":60556480993,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":39722,"icount":60556483203,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":39722,"icount":60556483341,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":39722,"icount":60556483481,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":39722,"icount":60556483962,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":39722,"icount":60556485226,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":39722,"icount":60556518520,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":39722,"icount":60556550552,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":39725,"icount":60557144089,"now":131211}
+{"hook":"SetPort","tick":39726,"icount":60557928363,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":39728,"icount":60559013388,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":39728,"icount":60559015598,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":39728,"icount":60559015736,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":39728,"icount":60559015876,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":39728,"icount":60559016357,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":39728,"icount":60559017621,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":39728,"icount":60559050915,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":39729,"icount":60559098057,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":39731,"icount":60559639500,"now":131217}
+{"hook":"SetPort","tick":39732,"icount":60560405476,"port":"0xdc23060","lr":"code+4b244"}
+{"hook":"SetPort","tick":39735,"icount":60561619021,"port":"0xdd205c0","lr":"code+50358"}
+{"hook":"TextFont","tick":39735,"icount":60561621231,"value":3,"lr":"code+13a70"}
+{"hook":"TextSize","tick":39735,"icount":60561621369,"value":9,"lr":"code+13a7c"}
+{"hook":"TextFace","tick":39735,"icount":60561621509,"value":1,"lr":"code+13a88"}
+{"hook":"TextMode","tick":39735,"icount":60561621990,"value":1,"lr":"code+90a50"}
+{"hook":"DrawString","tick":39735,"icount":60561623254,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"DrawString","tick":39735,"icount":60561656548,"text":"Choose your color, enter your name, and click “OK”.","lr":"code+4b788","port":"0xdd205c0","font":3,"size":9,"face":1}
+{"hook":"SetPort","tick":39735,"icount":60561688580,"port":"0xdc23060","lr":"code+54948"}
+{"hook":"ChangeTime","tick":39736,"icount":60562208172,"now":131222}
+{"hook":"SetPort","tick":39738,"icount":60563082950,"port":"0xdc23060","lr":"code+4b244"}

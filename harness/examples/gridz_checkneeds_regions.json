@@ -1,4 +1,4 @@
 {
  "dt": {"addr": "r2+0x668c", "size": 4},
- "aiController": {"addr": "r3", "size": "0x204", "at": ["code+0x61670"]}
+ "aiController": {"addr": "r3", "size": "0x204", "at": ["code+0x61670", "code+0x613c0"]}
 }
