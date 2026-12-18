@@ -92,6 +92,7 @@ The first-level phases:
 | Builder 5 | 6 | robot, sensor, shadow (UnderSprite) |
 | Hacker 5 | 8 | robot (FlailPieceSprite), flail ball, sensor, shadow |
 | Enslaver | 24 | robot, sensor, arm, 9 arm pieces |
+| a Hacker Blip on the radar, when the option is on | 2 | the blip (a Background, `MakeHackerBlip`) |
 | each AI player's first think in a level | 7 | collections in `ComputeEnergyRatios` @ `0x100621b0`, `ComputeTilePercentRatios` and `ComputePostRatios` @ `0x10063c50` |
 | each AI player's first `CheckPostSpots` @ `0x10064e60` or `PostSpotAvailable` @ `0x10064f50` in a level | 1 | `CreateCollection(+0x18c)` |
 | the first time player 1's selection list is filled in a level | 2 | `UIPGSelector+0xf8` KeyedCollection and its collection; freed at the level's end |
