@@ -158,6 +158,29 @@ The scalers then step through the kept source:
 
 This matches every logged draw in bullet-seeds-1's `draws.jsonl`. At 12201 the bottom edge cuts 35 of 46 rows, and q = trunc(35 · 90 / 46) = 68 leaves 22 source rows for 11.
 
+### The ground is stepped in 16.16 fixed point with floor multiplies
+
+A FastBoard level's ground is drawn by `FastBoard::AddToScene` → `DrawBoardTilesBB` @ `0x1005ca50` → `DrawBoardTilesPPC_BoardBuffer_NoRotation` @ `0x1005cb30`. The draw has no rotation and no float math after `X2Fix`. `OffScreen::DrawGroundTilesPD` belongs to `Ground`, not to FastBoard. Every fixed-point multiply is `mulhw`/`mullw` joined to the middle 32 bits of the 64-bit product, which is floor(a·b / 65536). Everything below is 16.16 fixed point, with texels at 128 per tile (64/3 per unit):
+
+```text
+// per frame; the camera position is FastBoard+0x32c
+xT  = fmul(X2Fix(camX), 0x155555);  zT = fmul(X2Fix(camZ), 0x155555)
+nFH = X2Fix(camY) * -192
+// per offscreen row r, from 323 (bottom) up to 32; screen row 134 + r
+negD  = trunc(nFH / (r + 1))                      // divw
+negDT = fmul(fmul(negD, 64 << 16), 0x5555)        // -depth in texels
+if r == 323: base = negDT - (768 << 16)
+if negDT - base <= 0: rows r..32 are 0xFF; stop   // depth reaches the bottom row's + 36 units
+step = fmul(fmul(negD, -0x5555), 0x5555)          // texels per pixel
+span = step * 320
+skip = 378<<16 < span ? (trunc((span - (378<<16)) / step) + 2) >>> 2 : 0   // whole 4-pixel words
+X = xT - span;  Z = zT + negDT
+pixels [0, 4·skip) and [640 − 4·skip, 640) are 0xFF
+pixel i in between samples world texel (X + i·step) >> 16, Z >> 16
+```
+
+The clip table `BuildRectangleOffsets` builds holds 378 (texels) in all 1024 entries. Rows 0–31 are never written by this function. The board buffer holds an 8×8-tile window that `UpdateBoardBuffer` refills around the camera's tile. Because each level's camera starts at tile (N−1, N−1), the sampled slot is the world tile's own image. Tiles off the board show Collection item 6. `X2Fix` is assumed to round to nearest.
+
 ### A lost player's gauge keeps its bar and loses its digits
 
 `PlayerPieceSprite::PlayerHasLost` @ `0x1008c9e0` runs once, guarded by `+0x190`. It removes the player from the board and removes its pieces, then calls `UIPGController::ClearBar` @ `0x10078590` on the piece's controller, which sets the gauge's score `+0x15a` to −1. `VerticalGuageDirect::AddToScene` @ `0x1006e140` always draws the bar from `+0x1c`, clamped to 0–100. It calls `DrawScore` only when `+0x15a ≠ −1`. `UIPGController::PrivateChange` also sets −1 each pass while `IsInGame` (`+0x18e`) is 0.
