@@ -1,0 +1,71 @@
+{
+ "machine": {
+  "os_disk": "/home/user/workspace/repo/harness/work/os9/macos922.qcow2",
+  "via": "pmu",
+  "ram_mb": 256,
+  "resolution": "640x480x32",
+  "icount_shift": 5,
+  "rtc_base": "1998-01-01T12:00:00",
+  "extra_disks": [
+   "/home/user/workspace/repo/harness/work/gridz15.img"
+  ],
+  "snapshot": "start",
+  "lowmem_phys": 16384
+ },
+ "ticks": 29120,
+ "capture_every": 30,
+ "regions": {},
+ "code_base": "0x3e2cdc40",
+ "frame_pcs": [
+  1043510288,
+  1043298416,
+  1043335776,
+  1043386128,
+  1043703328,
+  1043385056,
+  1043385520,
+  1043371376
+ ],
+ "pokes": [
+  {
+   "pc": 1043371376,
+   "hit": 1,
+   "addr": "r3+0x30a",
+   "bytes": "00001000",
+   "deref": [
+    "0x14",
+    "0x0",
+    "0x14e"
+   ]
+  },
+  {
+   "pc": 1043371376,
+   "hit": 2,
+   "addr": "r3+0x30a",
+   "bytes": "00001000",
+   "deref": [
+    "0x14",
+    "0x0",
+    "0x14e"
+   ]
+  },
+  {
+   "pc": 1043371376,
+   "hit": 3,
+   "addr": "r3+0x30a",
+   "bytes": "00001000",
+   "deref": [
+    "0x14",
+    "0x0",
+    "0x14e"
+   ]
+  }
+ ],
+ "ret_hooks": {
+  "1043794120": "Random",
+  "1043704192": "AddToken",
+  "1043704272": "RemoveToken",
+  "1043648736": "ChangeOwner"
+ },
+ "rr": "record"
+}

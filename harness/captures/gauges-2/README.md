@@ -22,3 +22,9 @@ Options: `--every 300 --code-base 0x3e2cdc40 --ticks 13794`, `--regions examples
 - `state.jsonl`, `inputs.json`, `inputs_applied.jsonl`, `keys.jsonl`, `run.json`, `qemu_args.json`: the recording.
 
 On ci.sh's skip list for now: `compare-capture` matches robots, camera, tool, posts and draw call sites but diverges at game frame 35, where the engine draws two more `DoRandomMove` numbers than the original's six.
+
+## AI needs at each CheckNeeds, ticks 10540–10790 (`check-needs.jsonl`)
+
+From a replay of this recording to tick 10800 with `examples/gridz_checkneeds_regions.json`, which reads 0x204 bytes of the controller at every `AIPGController4::CheckNeeds` entry (code+0x61670) in the window. Rows, in instruction order: `ChangeTime` (`now`, `dt`), `CheckNeeds` and the `Controller::CheckState` (code+0x5e8c0) it sends. Each `CheckNeeds` row decodes `owner` (+0xfc), `needThreshold` (+0x144, always 500), `prevNeed` (+0x14e, the needs as ComputeNeeds found them, after clamping), `need` (+0x158: territory, builder, striker, hacker, energy), `needBonus` (+0x162), `energy` (+0x16c), `percentOwned`, `claimedPercent`, the post counts, the robot counts per level, `waitEnergyTimer` and the three costs; `raw` holds all 0x204 bytes. No Random number is drawn in the window.
+
+Player 9 (controller 0xdd32c40) is the 8th CheckNeeds of each pass. Its territory need climbs to 988 at pass 10765. At the next entry (pass 10774, tick 10776) `prevNeed` reads 938, so something took 50 off it between the two decisions, and the recompute raises it to 999, equal to the builder need. `CheckNeeds` takes territory on the tie (the builder needs a strictly larger margin) and sends 0xbb9. Until then every one of its decisions was 0xbba.
