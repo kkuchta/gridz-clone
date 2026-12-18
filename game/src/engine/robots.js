@@ -492,7 +492,10 @@ export class WorkerController extends Controller {
 
 // AttackerRobotController (strikers).
 export class AttackerController extends WorkerController {
-  constructor(robot) { super(robot); this.cooldown = 0; this.bored = robot?.type === 0x2f ? 210 : 150; this.guard = null; }
+  constructor(robot) {
+    super(robot); this.cooldown = 0; this.bored = robot?.type === 0x2f ? 210 : 150; this.guard = null;
+    this.patrol = [0, 0, 0]; this.patrolOut = false; // +0x180, +0x18c
+  }
   defaultPriority() { return 0x867; }
   spread() { return false; }
   preScan(r, g) { this.checkTileObstacles(r, g); }
@@ -528,10 +531,41 @@ export class AttackerController extends WorkerController {
     }
   }
 
+  // SetTargetPriority @ 0x10071840. Patrol (0x869) saves the robot's position (+0x15c) and heads
+  // for the furthest of its own posts within 4 tiles (+0x180, +0x18c set), or holds its spot
+  // (0x86c) when it has none. Guard (0x868) from the human's menu takes the selector's next
+  // selection (GetNextSelection @ 0x100750c0, whose filter the decompile drops: not ported); the
+  // guarded robot otherwise comes from PossibleTarget.
   setTargetPriority(r, g, id) {
     this.priority = id;
-    if (id === 0x867) this.guard = null;
+    if (id === 0x867 || id === 0x869 || id === 0x86c) this.guard = null;
     if (id === 0x86c || id === 0x869) this.saved = r.pos.slice();
+    if (id === 0x869) {
+      const post = g.board.findFurthestPost(r, true, null);
+      if (!post) this.priority = 0x86c;
+      else { this.patrol = post.pos.slice(); this.patrolOut = true; }
+    }
+  }
+
+  // DoNormalMove's last resort (0x100711e0, Enslaver 0x1006c6d0, Striker 4 0x1006d4c0): a patrol
+  // walks to within 0.7 of its far point or its saved one and turns back; a hold walks back to
+  // within 0.5 of its saved spot; anything else moves at random.
+  commandMove(r, g) {
+    if (this.priority === 0x869) { if (this.homeIn(r, g, this.patrolOut ? this.patrol : this.saved, 0.7)) this.patrolOut = !this.patrolOut; }
+    else if (this.priority === 0x86c) this.homeIn(r, g, this.saved, 0.5);
+    else this.doRandomMove(r, g);
+  }
+
+  // GuideRobot @ 0x10071c40: a patrolling robot steered for more than a tick patrols from where it
+  // is to the point its speed times the ticks ahead, along its heading before the turn.
+  guide(r, g, angle, ticks) {
+    if (ticks > 1 && this.priority === 0x869) {
+      this.saved = r.pos.slice();
+      const d = f32(r.gears * ticks), a = r.rot[1];
+      this.patrol = [f32(this.saved[0] - Math.trunc(d * fastSin(a))), 0, f32(this.saved[2] - Math.trunc(d * fastCos(a)))];
+      this.patrolOut = true;
+    }
+    super.guide(r, g, angle, ticks);
   }
 
   doNormalMove(r, g) { // @ 0x100711e0
@@ -542,8 +576,7 @@ export class AttackerController extends WorkerController {
     if (this.target) this.homeInTarget(r, g, 0);
     else if (this.guard?.alive) this.homeIn(r, g, this.guard.pos, WPT);
     else if (this.findClearDirection(r, g)) { /* moved */ }
-    else if (this.priority === 0x86c) this.homeIn(r, g, this.saved, 0.5);
-    else this.doRandomMove(r, g);
+    else this.commandMove(r, g);
   }
 }
 
@@ -578,8 +611,7 @@ export class EnslaverController extends AttackerController {
     if (this.target) this.homeInTarget(r, g, 4.5);
     else if (this.guard?.alive) this.homeIn(r, g, this.guard.pos, WPT);
     // Slot 0x74 here is the attacker's TurnToBestDirection, which returns false.
-    else if (this.priority === 0x86c) this.homeIn(r, g, this.saved, 0.5);
-    else this.doRandomMove(r, g);
+    else this.commandMove(r, g);
   }
   // CheckWhipping @ 0x1006c8d0: the timer counts down by dt every call. Once it is below 1, swing
   // if something attractive lies within 1.5 · 6 = 9 ahead and reset it to 60, else hold it at 0.
@@ -982,8 +1014,7 @@ export class Striker4Controller extends AttackerController {
     if (this.target) this.homeInTarget(r, g, 9);
     else if (this.guard?.alive) this.homeIn(r, g, this.guard.pos, WPT);
     // Slot 0x74 here is TurnToBestDirection, which returns false for strikers.
-    else if (this.priority === 0x86c) this.homeIn(r, g, this.saved, 0.5);
-    else this.doRandomMove(r, g);
+    else this.commandMove(r, g);
   }
 }
 

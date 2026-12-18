@@ -67,6 +67,25 @@ export class Board {
     return false;
   }
 
+  // FindFurthestPost @ 0x100833b0: the post sites within 4 tiles of the Thing (x outer, y inner,
+  // up to 4 tiles before and 3 after), owned by its owner (`mine`) or not, other than `exclude`;
+  // the one whose post is strictly furthest away, or null.
+  findFurthestPost(thing, mine, exclude) {
+    const [tx, ty] = world2Tile(thing.pos);
+    let best = 0, found = null;
+    for (let x = 2 * tx - 8; x < 2 * tx + 8; x += 2) {
+      for (let y = 2 * ty - 8; y < 2 * ty + 8; y += 2) {
+        if (x < 0 || y < 0 || x >= this.stride || y >= this.stride) continue;
+        const i = x + this.stride * y, t = this.thing[i];
+        if ((this.owner[i] === thing.owner) !== mine || !t || t === exclude) continue;
+        const dx = f32(t.pos[0] - thing.pos[0]), dy = f32(t.pos[1] - thing.pos[1]), dz = f32(t.pos[2] - thing.pos[2]);
+        const d = f32(Math.sqrt(f32(f32(f32(dx * dx) + f32(dy * dy)) + f32(dz * dz))));
+        if (best < d) { best = d; found = t; }
+      }
+    }
+    return found;
+  }
+
   addToken(tx, ty, thing) { // @ 0x10082e60
     const i = this.tileIdx(tx, ty);
     this.token[i] = 1; this.flags[i] = 0x20; this.thing[i] = thing;
