@@ -535,12 +535,13 @@ export class AttackerController extends WorkerController {
 
   // SetTargetPriority @ 0x10071840. Patrol (0x869) saves the robot's position (+0x15c) and heads
   // for the furthest of its own posts within 4 tiles (+0x180, +0x18c set), or holds its spot
-  // (0x86c) when it has none. Guard (0x868) from the human's menu takes the selector's next
-  // selection (GetNextSelection @ 0x100750c0, whose filter the decompile drops: not ported); the
-  // guarded robot otherwise comes from PossibleTarget.
+  // (0x86c) when it has none. Guard (0x868) for player 1 takes the selector's next selected robot
+  // that is not a striker (GetNextSelection(1, 1) at 0x100718c4), or none; the guarded robot
+  // otherwise comes from PossibleTarget.
   setTargetPriority(r, g, id) {
     this.priority = id;
     if (id === 0x867 || id === 0x869 || id === 0x86c) this.guard = null;
+    if (id === 0x868 && r.owner === 1 && g.cursor) this.guard = g.cursor.controller.getNextSelection(true, 1);
     if (id === 0x86c || id === 0x869) this.saved = r.pos.slice();
     if (id === 0x869) {
       const post = g.board.findFurthestPost(r, true, null);

@@ -435,6 +435,15 @@ test('the selection list keeps duplicates and a menu command reaches every liste
   assert.deepEqual([a.controller.stbl, b.controller.stbl], [1007, 1007]);
 });
 
+test('a guard order takes the next selected non-striker after the selector\'s cursor, and the next order moves on', () => {
+  const g = new Game({ levels, level: 0 });
+  const b1 = g.makeRobot(0x28, 1, [39, 0, 39]), x = g.makeRobot(0x2e, 1, [39, 0, 39]), b2 = g.makeRobot(0x28, 1, [39, 0, 39]);
+  g.cursor.controller.selected = [b1, x, b2];
+  const guards = [1, 2, 3].map(() => { x.controller.setTargetPriority(x, g, 0x868); return x.controller.guard; });
+  // The cursor steps before it reads, so the first pick is past entry 0, and strikers are skipped.
+  assert.deepEqual(guards, [b2, b1, b2]);
+});
+
 test('a custom level rolls the computer players\' robot levels from the token count', () => {
   // A stub stream that answers range - 1 and logs each range, so every draw shows.
   const roll = t => {

@@ -121,6 +121,7 @@ export class SelectorController extends Controller {
     // its select flag set. AddWithKey appends without checking, so a piece the sensor and the
     // cursor both report in one pass is listed twice (selection-2, release pass).
     this.selected = [];
+    this.nextIndex = 0;       // +0xfc, GetNextSelection's place in that list
     this.rectSelect = false;  // +0xf7: a selection rectangle is being drawn
     this.rectStart = [0, 0, 0]; // +0x104: the cursor where the rectangle began
     this.rectEnd = [0, 0, 0];   // +0x110: the cursor when it was last over the view
@@ -302,6 +303,20 @@ export class SelectorController extends Controller {
       }
     }
     if (done) { this.dragging = false; this.rectSelect = false; }
+  }
+
+  // GetNextSelection @ 0x100750c0: after VerifyPiece drops the dead, step the cursor round the
+  // selected list (wrapping to 0 at its length) at most once per entry, and return the first piece
+  // of the kind (0 builders, 1 strikers, 2 hackers) or, with `exclude`, of any other type.
+  getNextSelection(exclude, kind) {
+    this.selected = this.selected.filter(p => p.alive);
+    const n = this.selected.length, lo = 0x28 + 5 * kind;
+    for (let k = 0; k < n; k++) {
+      if (++this.nextIndex >= n) this.nextIndex = 0;
+      const p = this.selected[this.nextIndex];
+      if ((p.type >= lo && p.type <= lo + 4) !== exclude) return p;
+    }
+    return null;
   }
 
   // CheckCommandMenu @ 0x10075ad0. Holding the mouse within 10 pixels of the drag start for
