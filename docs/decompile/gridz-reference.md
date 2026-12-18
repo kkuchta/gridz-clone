@@ -355,6 +355,31 @@ The code uses PowerPC single-precision instructions (`fadds`, `fmuls`, `fmadds`,
 - **Loading.** `StartGame` @ `0x1002c000` shows `Loading2.PICR` (the Toolbots loading screen) through the scene's slot 0x4c before `PopulateLevel1`. The board appears only after setup ends.
 - **Level summary.** `ShowLevelSummery` @ `0x10041030` (called from `PopulateLevel1` before the tokens) only adds text. In a saved campaign (`+0xbc6` set), it adds "Level N" at (horizontal shift + 0x26, 0x2c), with N = `GetLastLevel() + 1`. In a network game, it adds chat lines and a text line at (shift + 0x26, 0x3a). It makes no RNG calls. `ShowGameSummery` @ `0x1003f2d0` (the end-of-game screen) reaches no RNG call through direct calls.
 
+### Screen modes 5 and 6 scale the view, not the art
+
+The screen mode m (`GDCPrefs::GetScreenMode` @ `0x1000ba40`: the prefs word `+0x228`, 4 if above 6 or below 2, then `Window::CheckScreenMode` @ `0x1004c070`, which drops it to screenWidth / 160 when 160·m is wider than the screen) is 4 for 640×480, 5 for 800×600 and 6 for 960×720. `StartGame` @ `0x1002c000` raises anything below 4 to 4. The mode changes only these sizes and positions. Every piece of art, the projection and every console offset stays as in mode 4.
+
+| What | Rule | m = 4 | m = 5 | m = 6 (1024×768) |
+|---|---|---|---|---|
+| Scene rect `+0x54` | `PGScene::SetViewOffset` @ `0x10006b30`: 160m × 120m, left = trunc(trunc((portW − 160m)/2)/32)·32, top = trunc((portH + mbar − 120m)/2) + trunc(20m/4). The port is the full-screen window's, and `GetCurrentMBarHeight` @ `0x10096ee0` returns 0 here (the frames fit only 0). | (0, 20) | (0, 25) | (32, 54) |
+| View offscreen | `UseWindow(window, 160m, 81m)` (HalfScene @ `0x10004de0`, from `StartGame` at `0x1002c088`) | 640×324 | 800×405 | 960×486 |
+| View on screen | `SetViewOffset(0, 0x86, m)`: scene origin + (trunc(m·0/4), 134). The 134 is not scaled. | rows 154–477 | rows 159–563 | rows 188–673, x 32–991 |
+| Registration point | `GetRegistrationPoint` @ `0x10006390`: (W/2, 0) of the view rect | (320, 0) | (400, 0) | (480, 0) |
+| Projection | `SetScale(64, −64, 2)` (`SetupScene`, table `0x100a4174`) in every mode, so F stays 192 at depth z/3 | | | |
+| Horizontal shift `+0x6c` | `ComputeShiftH` @ `0x10006a10` (called from `StartGame` at `0x1002c1d0`, after `SetViewOffset`'s own value): (160m − console art width)/2, the art 640 wide | 0 | 80 | 160 |
+| Summary centre | `ShowGameSummery` @ `0x1003f2d0`: half the view offscreen's width (`GetBounds`); signs at centre ± 100 | 320 | 400 | 480 |
+| Menus and title | `ClearGame` @ `0x10033ec0`, `ClearGameToFullScreen` @ `0x10037950`: `UseWindow(160m, 115m)`, `SetViewOffset(0, 0, m)` | 640×460 | 800×575 | 960×690 |
+
+The frames confirm the scene rect: screen-mode5-1's view ends at row 563 and screen-mode6-1's at row 673, and mode 6's ground starts at x 32.
+
+**Console pieces sit at the scene origin plus (shift + x, y).** Pieces of Maker class 0x8a, the gauges, the radar and the bars get their point from `PGScene::OffsetToView` @ `0x100069b0` (h + scene left + shift, v + scene top). Class-0x89 pieces add the shift themselves (`GetHorizontalShift` @ `0x10006d00`). So every mode-4 console coordinate holds with the shift added: ConsoleStrip (0), the palette buttons (0x52 + 0x20k), RobotNames (570, 18), Spring Ball (459, 18), YellowRingBottom (502, 36), YellowRingTop (471, −56), YellowRingRight (640, −33), Spring (242, 41), `MakeGuages`' gauges and ball (`0x10032120`), the radar (`SetRadarOffset(0x120, 5)`, PGScene @ `0x100068e0`), `ComputeBarLocation` @ `0x10035610`, and `NewPlayer`'s ring (6, 36). Text lines live in the view: "Level N" at (shift + 0x26, 0x2c), the token count at (shift + 0x24, 0x14) and the timed game's lines at (shift + 0x23c, 0x40 and 0x4c). **The help line takes no shift.** `PopulateLevel1` calls `MakeHelpLine(0x32, 0x14, 4)` with fixed numbers.
+
+**`MakePalette` @ `0x1002e860` adds pieces in modes 5 and 6** (`0x1002eff4` onwards):
+- Mode 5: Black80.PICR at (0, 0) and at (shift + 640, 0). Mode 6: Black160.PICR at the same two points. Both are class 0x89, positioning mode 0, transfer mode 0, always in the scene, and they cover the strips beside the console art.
+- Mode 4: YellowRingBottomRight.PICR is class 0x8a at `OffsetToView(640, 0x84)`. Modes 5 and 6: it is class 0x89 at (shift + 640, −1.0) instead (float `0x100a41a8`), in positioning mode 0 with transfer mode 0x24.
+
+**The ground and culling don't depend on the mode.** `DrawBoardTilesPPC_BoardBuffer_NoRotation` @ `0x1005cb30` reads its size from the view pixmap's bounds. It starts at row H − 1 with divisor H, stops at row 32, writes W/4 words per row, and uses span = step · (W/2). The far cutoff (768 texels) comes from the board buffer, and `BuildRectangleOffsets` @ `0x100849e0` fills its table with 378 · 65536 whatever the mode. `IsLocationVisible` @ `0x10084cd0` uses the same table and the board-derived `+0x3ce` (set at `0x1008430c`). So a wider view blanks more of each far row's sides, and sprites are culled at the same ±17.34 and 36 units. The sprite clip is the view port's own bounds, so in mode 4 it is h [16, 656) and in mode m presumably [16, 16 + 160m). That the 16-byte gap stays the same is not checked.
+
 ## Input
 
 The human's piece, its move keys and clamp, and how the camera follows it are in [player.md](player.md).
