@@ -15,11 +15,31 @@ import { world2Tile } from './engine/board.js';
 import { LABELS as MENU_LABELS, HELP_AT as MENU_HELP_AT, SETUP, CUSTOM, SAVED, NAME_DIALOG, OPTIONS_AT, HELP_HUB, HELP_COMPASS, TUTORIAL_TEXT, CREDIT_LINES } from './menus.js';
 import { MOVIE_AT, USE_AT, UNUSE_AT, OK_AT, CANCEL_AT, SLOT_AT } from './engine/robot-options.js';
 
-export const W = 640, H = 460;
-const VIEW_Y = 134, CX = 320, CY = 133, F = 192;
-// The 3D view is 324 rows tall (the offscreen's bottom edge, v 324); the two rows under it stay
-// black in every capture.
-const VIEW_H = 324;
+// The window fills the screen under the 20-row menu bar: 640 × 460 in screen mode 4, 800 × 580 in
+// mode 5 and 960 × 700 in mode 6, on each mode's own screen. A capture may run a mode on a larger
+// screen (screen-mode6-1: mode 6 on 1024 × 768), and its replay names that screen. The mode m scales sizes and
+// offsets only; the art and F stay as in mode 4 (gridz-reference.md, "Screen modes 5 and 6 scale
+// the view, not the art"). PGScene::SetViewOffset @ 0x10006b30 puts the scene's origin at
+// left trunc(trunc((screenW − 160m) / 2) / 32) · 32 and top (screenH − 120m) / 2 + 5m. The view
+// (UseWindow in StartGame) is 160m × 81m from the origin plus (0, 134), with its registration point
+// at the middle of its top edge, so the horizon (CY) is the row above it. The Console sits at the
+// origin plus ComputeShiftH's (160m − 640) / 2 across, drawn in its mode-4 coordinates.
+// In mode 4 the view is 324 rows tall, and the two rows under it stay black in every capture.
+export let W = 640, H = 460;
+let VIEW_X = 0, VIEW_Y = 134, VIEW_W = 640, VIEW_H = 324, CX = 320, CY = 133, MODE = 4, SHIFT = 0, OX = 0, OY = 0;
+const F = 192, STRIP_Y = 134, SCREENS = { 4: [640, 480], 5: [800, 600], 6: [960, 720] };
+export function setScreenMode(m, screen) {
+  MODE = SCREENS[m] ? m : 4;
+  const [sw, sh] = screen ?? SCREENS[MODE];
+  W = sw; H = sh - 20;
+  const left = Math.trunc(Math.trunc((sw - 160 * MODE) / 2) / 32) * 32, top = (sh - 120 * MODE) / 2 + 5 * MODE - 20;
+  SHIFT = (160 * MODE - 640) / 2;
+  VIEW_X = left; VIEW_Y = top + STRIP_Y; VIEW_W = 160 * MODE; VIEW_H = 81 * MODE;
+  CX = VIEW_X + VIEW_W / 2; CY = VIEW_Y - 1;
+  OX = left + SHIFT; OY = top;
+}
+// The view's first row and the row past its last, in the window.
+export const viewRows = () => [VIEW_Y, VIEW_Y + VIEW_H];
 // Camera::GetScale(d) is d · 2 / 6 (SetScale z over SetCameraDistance), and AnimWorld::DrawFrame
 // shrinks a sheet's art by its #Img scale over that, so art draws at its own size at depth
 // 3 · scale: 9 for robots and posts, 6 for tokens and the home robot.
@@ -105,22 +125,23 @@ export function screenToWorld(game, sx, sy) {
 // is 128 texels) and FixMul by 0x155555 (128 / 6) turns world units into texels. A row starts at
 // camX · 128/6 − 320 · step and its texel row is camZ · 128/6 − depth · 128/6. Rows stop 768 texels
 // past the bottom row's (323) depth, and each side blanks whole 4-pixel blocks, ((half − 378) / step + 2)
-// >> 2 of them, where half = 320 · step (BuildRectangleOffsets' 378 texels).
+// >> 2 of them, where half = (view width / 2) · step (BuildRectangleOffsets' 378 texels, in every
+// screen mode, so a wider view blanks more of each far row).
 const X2Fix = v => Math.round(v * 65536);
 const fixMul = (a, b) => Math.floor((a * b) / 65536);
 function drawGround(ctx, game, art, cam, buf) {
-  const b = game.board, N = b.N, out = buf.u32, w = W, rows = H - VIEW_Y;
+  const b = game.board, N = b.N, out = buf.u32, w = VIEW_W;
   const tex = [art.board];
   for (const p of game.players) tex[p.owner] = playerTexture(art, p.owner);
   const Y = X2Fix(cam.pos[1]), X0 = fixMul(X2Fix(cam.pos[0]), 0x155555), Z0 = fixMul(X2Fix(cam.pos[2]), 0x155555);
   const zOf = R => fixMul(Math.trunc((-192 * Y) / (R + 1)) * 64, 0x5555);
   const limit = zOf(VIEW_H - 1) - 768 * 65536;
-  for (let row = 0; row < rows; row++) {
+  for (let row = 0; row < VIEW_H; row++) {
     let o = row * w;
     const z = zOf(row);
-    if (row >= VIEW_H || Y <= 0 || z - limit < 1) { out.fill(BLACK, o, o + w); continue; }
+    if (Y <= 0 || z - limit < 1) { out.fill(BLACK, o, o + w); continue; }
     const step = fixMul(fixMul(Math.trunc((-192 * Y) / (row + 1)), -0x5555), 0x5555);
-    const half = fixMul(step, 320 * 65536);
+    const half = fixMul(step, (VIEW_W / 2) * 65536);
     const blank = half > 378 * 65536 ? (Math.trunc((half - 378 * 65536) / step) + 2) >> 2 : 0;
     const tz = (z + Z0) >> 16, tileZ = Math.floor(tz / 128), fz = ((tz % 128) + 128) % 128;
     let X = X0 - half + step * 4 * blank;
@@ -134,7 +155,7 @@ function drawGround(ctx, game, art, cam, buf) {
     }
     out.fill(BLACK, o, o + 4 * blank);
   }
-  ctx.putImageData(buf.data, 0, VIEW_Y);
+  ctx.putImageData(buf.data, VIEW_X, VIEW_Y);
 }
 
 // Robot art: the animation list's current step picks the sheet frame, and the heading less the
@@ -307,9 +328,11 @@ function drawSprites(ctx, game, art, ui, cam) {
     }
   }
   // The 3D cursor (TestCursor3dSprite), where the simulation put it while the mouse is in the
-  // view: Arrow.PICR, cycling its six 5-tick frames (Cursor Control). Opponents' pieces draw
-  // nothing: EnemyAI.PICR is blank.
-  const cursor = game.cursor, arrow = art.arrow.frames[cycle(game, 'cursor', art.arrow.frames.length)];
+  // view: Arrow.PICR, cycling its six frames (Cursor Control). Its controller's nextStepTime stays
+  // 1, so CheckNextStep moves the frame once every pass, before that pass's Project (selection-3
+  // cursor-copyframe.jsonl: frame 5 in the 12474 pass, 0 in 12481, 1 in 12490). Opponents' pieces
+  // draw nothing: EnemyAI.PICR is blank.
+  const cursor = game.cursor, arrow = art.arrow.frames[everyPass(game, 'cursor', art.arrow.frames.length)];
   // PrivateUpdate draws the scene before it runs CheckCursorIcon, so each pass shows the tool icon
   // the previous pass chose after its draw (enslaver-1 13380 still shows the Saw just after the
   // purchase put the post tool back), at the cursor's current position. That choice saw the tool
@@ -372,7 +395,7 @@ function drawSprites(ctx, game, art, ui, cam) {
   // Shadows (UnderSprites, filed by a constant far z) draw first, in Thing order.
   list.sort((a, b) => Number(!!b.ground) - Number(!!a.ground) || (a.ground ? 0 : a.at - b.at));
   ctx.save();
-  ctx.beginPath(); ctx.rect(0, VIEW_Y, W, VIEW_H); ctx.clip();
+  ctx.beginPath(); ctx.rect(VIEW_X, VIEW_Y, VIEW_W, VIEW_H); ctx.clip();
   for (const s of list) {
     if (s.filler) continue;
     const [x, y, d] = s.p, { scale, dx, dy } = s.place, k = (ART_DEPTH * scale) / d;
@@ -422,12 +445,12 @@ function drawFrame(ctx, img, frame, x, y, s, center, dx, dy, flip) {
   const cx = flip ? fw - cx0 - img.width : cx0, ox = center ? 0 : dx, oy = center ? 0 : dy;
   const left = CX + Math.trunc(x - CX) - (L(fw) >> 1) + L(cx + ox);
   const top = Math.trunc(y) + 1 - (center ? L(fh) >> 1 : L(fh)) + L(cy + oy);
-  const bottom = VIEW_Y + VIEW_H;
-  if (w <= 0 || h <= 0 || top >= bottom || left >= W) return;
+  const bottom = VIEW_Y + VIEW_H, right = VIEW_X + VIEW_W;
+  if (w <= 0 || h <= 0 || top >= bottom || left >= right) return;
   // OffScreen::Copy clips the left edge, then the right: an edge that cuts c pixels drops
   // trunc(c · source / destination) source columns, from the frame's own end on that side, or from
   // the opposite end for a mirrored frame (enslaver-2 12000 and 15000, bullet-seeds-1 14130).
-  const cutL = Math.max(0, -left), cutR = Math.max(0, left + w - W);
+  const cutL = Math.max(0, VIEW_X - left), cutR = Math.max(0, left + w - right);
   if (w - cutL - cutR <= 0) return;
   const sh = shrunk(img, w, h, Math.min(h, bottom - top), cutL, cutR, flip);
   drawAtXY(ctx, sh, left + cutL, top, sh.width, sh.height, flip);
@@ -499,11 +522,11 @@ const STRIP_H = 36;
 function consoleOverlay(art) {
   if (art.consoleOverlay) return art.consoleOverlay;
   const c = document.createElement('canvas');
-  c.width = W; c.height = H;
+  c.width = art.console.width; c.height = art.console.height;
   const x = c.getContext('2d');
   x.drawImage(art.console, 0, 0);
-  x.drawImage(art.robotNames, 501, VIEW_Y);
-  const top = VIEW_Y + STRIP_H, d = x.getImageData(0, top, W, H - top), p = d.data;
+  x.drawImage(art.robotNames, 501, STRIP_Y);
+  const top = STRIP_Y + STRIP_H, d = x.getImageData(0, top, c.width, c.height - top), p = d.data;
   for (let i = 0; i < p.length; i += 4) if (p[i] + p[i + 1] + p[i + 2] < 24) p[i + 3] = 0;
   x.putImageData(d, 0, top);
   return (art.consoleOverlay = c);
@@ -536,14 +559,21 @@ function loopFrame(game, key, steps, start = 0) {
 // Spring Controller and Spring Ball Controller's Alst 1000. The spring sits at screen (61, 242),
 // under the red pipe; the spring ball fills x 418-501 of the 640 × 36 strip under the Console,
 // between ConsoleStrip and RobotNames (hacker-1 console-draws.jsonl). Both copy opaque (mode 0).
-// Both are one step in when a level's first pass draws: from there they step once a pass and
-// match play-1's and hacker-1's frames and bullet-seeds-1's run of 200.
+// Both are made during level setup, so their first 5-tick step has run out by the level's first
+// pass, whose lastTime covers the load, and CheckNextStep moves them one step in on it: the spring
+// ball shows that step, while the Console repaint covers the spring's. From there they step once a
+// pass (gridz-reference.md, "A level's first pass repaints the console background").
 const SPRING = [[5, 0], [5, 1], [5, 2], [5, 3], [5, 2], [5, 1]];
 const SPRING_BALL = [[8, 0], [8, 1], [8, 2], [6, 3], [6, 2], [8, 1]];
-// The cursor and Green Dots are made at level setup, so their first 5-tick step is already due on
-// the level's first pass, whose dt covers the load: they show frame 1 there (Green Dots at play-1
-// 9649; the cursor's frame matches at all six play-1 game ticks). Both step on every pass, drawn
-// or not.
+// Green Dots is made at level setup, so its first 5-tick step is already due on the level's first
+// pass, whose dt covers the load: it shows frame 1 there (play-1 9649).
+// A frame index that steps once every pass, showing 1 on a level's first: the cursor's Cursor
+// Control, whose nextStepTime stays 1 (its frame matches at all six play-1 game ticks).
+function everyPass(game, key, n) {
+  const { a } = stepper(game, key, { i: 0 });
+  if (a.seen !== game.frame) { a.seen = game.frame; a.i = (a.i + 1) % n; }
+  return a.i;
+}
 function cycle(game, key, n) {
   const { a, due } = stepper(game, key, { i: 1 % n });
   if (due) a.i = (a.i + 1) % n;
@@ -618,28 +648,41 @@ function drawHud(ctx, game, art, ui) {
   // Console art. Every pass each copies its BaseGuage.PICR frame into a 76 × 16 offscreen, lays
   // Guage.PICR's current frame over it (transparent), and copies that to the window. The Guage
   // frame steps once per pass toward trunc(ratio · 7), drawing 1, 2, 3 on a level's first three
-  // passes (hacker-1 gauges.jsonl), but like the rest of the first pass's console, frame 1 never
-  // shows: the Console's own blue tubes do (play-1 9660). CheckGuages sets the ratios
-  // (game.gauges); with the post or select tool they are 0.5.
-  const pass = levelPass(game);
+  // passes (hacker-1 gauges.jsonl). CheckGuages sets the ratios (game.gauges); with the post or
+  // select tool they are 0.5.
+  // The ring, gauges, gauge bars, ball, YellowRingTop and YellowRingRight and the spring draw
+  // straight to the window every pass. On a level's first pass (Game+0x269) Render then calls
+  // PGScene::RenderBackground, which copies the clean Console offscreen (with the hooks
+  // MakePlayerHooks stamped into it) over the window, before the view and the radar. So that pass
+  // shows none of those pieces (fitted-rules.md R10; play-1 9660), while the strip, which goes
+  // through the view, shows.
+  const pass = levelPass(game), first = pass <= 1;
   let g = gaugeFrames.get(game.board);
   if (!g) gaugeFrames.set(game.board, g = { pass: 0, frames: GAUGES.map(() => 0) });
   if (pass >= 1 && g.pass !== pass) {
     g.pass = pass;
     g.frames = g.frames.map((f, i) => f + Math.sign(Math.trunc(Math.fround(game.gauges[i] * art.gauges.length)) - f));
   }
-  // The spring's first-pass frame never shows, like the gauges': play-1 9660 has the Console's own.
   const spring = loopFrame(game, 'spring', SPRING, 1);
-  if (pass >= 2) ctx.drawImage(art.spring[spring], 242, 41);
-  ctx.drawImage(art.springBall[loopFrame(game, 'springBall', SPRING_BALL, 1)], 418, VIEW_Y);
+  if (!first) ctx.drawImage(art.spring[spring], 242, 41);
+  ctx.drawImage(art.springBall[loopFrame(game, 'springBall', SPRING_BALL, 1)], 418, STRIP_Y);
   // The yellow ring round the red ball goes over the spring ball (mode 0x24): its bottom piece 36
   // rows into the strip's offscreen at x 502, and its top piece straight to the window at screen
-  // (-36, 471), so only its last row shows. Its right-hand pieces fall past x 640. What goes to
-  // the window directly (the spring, the gauges, this top piece) is not on screen after a level's
-  // first pass, while the strip is (play-1 9660).
-  ctx.drawImage(art.yellowRingBottom, 502, VIEW_Y + 36);
-  if (pass >= 2) ctx.drawImage(art.yellowRingTop, 471, -56);
-  if (pass >= 2) GAUGES.forEach(([top, left], i) => {
+  // (-36, 471), so only its last row shows. Its right-hand pieces fall past x 640.
+  ctx.drawImage(art.yellowRingBottom, 502, STRIP_Y + 36);
+  if (!first) ctx.drawImage(art.yellowRingTop, 471, -56);
+  // The right-hand pieces show only in screen modes 5 and 6. YellowRingRight goes to the window at
+  // (640, −33) (hacker-1 console-draws.jsonl). YellowRingBottomRight is at (640, 0x84) in mode 4, but
+  // MakePalette puts it 1 row above the strip in modes 5 and 6 (screen-mode5-1 14010), which also
+  // close the strip's ends past the Console with Black80.PICR or Black160.PICR at (−shift, 134) and
+  // (640, 134), under the ring.
+  if (MODE > 4) {
+    if (!first) ctx.drawImage(art.yellowRingRight, 640, -33);
+    ctx.drawImage(art.stripEnds[MODE], -SHIFT, STRIP_Y);
+    ctx.drawImage(art.stripEnds[MODE], 640, STRIP_Y);
+    ctx.drawImage(art.yellowRingBottomRight, 640, STRIP_Y - 1);
+  }
+  if (!first) GAUGES.forEach(([top, left], i) => {
     ctx.drawImage(art.gaugeBases[i], left, top);
     ctx.drawImage(art.gauges[Math.min(g.frames[i], art.gauges.length - 1)], left, top);
   });
@@ -648,7 +691,6 @@ function drawHud(ctx, game, art, ui) {
   // alternates its two 5-tick frames. Like the button loop it moves on the pass after the click
   // that changes the tool (enslaver-1 13380 still marks the Saw after the purchase that put the
   // post tool back; hacker-1 10860).
-  const first = levelPass(game) <= 1;
   const press = buttonPress(game);
   game.palette.forEach((button, i) => {
     const x = PALETTE_X + 32 * i, tool = buttonTool(button);
@@ -661,8 +703,8 @@ function drawHud(ctx, game, art, ui) {
   if (chosen >= 0) ctx.drawImage(dots, PALETTE_X + 32 * chosen, PALETTE_Y + 1);
   // Radar (Board::DrawMap) at (0x120, 5): one cell per tile in the owner's colour, unowned ones
   // included. The MapLocation sprite follows your piece (CreateMapLocation in NewPlayer), centred
-  // on 128 · its tile / board size, and sprites clip one row and column short of the map (play-1
-  // 9690 at the home edge shows only the diamond's top two rows).
+  // on 128 · its tile / board size. Sprites clip to AlignWorld::GetPortRect, the 128 × 128 map less
+  // its bottom row (+0xa6 = 1; play-1 9690 at the home edge shows only the diamond's top two rows).
   const b = game.board, N = b.N, cell = Math.floor(128 / N);
   for (let tz = 0; tz < N; tz++) {
     for (let tx = 0; tx < N; tx++) {
@@ -675,7 +717,7 @@ function drawHud(ctx, game, art, ui) {
   // On the first pass it still shows the piece's start in the far corner tile, since
   // MovePlayerToHomeTile runs after that pass's updates (play-1 9660).
   const [mx, mz] = first ? [N - 1, N - 1] : world2Tile(game.human.pos), loc = art.mapLocation;
-  ctx.save(); ctx.beginPath(); ctx.rect(288, 5, 127, 127); ctx.clip();
+  ctx.save(); ctx.beginPath(); ctx.rect(288, 5, 128, 127); ctx.clip();
   ctx.drawImage(loc, 288 + Math.trunc((128 * mx) / N) - (loc.width >> 1), 5 + Math.trunc((128 * mz) / N) - (loc.height >> 1));
   // Hacker blips (MakeHackerBlip) sit at the same kind of point, centred like the marker
   // (inferred; no capture shows one), showing HackerBlip.PICR's frame for their step.
@@ -695,7 +737,7 @@ function drawHud(ctx, game, art, ui) {
     if (hook) ctx.drawImage(hook, hookX - (p.owner - 1) * step, 0);
   }
   if (game.target && art.line) ctx.drawImage(art.line, 0x36, 0x24 + Math.floor((89 * game.target) / 100));
-  for (const p of game.players) {
+  if (!first) for (const p of game.players) {
     const x = hookX + 7 - (p.owner - 1) * step;
     // VerticalGuageDirect::AddToScene slides the bar up by trunc(f32(89 · (100 − pct)) / 100) of its
     // 89 rows, and DrawScore puts the digits 2 rows below what shows.
@@ -705,9 +747,8 @@ function drawHud(ctx, game, art, ui) {
     ctx.save(); ctx.beginPath(); ctx.rect(x, 36, 8, bottom - 36); ctx.clip();
     ctx.drawImage(bar, x, bottom - bar.height);
     ctx.restore();
-    if (first) continue;
-    // From the second pass the gauge copies all 89 rows, black below the bar, over the top of the
-    // hook (hacker-1 12900; play-1 9660 still shows the hook).
+    // The gauge copies all 89 rows, black below the bar, over the top of the hook (hacker-1 12900).
+    // The hook shows only on a level's first pass (play-1 9660).
     ctx.fillStyle = '#000';
     ctx.fillRect(x, bottom, 8, 36 + 89 - bottom);
     // A player that has lost keeps its bar but loses its digits, from the pass after the one that
@@ -719,13 +760,14 @@ function drawHud(ctx, game, art, ui) {
   if (!first) drawBall(ctx, game, art);
   // ShowLevelSummery @ 0x10041030 adds the level line only for a saved campaign (+0xbc6); a Custom
   // Level game has none (custom-level-1).
-  if (!ui.custom) textLine(ctx, art, `Level ${game.level + 1}`, 0x26, VIEW_Y + 0x2c, 0, YELLOW);
-  // On a level's first pass the token display (an EnergyBarDirect), the gauge digits and the
-  // ball have not drawn yet (play-1 tick 9649), so the
-  // console's ENERGY lettering shows, and the help line (MakeHelpLine at (50, 20) in the view,
-  // mode 0x20: bottom left) still holds "None" until CheckHelpLine first sets it to the empty default.
+  if (!ui.custom) textLine(ctx, art, `Level ${game.level + 1}`, 0x26, STRIP_Y + 0x2c, 0, YELLOW);
+  // The token ring is covered on the first pass too, so the Console's ENERGY lettering shows. The
+  // help line (MakeHelpLine at (50, 20) in the view, mode 0x20: bottom left) is a TextBackground
+  // whose InitFromFile sets its text to its template's name, "None". CheckHelpLine, which runs
+  // after each pass's render, is the first to call SetText, so only the first pass shows "None"
+  // (gridz-reference.md, "A level's first pass repaints the console background").
   drawTokens(ctx, game, art, !first);
-  if (first) textLine(ctx, art, 'None', 50, VIEW_Y + 20, 0x20, YELLOW);
+  if (first) textLine(ctx, art, 'None', 50 - SHIFT, STRIP_Y + 20, 0x20, YELLOW);
 }
 
 // Text (TextBackground::SetText). A line draws into its own offscreen, ⌊size · (length + 1) · 2/3⌋
@@ -905,7 +947,7 @@ function drawTokens(ctx, game, art, ring) {
     ctx.drawImage(art.ringBase, RING_X, RING_Y);
     ctx.drawImage(art.rings[frame], RING_X, RING_Y + RING_DROP[frame]);
   }
-  textLine(ctx, art, captured ? `${have} + ${captured}` : `${have}`, 36, VIEW_Y + 20, 0x11, YELLOW);
+  textLine(ctx, art, captured ? `${have} + ${captured}` : `${have}`, 36, STRIP_Y + 20, 0x11, YELLOW);
 }
 
 const buffers = new WeakMap();
@@ -913,10 +955,10 @@ const buffers = new WeakMap();
 // (Game.step's draw), and the Console, whose pieces go straight to the window later in the pass,
 // once the pass is over (CheckPaletteButtons, CheckGameOver and CheckGuages have run).
 export function render(ctx, game, art, ui) { renderView(ctx, game, art, ui); renderConsole(ctx, game, art, ui); }
-export function renderConsole(ctx, game, art, ui) { drawHud(ctx, game, art, ui); }
+export function renderConsole(ctx, game, art, ui) { ctx.save(); ctx.translate(OX, OY); drawHud(ctx, game, art, ui); ctx.restore(); }
 export function renderView(ctx, game, art, ui) {
-  if (!buffers.has(ctx)) {
-    const data = ctx.createImageData(W, H - VIEW_Y);
+  if (buffers.get(ctx)?.data.width !== VIEW_W || buffers.get(ctx).data.height !== VIEW_H) {
+    const data = ctx.createImageData(VIEW_W, VIEW_H);
     buffers.set(ctx, { data, u32: new Uint32Array(data.data.buffer) });
   }
   const buf = buffers.get(ctx);

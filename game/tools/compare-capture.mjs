@@ -801,12 +801,19 @@ if (saveAt >= 0) {
   // screenshot taken while it runs shows only its first rows, and the pass before below them
   // (bullet-seeds-1's every-tick frames); such a rect gets that row count as a sixth element. A
   // Console piece's CopyTo straight to the screen is caught the same way (the scanner ball at 10909).
-  const ROW_ICOUNT = 2400;
+  // The rate varies from about 1900 to 5000 instructions a row (selection-3's copy at 12487 had
+  // reached about 230 of its 324 rows by 12488, 911k instructions in), so a copy counts as possibly
+  // still running until the slowest rate would have finished it; the estimate stays at 2400.
+  const ROW_ICOUNT = 2400, ROW_SLOWEST = 5000;
   const copied = (r, b) => {
-    const rows = Math.floor((r.icount - b.icount) / ((ROW_ICOUNT * (b.rect[3] - b.rect[1])) / 640));
-    return r.icount !== undefined && b.icount !== undefined && rows < b.rect[2] - b.rect[0] ? [Math.max(0, rows)] : [];
+    const share = (b.rect[3] - b.rect[1]) / 640, h = b.rect[2] - b.rect[0], spent = r.icount - b.icount;
+    const rows = Math.floor(spent / (ROW_ICOUNT * share));
+    return r.icount !== undefined && b.icount !== undefined && spent < ROW_SLOWEST * share * h ? [Math.max(0, Math.min(h - 1, rows))] : [];
   };
-  const shots = existsSync(dir + 'passes.jsonl') ? Object.fromEntries(readFileSync(dir + 'passes.jsonl', 'utf8').trim().split('\n')
-    .map(l => JSON.parse(l)).map(r => [r.tick, [...r.blits.filter(b => b.pass).map(b => [...b.rect, b.pass.tick, ...copied(r, b)]), ...(r.console ?? []).map(c => [...c.rect, c.pass, ...copied(r, c)])]])) : undefined;
+  // Every screenshot in frames/ gets its pass log's rects, or none: then it shows the last pass
+  // begun before it, whole. Both are the capture's own, even when it replays a source's run.
+  const logged = existsSync(own + 'passes.jsonl') ? Object.fromEntries(readFileSync(own + 'passes.jsonl', 'utf8').trim().split('\n')
+    .map(l => JSON.parse(l)).map(r => [r.tick, [...r.blits.filter(b => b.pass).map(b => [...b.rect, b.pass.tick, ...copied(r, b)]), ...(r.console ?? []).map(c => [...c.rect, c.pass, ...copied(r, c)])]])) : {};
+  const shots = Object.fromEntries((existsSync(own + 'frames') ? readdirSync(own + 'frames') : []).filter(n => /^\d+\.png$/.test(n)).map(n => parseInt(n, 10)).map(t => [t, logged[t] ?? []]));
   writeFileSync(args[saveAt + 1], JSON.stringify({ header, frames: out, shots }));
 }

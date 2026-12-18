@@ -11,7 +11,7 @@ import { MainMenu, SetupScreen, OptionsScreen, HelpScreen, CustomLevelScreen, Sa
 import { listSaves, createSave, writeSave } from './saves.js';
 import { MenuBar, loadMenuBarArt, drawPaused, MENU_BAR_CANVAS, AboutDialog, loadAboutArt } from './menubar.js';
 import { Sound, loadSoundSets, SET, SOUND } from './sound.js';
-import { renderView, renderConsole, renderCustom, renderSaved, renderNameDialog, customBoard, renderHelp, renderLoading, renderMenu, renderOptions, renderOptionsScreen, optionsMonitor, renderSetup, renderTitle, summaryButtons, TitleSequence, W, H } from './render.js';
+import { renderView, renderConsole, renderCustom, renderSaved, renderNameDialog, customBoard, renderHelp, renderLoading, renderMenu, renderOptions, renderOptionsScreen, optionsMonitor, renderSetup, renderTitle, summaryButtons, TitleSequence, setScreenMode, W, H, viewRows } from './render.js';
 
 const $ = s => document.querySelector(s);
 const MENU_BAR = 20;
@@ -42,6 +42,13 @@ function fitCanvas() {
 }
 addEventListener('resize', fitCanvas);
 fitCanvas();
+// A game draws at its screen mode's size (render.js setScreenMode); the menus and title at 640 x 460.
+function useScreenMode(m, screen) {
+  setScreenMode(m, screen);
+  if (canvas.width === W && canvas.height === H) return;
+  canvas.width = W; canvas.height = H;
+  fitCanvas();
+}
 
 // The Toolbots loading picture shows while the art loads, then the title screen plays unless
 // the URL picks a level. A click or a key skips the title.
@@ -113,6 +120,7 @@ async function endTitle() {
 function toMenu() {
   if (game) lastBank = game.tokenBank[0] ?? 0;
   paused = false; // ClearGame
+  useScreenMode(4);
   game = null; setup = null; prefs = null; help = null; custom = null; saved = null; menu = new MainMenu(); menuT0 = performance.now(); menuLast = 0; }
 // The Presents screen before the title loads the title sound set and roars (PowerGridGame::DoMethod
 // 0x19d). A browser lets it sound only if the page may already play audio.
@@ -137,7 +145,7 @@ let seen = new Set();
 setInterval(() => { for (const k of held) seen.add(k); }, 32);
 let capsLock = false;
 
-function toTitle() { paused = false; game = null; titleSeq = new TitleSequence(); titleT0 = performance.now(); titleLast = 0; }
+function toTitle() { paused = false; useScreenMode(4); game = null; titleSeq = new TitleSequence(); titleT0 = performance.now(); titleLast = 0; }
 /** @type {object | Promise<void> | null} */
 let optionsArt = null;
 
@@ -152,6 +160,7 @@ function start(level, options = gameOptions) {
   const tokens = [paramTokens()];
   const header = { seed: 1, sound: sound.enabled, level, gameType: Number(params.get('type') ?? GAME.BASE), aiType: 2, tokens, screenMode: screenMode(), ...options };
   game = new Game({ levels, ...header });
+  useScreenMode(header.screenMode);
   setPlayerLooks(art, options.look, options.texture);
   lastBoardSize = options.custom?.boardSize ?? levels[level].boardSize;
   recorder = new Recorder(header);
@@ -443,6 +452,7 @@ $('#save').onclick = () => {
 $('#load').onchange = async e => {
   const rep = JSON.parse(await /** @type {HTMLInputElement} */ (e.target).files[0].text());
   game = new Game({ levels, ...rep.header });
+  useScreenMode(rep.header.screenMode ?? 4, rep.header.screen);
   setPlayerLooks(art, rep.header.look, rep.header.texture);
   replaying = { frames: rep.frames, i: 0 };
   $('#message').textContent = 'Replaying';
@@ -458,11 +468,16 @@ $('#verify').onclick = () => {
 // that frame, to set beside frames/<T>.png.
 // The canvas starts below the Mac menu bar.
 const MENU_H = 20;
+// Without a pass log, a screenshot shows the last pass whose view copy had finished: the copy
+// starts a median two thirds of the way to the next pass (0.44 to 0.88 in selection-3's and
+// bullet-seeds-1's logs) and takes a little longer, so take a pass as shown from 3/4 of the way.
+const DRAW_AT = 0.75;
 async function showCaptureTicks(url, ticks, shot) {
   const rep = await (await fetch(url)).json(), h = rep.header;
   const rng = new Rng(h.seed);
   for (let i = 0; i < (h.menuDraws ?? 0); i++) rng.random('menus');
   game = new Game({ levels, ...h, rng });
+  useScreenMode(h.screenMode ?? 4, h.screen);
   setPlayerLooks(art, h.look, h.texture);
   // Every pass renders at once below, so the robot art the scanner ball counts frames in must
   // already be loaded.
@@ -478,8 +493,7 @@ async function showCaptureTicks(url, ticks, shot) {
   // Render every pass, as the live loop does: the palette doors and Green Dots step once per draw.
   // With the capture's passes.jsonl (rep.shots), each window rect the original copies (the view,
   // the radar, each Console piece) shows the pass that last copied it, so render through the
-  // latest of them and put back each rect as its own pass drew it. Without it, show each pass
-  // until the next one starts. One run composes every tick asked for.
+  // latest of them and put back each rect as its own pass drew it. Without it, use DRAW_AT. One run composes every tick asked for.
   const shots = ticks.map(tick => {
     const rects = (rep.shots?.[tick] ?? []).map(([top, left, bottom, right, pass, rows]) => {
       const y = Math.max(0, top - MENU_H), h = Math.min(bottom - MENU_H, H) - y, x = Math.max(0, left), w = Math.min(right, W) - x;
@@ -487,7 +501,7 @@ async function showCaptureTicks(url, ticks, shot) {
       return { x, y, w, h, pass, img: null, rows: rows === undefined ? undefined : Math.max(0, Math.min(h, rows - (y - (top - MENU_H)))), prev: null };
     }).filter(r => r.w > 0 && r.h > 0);
     let last = rects.length ? Math.max(...rects.map(r => r.pass)) : undefined;
-    if (last === undefined) for (const [i, f] of rep.frames.entries()) if (rep.frames[i + 1]?.tick <= tick) last = f.tick;
+    if (last === undefined) for (const [i, f] of rep.frames.entries()) if (f.tick + DRAW_AT * (rep.frames[i + 1]?.tick - f.tick) <= tick) last = f.tick;
     return { tick, rects, last };
   });
   const end = Math.max(...shots.map(s => s.last ?? -Infinity));
@@ -521,7 +535,7 @@ async function showCaptureTicks(url, ticks, shot) {
 }
 // ?replay=<url>&tick=<T> holds the frame for tick T. ?replay=<url>&sweep=<capture> composes every
 // tick in the capture's shots and counts the pixels that differ from its frames/<T>.png at the 5
-// bits per channel the capture window keeps, over the Console (the top 134 rows) and the view.
+// bits per channel the capture window keeps, over the Console (the rows above the view) and the view.
 async function sweepCapture(url, cap) {
   const rep = await (await fetch(url)).json(), out = {};
   globalThis.sweep = out;
@@ -569,7 +583,9 @@ async function sweepCapture(url, cap) {
       c.putImageData(r.prev, r.x, r.y);
       c.putImageData(r.img, r.x, r.y, 0, 0, r.w, best.rows);
     }
-    const b = c.getImageData(0, 0, W, H).data, console_ = differs(b, 0, 0, W, 134), view = differs(b, 0, 134, W, H - 134);
+    // The view's rows count as the view (in mode 4 with the two black rows under it); what lies
+    // below them in the larger modes is the Mac's Control Strip.
+    const [top, bottom] = viewRows(), b = c.getImageData(0, 0, W, H).data, console_ = differs(b, 0, 0, W, top), view = differs(b, 0, top, W, Math.min(H, bottom + 2) - top);
     out[tick] = { total: console_ + view, console: console_, view };
     // &keep keeps each composed frame, for reading back with toDataURL.
     if (params.has('keep')) { const k = document.createElement('canvas'); k.width = W; k.height = H; k.getContext('2d').drawImage(c.canvas, 0, 0); (globalThis.frames_ ??= {})[tick] = k; }

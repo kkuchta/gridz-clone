@@ -214,6 +214,12 @@ export async function loadArt() {
   put(image(`${QUILT}/RobotNames.PICR/PICT/1000.png`, false), c => { art.robotNames = c; });
   put(image(`${QUILT}/YellowRingTop.PICR/PICT/1000.png`), c => { art.yellowRingTop = c; });
   put(image(`${QUILT}/YellowRingBottom.PICR/PICT/1000.png`), c => { art.yellowRingBottom = c; });
+  put(image(`${QUILT}/YellowRingRight.PICR/PICT/1000.png`), c => { art.yellowRingRight = c; });
+  put(image(`${QUILT}/YellowRingBottomRight.PICR/PICT/1000.png`), c => { art.yellowRingBottomRight = c; });
+  // The strip's ends in screen modes 5 and 6 (MakePalette).
+  art.stripEnds = {};
+  put(image(`${COMMON}/Black80.PICR/PICT/1000 Untitled.png`, false), c => { art.stripEnds[5] = c; });
+  put(image(`${COMMON}/Black160.PICR/PICT/1000 Untitled.png`, false), c => { art.stripEnds[6] = c; });
   put(group('SpringBall.PICR', 4, false), f => { art.springBall = f; });
   put(group('ButtonDoor.PICR', 9), f => { art.doors = f; });
   put(group('EnergyRings.PICR', 10), f => { art.rings = f; });
