@@ -166,9 +166,15 @@ function drawGround(ctx, game, art, cam, buf) {
 
 // Robot art: the animation list's current step picks the sheet frame, and the heading less the
 // view angle picks the view (0 faces the camera).
-function robotImage(sheet, frame, heading, cam) {
-  let k = 0, flip = false;
-  if (sheet.turn > 1) {
+// The mirror flag is the sprite's own byte (+0x116, Sprite_gdc::Project passes it to ChangeFrame),
+// and ChangeFrame writes it only in some layouts: every view of a robot-layout sheet sets or
+// clears it, the four-range layout only sets it, and a sheet of one frame or of every view leaves
+// it. So a token whose ActiveToken ring once drew mirrored stays mirrored, flat on Token.PICR too
+// (token-lost-1 24750). `thing` keeps the flag; without one it starts clear.
+const mirrors = new WeakMap();
+function robotImage(sheet, frame, heading, cam, thing) {
+  let k = 0, flip = thing ? mirrors.get(thing) ?? false : false;
+  if (sheet.turn > 1 && sheet.frames.length > 1) {
     // AnimWorld::ChangeFrame @ 0x10057830: AddAngle(AddAngle(heading, 180), −bearing), then
     // trunc(0.5 + f32(angle / step)), all in float32 (fitted-rules.md R7).
     const rel = addAngle(addAngle(heading, 180), -cam), step = Math.fround(360 / sheet.turn);
@@ -181,8 +187,12 @@ function robotImage(sheet, frame, heading, cam) {
       const q = half + sheet.stored - 1;
       if (k >= q) { k = sheet.turn - k; flip = true; } else if (k >= half) k -= half;
       else if (k >= sheet.stored) { k = half - k; flip = true; }
-    } else if (sheet.stored < sheet.turn && k > half) { k = sheet.turn - k; flip = true; }
+    } else if (sheet.stored < sheet.turn) {
+      flip = k > half;
+      if (flip) k = sheet.turn - k;
+    }
   }
+  if (thing) mirrors.set(thing, flip);
   const i = sheet.frames[frame * sheet.stored + k] ? frame * sheet.stored + k : k;
   return { img: sheet.frames[i], flip };
 }
@@ -243,7 +253,9 @@ function drawSprites(ctx, game, art, ui, cam) {
       // The post's Power Pole script picks the frame (Post.frame): 0 while planted, then the
       // activation loop, and a hit's frame, whose Alst 1002 names Damaged Posts.PICR (enslaver-2
       // 13800, a flail's hit on the home corner post).
-      const img = f & 4 ? art.damaged : post ? (post.controller.alst === 1002 ? art.damagedPosts : poles.frames)[post.frame(pole)] : f & 1 ? poles.active : poles.planted;
+      // A damaged post shows its Power Pole script's Alst 1002, Damaged Posts frame pole − 1
+      // (token-lost-1 24300: player 1's pole 2 draws the round head, frame 1).
+      const img = f & 4 ? art.damagedPosts[pole - 1] : post ? (post.controller.alst === 1002 ? art.damagedPosts : poles.frames)[post.frame(pole)] : f & 1 ? poles.active : poles.planted;
       // A planted post draws at its Thing's position, which for the (0, 0) corner is (0.01, 0.01)
       // (enslaver-1 17850, where the hundredth moves the corner post's edge by a pixel).
       add(slots.get(post) ?? -1, post?.pos ?? [px * 6, 0, py * 6], img, art.postPlace, b.owner[i], {}, true, post?.woken ?? true);
@@ -262,9 +274,12 @@ function drawSprites(ctx, game, art, ui, cam) {
     // mode holds: the tile's owner, or 0 (its own red) after an update that captures or frees it
     // or reaches its step's deadline (camera-1 14340: passes of 10 ticks or more keep it red).
     else if (t.token && t.controller?.alst === 1001 && art.activeToken) {
-      const { img, flip } = robotImage(art.activeToken, 0, t.rot[1], viewAngle(cam, t.pos));
+      const { img, flip } = robotImage(art.activeToken, 0, t.rot[1], viewAngle(cam, t.pos), t);
       add(slot, t.pos, img, art.activeToken, t.modeOwner ?? 0, { flip });
-    } else if (t.token) add(slot, t.pos, art.token.frames[0], art.token, t.modeOwner ?? 0);
+    } else if (t.token) {
+      const { img, flip } = robotImage(art.token, 0, t.rot[1], viewAngle(cam, t.pos), t);
+      add(slot, t.pos, img, art.token, t.modeOwner ?? 0, { flip });
+    }
     // MakeRobot gives Builder 5 and Hacker 5 a shadow (T.SHADOW, which its ShadowController keeps
     // on the ground under the robot while it runs; it is not always-update, so it shows only while
     // woken): an UnderSprite centred on its point (mode 0x11) showing Shadow Control's Alst 1000,
@@ -288,7 +303,7 @@ function drawSprites(ctx, game, art, ui, cam) {
       const anim = art.trails[t.controller.alst];
       if (!anim) continue;
       const idx = t.controller.idx, owner = anim.modes[idx] === -1 ? t.throwOwner ?? 0 : 0;
-      const { img, flip } = robotImage(anim.sheet, anim.frames[idx] ?? 0, t.rot[1], viewAngle(cam, t.pos));
+      const { img, flip } = robotImage(anim.sheet, anim.frames[idx] ?? 0, t.rot[1], viewAngle(cam, t.pos), t);
       add(slot, t.pos, img, anim.sheet, owner, { center: true, flip }, false, t.woken);
     }
     // A level-1 striker's blade (MakeBlade) is a Sprite_gdc too, standing on its point (mode
@@ -297,7 +312,7 @@ function drawSprites(ctx, game, art, ui, cam) {
     else if (t.controller?.script === BLADE_SCRIPT) {
       const anim = art.blade?.[t.controller.alst];
       if (!anim) continue;
-      const { img, flip } = robotImage(anim.sheet, anim.frames[t.controller.idx] ?? 0, t.rot[1], viewAngle(cam, t.pos));
+      const { img, flip } = robotImage(anim.sheet, anim.frames[t.controller.idx] ?? 0, t.rot[1], viewAngle(cam, t.pos), t);
       add(slot, t.pos, img, anim.sheet, 0, { flip }, false, t.woken);
     }
     // A bullet (BulletSprite: pulse rings, cannonballs, Boomer parts and their explosions) is also
@@ -308,11 +323,11 @@ function drawSprites(ctx, game, art, ui, cam) {
     else if (t.bulletId !== undefined) {
       const anim = art.bullets[t.controller.alst];
       if (!anim) continue;
-      const { img, flip } = robotImage(anim.sheet, anim.frames[t.controller.idx] ?? 0, t.rot[1], viewAngle(cam, t.pos));
+      const { img, flip } = robotImage(anim.sheet, anim.frames[t.controller.idx] ?? 0, t.rot[1], viewAngle(cam, t.pos), t);
       add(slot, t.pos, img, anim.sheet, 0, { center: true, flip }, false, t.countdown > 0 || t.woken);
     }
     else if (t.type === T.HOME) {
-      const base = robotImage(art.towerBase, 0, t.rot[1], viewAngle(cam, t.pos));
+      const base = robotImage(art.towerBase, 0, t.rot[1], viewAngle(cam, t.pos), t);
       add(slot, t.pos, base.img, art.towerBase, t.owner, { flip: base.flip });
     } else if (t.homeEyes) {
       // The eyes are their own PieceSprite (MakeRobot's case 0x37, filed right after the tower), 3
@@ -321,13 +336,13 @@ function drawSprites(ctx, game, art, ui, cam) {
       const home = t.controller.target;
       if (!eyesStart.has(game.board)) eyesStart.set(game.board, game.lastTime - (levelPass(game) <= 1 ? game.dt : 0));
       const spin = (EYES_SPIN * ((game.lastTime - eyesStart.get(game.board)) >>> 0)) % 360;
-      const eyes = robotImage(art.towerEyes, EYES_FRAME, spin, viewAngle(cam, home.pos));
+      const eyes = robotImage(art.towerEyes, EYES_FRAME, spin, viewAngle(cam, home.pos), t);
       add(slot, [home.pos[0], home.pos[1] + EYES_HEIGHT, home.pos[2]], eyes.img, art.towerEyes, home.owner, { flip: eyes.flip });
     } else if (isRobot(t.type)) {
       const lists = robotLists(art, t.type), c = t.controller;
       if (!lists) continue;
       const anim = lists[c?.alst] ?? lists[1000];
-      const { img, flip } = robotImage(anim.sheet, anim.frames[c?.idx] ?? 0, t.rot[1], viewAngle(cam, t.pos));
+      const { img, flip } = robotImage(anim.sheet, anim.frames[c?.idx] ?? 0, t.rot[1], viewAngle(cam, t.pos), t);
       // FlailPieceSprite::AddToScene (Hacker 5) draws HeloBlades.PICR under the robot and
       // Hacker5Chain.PICR over it, in mode 0x24 (no player colour), with the frames RotateBlades and
       // RotateFlail pick from the angles the controller turns each pass.
