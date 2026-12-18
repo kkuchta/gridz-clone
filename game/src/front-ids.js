@@ -11,10 +11,10 @@ export const FRONT_IDS = {
   helpHub: 60,   // also when Done on a page returns to it
   saved: 185,    // with an empty list
   custom: 105,
-  // How To Play (STR# set 1066): its first page, then each Next; the last is the ad. Previous
-  // made 92 once, the only sample.
+  // How To Play (STR# set 1066): each page's count, the first, then each Next; the last is the
+  // ad. Previous rebuilds the page it lands on, so it takes that page's count (one sample: from
+  // the ad back to the 92 page).
   howTo: [76, 84, 89, 77, 117, 84, 83, 106, 134, 160, 113, 88, 101, 89, 81, 79, 92, 68, 92, 31],
-  helpPrev: 92,
 };
 // Not measured yet, so they take none: the other Help sets, the About and custom-keys dialogs, a
 // Saved Game list with entries, resuming a saved game and the title shown again after Quit.

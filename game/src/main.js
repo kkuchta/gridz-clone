@@ -428,8 +428,7 @@ addEventListener('mouseup', e => {
     // How To Play's pages and the hub each make their own text and pictures (front-ids.js).
     if (frontIds && help.view === 'hub' && was.view === 'page') frontIds.screen(FRONT_IDS.helpHub);
     else if (frontIds && help.view === 'page' && help.set === 1066) {
-      if (was.view === 'hub' || help.page > was.page) frontIds.screen(FRONT_IDS.howTo[help.page - 1] ?? 0);
-      else if (help.page < was.page) frontIds.screen(FRONT_IDS.helpPrev);
+      if (was.view === 'hub' || help.page !== was.page) frontIds.screen(FRONT_IDS.howTo[help.page - 1] ?? 0);
     }
     if (b === 'menu') toMenu();
     else if (b === 'credits') { sound.useSet(SET.TITLE); sound.play(SOUND.ROAR); } // ShowCredits
