@@ -1,0 +1,9 @@
+{
+ "w15a": {"addr": "r3+0x15a", "size": 4, "at": ["code+0x6e140"]},
+ "w1c": {"addr": "r3+0x1c", "size": 4, "at": ["code+0x6e140"]},
+ "b8a": {"addr": "r3+0x8a", "size": 4, "at": ["code+0x78590"]},
+ "p134": {"addr": "r3+0x134", "size": 4, "at": ["code+0x8c9e0"]},
+ "p190": {"addr": "r3+0x190", "size": 4, "at": ["code+0x8c9e0"]},
+ "r3a5c": {"addr": "r3+0xa5c", "size": 1, "at": ["code+0x35760"]},
+ "gameA5c": {"addr": "0xdbaf49c", "size": 1, "at": ["code+0x35760"]}
+}
