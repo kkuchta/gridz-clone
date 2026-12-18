@@ -689,7 +689,9 @@ function drawHud(ctx, game, art, ui) {
   // rows into the strip's offscreen at x 502, and its top piece straight to the window at screen
   // (-36, 471), so only its last row shows. Its right-hand pieces fall past x 640.
   ctx.drawImage(art.yellowRingBottom, 502, STRIP_Y + 36);
-  if (!first) ctx.drawImage(art.yellowRingTop, 471, -56);
+  // In mode 4 its last column is the screen's, which never shows it (every capture keeps the
+  // Console's pixel at screen (639, 20)).
+  if (!first) ctx.drawImage(art.yellowRingTop, 0, 0, MODE > 4 ? 169 : 168, 57, 471, -56, MODE > 4 ? 169 : 168, 57);
   // The right-hand pieces show only in screen modes 5 and 6. YellowRingRight goes to the window at
   // (640, −33) (hacker-1 console-draws.jsonl). YellowRingBottomRight is at (640, 0x84) in mode 4, but
   // MakePalette puts it 1 row above the strip in modes 5 and 6 (screen-mode5-1 14010), which also
