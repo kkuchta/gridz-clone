@@ -387,10 +387,12 @@ const pieceLabels = rows => { // rows: [frame, 'alloc' | 'free', addr] for piece
 };
 const allocRows = allocFile ? readJsonl(allocFile) : [];
 // The check stops before the first allocation the engine doesn't model: a direct malloc (one not
-// from operator new at code+0x9c380) or a NewPtr chunk, such as the camera's view list growing
-// (Camera::AddToView -> OrderedCollection::Expand at level21-1 18838), which moves the heap to a
-// new chunk.
-const unmodelled = allocRows.find(r => (r.hook === 'malloc' && r.lr !== 'code+0x9c380') || r.hook === 'NewPtr');
+// from operator new at code+0x9c380) or a NewPtr chunk, other than the camera's view list growing
+// (OrderedCollection::Expand: its two arrays, from code+0x4687c and code+0x45ca4, the NewPtr
+// they need, and the old arrays' frees from code+0x46a40 and code+0x45ff0).
+const EXPAND = new Set(['code+0x4687c', 'code+0x45ca4', 'code+0x46a40', 'code+0x45ff0']);
+const expandChunk = new Set(allocRows.filter((r, k) => r.hook === 'NewPtr' && EXPAND.has(allocRows[k - 1]?.lr)));
+const unmodelled = allocRows.find(r => (r.hook === 'malloc' && r.lr !== 'code+0x9c380' && !EXPAND.has(r.lr)) || (r.hook === 'NewPtr' && !expandChunk.has(r)));
 // It happens while the scene is built, after that pass's collisions, so that pass still counts.
 const heapFrom = allocRows[0]?.frame ?? Infinity, heapTo = unmodelled ? unmodelled.frame : allocRows.at(-1)?.frame ?? -Infinity;
 const theirHeap = [];

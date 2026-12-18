@@ -18,6 +18,7 @@
 // the pass (see nextLevel).
 // `sound` is an input too: guide sounds draw random numbers only with sound on.
 import { Rng } from './rng.js';
+import { viewListTop, VIEW_LIST_SLOTS, VIEW_LIST_STEP } from './view-list.js';
 import { Heap, SIZE, ROBOT_CONTROLLER, block } from './heap.js';
 import { Board, tileCenter2World, world2Tile } from './board.js';
 import { World, Thing, Controller, AreaGrid, SensorController, ShadowController, BOX } from './thing.js';
@@ -287,6 +288,10 @@ export class Game {
     // limits (ExpandLimits) as well as the view, so replays record it.
     this.screenMode = screenMode;
     this.heap = new Heap(); // addresses for the blacklist (heap.js)
+    // Camera::Init's view list, made once in Game::Setup: its capacity and, once it has grown,
+    // its two arrays' blocks (the first ones predate the model).
+    this.viewSlots = VIEW_LIST_SLOTS;
+    this.viewArrays = null;
     this.soundOn = sound;
     this.gameType = gameType;
     this.aiType = aiType;
@@ -665,6 +670,7 @@ export class Game {
     // so its tool holds for one pass until CheckPaletteButtons sends it back (level21-1, 11259).
     const button = input.click ? paletteButtonAt(this.palette, input.click) : null;
     if (button) { this.pressed = button; this.pressedFrame = this.frame; }
+    for (const top = viewListTop(this); top >= this.viewSlots;) this.growViewList();
     draw?.(this);
     // PowerGridGame::PrivateUpdate @ 0x1002f4a0, after the draw: with no Thing pressed, a radar
     // click moves the piece, and a click in the view fires the current tool (0x1002f5a4). Once the
@@ -699,6 +705,17 @@ export class Game {
     const [cx, , cz] = tileCenter2World(tx, ty);
     this.human.pos[0] = cx;
     this.human.pos[2] = cz;
+  }
+
+  // OrderedCollection::Expand @ 0x10045f90, when BuildScene's Add reaches the view list's end: a
+  // Thing array of 4 bytes a slot and a used map of 1 byte a slot, 100 slots bigger, then the old
+  // ones freed. At level21-1 18838 neither fits the heap's chunks, so they open a new one.
+  growViewList() {
+    const cap = this.viewSlots + VIEW_LIST_STEP;
+    const arrays = [this.heap.alloc(4 * cap, 'viewList', true), this.heap.alloc(cap, 'viewList', true)];
+    for (const b of this.viewArrays ?? []) this.heap.release(b, 'viewList');
+    this.viewArrays = arrays;
+    this.viewSlots = cap;
   }
 
   // PowerGridGame::MovePlayerToHomeTile @ 0x10044310, once, after the first pass's updates: x is
