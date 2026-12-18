@@ -611,6 +611,7 @@ async function showCaptureTicks(url, ticks, shot) {
     if (f.tick > end) break;
     beforePass(i);
     ui.texts = game.captureTexts;
+    ui.custom = !!game.custom;
     game.step(f, () => { ui.selected = engineSelection(); ui.down = !!f.down; renderView(ctx, game, art, ui); });
     // The coil gauges copy to the window before the ball (BALL_RECT), so where a gauge's rect
     // overlaps the ball's, a screenshot showing the gauge from a later pass than the ball shows the

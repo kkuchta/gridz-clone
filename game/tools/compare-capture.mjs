@@ -409,17 +409,18 @@ const levels = parseLevels(readFileSync(root + LEVELS_PATH));
 // A Custom Level capture (custom-level-1) starts a custom game: level-start.json gives the
 // board, the players, the bank and the robot choices its robot options screen kept, so the
 // engine goes from that screen's OK straight to the level.
+// +0xa9c holds palette button ids: 0x759 is Builder 1 (type 0x28), in type order.
+const typeOfButton = (/** @type {number} */ id) => (id ? id - 0x759 + 0x28 : 0);
 const customLog = readJsonl('custom-level.jsonl');
 const start = levelStart;
 const custom = customLog.some(h => h.hook === 'SetBoardSize' || h.hook === 'AnotherLevel') && start
   ? { custom: { boardSize: start.boardSize_31c, enemies: start.enemyCount_316 - 1 }, tokens: [start.budget_aa8],
-      robotChoices: start.robotChoices_a9c.map(c => parseInt(c, 16)) } : null;
+      robotChoices: start.robotChoices_a9c.map(c => typeOfButton(parseInt(c, 16))) } : null;
 const allPre = [...pre, ...frames.slice(0, g0).flatMap(f => f.draws)];
 // The title screen and menus draw once per sound set they load (InitSoundSet's GetRandom(6)),
 // which the engine doesn't model: four on the usual path, more after the Options screen. Their
 // count is the one after which the engine's level setup reproduces the capture's draws.
 const lastOptions = afterOptions && optionsLog.filter(h => h.choicesA9C && h.icount < afterOptions.icount).pop();
-const typeOfButton = id => (id ? id - 0x759 + 0x28 : 0);
 // The hooks read +0xa9c on entry, so a last Don't Use still lists its robot; the spent count
 // +0xaac doesn't, so drop the choice whose price is the difference (robot-options-1: Builder 2,
 // leaving (0, 0x75e, 0x763, 0x765, 0, 0) as the README's live read at OK has it).
