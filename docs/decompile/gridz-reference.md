@@ -592,6 +592,8 @@ The game type is not on this screen: it stays at 1 (`ShowChoices`), the base gam
 3. With `t` = bank item 0: `t ≥ 120` sets r3..r5 = 5 and subtracts 120; else `t ≥ 60`: 4, −60; else `t ≥ 30`: 3, −30; else `t ≥ 15`: 2, −15.
 4. Then with what is left: `≥ 60` sets r0, r1, r2 = `2 + GetRandom(3)` each, in that order; else `≥ 30`: `2 + GetRandom(2)` each; else `≥ 15`: 2 each. These are the only draws.
 
+**The harness confirms this branch** (`harness/captures/custom-level-1`: board 16, 2 computer players, 95 tokens, Smarter Enemies off). `AnotherLevel` returns 1 at 8536 and draws three `GetRandom(2)`, the session's draws 5–7 (−18558, −9528, −28968 → 1, 0, 1). At the level's first pass (`level-start.json`, tick 17489), `+0x31c` = 16, `+0x316` = 3, `+0xa60` = 2, the move time is 20–40, and the robot levels are 3, 2, 3, 4, 4, 4: 95 ≥ 60 gives 4 and leaves 35, and 35 ≥ 30 gives 2 + the draws. The budget `+0xaa8` is 95. Spent `+0xaac` is 15: the three kept defaults (`UseRobot(0)` ×3 at 9089–9090) cost 0, then Striker III (0x760) costs 10 and Hacker II (0x764) costs 5. The choices `+0xa9c` are 0x759 0x75e 0x763 0x760 0x764 0.
+
 Then `CheckRobotOptions` shows the robot choice screen when `t ≥ 5`, with the same `t` as its budget. So the Tokens control does three things at once: it makes the computer players' robots stronger, it is your robot budget, and it is shown as tokens carried on the summary. Board size and computer players go straight into `PopulateLevel1` (players clamped to 10 there). Sizes 64 and 128 occur only here; no campaign level uses them.
 
 ## Board
