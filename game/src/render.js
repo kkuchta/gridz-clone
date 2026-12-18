@@ -281,16 +281,17 @@ function drawSprites(ctx, game, art, ui, cam) {
       add(slot, t.pos, img, anim.sheet, 0, { center: true, flip }, false, t.countdown > 0 || t.woken);
     }
     else if (t.type === T.HOME) {
+      const base = robotImage(art.towerBase, 0, t.rot[1], viewAngle(cam, t.pos));
+      add(slot, t.pos, base.img, art.towerBase, t.owner, { flip: base.flip });
+    } else if (t.homeEyes) {
+      // The eyes are their own PieceSprite (MakeRobot's case 0x37, filed right after the tower), 3
+      // units up and always in the scene; IsLocationVisible hides them with the tower: at
+      // hacker-1 14700 player 3's tower is 30 units to the side and neither shows.
+      const home = t.controller.target;
       if (!eyesStart.has(game.board)) eyesStart.set(game.board, game.lastTime - (levelPass(game) <= 1 ? game.dt : 0));
       const spin = (EYES_SPIN * ((game.lastTime - eyesStart.get(game.board)) >>> 0)) % 360;
-      const view = viewAngle(cam, t.pos);
-      const base = robotImage(art.towerBase, 0, t.rot[1], view);
-      const eyes = robotImage(art.towerEyes, EYES_FRAME, spin, view);
-      add(slot, t.pos, base.img, art.towerBase, t.owner, { flip: base.flip });
-      // The eyes' Thing comes from MakeRobot right after the tower's, so it files next. They
-      // hide with the tower: at hacker-1 14700 player 3's tower is 30 units to the side and
-      // neither shows.
-      add(slot + 0.5, [t.pos[0], t.pos[1] + EYES_HEIGHT, t.pos[2]], eyes.img, art.towerEyes, t.owner, { flip: eyes.flip });
+      const eyes = robotImage(art.towerEyes, EYES_FRAME, spin, viewAngle(cam, home.pos));
+      add(slot, [home.pos[0], home.pos[1] + EYES_HEIGHT, home.pos[2]], eyes.img, art.towerEyes, home.owner, { flip: eyes.flip });
     } else if (isRobot(t.type)) {
       const lists = robotLists(art, t.type), c = t.controller;
       if (!lists) continue;
@@ -347,7 +348,7 @@ function drawSprites(ctx, game, art, ui, cam) {
   // IsLocationVisible culls only while drawing. They take slots and push later Things further
   // back (enslaver-2 draw-order.jsonl: 251-276 filed a pass, highest slot 2105).
   const filed = new Set(list.map(s => s.slot));
-  const always = t => t === cursor || t.rectPart || whip.has(t) || t.type === T.PLAYER;
+  const always = t => t.alwaysInScene || t === cursor || t.rectPart || whip.has(t) || t.type === T.PLAYER;
   game.world.things.forEach((t, i) => {
     if (!t?.alive || filed.has(i) || t.type === 2 || !(t.woken || always(t))) return;
     const f = Math.fround, dx = f(f(t.pos[0]) - f(cam.pos[0])), dz = f(f(t.pos[2]) - f(cam.pos[2]));
