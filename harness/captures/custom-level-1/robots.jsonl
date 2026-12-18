@@ -1,0 +1,6 @@
+{"tick":17260,"icount":51070841980,"thing":"0xe1c3990","entry_r4":"0x37","entry_r5":"0x1","lr":"code+0x2c86c"}
+{"tick":17371,"icount":51126483537,"thing":"0xe1c52a0","entry_r4":"0x37","entry_r5":"0x2","lr":"code+0x2c86c"}
+{"tick":17472,"icount":51177125740,"thing":"0xe1cb3c0","entry_r4":"0x37","entry_r5":"0x3","lr":"code+0x2c86c"}
+{"tick":17929,"icount":51404492638,"thing":"0xe1dd9c0","entry_r4":"0x28","entry_r5":"0x3","lr":"code+0x64470"}
+{"tick":17934,"icount":51407400642,"thing":"0xe1dde90","entry_r4":"0x28","entry_r5":"0x2","lr":"code+0x64470"}
+{"tick":21416,"icount":53138955366,"thing":"0xe1e55c0","entry_r4":"0x28","entry_r5":"0x2","lr":"code+0x644f8"}

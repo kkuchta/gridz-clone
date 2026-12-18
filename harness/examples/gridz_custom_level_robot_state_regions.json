@@ -1,0 +1,44 @@
+{
+ "rb_0e1c3990": {
+  "addr": "0xe1c3990",
+  "size": "0x140",
+  "at": [
+   "code+0x5d7d0"
+  ]
+ },
+ "rb_0e1c52a0": {
+  "addr": "0xe1c52a0",
+  "size": "0x140",
+  "at": [
+   "code+0x5d7d0"
+  ]
+ },
+ "rb_0e1cb3c0": {
+  "addr": "0xe1cb3c0",
+  "size": "0x140",
+  "at": [
+   "code+0x5d7d0"
+  ]
+ },
+ "rb_0e1dd9c0": {
+  "addr": "0xe1dd9c0",
+  "size": "0x140",
+  "at": [
+   "code+0x5d7d0"
+  ]
+ },
+ "rb_0e1dde90": {
+  "addr": "0xe1dde90",
+  "size": "0x140",
+  "at": [
+   "code+0x5d7d0"
+  ]
+ },
+ "rb_0e1e55c0": {
+  "addr": "0xe1e55c0",
+  "size": "0x140",
+  "at": [
+   "code+0x5d7d0"
+  ]
+ }
+}

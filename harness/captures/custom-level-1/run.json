@@ -1,0 +1,135 @@
+{
+ "machine": {
+  "os_disk": "/home/user/workspace/repo/harness/work/os9/macos922.qcow2",
+  "via": "pmu",
+  "ram_mb": 256,
+  "resolution": "640x480x32",
+  "icount_shift": 5,
+  "rtc_base": "1998-01-01T12:00:00",
+  "extra_disks": [
+   "/home/user/workspace/repo/harness/work/gridz15.img"
+  ],
+  "snapshot": "start",
+  "lowmem_phys": 16384
+ },
+ "ticks": 21687,
+ "capture_every": 30,
+ "regions": {
+  "dt": {
+   "addr": "r2+0x668c",
+   "size": 4
+  },
+  "lastTime": {
+   "addr": "r2+0x6690",
+   "size": 4
+  },
+  "worldPerTile": {
+   "addr": "r2+0x537c",
+   "size": 4
+  },
+  "r4pos": {
+   "addr": "r4+0x64",
+   "size": 12
+  },
+  "soundSystem": {
+   "addr": "r2+0x5354",
+   "size": 4
+  },
+  "r4flags": {
+   "addr": "r4+0x24",
+   "size": 8
+  },
+  "soundMode": {
+   "addr": "r2+0x52e8",
+   "deref": [
+    "0x4e",
+    "0",
+    "0x230"
+   ],
+   "size": 2
+  },
+  "effectVolume": {
+   "addr": "r2+0x52e8",
+   "deref": [
+    "0x4e",
+    "0",
+    "0x252"
+   ],
+   "size": 1
+  },
+  "soundSystemBytes12": {
+   "addr": "r2+0x5354",
+   "deref": [
+    "0x12"
+   ],
+   "size": 4
+  },
+  "camera": {
+   "addr": "r3+0x64",
+   "size": "0x78"
+  },
+  "g316": {
+   "addr": "0xdbaed56",
+   "size": 2,
+   "at": [
+    1043510288
+   ]
+  },
+  "g31c": {
+   "addr": "0xdbaed5c",
+   "size": 2,
+   "at": [
+    1043510288
+   ]
+  },
+  "g324": {
+   "addr": "0xdbaed64",
+   "size": 16,
+   "at": [
+    1043510288
+   ]
+  },
+  "g5a": {
+   "addr": "0xdbaf49a",
+   "size": 2,
+   "at": [
+    1043510288
+   ]
+  },
+  "g60": {
+   "addr": "0xdbaf4a0",
+   "size": 2,
+   "at": [
+    1043510288
+   ]
+  },
+  "g9c": {
+   "addr": "0xdbaf4dc",
+   "size": 20,
+   "at": [
+    1043510288
+   ]
+  }
+ },
+ "code_base": "0x3e2cdc40",
+ "frame_pcs": [
+  1043510288,
+  1043133280,
+  1043298416,
+  1043390160,
+  1043385056,
+  1043371904,
+  1043378384,
+  1043378800,
+  1043331600,
+  1043404512,
+  1043324032
+ ],
+ "pokes": [],
+ "ret_hooks": {
+  "1043794120": "Random",
+  "1043390160": "AnotherLevel",
+  "1043324032": "MakeRobot"
+ },
+ "rr": "replay"
+}
