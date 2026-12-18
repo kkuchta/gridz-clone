@@ -275,12 +275,48 @@ const ourPlants = [];
 // Every level builds a new Board, so watch the class.
 const BoardProto = Object.getPrototypeOf(g.board), boardPlant = BoardProto.plantPost;
 BoardProto.plantPost = function (px, py, p, kind) { ourPlants.push(`${p}:${px},${py}`); return boardPlant.call(this, px, py, p, kind); };
+// An allocation log (allocs-*.jsonl: operator new and delete) checks the heap model: each
+// PieceSprite the original makes (new 334 from code+0x89198) is labelled with the earlier piece in
+// the log whose freed block (delete from code+0x89134) it reuses, or -1, and the engine's pieces
+// in the same passes must carry the same labels.
+const allocFile = (await import('node:fs')).readdirSync(dir).find(n => /^allocs.*\.jsonl$/.test(n));
+const pieceLabels = rows => { // rows: [frame, 'alloc' | 'free', addr] for pieces only
+  const last = new Map(), freed = new Set(), out = new Map();
+  let k = 0;
+  for (const [frame, op, addr] of rows) {
+    if (op === 'free') { if (last.has(addr)) freed.add(last.get(addr)); continue; }
+    const j = last.has(addr) && freed.has(last.get(addr)) ? last.get(addr) : -1;
+    if (!out.has(frame)) out.set(frame, []);
+    out.get(frame).push(j);
+    last.set(addr, k++);
+  }
+  return out;
+};
+const allocRows = allocFile ? readJsonl(allocFile) : [];
+// The check stops before the first allocation the engine doesn't model: a direct malloc (one not
+// from operator new at code+0x9c380) or a NewPtr chunk, such as the camera's view list growing
+// (Camera::AddToView -> OrderedCollection::Expand at level21-1 18838), which moves the heap to a
+// new chunk.
+const unmodelled = allocRows.find(r => (r.hook === 'malloc' && r.lr !== 'code+0x9c380') || r.hook === 'NewPtr');
+// It happens while the scene is built, after that pass's collisions, so that pass still counts.
+const heapFrom = allocRows[0]?.frame ?? Infinity, heapTo = unmodelled ? unmodelled.frame : allocRows.at(-1)?.frame ?? -Infinity;
+const theirHeap = [];
+for (const r of allocRows) {
+  if (r === unmodelled) break;
+  if (r.hook === 'new' && r.size === 334 && r.lr === 'code+0x89198') theirHeap.push([r.frame, 'alloc', r.result]);
+  if (r.hook === 'delete' && r.lr === 'code+0x89134') theirHeap.push([r.frame, 'free', r.addr]);
+}
+const ourHeap = [];
 for (let i = 0; i < game.length && i < maxFrames; i++) {
   const f = game[i];
+  g.heap.log = [];
   rng.trace = [];
   ourPlants.length = 0;
   wokenRobots = [];
   g.step({ now: f.now, ...f.input });
+  // The log files a pass's allocations under the camera frame of the ChangeTime that follows it.
+  const camFrame = f.cam ? f.cam.frame + 1 : undefined;
+  if (camFrame >= heapFrom && camFrame <= heapTo) for (const [kind, op, addr] of g.heap.log) if (kind === 'piece') ourHeap.push([camFrame, op, addr]);
   const mine = rng.trace.map(t => t[2]);
   const raw = rng.trace.map(t => t[3]);
   const theirs = per[i];
@@ -382,7 +418,16 @@ if (cam.length) console.log(firstPos === null ? 'robot positions match' : `robot
 if (cam.length) console.log(firstCam === null ? 'camera positions match' : `camera positions first differ at game frame ${firstCam}`);
 if (passes.length) console.log(firstUi === null ? 'tool and cursor match' : `tool or cursor first differs at game frame ${firstUi}`);
 if (passes.length) console.log(firstPlant === null ? 'planted posts match' : `planted posts first differ at game frame ${firstPlant}`);
-if (firstBad !== null || firstPos !== null || firstCam !== null || firstUi !== null || firstPlant !== null) process.exitCode = 1;
+let firstHeap = null;
+if (allocFile) {
+  const theirs = pieceLabels(theirHeap), ours = pieceLabels(ourHeap);
+  for (const fr of [...new Set([...theirs.keys(), ...ours.keys()])].sort((a, b) => a - b)) {
+    const a = JSON.stringify(theirs.get(fr) ?? []), b = JSON.stringify(ours.get(fr) ?? []);
+    if (a !== b) { firstHeap = fr; console.log(`piece memory reuse differs at camera frame ${fr}: capture ${a}, engine ${b}`); break; }
+  }
+  console.log(firstHeap === null ? `piece memory reuse matches ${allocFile} through camera frame ${heapTo} (${theirHeap.filter(r => r[1] === 'alloc').length} pieces, ${theirHeap.filter(r => r[1] === 'free').length} frees)` : `piece memory reuse first differs at camera frame ${firstHeap}`);
+}
+if (firstHeap !== null || firstBad !== null || firstPos !== null || firstCam !== null || firstUi !== null || firstPlant !== null) process.exitCode = 1;
 console.log(firstBad === null ? `all ${Math.min(game.length, maxFrames)} frames match` : `first divergence at game frame ${firstBad}`);
 // --save-replay <file> writes the capture's game passes as a replay the browser can load
 // (game/?replay=<file>&tick=<T>), each tagged with the capture tick it ran at, so the clone can

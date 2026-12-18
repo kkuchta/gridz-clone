@@ -9,6 +9,7 @@
 import { Thing, Controller, BOX, fastSin, fastCos } from './thing.js';
 import { fmadds } from '../../../re/reference/gridz.mjs';
 import { world2Tile } from './board.js';
+import { SIZE } from './heap.js';
 import { ROBOT_SCRIPTS } from './scripts.js';
 import { fireBullet, fireObject, firePartInDirection } from './bullets.js';
 import { T, SND, isBuilder, isStriker, isHacker, isRobot, robotLevel } from './constants.js';
@@ -420,7 +421,7 @@ export class WorkerController extends Controller {
   // Thing, the current target too, becomes the target with a fresh 300-tick lock.
   setTarget(t, g) {
     if (!t) { this.target = null; return; }
-    if (t.addr === this.blacklist) { // compared by address (alloc160)
+    if (t.addr === this.blacklist) { // compared by address (heap.js)
       this.lock = (this.lock + g.dt) << 16 >> 16;
       if (this.lock > 0) { this.lock = 0; this.blacklist = null; }
       return;
@@ -559,6 +560,7 @@ export class EnslaverController extends AttackerController {
   // pieces the nine after it.
   attachArm(r, g) {
     const arm = new Thing(ARM_TYPE, r.owner, [r.pos[0], 0, r.pos[2]]);
+    g.allocate(arm, SIZE.arm, SIZE.armController); // the whip's pieces are not modelled in the heap
     g.world.add(arm);
     const c = new ArmController(r);
     arm.controller = c;
@@ -651,6 +653,7 @@ export class ArmController extends Controller {
     } else {
       this.target = null;
       this.disposeWhip(g);
+      g.deallocate(arm);
       g.world.remove(arm);
       return true;
     }

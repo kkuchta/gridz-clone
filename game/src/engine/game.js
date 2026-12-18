@@ -18,6 +18,7 @@
 // the pass (see nextLevel).
 // `sound` is an input too: guide sounds draw random numbers only with sound on.
 import { Rng } from './rng.js';
+import { Heap, SIZE, ROBOT_CONTROLLER, block } from './heap.js';
 import { Board, tileCenter2World, world2Tile } from './board.js';
 import { World, Thing, Controller, AreaGrid, SensorController, BOX } from './thing.js';
 import { makeCursor, makePalette, paletteButtonAt, inView, radarPoint, toolType, TOOL_POST, TOOL_SELECT, DEFAULT_ROBOT_CHOICES, VIEW } from './ui.js';
@@ -267,7 +268,7 @@ export class Game {
     // Window::CheckScreenMode clamps it to the display's width / 160). It widens the piece's z
     // limits (ExpandLimits) as well as the view, so replays record it.
     this.screenMode = screenMode;
-    this.free160 = []; this.nextAddr = 1; // alloc160
+    this.heap = new Heap(); // addresses for the blacklist (heap.js)
     this.soundOn = sound;
     this.gameType = gameType;
     this.aiType = aiType;
@@ -443,8 +444,11 @@ export class Game {
   // for strikers, 0x30 for hackers), so every level-1 robot senses 9 units around it.
   makeRobot(type, owner, pos) {
     const r = new Robot(type, owner, pos);
-    this.alloc160(r);
+    // Maker::Make allocates the piece, then its controller (heap.js). Hacker 5's controller makes
+    // its flail ball as it attaches.
+    this.allocate(r, SIZE.piece, ROBOT_CONTROLLER[type]);
     r.controller = controllerFor(type, r);
+    if (type === 0x36) this.allocate({}, SIZE.flail);
     // Parts made with the controller, such as Hacker5's flail ball, join the Thing list before the
     // robot does, so they take the lower slot (enslaver-2's camera wakes each ball just before its
     // hacker).
@@ -455,6 +459,8 @@ export class Game {
     if (type !== T.HOME) {
       const k = f32(f32(4.5) * (robotLevel(type) + 1));
       this.attachSensor(r, [[-k, -2, -k], [k, 2, k]], [0, 2, 0]);
+      // Builder 5 and Hacker 5 hover, so they get a shadow (Make 0xb2, template 0x4a) after it.
+      if (type === 0x2c || type === 0x36) this.allocate({}, SIZE.sensor, SIZE.follow);
       r.controller.attachArm?.(r, this); // the Enslaver's arm and whip
       r.rot[1] = Math.fround(this.rng.getRandom(360, 'MakeRobot heading'));
     }
@@ -474,6 +480,8 @@ export class Game {
     // order) has c540's sensor c840 between robots, and it reports bfa0 before bfa0's own
     // collisions kill it in pass 247.
     const s = new Thing(T.SENSOR, target.owner, target.pos.map((v, i) => v + offset[i]), box);
+    // SensorSprite2 and its FollowController. A dead robot's sensor is never deleted.
+    this.allocate(s, SIZE.sensor, SIZE.follow);
     s.alwaysUpdates = true;
     s.controller = new SensorController(target, offset);
     this.world.add(s);
@@ -497,7 +505,7 @@ export class Game {
   // ---- hooks the Board calls ----
   makePost(px, py, owner, timed, armor) {
     const post = this.world.add(new Post(px, py, owner, armor));
-    this.alloc160(post);
+    this.allocate(post, SIZE.post, SIZE.postController);
     post.game = this;
     post.timed = timed;
     post.buildBox(this.world);
@@ -505,13 +513,26 @@ export class Game {
     if (pl) pl.inactivePosts++; // PostSprite::SetOwner
     return post;
   }
-  // An approximation of the MSL heap (gridz-reference.md, "Memory"): robots and posts are 0x160
-  // blocks, and a freed block becomes its chunk's rover, so the next one made takes the most
-  // recently freed address. Only RobotWorkerController's blacklist (+0xb0) compares addresses.
-  alloc160(t) { t.addr = this.free160.pop() ?? this.nextAddr++; }
+  // Gives a Thing its object's block and its controller's (heap.js); t.addr is the object's.
+  allocate(t, size, controllerSize) {
+    t.mem = [this.heap.alloc(size, size === SIZE.piece ? 'piece' : 'object')];
+    if (controllerSize) t.mem.push(this.heap.alloc(controllerSize, 'ctl'));
+    t.addr = t.mem[0].addr;
+    return t;
+  }
+  // The deleting destructor frees the controller, then the object.
+  deallocate(t) {
+    const [obj, ctl] = t.mem ?? [];
+    if (ctl) this.heap.release(ctl, 'ctl');
+    if (obj) this.heap.release(obj, obj.size === block(SIZE.piece) ? 'piece' : 'object');
+    t.mem = null;
+  }
+  // Striker_Robot, Striker_Striker and Board::DestroyPost delete the Thing in the same collision
+  // pass that kills it, after its explosion and sound (UseThing(0), then the destructor), so its
+  // memory is free for anything made later in that pass or after.
   removeThing(t) {
     if (!t.alive) return;
-    if (t.addr !== undefined) this.free160.push(t.addr);
+    this.deallocate(t);
     const pl = this.players[t.owner - 1];
     if (pl && t.type === T.POST) { if (t.postActive) pl.activePosts--; else pl.inactivePosts--; }
     if (pl && isRobot(t.type)) pl.robots[t.type]--; // RemoveRobotFromPlayer
@@ -974,7 +995,10 @@ export class Game {
   // handler takes) with a BladeController (0x27), made on the striker, turned to its heading,
   // moved (0, 0.5, -1.5) and given velocity (0, 0.03, -0.3), both in its own frame. Sound 27003.
   makeBlade(s) {
-    const b = this.world.add(new Thing(0x11, s.owner, s.pos));
+    // Each throw makes a new Sprite_gdc and BladeController; the last blade's freed block is
+    // usually the rover, so it lands at the same address (level21-1 allocs, 18248 and 18251).
+    const b = this.allocate(new Thing(0x11, s.owner, s.pos), SIZE.blade, SIZE.bladeController);
+    this.world.add(b);
     b.controller = new BladeController();
     b.moves = true;
     b.buildBox(this.world);
