@@ -7,6 +7,7 @@ import { Sound, SET } from '../src/sound.js';
 function fakeContext(log) {
   return {
     state: 'running', destination: {},
+    createGain() { return { gain: {}, connect() {} }; },
     createBufferSource() {
       const src = { playbackRate: {}, connect() {}, start() { log.push(`start ${src.buffer.id}`); }, stop() { log.push(`stop ${src.buffer.id}`); } };
       return src;

@@ -1,6 +1,7 @@
 // Loads the extracted art from original/. Palette index 0 (white) is the sprite
 // background, which the original draws as transparent, so pure white is keyed out here.
 import { BLADE_SCRIPT, BULLET_SCRIPT, ROBOT_SCRIPTS, TRAIL_SCRIPT } from './engine/scripts.js';
+import { SCREEN_SHEETS } from './menus.js';
 
 export const ROOT = '../original/resources/Gridz f/GridzTM Data';
 const QUILT = `${ROOT}/GridzTM Bits/quilt`;
@@ -323,4 +324,16 @@ export async function loadSetupArt() {
     strings('1019 Default Help Line Strings'),
   ]);
   return { bg, overlay, color, robot, name, ok, cancel, smart, timed, blips, helpLine: lines[2] };
+}
+
+// The sound and screen options (ShowOptions): its background, the speaker, the rings, Done (up,
+// down) and each screen mode's monitor sheet.
+export async function loadOptionsScreenArt() {
+  const modes = Object.entries(SCREEN_SHEETS);
+  const [bg, speaker, rings, done, ...screens] = await Promise.all([
+    image(`${QUILT}/OptionsBackground.PICR/PICT/1000.png`, false),
+    group('Speaker.PICR', 3), group('Sound Rings.PICR', 9), group('DoneButton.PICR', 2),
+    ...modes.map(([, n]) => group(`${n}.PICR`, 7)),
+  ]);
+  return { bg, speaker, rings, done, screens: Object.fromEntries(modes.map(([m], i) => [m, screens[i]])) };
 }

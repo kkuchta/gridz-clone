@@ -12,7 +12,7 @@ import { BLADE_SCRIPT } from './engine/scripts.js';
 import { ArmController, Hacker5Controller } from './engine/robots.js';
 import { toolType, TOOL_SELECT } from './engine/ui.js';
 import { world2Tile } from './engine/board.js';
-import { LABELS as MENU_LABELS, HELP_AT as MENU_HELP_AT, SETUP } from './menus.js';
+import { LABELS as MENU_LABELS, HELP_AT as MENU_HELP_AT, SETUP, OPTIONS_AT } from './menus.js';
 import { MOVIE_AT, USE_AT, UNUSE_AT, OK_AT, CANCEL_AT, SLOT_AT } from './engine/robot-options.js';
 
 export const W = 640, H = 460;
@@ -991,4 +991,20 @@ export function renderSetup(ctx, art, setupArt, screen) {
   for (const b of ['smart', 'timed', 'blips']) ctx.drawImage(a[b][screen[b] ? 1 : 0], ...at(b));
   textLine(ctx, art, screen.name, ...at('nameText'), 0x11, YELLOW, 'geneva18b');
   textLine(ctx, art, a.helpLine, ...at('help'), 0x20, YELLOW);
+}
+
+// The options screen's monitor: a scale-6 sheet at world (13, 0, 4) from the title's camera, drawn
+// from its bottom centre (window (461, 152) at 1.73x, measured on menus-1).
+export function optionsMonitor(oart, screen) {
+  const img = oart.screens[screen.screenMode][0];
+  const [x, y, d] = project({ pos: [24, 15, -6.4], fx: 0, fz: 1, rx: -1, rz: 0 }, ...OPTIONS_AT.monitor, -1);
+  const k = (SPRITE_DEPTH * 2) / d;
+  return { left: x - (img.width * k) / 2, top: y - img.height * k, k };
+}
+
+// The sound and screen options (menus.js OptionsScreen), in the order ShowOptions makes them.
+export function renderOptionsScreen(ctx, oart, screen) {
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(oart.bg, 0, 0);
+  for (const s of screen.sprites(oart, optionsMonitor(oart, screen))) drawAt(ctx, s.img, s.x, s.y, s.k, false);
 }

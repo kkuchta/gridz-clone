@@ -93,3 +93,68 @@ export class SetupScreen {
     return b;
   }
 }
+
+// The sound and screen options (PowerGridGame::ShowOptions @ 0x10031bd0), from the main menu's
+// Options. OptionsBackground.PICR, then three controls; the arrow keys do nothing here.
+// - The screen size button (MakeScreenSizeButton, ScreenSize Button Control) is a 3D sprite at
+//   world (13, 0, 4) seen from the stationary camera, the title's. Each list loops one sheet's
+//   frames 0 1 2 1 0 3 4 3 at 5 ticks a step: Stbl 1000-1004 show ScreenHuge, Large, Med, Small
+//   and Tiny (screen modes 6, 5, 4, 3, 2). A click (state 0x579, then 0x57b on release over it)
+//   calls method 0x1a7 with the next mode: 4 -> 6 -> 5 -> 4, and from 3 or 2 to 2 and 6. The
+//   clone keeps the choice but draws at 640 x 480 whatever it is.
+// - The speaker (MakeFXLevelButton, Sound Button Control) loops Speaker.PICR frames 0 1 2 1, with
+//   its right edge on x 265 and centred on y 320 (positioning mode 0x10). Its click passes method
+//   0x1ac to the rings (Sound Rings Control), whose state 0x34c steps the effect level 0-8 and
+//   plays its list, left edge on x 265 and centred on y 320 (mode 0x12). Level k shows Alst
+//   1000 + (k + 1) mod 9. Method 0x1ac sets SoundSystem's effect volume to k · 32 / 256 and
+//   plays sound 0x697d at it; MakeFXLevelButton steps the rings to the current level silently.
+// - Done (MakeDoneButton, 0x22b, 0x17a) shows frame 1 while pressed; its command 0x329 returns
+//   to the main menu.
+const RING_FRAMES = [[7, 8], [1], [0, 1], [0, 2], [3, 2], [3, 4], [5, 4], [5, 6], [7, 6]]; // Alst 1000-1008
+const SCREEN_NEXT = { 4: 6, 6: 5, 5: 4, 3: 2, 2: 6 };
+export const SCREEN_SHEETS = { 6: 'ScreenHuge', 5: 'ScreenLarge', 4: 'ScreenMed', 3: 'ScreenSmall', 2: 'ScreenTiny' };
+const SCREEN_FRAMES = [0, 1, 2, 1, 0, 3, 4, 3], SPEAKER_FRAMES = [0, 1, 2, 1];
+export const OPTIONS_AT = { fx: [265, 320], done: [0x22b, 0x17a], monitor: [13, 0, 4] };
+
+export class OptionsScreen {
+  constructor(level = 4, screenMode = 4) {
+    this.ticks = 0; this.level = level; this.screenMode = screenMode;
+    this.ringsFrom = 0; this.screenFrom = 0; this.pressed = null;
+  }
+  advance(dt) { this.ticks += dt; }
+  frameOf(list, from) { return list[Math.floor((this.ticks - from) / 5) % list.length]; }
+  speakerFrame() { return this.frameOf(SPEAKER_FRAMES, 0); }
+  ringFrame() { return this.frameOf(RING_FRAMES[(this.level + 1) % 9], this.ringsFrom); }
+  screenFrame() { return this.frameOf(SCREEN_FRAMES, this.screenFrom); }
+  // Each control's picture and top-left, scale and the sprite's own pixels for hit testing.
+  // `monitor` is the monitor's projected { left, top, k } from the renderer.
+  sprites(oart, monitor) {
+    const sp = oart.speaker[this.speakerFrame()], ring = oart.rings[this.ringFrame()];
+    const [fx, fy] = OPTIONS_AT.fx;
+    const mon = oart.screens[this.screenMode][this.screenFrame()];
+    return [
+      { name: 'speaker', img: sp, x: fx - sp.width, y: fy - (sp.height >> 1), k: 1 },
+      { name: 'rings', img: ring, x: fx, y: fy - (ring.height >> 1), k: 1 },
+      { name: 'monitor', img: mon, x: monitor.left, y: monitor.top, k: monitor.k },
+      { name: 'done', img: oart.done[this.pressed === 'done' ? 1 : 0], x: OPTIONS_AT.done[0], y: OPTIONS_AT.done[1], k: 1 },
+    ];
+  }
+  hit(oart, monitor, [h, v]) {
+    for (const s of this.sprites(oart, monitor).reverse()) {
+      if (s.name === 'rings') continue;
+      const x = Math.floor((h - s.x) / s.k), y = Math.floor((v - s.y) / s.k);
+      if (x < 0 || y < 0 || x >= s.img.width || y >= s.img.height) continue;
+      if (s.img.getContext('2d').getImageData(x, y, 1, 1).data[3]) return s.name;
+    }
+    return null;
+  }
+  // A release over the pressed control acts: 'level' and 'screen' report a changed setting and
+  // 'done' leaves.
+  release(oart, monitor, point) {
+    const b = this.pressed; this.pressed = null;
+    if (!b || this.hit(oart, monitor, point) !== b) return null;
+    if (b === 'speaker') { this.level = (this.level + 1) % 9; this.ringsFrom = this.ticks; return 'level'; }
+    if (b === 'monitor') { this.screenMode = SCREEN_NEXT[this.screenMode] ?? 4; this.screenFrom = this.ticks; return 'screen'; }
+    return b;
+  }
+}

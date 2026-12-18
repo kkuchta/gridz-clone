@@ -6,10 +6,10 @@ import { Game, KEY } from './engine/game.js';
 import { Recorder, runReplay } from './engine/replay.js';
 import { Rng } from './engine/rng.js';
 import { GAME } from './engine/constants.js';
-import { loadArt, loadLoadingPicture, loadMenuArt, loadOptionsArt, loadSetupArt, loadTitleArt, robotLists, setPlayerLooks } from './assets.js';
-import { MainMenu, SetupScreen } from './menus.js';
+import { loadArt, loadLoadingPicture, loadMenuArt, loadOptionsArt, loadOptionsScreenArt, loadSetupArt, loadTitleArt, robotLists, setPlayerLooks } from './assets.js';
+import { MainMenu, SetupScreen, OptionsScreen } from './menus.js';
 import { Sound, loadSoundSets, SET, SOUND } from './sound.js';
-import { render, renderLoading, renderMenu, renderOptions, renderSetup, renderTitle, summaryButtons, TitleSequence, W, H } from './render.js';
+import { render, renderLoading, renderMenu, renderOptions, renderOptionsScreen, optionsMonitor, renderSetup, renderTitle, summaryButtons, TitleSequence, W, H } from './render.js';
 
 const $ = s => document.querySelector(s);
 /** @type {HTMLCanvasElement} */
@@ -39,26 +39,33 @@ const showTitle = !params.has('level') && !params.has('replay');
 const artLoad = loadArt();
 const [manifest, soundSets, title] = await Promise.all([fetch('src/sounds.json').then(r => r.json()), loadSoundSets(), showTitle ? loadTitleArt() : null]);
 let art = showTitle ? null : await artLoad;
+// The options screen's settings, kept like the original's preferences file: effect level 4 and
+// 640 x 480 (screen mode 4) until changed.
+const fxLevel = () => Number(localStorage.getItem('gridz.fxLevel') ?? 4);
+const screenMode = () => Number(localStorage.getItem('gridz.screenMode') ?? 4);
 const sound = new Sound(manifest, soundSets);
+sound.setLevel(fxLevel());
 // The title runs on the same 60 Hz tick clock as the game: each animation frame advances it by
 // the ticks since the last one.
 let titleSeq = showTitle ? new TitleSequence() : null, titleT0 = performance.now(), titleLast = 0;
 const firstLevel = Number(params.get('level') ?? 1) - 1;
 // A title skipped before the game art is in shows the loading picture until it is. The main
 // menu follows; New Game opens the player-setup screen, whose OK starts the first level.
-const menuArtLoad = showTitle ? Promise.all([loadMenuArt(), loadSetupArt()]) : null;
-let menuArt = null, setupArt = null;
+const menuArtLoad = showTitle ? Promise.all([loadMenuArt(), loadSetupArt(), loadOptionsScreenArt()]) : null;
+let menuArt = null, setupArt = null, prefsArt = null;
 /** @type {MainMenu | null} */
 let menu = null;
 /** @type {SetupScreen | null} */
 let setup = null;
+/** @type {OptionsScreen | null} */
+let prefs = null;
 let menuT0 = 0, menuLast = 0;
 async function endTitle() {
   titleSeq = null; renderLoading(ctx, loadingPicture);
-  art = await artLoad; [menuArt, setupArt] = await menuArtLoad;
+  art = await artLoad; [menuArt, setupArt, prefsArt] = await menuArtLoad;
   toMenu();
 }
-function toMenu() { game = null; setup = null; menu = new MainMenu(); menuT0 = performance.now(); menuLast = 0; }
+function toMenu() { game = null; setup = null; prefs = null; menu = new MainMenu(); menuT0 = performance.now(); menuLast = 0; }
 // The Presents screen before the title loads the title sound set and roars (PowerGridGame::DoMethod
 // 0x19d). A browser lets it sound only if the page may already play audio.
 if (titleSeq) { sound.useSet(SET.TITLE); sound.play(SOUND.ROAR); }
@@ -122,12 +129,12 @@ function frame() {
     if (titleSeq.done) endTitle();
     else { renderTitle(ctx, title, titleSeq); requestAnimationFrame(frame); return; }
   }
-  if (menu || setup) {
-    if (menu) {
-      const now = Math.floor(((performance.now() - menuT0) * 60) / 1000);
-      menu.advance(now - menuLast); menuLast = now;
-      renderMenu(ctx, art, menuArt, menu);
-    } else renderSetup(ctx, art, setupArt, setup);
+  if (menu || setup || prefs) {
+    const now = Math.floor(((performance.now() - menuT0) * 60) / 1000);
+    if (menu) { menu.advance(now - menuLast); renderMenu(ctx, art, menuArt, menu); }
+    else if (prefs) { prefs.advance(now - menuLast); renderOptionsScreen(ctx, prefsArt, prefs); }
+    else renderSetup(ctx, art, setupArt, setup);
+    menuLast = now;
     requestAnimationFrame(frame); return;
   }
   if (game && !paused) {
@@ -184,8 +191,15 @@ canvas.addEventListener('mousemove', e => {
 });
 addEventListener('mouseup', e => {
   down = false;
-  if (!setup) return;
   const [sx, sy] = canvasPoint(e);
+  if (prefs) {
+    const b = prefs.release(prefsArt, optionsMonitor(prefsArt, prefs), [sx, sy]);
+    if (b === 'level') { localStorage.setItem('gridz.fxLevel', String(prefs.level)); sound.setLevel(prefs.level); sound.play(0x697d); }
+    else if (b === 'screen') localStorage.setItem('gridz.screenMode', String(prefs.screenMode));
+    else if (b === 'done') toMenu();
+    return;
+  }
+  if (!setup) return;
   const b = setup.release(setupArt, [sx, sy]);
   if (b === 'ok') { const { aiType, timedPosts, blips, look, texture } = setup.options(); setup = null; start(0, { aiType, timedPosts, blips, look, texture }); }
   else if (b === 'name') {
@@ -209,8 +223,10 @@ canvas.addEventListener('mousedown', e => {
     const b = menu.hit(menuArt, [sx, sy]);
     if (b === 'new') { menu = null; setup = new SetupScreen(localStorage.getItem('gridz.name') || 'Player'); }
     else if (b === 'quit') { menu = null; toTitle(); }
-    return; // Options, Help, Saved Game, Custom Level and Net Play are not ported yet.
+    else if (b === 'options') { menu = null; prefs = new OptionsScreen(fxLevel(), screenMode()); menuT0 = performance.now(); menuLast = 0; }
+    return; // Help, Saved Game, Custom Level and Net Play are not ported yet.
   }
+  if (prefs) { if (e.button === 0) prefs.pressed = prefs.hit(prefsArt, optionsMonitor(prefsArt, prefs), [sx, sy]); return; }
   if (setup) { if (e.button === 0) setup.pressed = setup.hit(setupArt, [sx, sy]); return; }
   if (replaying || !game) return;
   // The summary's signs (Game Control 0x353 done, 0x354 next level, 0x355 try again): done goes

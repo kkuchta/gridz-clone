@@ -47,7 +47,11 @@ export class Sound {
     this.buffers = new Map();
     // The channel list, oldest first. Each entry holds the source playing on it, if any.
     this.channels = Array.from({ length: CHANNELS }, () => ({ src: null }));
+    // SoundSystem::SetEffectVolume: the options screen's effect level 0-8 plays at level · 32 / 256.
+    this.out = ctx.createGain();
+    this.out.connect(ctx.destination);
   }
+  setLevel(level) { this.out.gain.value = (level * 32) / 256; }
 
   // Browsers start an AudioContext suspended until the page gets a click or key press.
   unlock() { if (this.ctx.state === 'suspended') /** @type {AudioContext} */ (this.ctx).resume(); }
@@ -73,7 +77,7 @@ export class Sound {
       const src = this.ctx.createBufferSource();
       src.buffer = buf.audio;
       src.playbackRate.value = buf.rate;
-      src.connect(this.ctx.destination);
+      src.connect(this.out);
       src.start();
       ch.src = src;
     });
