@@ -387,7 +387,66 @@ The human's piece, its move keys and clamp, and how the camera follows it are in
 - **Keyboard events.** `HandleEvent` @ `0x10010bd0` sends key-down and auto-key events without Command to `HandleKeyDown` @ `0x10010b50`, which calls the game's virtual `HandleKeyDown(keyCode, charCode)` (slot 0x78). In `PowerGridGame` @ `0x100432f0`, that handler only edits the network chat line. Gameplay keys are polled instead.
 - **Polled keys.** Each frame reads a `GetKeys` snapshot. In `CheckArrowKeys` @ `0x10040a90`, KeyMap byte 15 bit 6 (key code 0x7E, up arrow) sends state 0x33b to the game controller, and bit 5 (0x7D, down arrow) sends 0x33c. Key code `k` lives in byte `k >> 3`, bit `k & 7`. More polled keys live in `UIPGController::CheckDisplayKeys` (open item).
 - **Mouse.** `HandleMouseDown` @ `0x100109a0` routes content clicks to the game's virtual `DoClick(point)`. `PowerGridGame::GetMousePosition` @ `0x10045760` and `CheckClickedThing` implement picking. Holding the button is polled with `StillDown()` while `+0x368` is set, and release sends state 0x57b.
-- **Suspend and resume** (OS event 15) pause and unpause the game and save and restore real-time mode.
+- **Suspend and resume** (OS event 15) pause and unpause the game and save and restore real-time mode. The menu bar section below has the exact rules.
+
+### The menu bar has four menus, and the same handlers run in game and in the front end
+
+`SetUpMenus` @ `0x1000f760` inserts MENU 128 (Apple, with `AppendResMenu('DRVR')`), 129 (File), 130 (Edit), and, when the resource exists, 131 (a screen-options menu), 132 (Sound), and 133 (Controls). The file has no MENU 131 or 132, so their setup and handlers are dead code. **The game makes no Help menu.** A Help menu in a capture comes from the system and reaches `HandleMenu` @ `0x1000fbe0` with a negative menu id, which it ignores.
+
+| Menu | Item | Key | Handler |
+|---|---|---|---|
+| Apple 128 | 1 About Gridz... | | `Game::AboutGame` (slot 0x3c) shows the About dialog with `vers` 1's string or the registration text. Then it calls `Refresh` (slot 0x20) and `AdjustMenus`. |
+| | 2 separator (disabled) | | |
+| | 3+ desk accessories | | Ignored. |
+| File 129 | 1 Pause | ⌘P | Toggles pause. See below. |
+| | 2 separator (disabled) | | |
+| | 3 Quit | ⌘Q | Unpauses if paused (the check mark stays), then calls `CheckState(0x353)` on the game. In GameRanger net play it sends 0x35a instead, which Game Control doesn't list. |
+| Edit 130 | 1 Undo, 3 Cut, 4 Copy, 5 Paste, 6 Clear | ⌘Z ⌘X ⌘C ⌘V | Nothing. They are enabled only while a desk accessory window is in front. |
+| | 2, 7 separators (disabled) | | |
+| | 8 Serial Number | | `GDCPrefs::InvalidateSerialNumber`, nag counter `0x100b7c64 = 10`, then `CheckState(9)`. |
+| Controls 133 | 1 Use Default Controls | | `GDCPrefs::SetDefaultControls`, then `GetControls` into the key table `0x100b7798` ([player.md](player.md)). No check mark. |
+| | 2 Set Custom Controls | | Copies the saved table into `0x100b7798` and runs `DoCustomControlsDialog`. Then it redraws the scene (`HalfScene` slot 0x24). OK saves the table (`SetControls`). Cancel reloads the saved table. |
+| | 3 separator (disabled) | | |
+| | 4 Set InputSprocket Controls | | Always disabled: `IsISpInstalled` @ `0x10096d40` returns 0. `ConfigureISp` is empty. |
+
+Controls items go through `PowerGridGame::HandleOptionMenu(200 + item)` @ `0x100411a0`. None of them change game state other than the key table.
+
+**Enabling.** The resources enable every item except the separators. `AdjustMenus` @ `0x1000fb20` runs before every `MenuSelect` or `MenuKey` and after About. It sets Edit items 1 and 3–6 to "front window kind < 0" (a desk accessory) and item 8 to the opposite. With the game window in front, **Undo through Clear are disabled and Serial Number is enabled.** Nothing else is ever enabled or disabled, so Pause, Quit, About, and Controls 1–2 work in every screen, including the title and the main menu.
+
+**Command keys.** A key-down or auto-key with Command calls `AdjustMenus`, then `MenuKey(charCode)`, then `HandleMenu`. ⌘P and ⌘Q are the only command keys that do anything, because the Edit keys hit disabled items.
+
+**Pause and its check mark.** Only `HandleMenu` sets the mark (✓, character 0x12). The handler reads the real pause flag (`Game+0x254`), not the mark:
+
+```c
+if (!game->IsGamePaused()) {            // pause
+    SetItemMark(fileMenu, 1, 0x12);
+    game->SetPaused(1); game->SetNetworkPause(1);
+    savedRealTime(0x100b7713) = realTime(0x100b7716); realTime = 0;
+} else {                                // resume
+    SetItemMark(fileMenu, 1, 0);
+    game->SetPaused(0); game->SetNetworkPause(0);
+    game->Refresh();                    // slot 0x20
+    realTime = savedRealTime;
+}
+ShowCursor();                           // both branches
+```
+
+`SetPaused(p)` stores `+0x254 = p` and pauses or resumes the sound system. Three other paths change the pause flag without touching the mark, so **the mark can disagree with the game**:
+
+- Quit unpauses before `CheckState(0x353)`. If the game stays open, the mark stays checked.
+- `PowerGridGame::ClearGame` @ `0x10033cd0` calls `SetPaused(0)`, and every screen change runs it. It doesn't restore real-time mode.
+- Suspend (OS event 15, suspend) calls `DrawMenuBar`. If the game isn't paused, it calls `SetPaused(1)`, saves real-time mode, clears it, and sets the auto-pause flag `0x100b7712`. Resume calls `SetPaused(0)` only when that flag is set, then restores real-time mode and clears the flag. A game paused from the menu stays paused after a resume. Either way, resume calls `Refresh`.
+
+When the mark is stale, the next Pause still toggles on the real flag. For example, with the mark checked and the game running, Pause leaves the mark checked and pauses the game.
+
+**What Quit does depends on the screen.** `SpriteGame::CheckState(0x353)` goes to Game Control:
+
+- In play (Stbl 1001), it moves to Stbl 1002 and runs method 403 (0x193): `FadeGammaOut`, clear `+0xa62`, `ClearGame`, `EndNetGame`, and `ShowChoices` (the main menu). **⌘Q in a game returns to the main menu.**
+- In every other table, it runs method 404 (0x194): `FadeGammaOut`, `ClearGame`, and `SetProgramDone`. The app quits.
+
+**Serial Number.** `SpriteGame::CheckState` checks registration for every state except 0x353. When the game isn't registered, it increments `0x100b7c64`, and above 2 it shows the registration dialog. Cancel calls `Terminate`. Serial Number scrambles the saved serial (adds `'7'` to prefs byte 0x205), sets the counter to 10, and sends state 9, so the dialog appears at once. Unregistered, `CheckRegistration` also counts `Game+0x38` down per check and sends 0x353 at 0. Game Control has no state 9. A clone should treat the game as registered and can make Serial Number do nothing.
+
+**Polling after a menu.** `HandleMenu` returns 100. A menu-bar click returns 103 from `HandleMouseDown`, and a command key returns 100. The event loop then calls `WaitNextEvent` on that many passes ([Main loop](#main-loop-and-timing)). This doesn't change game state.
 
 Input takes effect on the frame in which the loop sees it. A replay must record input per frame, not per tick.
 
