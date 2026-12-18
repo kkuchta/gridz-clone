@@ -762,7 +762,11 @@ function drawHud(ctx, game, art, ui) {
     const x = hookX + 7 - (p.owner - 1) * step;
     // VerticalGuageDirect::AddToScene slides the bar up by trunc(f32(89 · (100 − pct)) / 100) of its
     // 89 rows, and DrawScore puts the digits 2 rows below what shows.
-    const pct = Math.max(0, Math.min(100, p.pct));
+    // A player that has lost shows an empty gauge and no digits, from the pass after the one that
+    // knocked it out, like the rest of the console (enslaver-2 13800's players 3, 9 and 10, whose
+    // bars are empty though their last percent was 1; hacker-1's loser at 13200).
+    const lost = sincePass(game, `lost${p.owner}`, !!p.hasLost);
+    const pct = lost ? 0 : Math.max(0, Math.min(100, p.pct));
     const bottom = 36 + 89 - Math.trunc(Math.fround(Math.fround(89 * (100 - pct)) / 100));
     const bar = art.bars[lookOf(p.owner).name];
     ctx.save(); ctx.beginPath(); ctx.rect(x, 36, 8, bottom - 36); ctx.clip();
@@ -772,10 +776,7 @@ function drawHud(ctx, game, art, ui) {
     // The hook shows only on a level's first pass (play-1 9660).
     ctx.fillStyle = '#000';
     ctx.fillRect(x, bottom, 8, 36 + 89 - bottom);
-    // A player that has lost keeps its bar but loses its digits, from the pass after the one that
-    // knocked it out, like the rest of the console (enslaver-2 13800's players 3, 9 and 10;
-    // hacker-1's loser at 13200).
-    if (sincePass(game, `lost${p.owner}`, !!p.hasLost)) continue;
+    if (lost) continue;
     String(Math.min(p.gauge, 99999)).split('').forEach((ch, i) => ctx.drawImage(art.digits[+ch], x, bottom + 2 + 6 * i));
   }
   if (!first) drawBall(ctx, game, art);
