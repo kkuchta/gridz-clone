@@ -1063,17 +1063,15 @@ export function renderSetup(ctx, art, setupArt, screen) {
   textLine(ctx, art, a.helpLine, ...at('help'), 0x20, YELLOW);
 }
 
-// The Custom Level screen's board size sprite: its frame centred on world (28, 0, 4) seen from
-// the title's camera (mode 0x11), shrunk like any sheet, art size at depth 3 · scale. On
-// menus-1 (34609) every frame of the 8 sheet sits 2 pixels right and 1 down from that centring;
-// the decompile does not show why, so the offset is measured, not read.
-const CUSTOM_BOARD_NUDGE = [2, 1];
+// The Custom Level screen's board size sprite: a plain Sprite_gdc (class 0x9c) centred (mode
+// 0x11) on world (28, 0, 4) seen from the title's camera, art size at depth 3 · scale. Sprite_gdc::
+// AddToScene and MultiWorld::CopyFrame lay it out in whole pixels like any sprite (drawFrame):
+// the 8 sheet's frames land at (206, 235), all of frame 3's pixels on menus-1 34609.
 export function customBoard(cart, screen) {
   const f = cart.boards[screen.boardSize][screen.boardFrame()];
   const [x, y, d] = project({ pos: [24, 15, -6.4], fx: 0, fz: 1, rx: -1, rz: 0 }, ...CUSTOM.board, -1);
-  const k = (ART_DEPTH * f.scale) / d;
-  const left = x - (f.full[0] * k) / 2 + CUSTOM_BOARD_NUDGE[0], top = y - (f.full[1] * k) / 2 + CUSTOM_BOARD_NUDGE[1];
-  return { f, k, left, top, w: f.full[0] * k, h: f.full[1] * k };
+  const k = (ART_DEPTH * f.scale) / d, w = Math.trunc(f.full[0] * k), h = Math.trunc(f.full[1] * k);
+  return { f, k, x, y, left: CX + Math.trunc(x - CX) - (w >> 1), top: Math.trunc(y) + 1 - (h >> 1), w, h };
 }
 
 // The Custom Level screen (menus.js CustomLevelScreen), in the order ShowGameOptions makes it.
@@ -1083,7 +1081,7 @@ export function renderCustom(ctx, art, a, screen) {
   const at = k => CUSTOM[k], look = LOOKS[screen.look], down = b => (screen.pressed === b ? 1 : 0);
   ctx.drawImage(a.bg, 0, 0);
   const b = customBoard(a, screen);
-  drawAt(ctx, b.f.img, b.left + b.f.crop[0] * b.k, b.top + b.f.crop[1] * b.k, b.k, false);
+  drawFrame(ctx, b.f.img, b.f, b.x, b.y, b.k, true, 0, 0, false);
   ctx.drawImage(tinted(a.color, 1, look), ...at('color'));
   ctx.drawImage(tinted(a.robot, 1, look), ...at('robot'));
   ctx.drawImage(a.more[down('more')], ...at('more'));
