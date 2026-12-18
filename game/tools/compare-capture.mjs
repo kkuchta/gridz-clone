@@ -69,6 +69,8 @@ for (const h of clickLog) {
   while (k + 1 < passes.length && passes[k + 1].icount <= h.icount) k++;
   if (k >= 0) arrowsIn[k].add(h.r4);
 }
+const keyLog = readJsonl('keys.jsonl');
+const ARROWS = [KEY.LEFT, KEY.RIGHT, KEY.DOWN, KEY.UP];
 // Selector drags: each StartDrag to the EndDrag(1) its mouse-up sends, by instruction count.
 const drags = [];
 for (const h of clickLog) {
@@ -103,6 +105,20 @@ function inputAt(i) {
   const nextIcount = passes[i + 1]?.icount ?? Infinity;
   const drag = drags.find(d => d.start < r.icount && d.end >= r.icount);
   if (drag) { if (drag.end < nextIcount) delete input.down; else input.down = true; }
+  // With keys.jsonl, the arrows come from the KeyMap itself. MPKeyTask's CopyKeys ORs GetKeys into
+  // MyKeyMap every 32 ms, and GetInputs' KeyboardSnapShot copies and clears it once per pass, so a
+  // pass sees a key that was down at any moment since the previous pass's snapshot: a release
+  // shows one pass late (enslaver-1, ↑ up at 15730 inside the 15720 pass, still held at 15759).
+  if (keyLog.length) {
+    const from = passes[i - 1]?.icount ?? -Infinity, down = new Set();
+    const isDown = (k, code) => (Buffer.from(k.KeyMap, 'hex')[code >> 3] >> (code & 7)) & 1;
+    const before = keyLog.filter(k => k.icount <= from).pop();
+    for (const k of [before, ...keyLog.filter(k => k.icount > from && k.icount <= r.icount)]) {
+      if (k) for (const code of ARROWS) if (isDown(k, code)) down.add(code);
+    }
+    if (down.size) input.keys = ARROWS.filter(code => down.has(code));
+    return input;
+  }
   const a = cam[i - 1]?.camera?.pos, b = cam[i]?.camera?.pos, keys = [];
   // CheckArrowKeys (code+0x40ad8) logs ↑ as state 0x33b and ↓ as 0x33c late in the pass, from the
   // same keyboard the piece read; the camera can't show them on a pass a radar click moves it.

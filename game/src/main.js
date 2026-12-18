@@ -82,6 +82,8 @@ let mouse = [-1, -1], click = null, down = false;
 let nextLevel = false;
 const MENU_BAR = 20;
 const held = new Set();
+// Keys down at any moment since the last pass read them (MyKeyMap, which CopyKeys ORs into).
+let seen = new Set();
 let capsLock = false;
 
 function toTitle() { game = null; titleSeq = new TitleSequence(); titleT0 = performance.now(); titleLast = 0; }
@@ -115,8 +117,11 @@ function ticks() { return 1 + Math.floor(((performance.now() - t0) * 60) / 1000)
 // (docs/decompile/player.md).
 const KEY_CODES = { ArrowLeft: KEY.LEFT, ArrowRight: KEY.RIGHT, ArrowUp: KEY.UP, ArrowDown: KEY.DOWN, Shift: KEY.SHIFT,
   1: 0x12, 2: 0x13, 3: 0x14, 4: 0x15, 5: 0x17, 6: 0x16, 7: 0x1a, 8: 0x1c, 9: 0x19, 0: 0x1d };
+// A pass sees every key that was down since the previous pass's snapshot (KeyboardSnapShot), so
+// a tap between passes still counts and a release shows one pass late.
 function keys() {
-  const k = [...held].map(h => KEY_CODES[h]);
+  const k = [...new Set([...held, ...seen])].map(h => KEY_CODES[h]);
+  seen = new Set(held);
   if (capsLock) k.push(KEY.CAPS);
   return k.sort((a, b) => a - b);
 }
@@ -246,7 +251,7 @@ addEventListener('keydown', e => {
   sound.unlock();
   if (titleSeq) { endTitle(); return; }
   capsLock = e.getModifierState('CapsLock');
-  if (e.key in KEY_CODES) { held.add(e.key); e.preventDefault(); }
+  if (e.key in KEY_CODES) { held.add(e.key); seen.add(e.key); e.preventDefault(); }
   if (e.key === 'p') { paused = !paused; still = false; }
 });
 addEventListener('keyup', e => { capsLock = e.getModifierState('CapsLock'); held.delete(e.key); });

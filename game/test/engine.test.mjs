@@ -399,3 +399,20 @@ test('the screen mode moves the human piece\'s z limits (ExpandLimits)', () => {
     assert.ok(Math.abs(g.human.pos[2] - hi) < 1e-4, `mode ${mode} high ${g.human.pos[2]}`);
   }
 });
+
+// hacker-blips-1: the blip made in the 102806 pass steps one frame per pass (each pass is longer
+// than its 5-tick steps): SetFrame 1, 2, 3, 2, 1, 0 on the next six passes, and its last step's
+// method 700 deletes it in the pass after that.
+test('a hacker blip steps once per pass and deletes itself after frame 0', () => {
+  const g = new Game({ levels, level: 0 });
+  g.step({ now: 102806 });
+  g.makeHackerBlip({ pos: [42, 0, 42] });
+  const blip = () => [...g.world.each()].find(t => t.blip);
+  assert.deepEqual(blip().pos.slice(0, 2), [112, 112]);
+  const seen = [];
+  for (const now of [102823, 102841, 102857, 102870, 102884, 102957, 102970]) {
+    g.step({ now });
+    seen.push(blip()?.controller.step()[6] ?? 'gone');
+  }
+  assert.deepEqual(seen, [1, 2, 3, 2, 1, 0, 'gone']);
+});
