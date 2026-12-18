@@ -56,6 +56,8 @@ const clickLog = readJsonl('clicks.jsonl');
 const passes = clickLog.filter(r => r.hook === 'ChangeTime');
 // Board::PlantPost calls (player, corner), each in the pass whose ChangeTime came last before it.
 const plantsIn = passes.map(() => []);
+// Only a log with Board::PlantPost hooks says where posts were planted.
+const plantsLogged = clickLog.some(h => h.hook === 'Board::PlantPost');
 for (const r of clickLog.filter(h => h.hook === 'Board::PlantPost')) {
   let k = -1;
   while (k + 1 < passes.length && passes[k + 1].icount <= r.icount) k++;
@@ -286,7 +288,37 @@ if (typePokes.length) {
     return buy(poke ? parseInt(poke.bytes, 16) : type, cost, pos, visible);
   };
 }
-let firstCam = null, firstUi = null, firstPlant = null;
+let firstCam = null, firstUi = null, firstPlant = null, firstSel = null;
+// The selection (selection-2's and selection-3's logs): selector.jsonl's UIPGSelector records carry
+// the cursor's list of selected pieces (+0xf8: count and addresses, duplicates kept). The first
+// StartDrag or HandleDragRect of a pass runs before anything selects in it, so it shows the list
+// the pass before left. selection.jsonl's PieceSprite::AddToScene gives each drawn piece's select
+// flag (bit 0x100 of the logged short) at the pass's draw, before its click handling. A capture address is
+// tied to an engine robot by position, through camera.jsonl's woken Things.
+const selectorLog = readJsonl('selector.jsonl'), selectionLog = readJsonl('selection.jsonl');
+const listAt = new Map(); // now of the pass before -> [addresses]
+{
+  let now = null, prev = null, seenThis = false;
+  for (const r of selectorLog) {
+    if (r.hook === 'ChangeTime') { prev = now; now = r.now; seenThis = false; continue; }
+    if (seenThis || r.at === 'return' || !r.collData || prev === null) continue;
+    if (r.hook !== 'UIPGSelector::StartDrag' && r.hook !== 'UIPGSelector::HandleDragRect') continue;
+    seenThis = true;
+    listAt.set(prev, Array.from({ length: r.selectedCount }, (_, k) => '0x' + r.collData.slice(8 * k, 8 * k + 8).replace(/^0+/, '')));
+  }
+}
+const flagsAt = new Map(); // now -> Map(address -> selected)
+{
+  let now = null;
+  for (const r of selectionLog) {
+    if (r.hook === 'ChangeTime') { now = r.now; continue; }
+    if (r.hook !== 'PieceSprite::AddToScene' || now === null) continue;
+    if (!flagsAt.has(now)) flagsAt.set(now, new Map());
+    flagsAt.get(now).set(r.thing, (r.selFlag & 0x100) !== 0);
+  }
+}
+const pieceAddrs = new Set([...[...listAt.values()].flat(), ...[...flagsAt.values()].flatMap(m => [...m.keys()])]);
+const addrOf = new Map(); // engine robot -> capture address
 const ourPlants = [];
 // Every level builds a new Board, so watch the class.
 const BoardProto = Object.getPrototypeOf(g.board), boardPlant = BoardProto.plantPost;
@@ -329,7 +361,9 @@ for (let i = 0; i < game.length && i < maxFrames; i++) {
   rng.trace = [];
   ourPlants.length = 0;
   wokenRobots = [];
-  g.step({ now: f.now, ...f.input });
+  // The select flags as the pass's draw saw them: AddToScene logs them there.
+  const drawnSel = new Map();
+  g.step({ now: f.now, ...f.input }, gg => { for (const t of gg.world.each()) drawnSel.set(t, !!t.selected); });
   // The log files a pass's allocations under the camera frame of the ChangeTime that follows it.
   const camFrame = f.cam ? f.cam.frame + 1 : undefined;
   if (camFrame >= heapFrom && camFrame <= heapTo) for (const [kind, op, addr] of g.heap.log) if (kind === 'piece') ourHeap.push([camFrame, op, addr]);
@@ -413,7 +447,7 @@ for (let i = 0; i < game.length && i < maxFrames; i++) {
       console.log(`positions differ at frame ${i} by ${err.toFixed(4)}: capture robots ${JSON.stringify(theirs)} pieces ${JSON.stringify(theirPieces)}; engine robots ${JSON.stringify(ours)} pieces ${JSON.stringify(ourPieces)}`);
     }
   }
-  if (passes.length && firstPlant === null && ourPlants.join(' ') !== plantsIn[f.idx].join(' ')) {
+  if (passes.length && plantsLogged && firstPlant === null && ourPlants.join(' ') !== plantsIn[f.idx].join(' ')) {
     firstPlant = i;
     console.log(`posts planted differ at frame ${i}: capture ${plantsIn[f.idx].join(' ') || 'none'}, engine ${ourPlants.join(' ') || 'none'}`);
   }
@@ -428,12 +462,29 @@ for (let i = 0; i < game.length && i < maxFrames; i++) {
       console.log(`tool or cursor differs at frame ${i}: capture tool ${tool.toString(16)} cursor ${JSON.stringify(cur)}, engine tool ${g.tool.toString(16)} cursor ${JSON.stringify(g.cursor.pos)}`);
     }
   }
+  if (pieceAddrs.size) {
+    if (f.cam?.woken) for (const r of g.world.each()) {
+      if (!isRobot(r.type) || addrOf.has(r)) continue;
+      const w = f.cam.woken.find(w => pieceAddrs.has(w[0]) && Math.abs(w[1] - r.pos[0]) < 1e-3 && Math.abs(w[3] - r.pos[2]) < 1e-3 && w[2] === r.pos[1]);
+      if (w && ![...addrOf.values()].includes(w[0])) addrOf.set(r, w[0]);
+    }
+    const name = t => addrOf.get(t) ?? `engine#${t.id}`;
+    const want = listAt.get(f.now), ours = g.cursor.controller.selected.map(name);
+    if (want && firstSel === null && want.join(' ') !== ours.join(' ')) {
+      firstSel = i; console.log(`selection list differs after frame ${i}: capture [${want}], engine [${ours}]`);
+    }
+    const flags = flagsAt.get(f.now);
+    if (flags && firstSel === null) for (const [t, a] of addrOf) {
+      if (flags.has(a) && flags.get(a) !== drawnSel.get(t)) { firstSel = i; console.log(`select flag of ${a} differs at frame ${i}: capture ${flags.get(a)}, engine ${drawnSel.get(t)}`); break; }
+    }
+  }
   void mine;
 }
+if (pieceAddrs.size) console.log(firstSel === null ? `selection matches (${listAt.size} lists, ${[...flagsAt.values()].reduce((n, m) => n + m.size, 0)} flags; robots ${[...addrOf.values()].join(' ')})` : `selection first differs at game frame ${firstSel}`);
 if (cam.length) console.log(firstPos === null ? 'robot positions match' : `robot positions first differ at game frame ${firstPos}`);
 if (cam.length) console.log(firstCam === null ? 'camera positions match' : `camera positions first differ at game frame ${firstCam}`);
 if (passes.length) console.log(firstUi === null ? 'tool and cursor match' : `tool or cursor first differs at game frame ${firstUi}`);
-if (passes.length) console.log(firstPlant === null ? 'planted posts match' : `planted posts first differ at game frame ${firstPlant}`);
+if (passes.length && plantsLogged) console.log(firstPlant === null ? 'planted posts match' : `planted posts first differ at game frame ${firstPlant}`);
 let firstHeap = null;
 if (allocFile) {
   const theirs = pieceLabels(theirHeap), ours = pieceLabels(ourHeap);
@@ -443,7 +494,7 @@ if (allocFile) {
   }
   console.log(firstHeap === null ? `piece memory reuse matches ${allocFile} through camera frame ${heapTo} (${theirHeap.filter(r => r[1] === 'alloc').length} pieces, ${theirHeap.filter(r => r[1] === 'free').length} frees)` : `piece memory reuse first differs at camera frame ${firstHeap}`);
 }
-if (firstHeap !== null || firstBad !== null || firstPos !== null || firstCam !== null || firstUi !== null || firstPlant !== null) process.exitCode = 1;
+if (firstHeap !== null || firstBad !== null || firstPos !== null || firstCam !== null || firstUi !== null || firstPlant !== null || firstSel !== null) process.exitCode = 1;
 console.log(firstBad === null ? `all ${Math.min(game.length, maxFrames)} frames match` : `first divergence at game frame ${firstBad}`);
 // --save-replay <file> writes the capture's game passes as a replay the browser can load
 // (game/?replay=<file>&tick=<T>), each tagged with the capture tick it ran at, so the clone can

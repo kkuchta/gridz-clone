@@ -583,7 +583,11 @@ export class Game {
   }
 
   // ---- one pass of the event loop ----
-  step(input = {}) {
+  // `draw(game)`, when given, runs at the pass's render point (SpriteGame::PrivateUpdate's scene
+  // build and draw, after the updates and collisions): what it reads is what the original drew.
+  // Everything after it (the radar click, the tool, the home move, the drag's release, the palette
+  // doors, game over, the gauges and Game::Update's button release) shows from the next pass.
+  step(input = {}, draw = null) {
     // A level change happens between passes, on the summary screen.
     if (input.nextLevel) this.nextLevel(input.nextLevel.bulletSeeds);
     this.frame++;
@@ -594,7 +598,7 @@ export class Game {
     if (now === undefined) now = (this.lastTime + (input.dt ?? 0)) >>> 0;
     if (this.lastTime !== 0) this.dt = (now - this.lastTime) >>> 0;
     this.lastTime = now >>> 0;
-    if (this.options) { this.optionsPass(input); return; }
+    if (this.options) { this.optionsPass(input); draw?.(this); return; }
 
     // The palette buttons were made before the level's Things, so they update first.
     for (const b of this.palette) b.change(this);
@@ -613,20 +617,20 @@ export class Game {
       t.countdown = (t.countdown - 1) << 16 >> 16;
       if (t.countdown < 1) t.woken = false;
     }
-    this.radarClick(input.click);
-    this.movePlayerToHomeTile();
     this.checkForCollisions(changed);
     this.board.tallyOwnedTiles(); // DrawMap during the scene build
-    // The scene build lets the palette button under the click take it (CheckClickedThing). A
-    // click in the view that no button took fires the current tool (PrivateUpdate, 0x1002f5a4).
+    // The scene build lets the palette button under the click take it (CheckClickedThing).
     // A closed button takes the press too: CheckClickedThing asks only IsClickable and the rect,
     // so its tool holds for one pass until CheckPaletteButtons sends it back (level21-1, 11259).
-    // Once the summary is up, its signs are clickable Things too, so a click on one fires no tool.
-    if (input.click) {
-      const b = paletteButtonAt(this.palette, input.click);
-      if (b) { this.pressed = b; this.pressedFrame = this.frame; }
-      else if (inView(input.click) && !this.summarySignAt(input.click)) this.fireTool();
-    }
+    const button = input.click ? paletteButtonAt(this.palette, input.click) : null;
+    if (button) { this.pressed = button; this.pressedFrame = this.frame; }
+    draw?.(this);
+    // PowerGridGame::PrivateUpdate @ 0x1002f4a0, after the draw: with no Thing pressed, a radar
+    // click moves the piece, and a click in the view fires the current tool (0x1002f5a4). Once the
+    // summary is up, its signs are clickable Things too, so a click on one fires no tool.
+    this.radarClick(input.click);
+    if (input.click && !button && inView(input.click) && !this.summarySignAt(input.click)) this.fireTool();
+    this.movePlayerToHomeTile();
     // The mouse-up state 0x57b ends a drag the tool started (EndDrag(1)).
     if (this.dragFlag && !input.down) { this.dragFlag = false; this.cursor.controller.endDrag(this.cursor, this, true); }
     this.checkPaletteButtons();

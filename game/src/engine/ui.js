@@ -2,7 +2,7 @@
 // The cursor is a type-0x18 Thing at priority 2 that follows the camera and drops to the ground
 // under the mouse. The selector keeps the player-1 robot nearest the cursor, and a drag from it
 // steers that robot (GuideRobot) or, held still, opens its command menu.
-import { Thing, Controller } from './thing.js';
+import { Thing, Controller, BOX } from './thing.js';
 import { addAngle, distance } from './robots.js';
 import { fmadds } from '../../../re/reference/gridz.mjs';
 import { ROBOT_COMMANDS } from './ai.js';
@@ -346,9 +346,11 @@ class RectSensorController extends Controller {
   constructor(target) { super(); this.target = target; }
 }
 
-// Sprite_gdc made by TestCursor3dSprite: type 0x18, priority 2, always updates.
+// Sprite_gdc made by TestCursor3dSprite: type 0x18, priority 2, always updates. Its box is a
+// Sprite_gdc's, (-2, -0.1, -2) to (2, 4, 2) (player.md): selection-3 12409 has it touch a builder
+// 2.6 units from the cursor along z, which a +-0.75 box misses.
 export function makeCursor() {
-  const c = new Thing(0x18, 0, [0, 0, 0]);
+  const c = new Thing(0x18, 0, [0, 0, 0], BOX.sprite);
   c.priority = 2;
   c.alwaysUpdates = true;
   c.controller = new SelectorController();
