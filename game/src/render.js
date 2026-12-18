@@ -254,7 +254,13 @@ function drawSprites(ctx, game, art, ui, cam) {
   for (const t of game.world.each()) {
     const slot = slots.get(t);
     if (whip.has(t)) add(slot, t.pos, art.pulse.frames[0], art.pulse, t.owner, { center: true });
-    else if (t.token) add(slot, t.pos, art.token.frames[0], art.token, t.tokenOwner ?? 0); // TokenController's owner colour
+    // A token on an owned tile is in Token Control's state 1001, whose list draws ActiveToken.PICR,
+    // the upright ring, turned by the token's spin (camera-1 14340); back on an unowned tile it lies
+    // flat again (Token.PICR). Both take TokenController's owner colour.
+    else if (t.token && t.controller?.alst === 1001 && art.activeToken) {
+      const { img, flip } = robotImage(art.activeToken, 0, t.rot[1], viewAngle(cam, t.pos));
+      add(slot, t.pos, img, art.activeToken, t.tokenOwner ?? 0, { flip });
+    } else if (t.token) add(slot, t.pos, art.token.frames[0], art.token, t.tokenOwner ?? 0);
     // MakeRobot gives Builder 5 and Hacker 5 a shadow (T.SHADOW, which its ShadowController keeps
     // on the ground under the robot while it runs; it is not always-update, so it shows only while
     // woken): an UnderSprite centred on its point (mode 0x11) showing Shadow Control's Alst 1000,
