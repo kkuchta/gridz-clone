@@ -28,11 +28,14 @@ const f32 = Math.fround;
 // 10 apart, each drawn by its bottom centre (positioning mode 0x21). ChangeTokenCount(-n) sends
 // n tokens up and (+n) n down; PrivateChange moves one token at a time, last in first out, at
 // (target - y) / 10 a tick, and when it lands plays 0x6983 and lights it (state 0x7d1) if the
-// stack it joined holds no more than `active` tokens, else dims it (0x7d2).
+// stack it joined holds no more than `active` tokens, else dims it (0x7d2). The tokens are Things
+// made in order, and they draw in that order whichever stack holds them (robot-options-1 18000:
+// the hanging stack's lowest token covers the one above it).
 export class Abacus {
   constructor(x, count) {
     this.x = x;
     this.down = Array.from({ length: count }, (_, i) => ({ y: f32(348 - 10 * i), dim: false })); // +0x7a
+    this.tokens = this.down.slice(); // every token, in the order AddToken made them
     this.up = [];                   // +0x76
     this.toUp = 0; this.toDown = 0; // +0xa4, +0xa2
     this.active = count;            // +0xa8

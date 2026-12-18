@@ -1157,7 +1157,7 @@ export function renderOptions(ctx, game, art, oart) {
   ctx.imageSmoothingEnabled = false;
   ctx.drawImage(oart.bg, 0, 0);
   for (const [ab, lit, dim] of [[o.red, oart.red, oart.redDim], [o.blue, oart.blue, oart.blueDim]]) {
-    for (const t of [...ab.down, ...ab.up, ...(ab.moving ? [ab.moving] : [])]) {
+    for (const t of ab.tokens) {
       const img = t.dim ? dim : lit;
       ctx.drawImage(img, ab.x - (img.width >> 1), Math.round(t.y) - img.height);
     }

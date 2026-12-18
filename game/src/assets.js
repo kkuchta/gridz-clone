@@ -293,7 +293,8 @@ export async function loadOptionsArt() {
   const strings = name => fetch(enc(`${STR}/${name}.json`)).then(r => r.json()).then(s => s.decoded);
   const [bg, choices, icons, use, unuse, ok, cancel, top, red, redDim, blue, blueDim, names, help, movies, hilite, bigHilite, hover] = await Promise.all([
     image(`${QUILT}/Robot Options Background.PICR/PICT/1000.png`, false),
-    Promise.all(CHOICE_ART.map(n => group(`${n}.PICR`, 3))),
+    // The choice buttons copy their art whole: their white shows (robot-options-1 18000, Ping).
+    Promise.all(CHOICE_ART.map(n => group(`${n}.PICR`, 3, false))),
     group('BigPaletteIcons.PICR', 17),
     group('UseButton.PICR', 3), group('DontUseButton.PICR', 3),
     group('OKButton.PICR', 2), group('CancelButton.PICR', 2),
