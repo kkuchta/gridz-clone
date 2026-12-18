@@ -659,6 +659,18 @@ Each player piece holds two counts: `+0x184`, the tokens carried in (`SetTokens(
 
 After a loss nothing is banked, the level counter stays, and Try Again replays the level with the same bank. `AnotherLevel` empties the bank (sets item 0 to 0) when the finished level was the last record.
 
+### Done after a loss goes back to the main menu, but the original crashes there
+
+**Done on the summary sends state 0x353, the same state as File → Quit.** `ShowGameSummery` makes it with `MakeButton(…, 0x353)` (End Game Button Control). The summary leaves Game Control in Stbl 1001, where 0x353 moves to Stbl 1002 and runs method 403: `FadeGammaOut`, `ClearGame`, `EndNetGame` and `ShowChoices`, the main menu. ⌘Q in play takes this route and works in menus-2. The only difference is where the state is sent from. Done's button-up comes from `Game::Update` @ `0x10027070` (`CheckState(0x57b)` on the button, after the frame's `PrivateUpdate`), and the call chain then returns through `Controller::CheckState` @ `0x1005e8c0`, which ends with the `DoMethod` call. So nothing on that return path reads a freed object.
+
+**In token-lost-1 Gridz quits with error type 2 after this Done, with or without hooks.** The teardown starts at 25536, the tick of the button-up. A loss leaves dangling pointers. `PlayerHasLost` → `RemovePieces` @ `0x10089a40` → `RemovePiece` deletes every class-0x9f Thing player 1 owns with `operator delete`, at 24566–24587. Those include its robots, the home robot, the Enslaver arm pieces left from setup's preview robots, and the tool icon over the cursor. Nothing removes them from what still points at them:
+- the robots' sensors, whose FollowControllers keep their targets;
+- the selector's selection list (`UIPGSelector+0xf8`).
+
+The tool icon is safe, because `CheckGameOver` clears `Game+0x354` once player 1 has lost. Normal robot deaths leave the same kind of pointers, and the code relies on freed memory still reading object id −1. Which stale pointer faults, and where, is not known: the faulting address hasn't been captured. That it is a use-after-free rather than an emulator fault is a hypothesis from these findings.
+
+A clone does what Done is meant to do: it clears the game and shows the main menu, as ⌘Q in play does. It does not reproduce the crash.
+
 ### The robot choice screen appears with 5 or more tokens
 
 Next Level (state 0x354) and Try Again (0x355) both run game method 0x1ba: `AnotherLevel` @ `0x10040290`, then, if it returns true, `CheckRobotOptions` @ `0x1003eea0`. If it returns false the game goes back to the main menu (state 0x333).
