@@ -138,7 +138,7 @@ function toMenu() {
 // 0x19d). A browser lets it sound only if the page may already play audio.
 if (titleSeq) { sound.useSet(SET.TITLE); sound.play(SOUND.ROAR); }
 
-/** @type {{ selected: number | null, down?: boolean, custom?: boolean }} */
+/** @type {{ selected: number | null, down?: boolean, custom?: boolean, texts?: { level?: string, tokens?: string, values?: string[] } }} */
 const ui = { selected: null, down: false, custom: false };
 let game, recorder, t0, paused = false, replaying = null;
 // A capture tick's picture is composed from several passes, so the loop must not redraw it.
@@ -573,6 +573,9 @@ async function showCaptureTicks(url, ticks, shot) {
   let levelStart = -Infinity;
   for (const [i, f] of rep.frames.entries()) {
     if (f.tick > end) break;
+    // A capture that pokes what its texts show (digits-1) lists the strings with the tick each was
+    // set: [tick, 'level' | 'tokens' | 'values', text or texts]. A pass shows those set before it.
+    for (const [t, key, text] of h.texts ?? []) if (t < f.tick) (ui.texts ??= {})[key] = text;
     game.step(f, () => { ui.selected = engineSelection(); ui.down = !!f.down; renderView(ctx, game, art, ui); });
     renderConsole(ctx, game, art, ui);
     if (f.nextLevel) levelStart = f.tick;

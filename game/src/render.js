@@ -760,18 +760,18 @@ function drawHud(ctx, game, art, ui) {
   if (!first) drawBall(ctx, game, art);
   // ShowLevelSummery @ 0x10041030 adds the level line only for a saved campaign (+0xbc6); a Custom
   // Level game has none (custom-level-1).
-  if (!ui.custom) textLine(ctx, art, `Level ${game.level + 1}`, 0x26, STRIP_Y + 0x2c, 0, YELLOW);
+  if (!ui.custom) textLine(ctx, art, ui.texts?.level ?? `Level ${game.level + 1}`, 0x26, STRIP_Y + 0x2c, 0, YELLOW, 'geneva9b', false, TEMPLATE_CHARS);
   // The token ring is covered on the first pass too, so the Console's ENERGY lettering shows. The
   // help line (MakeHelpLine at (50, 20) in the view, mode 0x20: bottom left) is a TextBackground
   // whose InitFromFile sets its text to its template's name, "None". CheckHelpLine, which runs
   // after each pass's render, is the first to call SetText, so only the first pass shows "None"
   // (gridz-reference.md, "A level's first pass repaints the console background").
-  drawTokens(ctx, game, art, !first);
+  drawTokens(ctx, game, art, !first, ui.texts?.tokens);
   if (first) textLine(ctx, art, 'None', 50 - SHIFT, STRIP_Y + 20, 0x20, YELLOW);
 }
 
 // Text (TextBackground::SetText). A line draws into its own offscreen, ⌊size · (length + 1) · 2/3⌋
-// wide and size + ⌊(size + 1)/2⌋ tall, with its baseline ⌊size/2⌋ above the bottom and its pen at
+// wide (length at least minChars: see TEMPLATE_CHARS) and size + ⌊(size + 1)/2⌋ tall, with its baseline ⌊size/2⌋ above the bottom and its pen at
 // the left, or, in positioning mode 0x11, at ⌊width/2⌋ − ⌊StringWidth/2⌋. It draws the string at
 // (+1, +1) in black first, then in its colour. The offscreen sits at the point by the mode: its
 // low digit 0 puts the left edge there and 1 the middle; its high digit 0 the top, 1 the middle
@@ -779,6 +779,11 @@ function drawHud(ctx, game, art, ui) {
 // otherwise. The glyphs are measured from captures (game/tools/extract-glyphs.py); a character no
 // capture shows yet falls back to a browser font.
 const YELLOW = '#ffff00', RED = '#ff0000', GREEN = '#00ff00';
+// The offscreen grows to fit each SetText and never shrinks, and many lines are first given their
+// template's "This is a long string to make sure": the level label and the token count keep its
+// 210-pixel port, so a longer count only clips at its edges (digits-1's StringWidth log: port 210
+// for "1234567890", which a 66-pixel port would cut at the left).
+const TEMPLATE_CHARS = 34;
 const FONT_SIZE = { geneva9b: 9, geneva12b: 12, monaco12b: 12, geneva18b: 18, geneva36b: 36 };
 const glyphCanvases = new Map();
 function glyphCanvas(g, color) {
@@ -794,7 +799,7 @@ function glyphCanvas(g, color) {
   }
   return c;
 }
-function textLine(ctx, art, text, x, y, mode, color, font = 'geneva9b', underline = false) {
+function textLine(ctx, art, text, x, y, mode, color, font = 'geneva9b', underline = false, minChars = 0) {
   const size = FONT_SIZE[font], glyphs = art.glyphs[font] ?? {};
   const fallback = `bold ${size}px ${font.startsWith('monaco') ? 'Monaco, Menlo, monospace' : 'Geneva, Verdana, sans-serif'}`;
   ctx.font = fallback;
@@ -802,7 +807,7 @@ function textLine(ctx, art, text, x, y, mode, color, font = 'geneva9b', underlin
     const g = glyphs[ch];
     return g ? g.adv ?? g.lb + (g.rows[0]?.length ?? 0) + 1 : Math.round(ctx.measureText(ch).width);
   };
-  const w = Math.trunc((size * (text.length + 1) * 2) / 3), h = size + Math.trunc((size + 1) / 2);
+  const w = Math.trunc((size * (Math.max(text.length, minChars) + 1) * 2) / 3), h = size + Math.trunc((size + 1) / 2);
   const left = x - ((mode & 0xf) === 1 ? w >> 1 : 0), top = y - [0, h >> 1, h][mode >> 4];
   // StringWidth adds up the drawn advances, except at 12 points, where it measures the smoothed
   // outline font (MacWindow::DrawString turns smoothing off only to draw); those widths come
@@ -934,7 +939,8 @@ function drawBall(ctx, game, art) {
 // (PlayerPieceSprite +0x184 and +0x186).
 const RING_X = 6, RING_Y = 36, RING_DROP = [66, 66, 56, 51, 41, 31, 21, 16, 6, 0], RING_RANGE = 180;
 const ringFrames = new WeakMap();
-function drawTokens(ctx, game, art, ring) {
+// `text`, when given, replaces the count's string (a capture that pokes it: see showCaptureTicks).
+function drawTokens(ctx, game, art, ring, text) {
   const pl = game.human, have = pl.tokens ?? 0, captured = pl.tokensCaptured ?? 0;
   // EnergyBarDirect::AddToScene @ 0x10086d10 steps the shown frame once per draw toward
   // trunc(f32(tokens / 180) · 10), so only on passes that draw it (fitted-rules.md R8).
@@ -947,7 +953,7 @@ function drawTokens(ctx, game, art, ring) {
     ctx.drawImage(art.ringBase, RING_X, RING_Y);
     ctx.drawImage(art.rings[frame], RING_X, RING_Y + RING_DROP[frame]);
   }
-  textLine(ctx, art, captured ? `${have} + ${captured}` : `${have}`, 36, STRIP_Y + 20, 0x11, YELLOW);
+  textLine(ctx, art, text ?? (captured ? `${have} + ${captured}` : `${have}`), 36, STRIP_Y + 20, 0x11, YELLOW, 'geneva9b', false, TEMPLATE_CHARS);
 }
 
 const buffers = new WeakMap();
@@ -983,7 +989,7 @@ export function renderView(ctx, game, art, ui) {
   drawGround(ctx, game, art, cam, buf);
   drawSprites(ctx, game, art, ui, cam);
   // CheckGameOver sets the result after the draw, so the summary shows from the next pass.
-  if (game.result) drawSummary(ctx, game, art);
+  if (game.result) drawSummary(ctx, game, art, ui.texts?.values);
 }
 
 // ShowGameSummery (Game Control state 0x359, method 0x1b0) first draws in the pass after the one
@@ -1001,7 +1007,7 @@ export function summaryButtons(game, art) {
     .map(([name, img, x]) => ({ name, img, left: x - (img.width >> 1), top: y - (img.height >> 1) }));
 }
 
-function drawSummary(ctx, game, art) {
+function drawSummary(ctx, game, art, shown) {
   const text = art.summary.text, win = game.result.winner === 1;
   for (const b of summaryButtons(game, art)) ctx.drawImage(b.img, b.left, b.top);
   textLine(ctx, art, text[win ? 0 : 1], CX, VIEW_Y + 0x4b, 0x11, RED, 'geneva12b');
@@ -1010,7 +1016,7 @@ function drawSummary(ctx, game, art) {
   const values = [collected === total ? `${collected}` : `${collected}  (${total - collected} left on board)`, `${carried + collected}`, `${Math.trunc(pl.pct)}`];
   [0x73, 0x9b, 0xc3].forEach((y, i) => {
     textLine(ctx, art, text[2 + i], CX - 100, VIEW_Y + y, 0x10, YELLOW, 'geneva12b');
-    textLine(ctx, art, values[i], CX + 100, VIEW_Y + y, 0x10, YELLOW, 'monaco12b');
+    textLine(ctx, art, shown?.[i] ?? values[i], CX + 100, VIEW_Y + y, 0x10, YELLOW, 'monaco12b');
   });
 }
 
