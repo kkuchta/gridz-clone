@@ -494,6 +494,8 @@ const SITES_PATH = new URL('draw-sites.json', import.meta.url);
 const SITES = existsSync(SITES_PATH) ? JSON.parse(readFileSync(SITES_PATH, 'utf8')) : {};
 const learnSites = args.includes('--learn-sites');
 let firstSite = null;
+// Capture pieces paired with engine robots without a position (address -> engine name).
+const pairOf = new Map();
 let firstCursor = null, firstBullet = null, firstSeed = null, firstSpin = null, firstBlade_ = null, firstCam = null, firstUi = null, firstPlant = null, firstSel = null;
 // The selection (selection-2's and selection-3's logs): selector.jsonl's UIPGSelector records carry
 // the cursor's list of selected pieces (+0xf8: count and addresses, duplicates kept). The first
@@ -742,7 +744,17 @@ for (let i = 0; i < game.length && i < maxFrames; i++) {
     }
     const name = t => addrOf.get(t) ?? `engine#${t.id}`;
     const want = listAt.get(f.now), ours = g.cursor.controller.selected.map(name);
-    if (want && firstSel === null && want.join(' ') !== ours.join(' ')) {
+    // A piece the camera never logs (selection-2's builder frozen on the home tile) has no position
+    // to tie it to an engine robot, so it may pair with one unplaced engine robot, for good.
+    const placed = new Set(addrOf.values());
+    const sameList = l => l.length === ours.length && l.every((a, k) => {
+      const n = ours[k];
+      if (a === n) return true;
+      if (!n.startsWith('engine#') || placed.has(a)) return false;
+      if (!pairOf.has(a)) { if ([...pairOf.values()].includes(n)) return false; pairOf.set(a, n); }
+      return pairOf.get(a) === n;
+    });
+    if (want && firstSel === null && !sameList(want)) {
       firstSel = i; console.log(`selection list differs after frame ${i}: capture [${want}], engine [${ours}]`);
     }
     const flags = flagsAt.get(f.now);

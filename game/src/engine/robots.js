@@ -484,7 +484,7 @@ export class WorkerController extends Controller {
         if (b.owner[i] !== r.owner) continue;
         const f = b.flags[i];
         const w = f & 4 ? damaged : f & 2 ? planted : f & 1 ? f32(0.1) : 0;
-        const p = [cx * 3, 0, cy * 3];
+        const p = b.thing[i] ? b.thing[i].pos : [cx * 3, 0, cy * 3];
         const d = distance(r.pos, p);
         if (f32(16 - d) > 0) this.addObstacle(r, d, angleToTarget(r.pos, p), Math.trunc(f32(w * f32(16 - d))));
       }
@@ -755,7 +755,7 @@ export class BreakerController extends WorkerController {
         else if (f & 1) w = b.ownedTileAdjacent(cx / 2, cy / 2, o) ? C : B;
         else continue;
         if (f & 4) w = f32(w + D);
-        const p = [cx * 3, 0, cy * 3];
+        const p = b.thing[i] ? b.thing[i].pos : [cx * 3, 0, cy * 3];
         const d = distance(r.pos, p), a = angleToTarget(r.pos, p);
         const score = f32(48 - d) !== 0 ? f32(w * f32(48 - d)) : w;
         this.addObstacle(r, d, a, Math.trunc(score));
