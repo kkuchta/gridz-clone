@@ -142,6 +142,8 @@ Only the division rule fits all five. The cursor's offset sits next to a whole r
 
 **Size.** `MultiWorld::CopyFrame` @ `0x10059550` computes s = f32(cameraScale / sheetScale). It then turns the full frame size, the crop size and the crop offset into pixels as trunc(f32(n / s)). A centred frame's left is h + trunc(offH / s) − (trunc(fullW / s) >> 1). Its top subtracts half the full height when centred (`0x10`) or all of it when standing (`0x20`).
 
+**The selection ring takes the robot's mirror flags.** When a robot is selected (`+0x14a`), `PieceSprite::AddToScene` draws PieceSelector.PICR before the robot, centred (mode 0x11). It passes the robot's own flip bytes `+0x116` and `+0x117` (`0x1008a018`, `0x1008a01c`), so the ring is mirrored whenever the robot's view is. bullet-seeds-1's hooked draws at 10923 show the ring going through the mirrored scaler `0x1004fb50`.
+
 **Hacker 5.** `FlailPieceSprite::AddToScene` @ `0x1008b150` draws at the robot's point in this order: the selection ring, HeloBlades (frame `+0x156`, flip `+0x15a`), the robot, then Hacker5Chain (frame `+0x158`, flip `+0x15c`). The blade and chain angles are the sprite's own accumulators, independent of the camera.
 
 ### Sprites are drawn back to front by this pass's z, shadows first
