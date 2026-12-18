@@ -773,7 +773,9 @@ async function sweepCapture(url, cap) {
     // row only loosely: the view's copy runs from about 2300 to 3900 instructions a row
     // (bullet-seeds-1 12219 and 12220), and a narrow Console piece's rows cost several times their
     // width's share (the scanner ball at 10909). So take the split, up to twice the estimate, that
-    // fits best.
+    // fits best. The copy runs left to right along a row, so the screenshot can also catch it partway
+    // along the row after the split (selection-3: 30 shots differ only along one such row, such as
+    // 12365's row 165, x 83 to 114); take the column that fits best there too.
     for (const r of rects) {
       if (!r.prev || r.rows === undefined) continue;
       const miss = (d, x, y) => {
@@ -789,11 +791,16 @@ async function sweepCapture(url, cap) {
       const hi = Math.min(r.h, 2 * r.rows + 2);
       let best = null;
       for (let rows = 0; rows <= hi; rows++) {
-        const n = newRows.slice(0, rows).reduce((p, q) => p + q, 0) + oldRows.slice(rows).reduce((p, q) => p + q, 0);
-        if (!best || n < best.n) best = { n, rows };
+        let n = newRows.slice(0, rows).reduce((p, q) => p + q, 0) + oldRows.slice(rows).reduce((p, q) => p + q, 0), cols = 0;
+        for (let x = 0, d = 0, low = 0; rows < r.h && x < r.w; x++) {
+          d += miss(r.img, x, rows) - miss(r.prev, x, rows);
+          if (d < low) { n += d - low; low = d; cols = x + 1; }
+        }
+        if (!best || n < best.n) best = { n, rows, cols };
       }
       c.putImageData(r.prev, r.x, r.y);
       c.putImageData(r.img, r.x, r.y, 0, 0, r.w, best.rows);
+      if (best.cols) c.putImageData(r.img, r.x, r.y, 0, best.rows, best.cols, 1);
     }
     // The view's rows count as the view (in mode 4 with the two black rows under it); what lies
     // below them in the larger modes is the Mac's Control Strip. The game never draws in those two
