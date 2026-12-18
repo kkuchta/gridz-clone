@@ -368,15 +368,25 @@ async function sweepCapture(url, cap) {
       return n;
     };
     // A copy still running at the screenshot shows only its first rows, and the pass log fixes that
-    // row only within the copy rate's spread (about 2300-2650 instructions a row, bullet-seeds-1):
-    // take the row within 40 of the estimate that fits best.
+    // row only loosely: the view's copy runs from about 2300 to 3900 instructions a row
+    // (bullet-seeds-1 12219 and 12220), and a narrow Console piece's rows cost several times their
+    // width's share (the scanner ball at 10909). So take the split, up to twice the estimate, that
+    // fits best.
     for (const r of rects) {
       if (!r.prev || r.rows === undefined) continue;
+      const rowDiff = d => Array.from({ length: r.h }, (_, y) => {
+        let n = 0;
+        for (let x = 0; x < r.w; x++) {
+          const i = (y * r.w + x) * 4, j = ((r.y + y) * W + r.x + x) * 4, p = d.data;
+          if (((a[j] >> 3) !== (p[i] >> 3) || (a[j + 1] >> 3) !== (p[i + 1] >> 3) || (a[j + 2] >> 3) !== (p[i + 2] >> 3)) && !pointer(r.x + x, r.y + y)) n++;
+        }
+        return n;
+      });
+      const oldRows = rowDiff(r.prev), newRows = rowDiff(r.img);
+      const hi = Math.min(r.h, 2 * r.rows + 2);
       let best = null;
-      for (let rows = Math.max(0, r.rows - 40); rows <= Math.min(r.h, r.rows + 40); rows++) {
-        c.putImageData(r.prev, r.x, r.y);
-        c.putImageData(r.img, r.x, r.y, 0, 0, r.w, rows);
-        const n = differs(c.getImageData(0, 0, W, H).data, r.x, r.y, r.w, r.h);
+      for (let rows = 0; rows <= hi; rows++) {
+        const n = newRows.slice(0, rows).reduce((p, q) => p + q, 0) + oldRows.slice(rows).reduce((p, q) => p + q, 0);
         if (!best || n < best.n) best = { n, rows };
       }
       c.putImageData(r.prev, r.x, r.y);
