@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parseLevels, LEVELS_PATH, customSettings } from '../src/engine/levels.js';
 import { Game, KEY } from '../src/engine/game.js';
+import { DEFAULT_CONTROLS } from '../src/engine/ui.js';
 import { runReplay } from '../src/engine/replay.js';
 import { Rng } from '../src/engine/rng.js';
 import { fireObject } from '../src/engine/bullets.js';
@@ -294,6 +295,21 @@ test('the arrows slide the piece a fixed step per frame, clamped, and the camera
   g.step({ now: 121, keys: [KEY.LEFT, KEY.SHIFT, KEY.CAPS] }); // 0.3 x 2 x 2 x 4
   assert.equal(g.human.pos[0], Math.fround(39 - 4.8));
   assert.equal(g.cam, 0);
+});
+
+test('the scrolling keys come from the control table, which an input can replace mid-game', () => {
+  // Set Custom Controls with ↓ on S (0x01): the old ↓ does nothing, S moves +z.
+  const controls = DEFAULT_CONTROLS.slice(); controls[0xc] = 0x01;
+  const g = new Game({ levels, level: 0, controls });
+  g.step({ now: 100 }); g.step({ now: 101 });
+  const z = g.human.pos[2];
+  g.step({ now: 102, keys: [KEY.DOWN] });
+  assert.equal(g.human.pos[2], z);
+  g.step({ now: 103, keys: [0x01] });
+  assert.equal(g.human.pos[2], Math.fround(z + 1.2));
+  // Use Default Controls during play: the next pass reads the defaults.
+  g.step({ now: 104, keys: [KEY.DOWN], controls: DEFAULT_CONTROLS });
+  assert.equal(g.human.pos[2], Math.fround(Math.fround(z + 1.2) + 1.2));
 });
 
 test('a hacker 5 flail hits an enemy post, rests 45 ticks, and cannot hit on the pass it re-arms', () => {

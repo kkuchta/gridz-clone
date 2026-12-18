@@ -22,7 +22,7 @@ import { viewListTop, VIEW_LIST_SLOTS, VIEW_LIST_STEP } from './view-list.js';
 import { Heap, SIZE, ROBOT_CONTROLLER, block } from './heap.js';
 import { Board, tileCenter2World, world2Tile } from './board.js';
 import { World, Thing, Controller, AreaGrid, SensorController, ShadowController, BOX } from './thing.js';
-import { makeCursor, makePalette, paletteButtonAt, inView, radarPoint, toolType, TOOL_POST, TOOL_SELECT, DEFAULT_ROBOT_CHOICES, viewRect } from './ui.js';
+import { makeCursor, makePalette, paletteButtonAt, inView, radarPoint, toolType, TOOL_POST, TOOL_SELECT, DEFAULT_ROBOT_CHOICES, viewRect, DEFAULT_CONTROLS, CTL } from './ui.js';
 
 const f32 = Math.fround;
 
@@ -163,8 +163,9 @@ class HumanController extends Controller {
       let rx = f32(0.3), rz = f32(0.3);
       if (k.has(KEY.SHIFT)) { rx = f32(rx * 2); rz = f32(rz * 2); }
       if (k.has(KEY.CAPS)) { rx = f32(rx * 2); rz = f32(rz * 2); }
-      const dx = k.has(KEY.RIGHT) ? rx : k.has(KEY.LEFT) ? -rx : 0;
-      const dz = k.has(KEY.DOWN) ? rz : k.has(KEY.UP) ? -rz : 0;
+      const c = g.controls;
+      const dx = k.has(c[CTL.RIGHT]) ? rx : k.has(c[CTL.LEFT]) ? -rx : 0;
+      const dz = k.has(c[CTL.DOWN]) ? rz : k.has(c[CTL.UP]) ? -rz : 0;
       p.pos[0] = f32(p.pos[0] + f32(dx * 4));
       p.pos[2] = f32(p.pos[2] + f32(dz * 4));
       changed = true;
@@ -281,12 +282,15 @@ export class Game {
   /** @param {{ levels?: object[], [option: string]: any }} [options] */
   constructor({ levels, level = 0, seed = 1, sound = true, gameType = GAME.BASE, aiType = 2,
     rng = null, lastTime = 0, dt = 0, bulletSeeds = undefined, tokens = [0],
-    robotChoices = DEFAULT_ROBOT_CHOICES, timedPosts = false, blips = false, screenMode = 4, screen = undefined, custom = null, resume = false } = {}) {
+    robotChoices = DEFAULT_ROBOT_CHOICES, timedPosts = false, blips = false, screenMode = 4, screen = undefined, controls = DEFAULT_CONTROLS, custom = null, resume = false } = {}) {
     this.rng = rng ?? new Rng(seed);
     // GDCPrefs::GetScreenMode as the game reads it (the options screen's monitor, 2-6, after
     // Window::CheckScreenMode clamps it to the display's width / 160). It widens the piece's z
     // limits (ExpandLimits) as well as the view, so replays record it.
     this.screenMode = screenMode;
+    // The control table the palette and scrolling keys come from; an input's `controls` replaces
+    // it (the Controls menu).
+    this.controls = controls;
     // The 3D view's screen rect and the Console's offset; `screen` is a display larger than the
     // mode's own (a capture's stand-in machine).
     this.view = viewRect(screenMode, screen);
@@ -647,6 +651,7 @@ export class Game {
     if (input.nextLevel) this.nextLevel(input.nextLevel.bulletSeeds);
     this.frame++;
     this.keys = new Set(input.keys ?? []);
+    if (input.controls) this.controls = input.controls;
     if (input.mouse) this.mouse = input.mouse;
     // Controller::ChangeTime
     let now = input.now;

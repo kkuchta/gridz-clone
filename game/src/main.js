@@ -3,6 +3,9 @@
 // reads goes through the Recorder, so a session can be saved and replayed tick for tick.
 import { parseLevels, LEVELS_PATH } from './engine/levels.js';
 import { Game, KEY } from './engine/game.js';
+import { DEFAULT_CONTROLS, CTL } from './engine/ui.js';
+import { MAC_KEY } from './keycodes.js';
+import { ControlsDialog, loadControlsDialogArt } from './controls-dialog.js';
 import { Recorder, runReplay } from './engine/replay.js';
 import { Rng } from './engine/rng.js';
 import { GAME } from './engine/constants.js';
@@ -137,6 +140,15 @@ let mouse = [-1, -1], click = null, down = false;
 // A summary button pressed since the last pass: the engine leaves the level before the next pass.
 let nextLevel = false;
 const held = new Set();
+// The control table: the prefs file's copy (GDCPrefs +0x232, kept in localStorage) and the live
+// one the game reads (0x100b7798), loaded from the prefs at launch (GetControls).
+function savedControls() {
+  try { const c = JSON.parse(localStorage.getItem('gridz.controls') ?? 'null'); if (Array.isArray(c) && c.length === DEFAULT_CONTROLS.length) return c; } catch { /* bad prefs */ }
+  return [...DEFAULT_CONTROLS];
+}
+let controls = savedControls();
+/** @type {number[] | null} a change for the next pass's input */
+let pendingControls = null;
 // Keys down at any moment since the last pass read them (MyKeyMap, which CopyKeys ORs into).
 let seen = new Set();
 // MPKeyTask's CopyKeys ORs GetKeys into MyKeyMap every 32 ms, so a pass sees the keys down at
@@ -158,7 +170,7 @@ function start(level, options = gameOptions) {
   ui.custom = false;
   // ?tokens=N is the player screen's starting token count (↑ and ↓ there, 0 to 180).
   const tokens = [paramTokens()];
-  const header = { seed: 1, sound: sound.enabled, level, gameType: Number(params.get('type') ?? GAME.BASE), aiType: 2, tokens, screenMode: screenMode(), ...options };
+  const header = { seed: 1, sound: sound.enabled, level, gameType: Number(params.get('type') ?? GAME.BASE), aiType: 2, tokens, screenMode: screenMode(), controls: controls.slice(), ...options };
   game = new Game({ levels, ...header });
   useScreenMode(header.screenMode);
   setPlayerLooks(art, options.look, options.texture);
@@ -176,15 +188,13 @@ function engineSelection() { return game.cursor?.controller.selected.find(t => t
 
 function ticks() { return 1 + Math.floor(((performance.now() - t0) * 60) / 1000); }
 
-// The keys the game reads, as the Mac key codes GetCurrentKeyboardSnapShot reports. The arrows
-// slide the piece and move the camera, and 1-9 and 0 press the palette buttons
-// (docs/decompile/player.md).
-const KEY_CODES = { ArrowLeft: KEY.LEFT, ArrowRight: KEY.RIGHT, ArrowUp: KEY.UP, ArrowDown: KEY.DOWN, Shift: KEY.SHIFT,
-  1: 0x12, 2: 0x13, 3: 0x14, 4: 0x15, 5: 0x17, 6: 0x16, 7: 0x1a, 8: 0x1c, 9: 0x19, 0: 0x1d };
+// The keys the game reads, as the Mac key codes GetCurrentKeyboardSnapShot reports: the control
+// table's keys (palette 1-9 and 0, the scrolling keys) and Shift (docs/decompile/player.md).
 // A pass takes the keys the polls saw since the previous pass's snapshot (KeyboardSnapShot), so a
 // release shows one pass late.
 function keys() {
-  const k = [...seen].map(h => KEY_CODES[h]);
+  const want = new Set([...controls, KEY.SHIFT]);
+  const k = [...seen].filter(c => want.has(c));
   seen = new Set();
   if (capsLock) k.push(KEY.CAPS);
   return k.sort((a, b) => a - b);
@@ -196,11 +206,26 @@ function menuKeys() { const k = seen; seen = new Set(); return k; }
 // menu's check mark, so the mark goes stale when Quit or a screen change (ClearGame) unpauses.
 // Pausing saves real-time mode and turns it off, which greys the menus; resuming restores it.
 // Quit unpauses and sends the game 0x353: a game goes back to the main menu, and on any other
-// screen the browser's stand-in for quitting is the title. About shows its dialog; Use Default
-// Controls only reloads the default key table, which is the one the clone always uses. Set
-// Custom Controls, Serial Number (the game counts as registered) and the system's Help items do
-// nothing here.
+// screen the browser's stand-in for quitting is the title. About shows its dialog. Use Default
+// Controls writes the default control table to the prefs and loads it; Set Custom Controls loads
+// the saved table and opens its dialog, whose OK saves the table and whose Cancel reloads the
+// saved one (HandleOptionMenu). Serial Number (the game counts as registered) and the system's
+// Help items do nothing.
 let pauseMark = false, realTime = true, savedRealTime = true;
+/** @type {ControlsDialog | null} */
+let controlsDialog = null;
+const controlsArt = loadControlsDialogArt();
+function chooseControls(c) {
+  controls = c;
+  // The game reads the table every pass, so a running game's input stream records the change.
+  if (game && !replaying) pendingControls = c.slice();
+}
+function closeControls(b) {
+  if (b === 'ok') localStorage.setItem('gridz.controls', JSON.stringify(controlsDialog.table));
+  chooseControls(b === 'ok' ? controlsDialog.table : savedControls());
+  controlsDialog = null;
+  refresh();
+}
 /** @type {AboutDialog | null} */
 let about = null;
 const aboutArt = loadAboutArt();
@@ -222,19 +247,20 @@ const menuBar = new MenuBar(await loadMenuBarArt(), barCanvas, {
     if (item === 'pause') togglePause();
     else if (item === 'quit') quit();
     else if (item === 'about') about = new AboutDialog(await aboutArt);
+    else if (item === 'default') { localStorage.setItem('gridz.controls', JSON.stringify(DEFAULT_CONTROLS)); chooseControls([...DEFAULT_CONTROLS]); }
+    else if (item === 'custom') { const t = savedControls(); chooseControls(t); controlsDialog = new ControlsDialog(await controlsArt, t.slice(), menuBar.art.menus.controls.box); }
   },
 });
-function closeAbout() {
-  about = null;
-  // Refresh: a game that does not run passes now redraws its picture.
-  if (game && paused && !still && game.frame > 0) { drawGame(); renderConsole(ctx, game, art, ui); }
-}
+function closeAbout() { about = null; refresh(); }
+// Refresh: a game that does not run passes now redraws its picture.
+function refresh() { if (game && paused && !still && game.frame > 0) { drawGame(); renderConsole(ctx, game, art, ui); } }
 
 function frame() {
   menuBar.draw();
   // MenuSelect keeps the event loop while a menu is down: nothing runs or redraws until it closes.
   if (menuBar.open) { requestAnimationFrame(frame); return; }
   if (about) { about.draw(ctx); requestAnimationFrame(frame); return; }
+  if (controlsDialog) { controlsDialog.draw(ctx); requestAnimationFrame(frame); return; }
   if (titleSeq) {
     const now = Math.floor(((performance.now() - titleT0) * 60) / 1000);
     titleSeq.advance(now - titleLast);
@@ -246,10 +272,12 @@ function frame() {
     const now = Math.floor(((performance.now() - menuT0) * 60) / 1000);
     // The keys down since the last pass, as the game reads them (keys()).
     const down = now > menuLast ? menuKeys() : new Set();
-    if (saved) { saved.advance(now - menuLast, down.has('ArrowUp'), down.has('ArrowDown')); renderSaved(ctx, art, savedArt, saved); }
+    // CheckArrowKeys: the control table's ↑ and ↓.
+    const up = down.has(controls[CTL.UP]), dn = down.has(controls[CTL.DOWN]);
+    if (saved) { saved.advance(now - menuLast, up, dn); renderSaved(ctx, art, savedArt, saved); }
     else if (custom) {
       // CheckArrowKeys: each pass with ↑ or ↓ down steps the token count.
-      for (const [k, n] of /** @type {[string, number][]} */ ([['ArrowUp', 1], ['ArrowDown', -1]])) if (down.has(k)) custom.addTokens(n * (optionKey ? 10 : 1));
+      for (const [k, n] of /** @type {[boolean, number][]} */ ([[up, 1], [dn, -1]])) if (k) custom.addTokens(n * (optionKey ? 10 : 1));
       custom.advance(now - menuLast); renderCustom(ctx, art, customArt, custom);
     }
     else if (menu) { menu.advance(now - menuLast); renderMenu(ctx, art, menuArt, menu); }
@@ -273,6 +301,7 @@ function frame() {
       if (nextLevel) { input.nextLevel = {}; nextLevel = false; ui.selected = null; }
       const k = keys();
       if (k.length) input.keys = k;
+      if (pendingControls) { input.controls = pendingControls; pendingControls = null; }
       click = null;
       recorder.push(input);
     }
@@ -337,6 +366,7 @@ addEventListener('mouseup', e => {
   down = false;
   const [sx, sy] = canvasPoint(e);
   if (about) { if (about.release([sx, sy])) closeAbout(); return; }
+  if (controlsDialog) { const b = controlsDialog.release([sx, sy]); if (b) closeControls(b); return; }
   if (nameDialog) { const b = nameDialog.release([sx, sy]); if (b) closeNameDialog(b); return; }
   if (help) {
     const b = help.release(helpArt, [sx, sy]);
@@ -389,6 +419,7 @@ addEventListener('mouseup', e => {
 canvas.addEventListener('mousedown', e => {
   sound.unlock();
   if (about) { if (e.button === 0) about.press(canvasPoint(e)); return; }
+  if (controlsDialog) { if (e.button === 0) controlsDialog.press(canvasPoint(e)); return; }
   if (titleSeq) { endTitle(); return; }
   const [sx, sy] = canvasPoint(e);
   // Menu points are window points (the canvas is the window).
@@ -429,15 +460,17 @@ canvas.addEventListener('contextmenu', e => e.preventDefault());
 addEventListener('keydown', e => {
   sound.unlock();
   if (about) { if (e.key === 'Enter') closeAbout(); e.preventDefault(); return; }
+  if (controlsDialog) { controlsDialog.key(e); if (!e.metaKey) e.preventDefault(); return; }
   if (titleSeq) { endTitle(); return; }
   capsLock = e.getModifierState('CapsLock'); optionKey = e.altKey;
   // The modal dialog takes every key while it is up (ModalDialog).
   if (nameDialog) { const b = nameDialog.key(e); if (b) closeNameDialog(b); e.preventDefault(); return; }
-  if (e.key in KEY_CODES) { held.add(e.key); e.preventDefault(); }
+  const code = MAC_KEY[e.code];
+  if (code !== undefined && !e.metaKey && !e.ctrlKey) { held.add(code); if (controls.includes(code) || code === KEY.SHIFT) e.preventDefault(); }
   // The File menu's command keys (MenuKey): ⌘P pauses, ⌘Q quits. Ctrl stands in for ⌘.
   if ((e.metaKey || e.ctrlKey) && (e.key === 'p' || e.key === 'q')) { e.preventDefault(); if (e.key === 'p') togglePause(); else quit(); }
 });
-addEventListener('keyup', e => { capsLock = e.getModifierState('CapsLock'); optionKey = e.altKey; held.delete(e.key); });
+addEventListener('keyup', e => { capsLock = e.getModifierState('CapsLock'); optionKey = e.altKey; held.delete(MAC_KEY[e.code]); });
 addEventListener('blur', () => held.clear());
 
 $('#next').onclick = () => game && start(Math.min(game.level + 1, levels.length - 1));

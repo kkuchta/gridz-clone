@@ -80,15 +80,20 @@ export class PaletteButton {
   // while that key is down. (Its door timer runs out on the level's first pass, whose dt covers
   // the level load, so it changes nothing.)
   change(g) {
-    if (this.active && this.key >= 0 && g.keys.has(CONTROL_KEYS[this.key])) g.clickButton(this);
+    if (this.active && this.key >= 0 && g.keys.has(g.controls[this.key])) g.clickButton(this);
   }
 
   // CheckButtonDoor @ 0x1006b070, from CheckPaletteButtons every pass.
   checkButtonDoor(energy) { this.active = energy >= this.points; }
 }
 
-// SetDefaultControls: palette keys 1-9 and 0 (indices 0-9 of the control table).
-const CONTROL_KEYS = [0x12, 0x13, 0x14, 0x15, 0x17, 0x16, 0x1a, 0x1c, 0x19, 0x1d];
+// The control table (0x100b7798, the prefs file's 18 bytes at 0x232) as SetDefaultControls @
+// 0x1000c200 fills it: palette keys 1-9 and 0 (indices 0-9), then ← ↑ ↓ (0xa-0xc), B (0xd),
+// → (0xe), R, N and space (0xf-0x11). The game reads it every pass, so Controls menu changes
+// apply at once.
+export const DEFAULT_CONTROLS = Object.freeze([0x12, 0x13, 0x14, 0x15, 0x17, 0x16, 0x1a, 0x1c, 0x19, 0x1d,
+  0x7b, 0x7e, 0x7d, 0x0b, 0x7c, 0x0f, 0x2d, 0x31]);
+export const CTL = { LEFT: 0xa, UP: 0xb, DOWN: 0xc, RIGHT: 0xe };
 // The palette strip's top row in screen coordinates; buttons are 32 pixels apart from h 82.
 const PALETTE_TOP = 157, PALETTE_LEFT = 82;
 // The robot choices (+0xa9c, six slots) offline: builder 1, striker 1, hacker 1, then empty
