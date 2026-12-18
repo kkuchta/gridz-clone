@@ -4,9 +4,9 @@
 // OrderedCollection::Expand grows it by 100 and its arrays move on the heap.
 //
 // CheckAddToScene files, in Thing slot order, every alive Thing that is woken (+0x26) or always in
-// the scene (+0x27: the cursor, the selection rectangle's parts, the Enslaver's whip pieces, the
-// player pieces), except type 2 and the shadows (UnderSprites, which go elsewhere). Each starts at
-// ProjectedZSort's key, ((int)(65536 · -z) + 0x40000001) >> 14 & 0x7ff for its camera-space z, 0
+// the scene (+0x27: sensors, the home robot's eyes, the selection rectangle's markers, and the
+// cursor, the Enslaver's whip pieces and the player pieces), except type 2 and the shadows
+// (UnderSprites, which go elsewhere). Each starts at ProjectedZSort's key, ((int)(65536 · -z) + 0x40000001) >> 14 & 0x7ff for its camera-space z, 0
 // at or behind the camera, and takes the first free slot from there.
 import { T } from './constants.js';
 import { ArmController } from './robots.js';
@@ -18,7 +18,7 @@ export function viewListTop(game) {
   const cam = game.camera, a = (cam.rot[1] * Math.PI) / 180, fx = -Math.sin(a), fz = -Math.cos(a), f = Math.fround;
   const whip = new Set();
   for (const t of game.world.each()) if (t.controller instanceof ArmController) for (const p of t.controller.pieces) whip.add(p);
-  const always = t => t.alwaysInScene || t === game.cursor || t.rectPart || whip.has(t) || t.type === T.PLAYER;
+  const always = t => t.alwaysInScene || t === game.cursor || whip.has(t) || t.type === T.PLAYER;
   const used = new Set();
   let top = -1;
   for (const t of game.world.things) {

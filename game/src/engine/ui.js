@@ -133,18 +133,21 @@ export class SelectorController extends Controller {
   // class 0x9c, controller 6) drawing RectSelection.PICR; Sprite_gdc's constructor makes them type
   // 0x11, which no collision handler takes. The sensor is a Maker 0xad / 0x49 Thing following the
   // cursor (neither position nor facing). All start hidden at the origin; the sensor's box is +-4
-  // until a drag sizes it. Inferred: the segments at priority 0, the sensor at 1.
+  // until a drag sizes it. The segments file into the camera's list every pass, hidden or not.
+  // The sensor is a SensorSprite2 (priority 0, always updating, always in the scene until the
+  // first HideSelectionRect), which MakeSelectionRectSensor @ 0x10075880 hides as type 0.
   makeRect(world, cursor) {
     for (let k = 0; k < 12; k++) {
       const s = new Thing(0x11, 0, [0, 0, 0]);
       s.rectPart = true;
+      s.alwaysInScene = true;
       s.visible = false;
       this.segments.push(world.add(s));
       s.buildBox(world);
     }
     const r = new Thing(0, 0, [0, 0, 0], [[-C.rectInit, -C.rectInit, -C.rectInit], [C.rectInit, C.rectInit, C.rectInit]]);
-    r.priority = 1;
     r.rectPart = true;
+    r.alwaysUpdates = r.alwaysInScene = true;
     r.visible = false;
     r.controller = new RectSensorController(cursor);
     this.rectSensor = world.add(r);
@@ -152,13 +155,14 @@ export class SelectorController extends Controller {
   }
 
   // ShowSelectionRect @ 0x100757b0 and HideSelectionRect @ 0x10075660. Shown, the sensor is a
-  // type-0x19 sensor that counts as changed every pass, so it tests every Thing.
+  // type-0x19 sensor, always in the scene and always changed, so it tests every Thing; hidden, it
+  // is type 0 and leaves the scene.
   showRect(show) {
     for (const s of this.segments) s.visible = show;
     const r = this.rectSensor;
     r.visible = show;
     r.type = show ? 0x19 : 0;
-    r.force = show;
+    r.force = r.alwaysInScene = show;
   }
 
   // HandleDragRect @ 0x100753e0: lay the segments round the rectangle from the drag's start to
@@ -341,9 +345,12 @@ export class SelectorController extends Controller {
 
 // The selection rectangle's sensor: a FollowController on the cursor that follows neither its
 // position nor its facing, so Sensor_Sprite reports each robot it touches to the selector.
+// FollowController::PrivateChange @ 0x10076850 returns true every pass while it has a target, so
+// the sensor joins the changed list even while hidden.
 class RectSensorController extends Controller {
   /** @param {Thing} target */
   constructor(target) { super(); this.target = target; }
+  privateChange() { return !!this.target; }
 }
 
 // Sprite_gdc made by TestCursor3dSprite: type 0x18, priority 2, always updates. Its box is a
