@@ -796,7 +796,11 @@ export class Game {
       const [ax, az] = [A.cell % grid.n, Math.floor(A.cell / grid.n)];
       for (let x = Math.max(ax - 1, 0); x <= Math.min(ax + 1, grid.n - 1); x++) {
         for (let z = Math.max(az - 1, 0); z <= Math.min(az + 1, grid.n - 1); z++) {
-          for (const B of grid.cells[x + grid.n * z].slice()) this.testPair(A, B);
+          // Collection_gdc::Do @ 0x10046e00 re-reads the cell's count and array every step, and
+          // Area::RemoveThing @ 0x10088a70 shifts later entries down: a Thing a handler removes
+          // makes the walk skip the one after it, and one ChangeAreas appends is seen.
+          const cell = grid.cells[x + grid.n * z];
+          for (let j = 0; j < cell.length; j++) this.testPair(A, cell[j]);
         }
       }
     }
