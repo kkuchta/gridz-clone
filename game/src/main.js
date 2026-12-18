@@ -16,7 +16,7 @@ import { MainMenu, SetupScreen, OptionsScreen, HelpScreen, CustomLevelScreen, Sa
 import { listSaves, createSave, writeSave } from './saves.js';
 import { MenuBar, loadMenuBarArt, drawPaused, MENU_BAR_CANVAS, AboutDialog, loadAboutArt } from './menubar.js';
 import { Sound, loadSoundSets, SET, SOUND } from './sound.js';
-import { renderView, renderConsole, renderCustom, renderSaved, renderNameDialog, customBoard, renderHelp, renderLoading, renderMenu, renderOptions, renderOptionsScreen, optionsMonitor, renderSetup, renderTitle, summaryButtons, TitleSequence, setScreenMode, W, H, viewRows } from './render.js';
+import { renderView, renderConsole, renderCustom, renderSaved, renderNameDialog, customBoard, renderHelp, renderLoading, renderMenu, renderOptions, renderOptionsScreen, optionsMonitor, renderSetup, renderTitle, summaryButtons, TitleSequence, setScreenMode, renderMenuBarConsole, W, H, viewRows } from './render.js';
 
 const $ = s => document.querySelector(s);
 const MENU_BAR = 20;
@@ -42,7 +42,7 @@ function fitCanvas() {
   canvas.style.width = `${W * k}px`;
   canvas.style.height = `${H * k}px`;
   screen.style.paddingTop = `${MENU_BAR * k}px`;
-  barCanvas.style.width = `${MENU_BAR_CANVAS.w * k}px`;
+  barCanvas.style.width = `${barCanvas.width * k}px`;
   barCanvas.style.height = `${MENU_BAR_CANVAS.h * k}px`;
   macCursor.setScale(k);
 }
@@ -58,7 +58,7 @@ fitCanvas();
 function useScreenMode(m, screen) {
   setScreenMode(m, screen);
   if (canvas.width === W && canvas.height === H) return;
-  canvas.width = W; canvas.height = H;
+  canvas.width = W; canvas.height = H; barCanvas.width = W;
   fitCanvas();
 }
 
@@ -252,12 +252,13 @@ function quit() {
 const menuBar = new MenuBar(await loadMenuBarArt(), barCanvas, {
   grey: () => !realTime,
   marked: () => pauseMark,
+  overBar: c => { if (game && art && !pauseMark) renderMenuBarConsole(c, game, art); },
   choose: async (m, item) => {
     if (item === 'pause') togglePause();
     else if (item === 'quit') quit();
     else if (item === 'about') about = new AboutDialog(await aboutArt);
     else if (item === 'default') { localStorage.setItem('gridz.controls', JSON.stringify(DEFAULT_CONTROLS)); chooseControls([...DEFAULT_CONTROLS]); }
-    else if (item === 'custom') { const t = savedControls(); chooseControls(t); controlsDialog = new ControlsDialog(await controlsArt, t.slice(), menuBar.art.menus.controls.box); }
+    else if (item === 'custom') { const t = savedControls(); chooseControls(t); controlsDialog = new ControlsDialog(await controlsArt, t.slice(), menuBar.art.menus.controls.box, [(W - 640) / 2, (H + 20 - 480) / 2]); }
   },
 });
 function closeAbout() { about = null; refresh(); }

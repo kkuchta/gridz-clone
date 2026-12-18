@@ -26,15 +26,18 @@ export async function loadControlsDialogArt() {
 
 export class ControlsDialog {
   // `table` is a copy of the saved control table, which the dialog edits.
-  /** @param {number[]} [menuBox] the Controls menu's box, which menus-2 shows left white under it */
-  constructor(art, table, menuBox) {
-    this.art = art; this.table = table; this.pressed = null; this.menuBox = menuBox;
+  /** @param {number[]} [menuBox] the Controls menu's box, which menus-2 shows left white under it
+   *  @param {number[]} [shift] how far the dialog moves on a screen larger than 640 x 480: the Dialog
+   *  Manager shows it centred (menus-2 has it at (141, 71), not at its DLOG rect's (337, 159)), so by
+   *  half the extra width and height */
+  constructor(art, table, menuBox, shift = [0, 0]) {
+    this.art = art; this.table = table; this.pressed = null; this.menuBox = menuBox; this.shift = shift;
     // The Dialog Manager focuses the first edit field. Its text shows unselected until a key sets
     // it (menus-2 13500); MyCCFilter then selects it (SelectDialogItemText 0-0x7fff).
     this.focus = 6; this.selected = false;
   }
   // A game-window point in the dialog's content coordinates (h, v).
-  local([x, y]) { const [cx, cy] = this.art.layout.content; return [x - cx, y + BAR_H - cy]; }
+  local([x, y]) { const [cx, cy] = this.art.layout.content, [sx, sy] = this.shift; return [x - sx - cx, y - sy + BAR_H - cy]; }
   itemAt(p) {
     const [h, v] = this.local(p), L = this.art.layout, inside = ([t, l, b, r]) => h >= l && h < r && v >= t && v < b;
     if (inside(L.ok)) return 'ok';
@@ -62,6 +65,8 @@ export class ControlsDialog {
     // The menu's saved bits go back over the window as white, and the game redraws only after
     // the dialog (menus-2 13500).
     if (this.menuBox) { const [l, t, r, b] = this.menuBox; ctx.fillStyle = '#f8f8f8'; ctx.fillRect(l, t - BAR_H, r - l, b - t); }
+    ctx.save();
+    ctx.translate(...this.shift);
     ctx.drawImage(img, ax, ay - BAR_H);
     for (const [item, [t, l]] of Object.entries(L.fields)) {
       const name = this.art.names[this.table[ITEM_INDEX[item]]] ?? '';
@@ -74,6 +79,7 @@ export class ControlsDialog {
       ctx.save(); ctx.globalCompositeOperation = 'difference'; ctx.fillStyle = '#fff';
       ctx.beginPath(); ctx.roundRect(cx + l + 1, cy + t - BAR_H + 1, r - l - 2, bt - t - 2, 4); ctx.fill(); ctx.restore();
     }
+    ctx.restore();
   }
   textWidth(s) {
     let w = 0;

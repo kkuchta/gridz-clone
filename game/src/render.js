@@ -956,6 +956,20 @@ const buffers = new WeakMap();
 // once the pass is over (CheckPaletteButtons, CheckGameOver and CheckGuages have run).
 export function render(ctx, game, art, ui) { renderView(ctx, game, art, ui); renderConsole(ctx, game, art, ui); }
 export function renderConsole(ctx, game, art, ui) { ctx.save(); ctx.translate(OX, OY); drawHud(ctx, game, art, ui); ctx.restore(); }
+// The Console pieces that go straight to the screen above the window: YellowRingTop and, in modes
+// 5 and 6, YellowRingRight reach up over the Mac menu bar, covering its right end and the clock
+// while the game runs (play-1, screen-mode5-1, screen-mode6-2; menus-2 shows the bar whole only
+// while paused). `ctx` is the menu bar's, in screen coordinates, and only its 20 rows take them.
+// Like the rest of these pieces, the level's first pass doesn't show them.
+export function renderMenuBarConsole(ctx, game, art) {
+  if (levelPass(game) < 2) return;
+  ctx.save();
+  ctx.beginPath(); ctx.rect(0, 0, ctx.canvas.width, 20); ctx.clip();
+  ctx.translate(OX, OY + 20);
+  ctx.drawImage(art.yellowRingTop, 471, -56);
+  if (MODE > 4) ctx.drawImage(art.yellowRingRight, 640, -33);
+  ctx.restore();
+}
 export function renderView(ctx, game, art, ui) {
   if (buffers.get(ctx)?.data.width !== VIEW_W || buffers.get(ctx).data.height !== VIEW_H) {
     const data = ctx.createImageData(VIEW_W, VIEW_H);

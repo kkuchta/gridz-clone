@@ -8,7 +8,6 @@
 import { ROOT, enc } from './assets.js';
 
 const BAR_H = 20;
-export const PAUSED_W = 640, PAUSED_H = 460;
 const MENUS = ['apple', 'file', 'edit', 'controls', 'help'];
 
 const picture = src => new Promise((resolve, reject) => {
@@ -34,12 +33,28 @@ export async function loadMenuBarArt() {
 
 // ShowPausedMessage: GamePaused.PICR centred in the game window, every pass while paused.
 export function drawPaused(ctx, art) {
-  ctx.drawImage(art.paused, (PAUSED_W - art.paused.width) >> 1, (PAUSED_H - art.paused.height) >> 1);
+  ctx.drawImage(art.paused, (ctx.canvas.width - art.paused.width) >> 1, (ctx.canvas.height - art.paused.height) >> 1);
+}
+
+// The bar across a wider screen (screen-mode5-1, screen-mode6-2): the menu titles stay at the left,
+// and the right end (the clock, the Control Strip's divider, the Gridz application menu and the
+// rounded corner) moves right by the extra width, with plain bar between. Every pixel but the clock
+// matches both captures.
+const BAR_SPLIT = 400;
+function wideBar(bar, w) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = bar.height;
+  const x = c.getContext('2d'), dx = w - bar.width;
+  x.drawImage(bar, 0, 0, BAR_SPLIT, bar.height, 0, 0, BAR_SPLIT, bar.height);
+  x.drawImage(bar, BAR_SPLIT, 0, 1, bar.height, BAR_SPLIT, 0, dx, bar.height);
+  x.drawImage(bar, BAR_SPLIT, 0, bar.width - BAR_SPLIT, bar.height, BAR_SPLIT + dx, 0, bar.width - BAR_SPLIT, bar.height);
+  return c;
 }
 
 export class MenuBar {
-  /** @param {HTMLCanvasElement} canvas 640 wide, over the top of the screen, tall enough for the Edit menu
-   *  @param {{ grey: () => boolean, marked: () => boolean, choose: (menu: string, item: string) => void }} hooks */
+  /** @param {HTMLCanvasElement} canvas as wide as the screen, over its top, tall enough for the Edit menu
+   *  @param {{ grey: () => boolean, marked: () => boolean, choose: (menu: string, item: string) => void, overBar?: (ctx: CanvasRenderingContext2D) => void }} hooks
+   *  overBar draws what the game puts over the bar, under any open menu */
   constructor(art, canvas, hooks) {
     this.art = art; this.canvas = canvas; this.ctx = canvas.getContext('2d'); this.hooks = hooks;
     this.open = null; this.item = null; this.pressedAt = 0; this.clockText = ''; this.clockImage = null;
@@ -54,7 +69,7 @@ export class MenuBar {
         return true;
       }
       if (e.button === 0 && title) { this.open = title; this.item = null; this.pressedAt = performance.now(); return true; }
-      return y >= 0 && y < BAR_H && x >= 0 && x < 640;
+      return y >= 0 && y < BAR_H && x >= 0 && x < this.canvas.width;
     });
     grab('mousemove', (e, [x, y]) => {
       if (!this.open) return false;
@@ -91,8 +106,9 @@ export class MenuBar {
     return m.items.find(i => i.enabled && y >= i.top && y < i.bottom)?.name ?? null;
   }
 
-  // The clock box shows the time as "h:mm AM", right-aligned at x 542 (the Date & Time control
-  // strip's 12-hour format in the captures).
+  // The clock box shows the time as "h:mm AM", right-aligned at x 542 on a 640-wide screen, and as
+  // much further right as the screen is wider (the Date & Time control strip's 12-hour format in the
+  // captures).
   clock() {
     const d = new Date(), h = d.getHours();
     const text = `${h % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
@@ -114,10 +130,13 @@ export class MenuBar {
 
   draw() {
     const ctx = this.ctx, art = this.art;
-    ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-    ctx.drawImage(art.bar, 0, 0);
+    const w = this.canvas.width;
+    ctx.clearRect(0, 0, w, this.canvas.height);
+    if (this.wide?.width !== w) this.wide = w === art.bar.width ? art.bar : wideBar(art.bar, w);
+    ctx.drawImage(this.wide, 0, 0);
     const c = this.clock();
-    ctx.putImageData(c.img, c.x, c.y);
+    ctx.putImageData(c.img, c.x + w - art.bar.width, c.y);
+    this.hooks.overBar?.(ctx);
     if (!this.open) return;
     const m = art.menus[this.open], s = m[this.hooks.grey() ? 'grey' : 'blue'], [l, t] = m.box;
     ctx.drawImage(s.title, m.title[0], 0);
