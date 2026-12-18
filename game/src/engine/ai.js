@@ -120,6 +120,9 @@ export class AIController extends Controller {
       else if (this.aiType === 2) this.moveTimer = (this.moveTimer - this.moveTime) | 0;
       else this.resetMoveRate1(piece, g);
       if (this.aiType === 2 || this.aiType === 3) {
+        // ComputeEnergyRatios, ComputeTilePercentRatios and ComputePostRatios make their 7
+        // collections on the first think of a level, while their pointers are null.
+        if (!this.ratioLists) { this.ratioLists = true; g.world.skipIds(7); }
         this.computeVariables(piece, g);
         if (this.aiType === 2) { this.computeNeeds4(); this.checkNeeds4(piece, g); }
         else { this.computeNeeds5(piece, g); this.checkNeeds5(piece, g); }

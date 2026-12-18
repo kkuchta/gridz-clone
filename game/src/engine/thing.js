@@ -144,8 +144,9 @@ export class AreaGrid {
 // counter for every GDCObject from launch that carries across levels: an object takes the counter
 // and advances it, masked to 0x7fff, so after 0x7fff comes 0, skipping ids still in use. Level 1's
 // first object gets 363 after ⌘O, New Game and OK (menus-2's object-ids.jsonl), the start used
-// here. The original also counts objects the engine does not make (559 at level 1's setup against
-// the engine's 35), so the engine reaches the wrap later than the original does.
+// here. Objects the engine does not make take ids too: level setup and each AI player's first
+// think skip them (Game.populate, AIController), but in-play events don't yet, so during play the
+// engine falls behind the original's count.
 export const FIRST_OBJECT_ID = 363;
 export class World {
   constructor(capacity = 1024, nextId = FIRST_OBJECT_ID) { this.things = []; this.nextId = nextId; this.wrapped = false; this.grid = null; this.capacity = capacity; }
@@ -158,6 +159,10 @@ export class World {
     while (this.things.length < i) this.things.push(null);
     this.things[i] = thing;
     return thing;
+  }
+  // Ids that objects the engine does not model take.
+  skipIds(n) {
+    for (let k = 0; k < n; k++) this.newId();
   }
   newId() {
     for (;;) {

@@ -297,6 +297,18 @@ test('the arrows slide the piece a fixed step per frame, clamped, and the camera
   assert.equal(g.cam, 0);
 });
 
+test('level setup and each AI player\'s first think take the original\'s count of object ids', () => {
+  // menus-2's object-ids.jsonl: level 1 (2 players, 3 tokens) from id 363 takes 1375 ids, and the
+  // AI's first think the next 7 (1738-1744); play-1 also takes 1375. hacker-blips-1's level 21
+  // (10 players, no tokens) takes 1689.
+  const g = new Game({ levels, level: 0, aiType: 2 });
+  assert.equal(g.world.nextId, 363 + 1375);
+  let now = 100;
+  while (g.world.nextId === 363 + 1375) g.step({ now: now += 3 });
+  assert.equal(g.world.nextId, 363 + 1375 + 7);
+  assert.equal(new Game({ levels, level: 20, aiType: 2 }).world.nextId, 363 + 1689);
+});
+
 test('the scrolling keys come from the control table, which an input can replace mid-game', () => {
   // Set Custom Controls with ↓ on S (0x01): the old ↓ does nothing, S moves +z.
   const controls = DEFAULT_CONTROLS.slice(); controls[0xc] = 0x01;

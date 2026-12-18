@@ -394,6 +394,7 @@ export class Game {
     const old = this.world;
     this.world = new World(old?.capacity, old?.nextId);
     if (old?.wrapped) this.world.wrapped = true;
+    const firstId = this.world.nextId;
     // TrailSprite's pool (0x100b8ac4), last in first out: BuildTrails(0x40) makes 1 + 64 trails.
     this.trails = Array.from({ length: 65 }, (_, i) => new Trail(0x10000 + i));
     // BulletSprite's pool (0x100b8ae0), rebuilt each level; shots take the last one.
@@ -454,6 +455,10 @@ export class Game {
     }
     this.makeTokens(s.tokens);
     ui(2); ui(2);
+    // Setup makes 1269 + 42n GDCObjects for n players, and 4t + 10 more for t > 0 tokens, Things
+    // and others; the ids the engine has not used go to the others (collisions.md "Object ids").
+    const ids = 1269 + 42 * this.players.length + (s.tokens > 0 ? 4 * s.tokens + 10 : 0);
+    this.world.skipIds(((firstId + ids - this.world.nextId) & 0x7fff));
     this.board.tallyOwnedTiles();
   }
 
