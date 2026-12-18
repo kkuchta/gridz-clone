@@ -1,0 +1,80 @@
+{
+  "idCounter": {
+    "addr": "r2-0x3688",
+    "size": 2,
+    "at": [
+      "code+0x8df0"
+    ],
+    "ret": true
+  },
+  "idMask": {
+    "addr": "r2-0x3686",
+    "size": 2,
+    "at": [
+      "code+0x8df0"
+    ],
+    "ret": true
+  },
+  "ctorObject": {
+    "addr": "r3",
+    "size": 8,
+    "at": [
+      "code+0x89e0"
+    ],
+    "ret": true
+  },
+  "ctorCaller2": {
+    "addr": "r1",
+    "deref": [
+      "0",
+      "8"
+    ],
+    "size": 4,
+    "at": [
+      "code+0x89e0"
+    ],
+    "ret": true
+  },
+  "ctorCaller3": {
+    "addr": "r1",
+    "deref": [
+      "0",
+      "0",
+      "8"
+    ],
+    "size": 4,
+    "at": [
+      "code+0x89e0"
+    ],
+    "ret": true
+  },
+  "setIdObject": {
+    "addr": "r3",
+    "size": 8,
+    "at": [
+      "code+0x8d40"
+    ],
+    "ret": true
+  },
+  "dtorObject": {
+    "addr": "r3",
+    "size": 8,
+    "at": [
+      "code+0x8ab0"
+    ]
+  },
+  "counterGlobal": {
+    "addr": "r2-0x3688",
+    "size": 4,
+    "at": [
+      "code+0x5d7d0"
+    ]
+  },
+  "setText": {
+    "addr": "r4",
+    "size": "0x40",
+    "at": [
+      "code+0x90830"
+    ]
+  }
+}

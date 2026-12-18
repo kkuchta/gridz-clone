@@ -100,6 +100,17 @@ From a replay with `examples/gridz_draw_order_regions.json` over ticks 10440–1
 
 **At 10473 the cone renders after the new post because of a slot pile-up.** The cursor sprite takes slot 2011, and the posts at −9.0 (`0xe11fda0`, `0xe11ff80` and the new `0xe1260d0`) take 2012, 2013 and 2014. The cone is added after them and takes 2015, so `RenderThing` draws cursor sprite, the three posts, then the cone. At 10456 the new post was still in slot 100 and the cone took 2014. At 10492 the cursor has moved: it files at slots 1999 and 2004, and both render before the posts.
 
+## Object ids from launch (`frontend-object-ids.jsonl`)
+
+From a replay with `examples/gridz_object_id_frontend_regions.json`, from launch to tick 4830, in instruction order. Rows:
+
+- `GDCObjectCtor`: the new `object` and its `id`; `lr` (the base constructor), `caller` (the class's constructor), and `caller2` and `caller3`, one and two frames further up (read from the stack's back chain at entry). `finalClass` is read at the end of the replay and is only this object's class when `finalIdMatches` is true; `dtorTick` is set when the object is destroyed in the file.
+- `GDCObjectDtor`: `object`, `id`, its `vtable` at entry, `lr`, `caller`, and `ctorTick`/`ctorCaller` when it was made in the file.
+- `GetNextObjectID`, `ChangeTime` (with the id counter), `DoClick`.
+- `SetText`: every `TextBackground::SetText` (code+0x90830) that changes an object's text, with the `object`, the `text` and `lr`. The help line's changes come from `CheckHelpLine` (lr `code+0x3f20c` for a hovered button's string, `code+0x3f234` for the default).
+
+**Level 1's first object gets id 364 here and 363 in menus-2 because of one help-line change.** Some help-line changes rebuild the line's offscreen: the `OffWorld` (an `AnimWorld`) is destroyed and a new one takes the next id. In both runs the rebuilds come exactly when the new text is longer than every text before it ("None" at 2104, "Make your choice and click on it." at 2130); shorter text makes no object. In play-1 the mouse crosses Custom Level on its way to New Game, so the help line shows "Click here to setup and play any level." at 2412 and the rebuild there takes id 292. In menus-2 the mouse reaches New Game from the other side and the longest text before the player screen is "Make your choice and click on it.", so it has no such rebuild. play-1 makes 363 objects before level 1 (ids 1–363).
+
 ## What it shows
 
 - **A click acts in the first frame after `DoClick`, at the mouse's position then, not at the click point.** Each frame the cursor first follows the camera to (39, 11, 51), then moves to the ground under the mouse, with v = mouse v − 154 and h = mouse h. The plant at 10461 uses the cursor from that same frame, (48.10, 0, 41.90), and plants corner (8, 7). The click at (432, 293) reached `DoClick` at 10540, but by the next frame the mouse was at (365, 225), heading for the wrench. So the plant at 10558 used cursor (45.88, 0, 21.67) and corner (8, 4).

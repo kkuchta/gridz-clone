@@ -65,3 +65,14 @@ From a third replay with a return hook on `GDCObject::GetNextObjectID` (code+0x8
 - `inputs.json`, `inputs_applied.jsonl` (the live recording), `run.json`, `qemu_args.json` (the hook replay), `state.jsonl` (the screenshot replay).
 
 The screenshots come from a second replay with the extra ticks. Its 637 screenshots at the shared ticks are byte-identical to both the hook replay's and the recording's.
+
+## Object ids from launch (`frontend-object-ids.jsonl`)
+
+From a replay with `examples/gridz_object_id_frontend_regions.json`, from launch to tick 19161, in instruction order. Rows:
+
+- `GDCObjectCtor`: the new `object` and its `id`; `lr` (the base constructor), `caller` (the class's constructor), and `caller2` and `caller3`, one and two frames further up (read from the stack's back chain at entry). `finalClass` is read at the end of the replay and is only this object's class when `finalIdMatches` is true; `dtorTick` is set when the object is destroyed in the file.
+- `GDCObjectDtor`: `object`, `id`, its `vtable` at entry, `lr`, `caller`, and `ctorTick`/`ctorCaller` when it was made in the file.
+- `GetNextObjectID`, `ChangeTime` (with the id counter), `DoClick`.
+- `SetText`: every `TextBackground::SetText` (code+0x90830) that changes an object's text, with the `object`, the `text` and `lr`. The help line's changes come from `CheckHelpLine` (lr `code+0x3f20c` for a hovered button's string, `code+0x3f234` for the default).
+
+The run covers launch, ⌘O, New Game, OK, level 1 with the menu bar, and Quit back to the main menu. It makes 1932 objects and destroys 1090. Level 1's first object is id 363 (see play-1's README for why play-1's is 364). This machine was cold-booted, so its code base is `0x3e37dc40` and its data sit 0x2fe30 above the committed snapshot's; `vtableClass` and `finalClass` allow for that.

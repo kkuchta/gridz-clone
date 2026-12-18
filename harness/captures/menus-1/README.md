@@ -48,3 +48,10 @@ From a replay with `examples/gridz_name_dialog_regions.json` over ticks 38400–
 - **The field still draws empty.** In the 38629 screenshot, and in every replay frame until typing starts at 38630, the field's pixels are all #F8F8F8: no text and no selection highlight.
 - The first keystroke replaces the selected "Harness": the field then reads "The quick…" with no "Harness" in it. So an empty field that typing fills matches what the player sees.
 - Why "Harness" doesn't draw is unknown. Pressing an arrow key before typing, which would drop the selection, is the test that would tell.
+
+## Object ids from launch (`frontend-object-ids.jsonl`)
+
+From a replay of the whole run with `examples/gridz_object_id_frontend_regions.json`, in the format of play-1's `frontend-object-ids.jsonl` (see its README): every `GDCObject` made and destroyed with ids and three levels of callers, every `TextBackground::SetText` that changes text (the help line included), `DoClick` and `ChangeTime`. The game makes 3211 objects (ids 1–3211) and destroys 3198. The last id is made at tick 39786; from there to the −108 error at 47989 no object is made.
+
+Objects made per step of `steps.jsonl` (from that step's press to the next): 291 before the main menu; Options 33, its Done 115; Help 60, How to Play 76, each further page 31–160 (the Help hub's Done 116); Saved Game 185, its Cancel 116; Custom Level 105, its Cancel 116; New Game 71; the name dialog's OK 1; the setup screen's OK 3.
+
