@@ -28,6 +28,12 @@ Game.prototype.cameraThing = function (cam, t) {
   return wakeThing.call(this, cam, t);
 };
 
+// Every robot the engine makes, with the pass it is made in (-1 during level setup).
+const makeRobot = Game.prototype.makeRobot;
+let passNow = -1;
+const ourMade = [];
+Game.prototype.makeRobot = function (type, owner, pos) { ourMade.push(`${passNow}:${type.toString(16)}/${owner}`); return makeRobot.call(this, type, owner, pos); };
+
 const root = new URL('../../', import.meta.url).pathname;
 const args = process.argv.slice(2);
 const own = root + (args.find(a => !a.startsWith('--') && Number.isNaN(Number(a))) ?? 'harness/captures/new-game-1').replace(/\/$/, '') + '/';
@@ -35,12 +41,19 @@ const readIn = (d, f) => (existsSync(d + f) ? readFileSync(d + f, 'utf8').trim()
 // A window capture (striker-blade-1) replays another capture's recording and logs only a few
 // hundred ticks of it, from camera frame 744 on. The engine replays the whole source capture,
 // the one with the same inputs.json that logs from frame 0, and also checks the window's draws.
+// eye-spin-1 logs only spin.jsonl, one row per pass of play-1's level: its source is the capture
+// whose camera log has every one of those passes.
 const windowed = readIn(own, 'camera.jsonl')[0]?.frame > 0 && !existsSync(own + 'frames.jsonl') && existsSync(own + 'inputs.json');
-const source = windowed && readdirSync(root + 'harness/captures').map(n => root + 'harness/captures/' + n + '/')
-  .find(d => d !== own && readIn(d, 'camera.jsonl')[0]?.frame === 0 && existsSync(d + 'inputs.json') &&
-    readFileSync(d + 'inputs.json', 'utf8') === readFileSync(own + 'inputs.json', 'utf8'));
+const spinRows = readIn(own, 'spin.jsonl');
+const captureDirs = readdirSync(root + 'harness/captures').map(n => root + 'harness/captures/' + n + '/').filter(d => d !== own);
+const source = windowed ? captureDirs.find(d => readIn(d, 'camera.jsonl')[0]?.frame === 0 && existsSync(d + 'inputs.json') &&
+    readFileSync(d + 'inputs.json', 'utf8') === readFileSync(own + 'inputs.json', 'utf8'))
+  : spinRows.length && !existsSync(own + 'camera.jsonl') ? captureDirs.find(d => {
+    const nows = new Set(readIn(d, 'camera.jsonl').map(c => c.now));
+    return nows.size && spinRows.every(r => nows.has(r.now));
+  }) : undefined;
 const dir = source || own;
-if (source) console.log(`a window of ${source.slice(root.length)}'s recording: replaying that capture`);
+if (source) console.log(`logs part of ${source.slice(root.length)}'s run: replaying that capture`);
 // Each blade MakeBlade makes, as the window's draws show it: the type 0x11 Things first drawn
 // after the first MakeBlade, by the camera frame of the pass that drew them.
 const firstBlade = source ? readIn(own, 'strike.jsonl').find(h => h.hook === 'MakeBlade')?.icount ?? Infinity : Infinity;
@@ -48,6 +61,8 @@ const windowDraws = source ? readIn(own, 'draws.jsonl').filter(r => r.hook === '
 const bladeThings = new Set(windowDraws.filter(r => r.icount > firstBlade).map(r => r.thing));
 for (const r of windowDraws) if (r.icount < firstBlade) bladeThings.delete(r.thing);
 const bladeDraws = new Map(windowDraws.filter(r => bladeThings.has(r.thing)).map(r => [r.frame, r.pos]));
+// spin.jsonl: each home eye's rotation +0x74 after the pass; its first float is the heading.
+const spinAfter = new Map(spinRows.map(r => [r.now, [r.p1, r.p2]]));
 const maxFrames = Number(args[args.indexOf('--frames') + 1]) || Infinity;
 const trace = args.includes('--trace');
 const showAi = args.includes('--ai');
@@ -65,13 +80,13 @@ const levelPoke = (run.pokes ?? []).find(p => p.addr === 'r3+0x15c');
 const LEVEL = levelPoke ? parseInt(levelPoke.bytes, 16) : 0;
 const CHANGE_TIME = Number(CODE + 0x5d7d0n);
 // camera-1 logs ChangeTime in camera.jsonl instead of frames.jsonl.
-/** @typedef {{ icount?: number, now: number, lastTime: number, draws: number[], cam?: any, dup?: boolean, input?: object, idx?: number }} Frame */
+/** @typedef {{ icount?: number, now: number, lastTime: number, draws: number[], cam?: any, dup?: boolean, input?: object, idx?: number, seeds?: number[], bullets?: number[][] }} Frame */
 /** @type {Frame[]} */
 // Without a lastTime region (robot-options-1), lastTime on entry is the previous call's now.
 let frames = readJsonl('frames.jsonl').filter(f => f.pc === CHANGE_TIME)
   .map((f, i, all) => ({ icount: f.icount, now: f.now ?? f.r3, draws: [],
     lastTime: f.regions.lastTime ? parseInt(f.regions.lastTime, 16) : (all[i - 1]?.now ?? all[i - 1]?.r3 ?? 0) }));
-const cam = readJsonl('camera.jsonl');
+let cam = readJsonl('camera.jsonl');
 // smarter-enemies-1 logs its passes only in ai.jsonl: ChangeTime with `now`, whose lastTime on
 // entry is the previous call's now.
 if (!frames.length && !cam.length) {
@@ -84,6 +99,10 @@ if (!frames.length && !cam.length) {
 const VIEW_TOP = 154;
 const clickLog = readJsonl('clicks.jsonl');
 const passes = clickLog.filter(r => r.hook === 'ChangeTime');
+// scanner-1 logs its passes only in clicks.jsonl: one ChangeTime record each, as the camera log's.
+if (!frames.length && !cam.length && passes.length) {
+  cam = passes.map(r => ({ frame: r.frame, tick: r.tick, icount: r.icount, now: r.now, lastTime: parseInt(r.lastTime, 16) }));
+}
 // Board::PlantPost calls (player, corner), each in the pass whose ChangeTime came last before it.
 const plantsIn = passes.map(() => []);
 // Only a log with Board::PlantPost hooks says where posts were planted.
@@ -221,6 +240,25 @@ if (frames.length) {
     (k < 0 || d.frame < 0 ? pre : frames[k].draws).push(d.short);
   }
 }
+// Each shot draws twice from its bullet's own seed (GetRandomFromSeed, bullet-seeds-1). The second
+// draw's seedAfter is the seed the bullet keeps, so after that pass some engine bullet must hold it.
+const seedDraws = hookLog.filter(h => h.hook === 'GetRandomFromSeed' && h.regions?.seedAfter);
+if (frames[0]?.icount !== undefined) {
+  let k = -1;
+  for (const [n, d] of seedDraws.entries()) {
+    while (k + 1 < frames.length && frames[k + 1].icount <= d.icount) k++;
+    if (k >= 0 && n % 2 === 1) (frames[k].seeds ??= []).push(parseInt(d.regions.seedAfter, 16) >>> 0);
+  }
+}
+// bullets.jsonl (bullet-seeds-1): each bullet's position as its controller's Change starts, so
+// where the previous pass left it, unless it was fired earlier in this pass.
+if (frames[0]?.icount !== undefined) {
+  let k = -1;
+  for (const b of readJsonl('bullets.jsonl')) {
+    while (k + 1 < frames.length && frames[k + 1].icount <= b.icount) k++;
+    if (k >= 0) (frames[k].bullets ??= []).push(b.pos);
+  }
+}
 // A breakpoint sometimes reports one ChangeTime call twice: the second record has the same now
 // and the same entry lastTime, so ChangeTime had not returned in between. Merge it into the first.
 frames = frames.filter((f, i) => {
@@ -314,6 +352,14 @@ let SETUP_BEFORE = 4, made = setUp(4);
 for (let k = before; k >= 0 && !made.ok; k--) { const m = setUp(k); if (m.ok) { SETUP_BEFORE = k; made = m; } }
 const { rng, g } = made;
 const setup = rng.trace.length;
+// Where each engine bullet is as its controller's Change starts, for bullets.jsonl.
+let bulletStarts = [];
+const bulletController = Object.getPrototypeOf(g.bullets[0]?.controller ?? {});
+if (bulletController.change) {
+  const change = bulletController.change;
+  bulletController.change = function (t, gg) { bulletStarts.push([...t.pos]); return change.call(this, t, gg); };
+}
+
 console.log(`capture: ${frames.length} ChangeTime calls, game from #${g0} (now ${game[0].now}, lastTime ${game[0].lastTime}),`,
   `${before} draws before it; engine setup made ${SETUP_BEFORE + setup}`);
 // Level setup must reproduce the capture's draws in order.
@@ -332,7 +378,8 @@ let firstBad = null, firstPos = null, firstState = null;
 // It is checked only when it covers every robot robots.jsonl made: enslaver-2's covers only the
 // ones its regions read.
 const stateRows = readJsonl('robots-state.jsonl'), stateThings = new Set(stateRows.flatMap(r => r.robots.map(t => t.thing)));
-const madeRobots = readJsonl('robots.jsonl').filter(r => r.thing);
+const madeRobotsAll = readJsonl('robots.jsonl');
+const madeRobots = madeRobotsAll.filter(r => r.thing);
 const robotStates = new Map(madeRobots.length && madeRobots.every(r => stateThings.has(r.thing)) ? stateRows.map(r => [r.now, r.robots]) : []);
 const robotKey = (type, owner, pos) => `${type}/${owner}/${pos.join(',')}`;
 // The 3D cursor and the Thing made with it (TestCursor3dSprite) are ground-level Things too:
@@ -395,7 +442,13 @@ if (typePokes.length) {
     return buy(poke ? parseInt(poke.bytes, 16) : type, cost, pos, visible);
   };
 }
-let firstBlade_ = null, firstCam = null, firstUi = null, firstPlant = null, firstSel = null;
+// robots.jsonl: every MakeRobot, as (pass, type, player) in order; the same in every capture's
+// format (type and player, or entry_r4 and entry_r5).
+const theirMade = madeRobotsAll.map(r => {
+  const type = Number(r.type ?? r.entry_r4), player = Number(r.player ?? r.entry_r5);
+  return `${game.findLastIndex(f => f.icount !== undefined && f.icount <= r.icount)}:${type.toString(16)}/${player}`;
+});
+let firstBullet = null, firstSeed = null, firstSpin = null, firstBlade_ = null, firstCam = null, firstUi = null, firstPlant = null, firstSel = null;
 // The selection (selection-2's and selection-3's logs): selector.jsonl's UIPGSelector records carry
 // the cursor's list of selected pieces (+0xf8: count and addresses, duplicates kept). The first
 // StartDrag or HandleDragRect of a pass runs before anything selects in it, so it shows the list
@@ -472,11 +525,32 @@ for (let i = 0; i < game.length && i < maxFrames; i++) {
   wokenRobots = [];
   // The select flags as the pass's draw saw them: AddToScene logs them there.
   const drawnSel = new Map();
+  bulletStarts = [];
+  passNow = i;
   let blades = [];
   g.step({ now: f.now, ...f.input }, gg => {
     for (const t of gg.world.each()) drawnSel.set(t, !!t.selected);
     blades = [...gg.world.each()].filter(t => t.controller?.constructor.name === 'BladeController').map(t => [...t.pos]);
   });
+  if (f.bullets && firstBullet === null) {
+    const near = (p, q) => p.every((v, j) => Math.abs(v - q[j]) < 2e-4);
+    const lost = f.bullets.filter(p => !bulletStarts.some(q => near(p, q)));
+    if (lost.length) { firstBullet = i; console.log(`bullets differ in frame ${i}: the capture updates one at ${JSON.stringify(lost[0])}; engine ${JSON.stringify(bulletStarts)}`); }
+  }
+  if (f.seeds && firstSeed === null) {
+    const ours = new Set([...g.bullets, ...g.world.each()].filter(t => t.controller?.scatter).map(t => t.controller.scatter.seed >>> 0));
+    const missing = f.seeds.filter(x => !ours.has(x));
+    if (missing.length) { firstSeed = i; console.log(`bullet seeds differ after frame ${i}: no engine bullet holds ${missing.map(x => x.toString(16)).join(', ')}`); }
+  }
+  const spinWant = spinAfter.get(f.now);
+  if (spinWant && firstSpin === null) {
+    const eyes = [1, 2].map(n => [...g.world.each()].find(t => t.homeEyes && t.owner === n));
+    const bad = spinWant.findIndex((p, n) => p.rotAfter && (!p.ran || !eyes[n] || Math.abs(p.rotAfter[0] - eyes[n].rot[1]) > 1e-4));
+    if (bad >= 0) {
+      firstSpin = i;
+      console.log(`player ${bad + 1}'s eyes differ after frame ${i}: capture heading ${spinWant[bad].rotAfter[0]}, engine ${eyes[bad]?.rot[1]}`);
+    }
+  }
   const bladeWant = f.cam && bladeDraws.get(f.cam.frame);
   if (bladeWant && firstBlade_ === null && !blades.some(p => p.every((v, j) => Math.abs(v - bladeWant[j]) < 1e-4))) {
     firstBlade_ = i;
@@ -623,7 +697,19 @@ if (allocFile) {
   console.log(firstHeap === null ? `piece memory reuse matches ${allocFile} through camera frame ${heapTo} (${theirHeap.filter(r => r[1] === 'alloc').length} pieces, ${theirHeap.filter(r => r[1] === 'free').length} frees)` : `piece memory reuse first differs at camera frame ${firstHeap}`);
 }
 if (bladeDraws.size) console.log(firstBlade_ === null ? `the window's ${bladeDraws.size} blade draws match` : `blades first differ at game frame ${firstBlade_}`);
-if (firstBlade_ !== null || firstHeap !== null || firstBad !== null || firstPos !== null || firstCam !== null || firstUi !== null || firstPlant !== null || firstSel !== null || firstState !== null) process.exitCode = 1;
+if (spinAfter.size) console.log(firstSpin === null ? `the eyes' headings match after all ${spinAfter.size} passes` : `the eyes first differ at game frame ${firstSpin}`);
+if (seedDraws.length) console.log(firstSeed === null ? `all ${seedDraws.length / 2} shots leave their bullets' seeds as the capture's` : `bullet seeds first differ at game frame ${firstSeed}`);
+let firstMade = null;
+if (theirMade.length) {
+  const upTo = Math.min(game.length, maxFrames) - 1, ours = ourMade.filter(m => parseInt(m) <= upTo), theirs = theirMade.filter(m => parseInt(m) <= upTo);
+  const k = theirs.findIndex((m, j) => m !== ours[j]);
+  if (k >= 0 || ours.length !== theirs.length) {
+    firstMade = k >= 0 ? k : theirs.length;
+    console.log(`robot ${firstMade} made differs: capture ${theirs[firstMade] ?? 'none'}, engine ${ours[firstMade] ?? 'none'} (pass:type/player)`);
+  } else console.log(`all ${theirs.length} robots are made in the same passes`);
+}
+if (game.some(f => f.bullets)) console.log(firstBullet === null ? `all ${game.reduce((n, f) => n + (f.bullets?.length ?? 0), 0)} bullet updates start where the engine's bullets are` : `bullets first differ at game frame ${firstBullet}`);
+if (firstMade !== null || firstBullet !== null || firstSeed !== null || firstSpin !== null || firstBlade_ !== null || firstHeap !== null || firstBad !== null || firstPos !== null || firstCam !== null || firstUi !== null || firstPlant !== null || firstSel !== null || firstState !== null) process.exitCode = 1;
 console.log(firstBad === null ? `all ${Math.min(game.length, maxFrames)} frames match` : `first divergence at game frame ${firstBad}`);
 // --save-replay <file> writes the capture's game passes as a replay the browser can load
 // (game/?replay=<file>&tick=<T>), each tagged with the capture tick it ran at, so the clone can
