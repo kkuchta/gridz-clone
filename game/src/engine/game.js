@@ -512,8 +512,10 @@ export class Game {
   }
 
   // MakeRobot case 0x37, after the home piece: its eyes (a PieceSprite 3 units up, always updating
-  // and in the scene) and a SensorSprite2 with no target at its feet. hacker-1's allocs.jsonl
-  // (9391) has their blocks: 334 and 170 for the eyes, 308 and 166 for the sensor.
+  // and in the scene) and a SensorSprite2 with no target. hacker-1's allocs.jsonl (9391) has their
+  // blocks: 334 and 170 for the eyes, 308 and 166 for the sensor. The sensor sits 3 up and 24
+  // toward -z and never moves: enslaver-2's camera wakes every home's at (x, 3, z - 24), the
+  // block after its eyes' (0xe13a9a0 at (45, 3, 3) for the home at (45, 0, 27)).
   makeHomeParts(home) {
     const [x, y, z] = home.pos;
     const eyes = new Thing(0x11, home.owner, [x, f32(y + 3), z]);
@@ -523,7 +525,7 @@ export class Game {
     eyes.controller = new HomeEyesController(home);
     this.world.add(eyes);
     eyes.buildBox(this.world);
-    const s = new Thing(T.SENSOR, 0, [x, 0, z], BOX.sensor);
+    const s = new Thing(T.SENSOR, 0, [x, 3, f32(z - 24)], BOX.sensor);
     this.allocate(s, SIZE.sensor, SIZE.follow);
     s.alwaysUpdates = s.alwaysInScene = true;
     s.controller = new IdleSensorController();
