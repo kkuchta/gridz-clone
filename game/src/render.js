@@ -392,14 +392,13 @@ function drawFrame(ctx, img, frame, x, y, k, center, dx, dy, flip) {
   const top = Math.trunc(y) + 1 - (center ? Math.trunc(fh * k) >> 1 : Math.trunc(fh * k)) + Math.trunc((cy + oy) * k);
   const bottom = VIEW_Y + VIEW_H;
   if (w <= 0 || h <= 0 || top >= bottom || left >= W) return;
-  // The view's side edges clip the columns the same way: the right edge leaves the frame's first
-  // columns (enslaver-2 12000's striker), the left edge its last ones (the whip pulses at
-  // enslaver-2 15000, the flail ball at bullet-seeds-1 14130). No capture yet shows a mirrored
-  // frame clipped at a side.
-  const cut = flip ? 0 : Math.max(0, -left), visW = flip ? w : Math.min(w, W - left) - cut;
-  if (visW <= 0) return;
-  const sh = shrunk(img, w, h, Math.min(h, bottom - top), visW, cut > 0);
-  drawAtXY(ctx, sh, left + cut, top, sh.width, sh.height, flip);
+  // OffScreen::Copy clips the left edge, then the right: an edge that cuts c pixels drops
+  // trunc(c · source / destination) source columns, from the frame's own end on that side, or from
+  // the opposite end for a mirrored frame (enslaver-2 12000 and 15000, bullet-seeds-1 14130).
+  const cutL = Math.max(0, -left), cutR = Math.max(0, left + w - W);
+  if (w - cutL - cutR <= 0) return;
+  const sh = shrunk(img, w, h, Math.min(h, bottom - top), cutL, cutR, flip);
+  drawAtXY(ctx, sh, left + cutL, top, sh.width, sh.height, flip);
 }
 
 // A frame shrunk to w × h the way the original's scalers (ScalePixMapTransparent and its
@@ -412,23 +411,37 @@ function drawFrame(ctx, img, frame, x, y, k, center, dx, dy, flip) {
 // `visW` of the w columns does the same to the columns, from the frame's right end when the cut
 // is on the left (`fromRight`).
 const shrinks = new WeakMap();
-function shrunk(img, w, h, vis, visW = w, fromRight = false) {
+function shrunk(img, w, h, vis, cutL = 0, cutR = 0, mirror = false) {
   let m = shrinks.get(img);
   if (!m) shrinks.set(img, (m = new Map()));
-  const key = `${w}x${h}x${vis}x${visW}x${fromRight}`;
+  const key = `${w}x${h}x${vis}x${cutL}x${cutR}x${mirror}`;
   if (m.has(key)) return m.get(key);
-  const srcH = vis < h ? Math.min(img.height, Math.ceil((vis * img.height) / h)) : img.height;
-  const srcW = visW < w ? Math.min(img.width, Math.ceil((visW * img.width) / w)) : img.width;
-  const x0 = fromRight ? img.width - srcW : 0;
-  const sx = Math.round((srcW / visW) * 65536), sy = Math.round((srcH / vis) * 65536);
+  const f = Math.fround, srcH = vis < h ? img.height - Math.trunc(((h - vis) * img.height) / h) : img.height;
+  // Columns the left and right cuts drop, in that order; a mirrored frame drops them from the
+  // other end of the source.
+  const qL = Math.trunc((cutL * img.width) / w), w1 = img.width - qL, d1 = w - cutL;
+  const qR = Math.trunc((cutR * w1) / d1), srcW = w1 - qR, visW = d1 - cutR;
+  const x0 = mirror ? qR : qL;
   const src = img.getContext('2d').getImageData(0, 0, img.width, img.height).data;
   const out = document.createElement('canvas');
   out.width = visW; out.height = vis;
   const x = out.getContext('2d'), d = x.createImageData(visW, vis);
+  // The normal scaler steps 16.16 by X2Fix(f32(source / destination)); the mirrored one
+  // (0x1004fb50) adds the float32 step to a float32 accumulator and truncates it.
+  const cols = [], rows = [];
+  if (mirror) {
+    const stx = f(srcW / visW), sty = f(srcH / vis);
+    for (let i = 0, a = 0; i < visW; i++, a = f(a + stx)) cols.push(Math.trunc(a));
+    for (let j = 0, a = 0; j < vis; j++, a = f(a + sty)) rows.push(Math.trunc(a));
+  } else {
+    const sx = Math.round(f(srcW / visW) * 65536), sy = Math.round(f(srcH / vis) * 65536);
+    for (let i = 0; i < visW; i++) cols.push(Math.floor((i * sx) / 65536));
+    for (let j = 0; j < vis; j++) rows.push(Math.floor((j * sy) / 65536));
+  }
   for (let j = 0; j < vis; j++) {
-    const r = Math.min(img.height - 1, (j * sy) >>> 16);
+    const r = Math.min(img.height - 1, rows[j]);
     for (let i = 0; i < visW; i++) {
-      const a = (r * img.width + Math.min(img.width - 1, x0 + ((i * sx) >>> 16))) * 4, b = (j * visW + i) * 4;
+      const a = (r * img.width + Math.min(img.width - 1, x0 + cols[i])) * 4, b = (j * visW + i) * 4;
       for (let q = 0; q < 4; q++) d.data[b + q] = src[a + q];
     }
   }
