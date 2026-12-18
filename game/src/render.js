@@ -152,26 +152,14 @@ function robotImage(sheet, frame, heading, cam) {
   return { img: sheet.frames[i], flip };
 }
 
-// RotateBlades and RotateFlail (AnimWorld::ChangeFrame) turn an angle into one of the sheet's
-// headings. HeloBlades stores 4 of its 12 (s = 4): headings s to 2(s − 1) − 1 show turn/2 − k
-// and from 3(s − 1) on turn − k, both mirrored, while 2(s − 1) to 3(s − 1) − 1 show k − 2(s − 1).
-// ChangeFrame writes the mirror flag (+0x15a) only in the mirrored ranges and never clears it, so
-// once the blades have mirrored they stay mirrored. Hacker5Chain stores all 24.
-const partFlips = new WeakMap();
+// FlailPieceSprite::AddToScene draws the frames RotateBlades and RotateFlail (AnimWorld::ChangeFrame)
+// left in the controller each pass; the blades carry their sticky mirror flag (+0x15a), and the
+// flail's 24-of-24 sheet never mirrors.
 function flailParts(art, c) {
-  const flips = partFlips.get(c) ?? {};
-  partFlips.set(c, flips);
-  const heading = (sheet, angle, key) => {
-    const n = sheet.turn, s = sheet.stored, k = (((Math.round(angle / (360 / n)) % n) + n) % n);
-    let i = k;
-    if (s < n) {
-      if (k >= s && k < 2 * (s - 1)) { i = n / 2 - k; flips[key] = true; }
-      else if (k >= 2 * (s - 1) && k < 3 * (s - 1)) i = k - 2 * (s - 1);
-      else if (k >= 3 * (s - 1)) { i = n - k; flips[key] = true; }
-    }
-    return { img: sheet.frames[i], place: sheet, flip: !!flips[key] };
+  return {
+    under: [{ img: art.heloBlades.frames[c.bladesFrame], place: art.heloBlades, flip: c.bladesFlip }],
+    over: [{ img: art.flailChain.frames[c.flailFrame], place: art.flailChain, flip: false }],
   };
-  return { under: [heading(art.heloBlades, c.blades, 'blades')], over: [heading(art.flailChain, c.flail, 'flail')] };
 }
 
 // Sprite_gdc::Project's view angle for a Thing at pos: half its bearing from the camera, in
