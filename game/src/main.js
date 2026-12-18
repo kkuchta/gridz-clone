@@ -634,10 +634,19 @@ async function showCaptureTicks(url, ticks, shot) {
     }
   }
 }
-// The Mac's pointers, CURS 2000 (arrow) and 2050 (hand): 16 rows of data, then of mask.
+// The Mac's pointers, CURS 2000 (arrow), 2050 (hand) and the busy ball's 6520-6527 (acur, shown
+// while a level loads or its summary draws: hacker-1 12900, 14400): 16 rows of data, then of mask.
 const MAC_POINTERS = [
   ['000040006000700078007c007e007f007f807c006c0046000600030003000000', 'c000e000f000f800fc00fe00ff00ff80ffc0ffe0fe00ef00cf00878007800380'],
   ['03000480048004800480048064f894ac4caa240a240210020802080404040404', '03000780078007800780078067f8f7fc7ffe3ffe3ffe1ffe0ffe0ffc07fc07fc'],
+  ['07c01f303f087f047f04ff02ff02fffe81fe81fe41fc41fc21f819f007c00000', '07c01ff03ff87ffc7ffcfffefffefffefffefffe7ffc7ffc3ff81ff007c00000'],
+  ['07c01ff03fc87fc47f84bf828f02838281e283fa43fc47fc27f81ff007c00000', '07c01ff03ff87ffc7ffcfffefffefffefffefffe7ffc7ffc3ff81ff007c00000'],
+  ['07c01ff03ff85ff44fe487c283828102838287c24fe45ff43ff81ff007c00000', '07c01ff03ff87ffc7ffcfffefffefffefffefffe7ffc7ffc3ff81ff007c00000'],
+  ['07c01ff027f847fc43fc83fa81e283828f02bf827f847fc43fc81ff007c00000', '07c01ff03ff87ffc7ffcfffefffefffefffefffe7ffc7ffc3ff81ff007c00000'],
+  ['07c019f021f841fc41fc81fe81fefffeff02ff027f047f043f081f3007c00000', '07c01ff03ff87ffc7ffcfffefffefffefffefffe7ffc7ffc3ff81ff007c00000'],
+  ['07c018302078407c40fcf0fefdfefffeff7efe1e7e047c043c08183007c00000', '07c01ff03ff87ffc7ffcfffefffefffefffefffe7ffc7ffc3ff81ff007c00000'],
+  ['07c018302008701c783cfc7efefefffefefefc7e783c701c2008183007c00000', '07c01ff03ff87ffc7ffcfffefffefffefffefffe7ffc7ffc3ff81ff007c00000'],
+  ['07c018303c087c047e04fe1eff7efffefdfef0fe40fc407c2078183007c00000', '07c01ff03ff87ffc7ffcfffefffefffefffefffe7ffc7ffc3ff81ff007c00000'],
 ].map(([d, m]) => ({ data: d.match(/..../g).map(h => parseInt(h, 16)), mask: m.match(/..../g).map(h => parseInt(h, 16)) }));
 // ?replay=<url>&tick=<T> holds the frame for tick T. ?replay=<url>&sweep=<capture> composes every
 // tick in the capture's shots and counts the pixels that differ from its frames/<T>.png at the 5
@@ -653,9 +662,9 @@ async function sweepCapture(url, cap) {
     const o = new OffscreenCanvas(W, H).getContext('2d');
     o.drawImage(img, 0, -MENU_H);
     const a = o.getImageData(0, 0, W, H).data;
-    // The Mac's own pointer is not the game's to draw. It is the arrow (CURS 2000) or the hand
-    // (CURS 2050), whose shape changes passes after the mouse moves (selection-3 12353 still shows
-    // the hand over the view), and the screenshot catches it on the mouse's way between two passes'
+    // The Mac's own pointer is not the game's to draw. It is one of MAC_POINTERS, whose shape
+    // changes passes after the mouse moves (selection-3 12353 still shows the hand over the view),
+    // and the screenshot catches it on the mouse's way between two passes'
     // readings, which the Mac's acceleration bends (selection-3 12346). So find it in the
     // screenshot: its black data and white mask pixels, near those readings.
     const masked = new Uint8Array(W * H);
