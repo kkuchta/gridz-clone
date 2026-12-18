@@ -28,6 +28,7 @@ export function relativeVector(rot, v) {
 // Collision boxes (lo, hi) per class, from the constructors listed in collisions.md.
 export const BOX = {
   thing: [[-0.75, -0.75, -0.75], [0.75, 0.75, 0.75]],
+  sprite: [[-2, -0.1, -2], [2, 4, 2]],           // Sprite_gdc: shadows (UnderSprite)
   piece: [[-1, -0.1, -1], [1, 3.5, 1]],          // robots, posts
   sensor: [[-20, -5, -20], [20, 5, 20]],         // SensorSprite's own; robots and AI pieces resize it
   camera: [[-100, -50, -100], [100, 50, 100]], // Camera::SetCollisionBox (PGCamera's ±25 override is dead code)
@@ -247,6 +248,19 @@ export class SensorController extends Controller {
     // sensor stays in its slot, frozen, for the rest of the level (bullet-seeds-1's 0xe124860).
     if (!this.target.alive) return false;
     sensor.pos = this.target.pos.map((v, i) => f32(v + this.offset[i]));
+    return true;
+  }
+}
+
+// The shadow under a hovering robot (MakeRobot, Builder 5 and Hacker 5): an UnderSprite of type
+// 0x1a. ShadowController::SetFollowPosition @ 0x10086870 moves it to the robot's x and z at y 0
+// (0x100ab3e0). It runs only while the camera has it woken; on its first update after the robot
+// is gone, PrivateChange @ 0x10086930 deletes the shadow (UseThing(0), then its destructor).
+export class ShadowController extends Controller {
+  constructor(target) { super(); this.target = target; }
+  privateChange(shadow, game) {
+    if (!this.target.alive) { game.removeThing(shadow); return false; }
+    shadow.pos = [this.target.pos[0], 0, this.target.pos[2]];
     return true;
   }
 }

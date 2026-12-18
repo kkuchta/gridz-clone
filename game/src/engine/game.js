@@ -20,7 +20,7 @@
 import { Rng } from './rng.js';
 import { Heap, SIZE, ROBOT_CONTROLLER, block } from './heap.js';
 import { Board, tileCenter2World, world2Tile } from './board.js';
-import { World, Thing, Controller, AreaGrid, SensorController, BOX } from './thing.js';
+import { World, Thing, Controller, AreaGrid, SensorController, ShadowController, BOX } from './thing.js';
 import { makeCursor, makePalette, paletteButtonAt, inView, radarPoint, toolType, TOOL_POST, TOOL_SELECT, DEFAULT_ROBOT_CHOICES, VIEW } from './ui.js';
 
 const f32 = Math.fround;
@@ -460,7 +460,7 @@ export class Game {
       const k = f32(f32(4.5) * (robotLevel(type) + 1));
       this.attachSensor(r, [[-k, -2, -k], [k, 2, k]], [0, 2, 0]);
       // Builder 5 and Hacker 5 hover, so they get a shadow (Make 0xb2, template 0x4a) after it.
-      if (type === 0x2c || type === 0x36) this.allocate({}, SIZE.sensor, SIZE.follow);
+      if (type === 0x2c || type === 0x36) this.makeShadow(r);
       r.controller.attachArm?.(r, this); // the Enslaver's arm and whip
       r.rot[1] = Math.fround(this.rng.getRandom(360, 'MakeRobot heading'));
     }
@@ -484,6 +484,18 @@ export class Game {
     this.allocate(s, SIZE.sensor, SIZE.follow);
     s.alwaysUpdates = true;
     s.controller = new SensorController(target, offset);
+    this.world.add(s);
+    s.buildBox(this.world);
+    return s;
+  }
+
+  // MakeRobot's shadow: Maker::Make class 0xb2 (UnderSprite) with a ShadowController (0x4a) at
+  // the robot's x and z on the ground, then SetPositioningMode(0x11), SetType(0x1a) and
+  // SetTarget(robot). Priority 0 like the sensor, and no always-update flag.
+  makeShadow(r) {
+    const s = new Thing(T.SHADOW, 0, [r.pos[0], 0, r.pos[2]], BOX.sprite);
+    this.allocate(s, SIZE.shadow, SIZE.follow);
+    s.controller = new ShadowController(r);
     this.world.add(s);
     s.buildBox(this.world);
     return s;
@@ -795,6 +807,7 @@ export class Game {
     if (isBuilder(a) && b === T.POST) return this.workerPost;
     if ((a === T.SENSOR || a === T.SENSOR2) && robot(b)) return this.sensorSprite;
     if (a === T.CURSOR && robot(b)) return this.cursorRobot;
+    if (a === T.CURSOR && b === T.SHADOW) return this.cursorShadow;
     if (!robot(a) || !robot(b) || b < a) return null;
     const same = a === b;
     const striker12 = t => t === 0x2d || t === 0x2e;
@@ -925,6 +938,12 @@ export class Game {
 
   // PowerGridGame::Cursor_Robot @ 0x100330b0: offer the robot to the cursor's selector.
   cursorRobot(cursor, robot) { cursor.controller.possibleTarget(cursor, robot, this); }
+  // PowerGridGame::Cursor_Shadow @ 0x10042ea0: offer the shadow's robot instead. GetTarget
+  // validates it, so a shadow left behind by a dead robot offers nothing.
+  cursorShadow(cursor, shadow) {
+    const r = shadow.controller.target;
+    if (r.alive) cursor.controller.possibleTarget(cursor, r, this);
+  }
 
   // PieceSprite::ComputeLastVelocity @ 0x1008a740
   lastVelocity(t) {

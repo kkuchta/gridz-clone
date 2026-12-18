@@ -13,7 +13,7 @@ export const block = n => Math.max(0x60, (n + 0x17) & ~0xf);
 
 // MakeObject sizes (operator new) of the objects the engine allocates.
 export const SIZE = {
-  piece: 0x14e, post: 0x154, postController: 0x7a, sensor: 0x134, follow: 0xa6,
+  piece: 0x14e, post: 0x154, postController: 0x7a, sensor: 0x134, follow: 0xa6, shadow: 0x138,
   blade: 0x134, bladeController: 0x82, flail: 0x15e, arm: 0x14e, armController: 0xe6, controller: 0x76,
 };
 // Each robot type's controller (MakeRobot's Maker templates).
