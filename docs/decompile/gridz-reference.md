@@ -179,11 +179,36 @@ pixels [0, 4·skip) and [640 − 4·skip, 640) are 0xFF
 pixel i in between samples world texel (X + i·step) >> 16, Z >> 16
 ```
 
-The clip table `BuildRectangleOffsets` builds holds 378 (texels) in all 1024 entries. Rows 0–31 are never written by this function. The board buffer holds an 8×8-tile window that `UpdateBoardBuffer` refills around the camera's tile. Because each level's camera starts at tile (N−1, N−1), the sampled slot is the world tile's own image. Tiles off the board show Collection item 6. `X2Fix` is assumed to round to nearest.
+The clip table `BuildRectangleOffsets` builds holds 378 (texels) in all 1024 entries. Rows 0–31 are never written by this function. The board buffer holds an 8×8-tile window that `UpdateBoardBuffer` refills around the camera's tile. Because each level's camera starts at tile (N−1, N−1), the sampled slot is the world tile's own image. Tiles off the board show item 6 of the board's tile collection. `Collection_gdc::Get` @ `0x10046b00` counts from 0, and `Ground::ReadTilesFromQuilt` @ `0x1007df40` adds Board.Map's TILE 1000, 1001, … in order, so item 6 is TILE 1006. Every byte of TILE 1006 is palette index 0xFF, which is black, the same as the draw's own fill.
+
+`X2Fix` rounds to nearest with ties up: floor(x · 65536 + 0.5). The harness logged all 1,497 calls in play-1's `x2fix.jsonl`, including the exact ties at camera x 36.6 (→ 2398618) and z 48.6 (→ 3185050).
 
 ### A lost player's gauge keeps its bar and loses its digits
 
 `PlayerPieceSprite::PlayerHasLost` @ `0x1008c9e0` runs once, guarded by `+0x190`. It removes the player from the board and removes its pieces, then calls `UIPGController::ClearBar` @ `0x10078590` on the piece's controller, which sets the gauge's score `+0x15a` to −1. `VerticalGuageDirect::AddToScene` @ `0x1006e140` always draws the bar from `+0x1c`, clamped to 0–100. It calls `DrawScore` only when `+0x15a ≠ −1`. `UIPGController::PrivateChange` also sets −1 each pass while `IsInGame` (`+0x18e`) is 0.
+
+**A computer player's digits disappear from the pass after it loses.** In the losing pass, `Board::RemoveOwner` → `SetGameLoser` → `SetInGame(0)` runs during the updates and collisions, and the console draws next with the old score. `AIPGController4::PrivateChange` @ `0x100613c0` does nothing while the player is out, and it never writes −1. `PowerGridGame::CheckGameOver` @ `0x10035760` runs after the draw (called at `0x1002f738`). While the game isn't over (`+0xa5c` = 0), it first runs `CheckForLosing` on every player, which calls `PlayerHasLost` → `ClearBar` for each one not in the game. Only then does it test for game over, so the player whose loss ends the game is cleared too. The human's gauge also gets −1 from `UIPGController::PrivateChange` on every later pass, so it has no digits after the game ends. One case is open: in hacker-1 the computer player that loses keeps its "16" through the summary, and a hooked replay is requested.
+
+### Palette clicks show from the next pass
+
+`PowerGridGame::PrivateUpdate` @ `0x1002f4a0` renders first (`SpriteGame::PrivateUpdate`), then runs `CheckArrowKeys`, `UpdateVictoryConditionString`, `CheckHelpLine`, `UpdateMacCursor`, `CheckPaletteButtons`, `CheckGameOver`, `CheckCursorIcon`, `CheckGuages` and `SetSelectionFrame`, in that order. `Game::Update` handles button releases after that, so everything below lands after the pass's draw:
+
+- **A button's click state starts its loop and moves the highlight.** The click state (0x57b) starts the loop (Alst 1002) and calls method 0x532, `StartButtonAnimation` @ `0x10036280`. That sends 0x7d2 to the previous button `+0x2fa`, stopping its loop at frame 0. It then stores the new button and calls `MoveToolHilite` @ `0x10037220`, which moves the Green Dots Thing `+0x2fe` straight to the button. The button's command sets the tool through method 0x515.
+- **`CheckPaletteButtons` @ `0x100363c0` updates every door.** It calls `CheckButtonDoor(energy)` on each: energy below the button's `+0x84` calls `CloseDoor` (0x7d2); otherwise it calls `OpenDoor` (0x7d1). If the current button is now inactive, it calls `ClickSelf` on the Post button `+0x312`.
+
+So a button whose door shuts, and the highlight that moves back to Post, both still show their old state in the pass where the change happened.
+
+### The scanner ball redraws its base and picture every pass
+
+`RedBallDirect::AddToScene` @ `0x1000dab0` uses `AnimGauge::AddToScene` @ `0x1000cf40` while `+0x1c` = 0. Each pass it does four things in order:
+1. It copies RedBallBase frame `+0x15a` into the ball's 100×100 offscreen in mode 0, an opaque copy.
+2. It steps the door frame `+0x15c` one step toward trunc(`+0x156` · frames).
+3. It runs `CheckDoors`, which swaps a pending picture in once the ball is shut, then `DrawInsideRobot`, which draws the current picture `+0x15e` whenever one is set, shut or not.
+4. It copies the RedBall frame in mode 0x24.
+
+### The Custom Level board size sprite is a centred Sprite_gdc
+
+`MakeBoardSizeButton` @ `0x100334e0` makes a plain `Sprite_gdc` (class 0x9c) in positioning mode 0x11. It is placed like any sprite. The point is h = 320 + trunc(f32(f32(x · 64) / depth)) and v = −1 + trunc(…), and `CopyFrame` lays the frame out at left = h − (trunc(w · k) >> 1), top = v + 1 − (trunc(h · k) >> 1). For the 8 board at world (28, 0, 4), that puts the 83×83 frame at (206, 235) in the 640×460 menu, which is (206, 255) on the Mac screen. All 854 coloured pixels of the frame match menus-1 34609 there.
 
 ### The controller clock gives every entity the same delta
 
