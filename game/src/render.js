@@ -536,9 +536,11 @@ function buttonPress(game) {
     st.k = (st.k + 1) % LOOP[buttonTool(st.button) === 'select' ? 'select' : 'other'].length;
     st.next = game.lastTime + 10;
   }
-  if (st.button && !st.button.active) st.button = null;
   // What this pass draws: the held button shows frame 3, and a click shows from the next pass.
   st.shown = { button: st.button, k: st.k, held: game.pressed ?? st.held, tool: st.tool };
+  // A button whose door shuts this pass (its robot now unaffordable) still shows its loop frame
+  // on this pass and stops from the next (hacker-1 10860, enslaver-1 13380, just after a buy).
+  if (st.button && !st.button.active) st.button = null;
   const released = st.held && !game.pressed ? st.held : null;
   const auto = !released && game.tool !== st.tool ? game.palette.find(b => b.tool === game.tool) : null;
   const clicked = released ?? auto;
