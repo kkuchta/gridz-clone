@@ -264,13 +264,12 @@ function drawSprites(ctx, game, art, ui, cam) {
     if (whip.has(t)) add(slot, t.pos, art.pulse.frames[0], art.pulse, t.owner, { center: true });
     // A token on an owned tile is in Token Control's state 1001, whose list draws ActiveToken.PICR,
     // the upright ring, turned by the token's spin (camera-1 14340); back on an unowned tile it lies
-    // flat again (Token.PICR). TokenController sets the owner's colour each update, but the list's
-    // step, which ends every pass of 10 ticks or more, then puts back its own mode 0x24, so the
-    // ring shows in its own red (camera-1 14340: player 2's token). The flat token is grey, which
-    // the colour remap leaves alone.
+    // flat again (Token.PICR). Both draw in the colour of `modeOwner`, the player the token's transfer
+    // mode holds: the tile's owner, or 0 (its own red) after an update that captures or frees it
+    // or reaches its step's deadline (camera-1 14340: passes of 10 ticks or more keep it red).
     else if (t.token && t.controller?.alst === 1001 && art.activeToken) {
       const { img, flip } = robotImage(art.activeToken, 0, t.rot[1], viewAngle(cam, t.pos));
-      add(slot, t.pos, img, art.activeToken, 0, { flip });
+      add(slot, t.pos, img, art.activeToken, t.modeOwner ?? 0, { flip });
     } else if (t.token) add(slot, t.pos, art.token.frames[0], art.token, t.modeOwner ?? 0);
     // MakeRobot gives Builder 5 and Hacker 5 a shadow (T.SHADOW, which its ShadowController keeps
     // on the ground under the robot while it runs; it is not always-update, so it shows only while
