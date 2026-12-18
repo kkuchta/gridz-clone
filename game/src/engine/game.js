@@ -1376,6 +1376,9 @@ export class Game {
       robots: [...this.world.each()].filter(t => isRobot(t.type)).map(r => ({
         id: r.id, type: r.type, owner: r.owner, x: r.pos[0], y: r.pos[1], z: r.pos[2], rotY: r.rot[1],
         armor: r.armor, stbl: r.controller.script ? r.controller.stbl : null, awake: r.woken })),
+      // Each token's credited player (+0x7e), transfer mode owner (+0xf6) and step deadline (+0x22).
+      tokens: [...this.world.each()].filter(t => t.token).map(t => ({
+        id: t.id, player: t.controller.player, modeOwner: t.modeOwner, nextStep: t.controller.nextStep })),
       camera: { x: this.camera.pos[0], y: this.camera.pos[1], z: this.camera.pos[2], rotY: this.camera.rot[1] },
       board: boardHash(this.board),
       tool: this.tool,
