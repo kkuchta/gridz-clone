@@ -21,4 +21,5 @@ Analysis helpers in `scripts/` (run from the repo root; usage is in each file's 
 - Code scans over the PEF: `blscan.py` (callers of a function), `stwscan.py`, `stbscan.py`, `stfsscan.py`, `liscan.py`, `slotscan.py` (vtable slot calls), `vecscan.py`, `strref.py`, `cg.py` (call graph), `pefsec.py` (section table).
 - Data section: `pefdata.py` and `pefdata_lib.py` unpack the pattern-initialised data; `pstr.py` prints a float or C string at an address. `rsrc.py` parses a resource fork.
 - Harness object-id logs: `id-landmarks2.mjs`, `frontend-steps2.mjs`, `play-clusters.mjs`, `ctor-range.mjs`, `button-art.mjs`, `id-classes.mjs`, `id-runs.py`.
+- `domethod-dispatch.py` follows each `DoMethod`'s compare tree in the machine code and lists what every control-script method id runs.
 - `lr-vs-label.mjs` aligns the clone's labelled `Random` calls with a capture's call sites.

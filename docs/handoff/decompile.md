@@ -1,8 +1,8 @@
 # Decompile thread handoff
 
-This is the state of the Gridz 1.5.1 decompilation as of 2026-12-18, for the thread that takes it over. The game logic is mapped and documented in `docs/decompile/`. What remains is answering the engine, screen and harness threads as new captures expose gaps, plus a short list of unmapped items below.
+This is the state of the Gridz 1.5.1 decompilation as of 2026-12-18, for the thread that takes it over. The game logic is mapped and documented in `docs/decompile/`. What remains is answering the engine, screen and harness threads as new captures expose gaps, plus three items below that wait on recordings.
 
-The previous thread is [T-01a280db-1a0a-752f-9485-3d07fd13b011](https://ampcode.com/threads/T-01a280db-1a0a-752f-9485-3d07fd13b011). Its history is long, so read this page and the docs rather than that thread.
+The thread before this one is [T-01a28b1c-6990-7091-bf8e-066a4dd373e3](https://ampcode.com/threads/T-01a28b1c-6990-7091-bf8e-066a4dd373e3), and before it [T-01a280db-1a0a-752f-9485-3d07fd13b011](https://ampcode.com/threads/T-01a280db-1a0a-752f-9485-3d07fd13b011). Their histories are long, so read this page and the docs rather than those threads.
 
 ## Ground rules
 
@@ -13,9 +13,9 @@ The previous thread is [T-01a280db-1a0a-752f-9485-3d07fd13b011](https://ampcode.
 | Thread | ID |
 |---|---|
 | Coordinator (Space) | T-01a280d0-b25d-77ba-9e87-1b4aa4139b76 |
-| Engine (`game/src/engine`) | T-01a2811e-de17-7436-80b1-442628f0c626 |
-| Harness (emulator captures) | T-01a280db-2310-733f-b303-ab1e91393bbc |
-| Screen and render | T-01a28171-44a3-71e4-9e06-7c5e986ed509 |
+| Engine (`game/src/engine`) | T-01a28b1a-ee64-7128-8642-44e2c914cfe5 |
+| Harness (emulator captures) | T-01a28b1b-1beb-7396-a475-597f590433a0 |
+| Screen and render | T-01a28b1b-0d78-7673-89be-9ab9fcc18c53 |
 
 ## Where each topic is documented
 
@@ -31,6 +31,8 @@ The previous thread is [T-01a280db-1a0a-752f-9485-3d07fd13b011](https://ampcode.
 | Levels: `Lvls` 1000, custom games, setup order, starting tiles | gridz-reference.md, "Levels" |
 | Tokens (ownership, spin, ring colour), banking, robot choice screen, Custom Level screen | gridz-reference.md, "Tokens, robot choices, and custom levels" |
 | Done after a loss, and its crash | gridz-reference.md, "Done after a loss…" |
+| Owned-tile counts and when they update; ChangeOwner's tile bytes | gridz-reference.md, "Board" |
+| Non-robot control scripts and the `DoMethod` handler of each method | gridz-reference.md, "Control scripts and the methods they run" |
 | Board, building, energy income, scoring, game over | gridz-reference.md, "Board" through "Scoring and game over" |
 | Heap model (next-fit in 64 KB chunks), view-list growth | gridz-reference.md, "Memory" |
 | Thing slots and update order, setup Thing list (10n + 63) | collisions.md, first section |
@@ -54,6 +56,9 @@ These were read from the code and match the harness captures. Don't revisit them
 - `#Img` header fields and the four-range frame layout (ActiveToken: 7 stored, 24 turn).
 - AIPG4's needs formulas, including `ComputeRatio`, player lists and clamp order. They match the engine's `ai.js` exactly.
 - Menu bar, help line, selection rectangles 1 and 2, `FindClearDirection`, drag-rectangle markers.
+- **A level's first pass reads 0 owned tiles.** Only `Board::DrawMap`, in each pass's scene build, writes the counts, so every pass sees the previous draw's tiles and the first pass sees none. This was the AIPG4 territory gap in gauges-2: with it, the engine matches `check-needs.jsonl` think for think and all 161 frames (sent to the engine; it needs one line removed in `game.js`).
+- **ChangeOwner's +500 / −250 tile bytes never fire.** They live in Ground's tile map, which `InitNewBoard` zeroes; no `tilm` resource exists to load another.
+- Non-robot control scripts mapped to their `DoMethod` handlers, and the whip's box (lo = hi = (2, 3, 2)).
 - **Done after a loss crashes in the original** through a call to freed whip piece 1448 inside `UseThing(0)`. The clone shows the main menu instead and doesn't copy the crash.
 
 ## Inferred, not confirmed
@@ -62,30 +67,30 @@ These were read from the code and match the harness captures. Don't revisit them
 - Help-page Previous probably costs the destination page's own count, not a flat 92 (one sample).
 - The loss summary's 15 ids assume its panels' art is new. After an earlier win in the same session it would likely be 13 (two panels at 4). Only token-lost-1 has a loss.
 - A custom level started after an earlier game gets no +1 (it makes no saved-game record). This is the engine's assumption, and it follows the docs.
+- What a later level's first pass reads from its new board's uncleared tile counts (0 on a session's first level). Asked of the harness with the re-recorded win-1.
 - Which list still holds whip piece 1448 at the Done crash. Candidates are `DisposeInUseThings`, the sensor, trail, bullet and post pools, and `Board::RemovePlayer`.
 - Bullet seeds (E18) and R11 can't be derived from the code. They come from captures.
 
 ## Open list, in priority order
 
-1. **AIPG4 territory need in gauges-2** (level 21, 10 players, AI type 2). At pass 10774 the original's player 9 picks 0xbb9 where the engine picks 0xbba, so the original's territory need is at least 7 higher. The formula matches. The gap must be an input: a listed player's pct or in-game flag, energies, inactive posts, or a −50/−150 rectangle penalty. The harness is logging needs at CheckNeeds over passes 10540–10790. Find the **first** think that differs (need[0] carries over).
-2. **Front-end recording from the harness**: hovers, About and custom keys, screens opened twice, Saved Game with entries and resume. Check it against collisions.md's front-end table with `frontend-steps2.mjs`.
-3. **Crash back chain**: the saved LR one frame above the faulting `UseThing` names the list holding the freed piece. Update gridz-reference.md "Done after a loss" when it lands. Low priority, since the clone doesn't reproduce the crash.
-4. **A loss after a win in one session**, to settle the loss summary's 15 against 13, and a later level with a different player count.
-5. gridz-reference.md "Open items": camera position and rotation each frame; non-robot control scripts mapped to their `DoMethod` handlers; the `Board+0x118` per-tile bonus array.
-6. collisions.md "Open items": the whip's exact `lo` and `hi` from `ArmController::MakeWhip`.
+Every item left waits on a harness recording. The harness thread is rebuilding its emulator, so none has started.
+
+1. **Front-end recording** (harness queue #4): hovers, About and custom keys, screens opened twice, every Help section with Previous from several pages, a skipped title, a second New Game, and Saved Game with entries and resume. Check it against collisions.md's front-end table with `frontend-steps2.mjs`. It settles Help Previous (one sample so far) and the skipped title.
+2. **Re-recorded win-1** (harness queue #5), with full click and Random logs, a loss after a win (⌘Q to leave), and a Custom Level after an earlier game. It settles the loss summary's 15 against 13, the Custom Level's +1, and the first-pass tile counts on level 2. Check ids with `id-landmarks2.mjs` and `id-runs.py`.
+3. **Crash back chain** (harness queue #6, low priority). The old harness thread's unsent chain read UseThing ← `ArmController::DisposeWhip` (code+0x7b204); gridz-reference.md argues `DisposeWhip`'s `ValidateObjectID` should reject a zeroed block, so check it against the fault-time memory. Update gridz-reference.md "Done after a loss" when it lands.
 
 ## Pending with other threads
 
-- **Asked of the harness:** the front-end recording (item 2); the crash back chain from `crash3_log.txt` or a rerun (item 3); a two-level game with a loss on the later level (item 4).
-- **Asked of the engine:** the first diverging AIPG4 think in gauges-2, with its inputs (item 1).
+- **Asked of the harness:** items 1–3 above, including Saved Game entries with resume and the level-2 tile counts (both added on 2026-12-18).
+- **Sent to the engine:** remove the setup `tallyOwnedTiles()` call (game.js line 511), regenerate `level1-posts.frames.jsonl`, and take gauges-2 off ci.sh's skip list. No reply was requested.
 - **Waiting with the screen thread:** whether camera-1 14340 matches once the renderer tracks each token's step deadline `+0x22`. No reply was requested.
-- **Nothing is owed by this thread.** The last requests (token ring colour, AIPG4 needs check, win-1 ids) were answered, and CI passed on the last push.
+- **Nothing is owed by this thread.**
 
 ## Key files
 
 - `re/bin/Gridz.pef`, `re/bin/Gridz.rsrc`: the binary.
 - `re/ghidra/Gridz.gpr`: the Ghidra 12.2 project; `re/scripts/rebuild.sh` regenerates it and `re/decomp/`.
-- `re/decomp/raw/all.c` (all functions), `functions.tsv` (address, name, size), `vtables.tsv` (class, slot, method), `control_scripts.txt` (Stbl/Alst).
+- `re/decomp/raw/all.c` (all functions, each headed `// ==== .Name @ address ====`), `vtables.tsv` (class, slot, method), `control_scripts.txt` (Stbl/Alst).
 - `re/reference/gridz.mjs`: JS transcriptions of the RNG, movement and energy income.
 - `harness/captures/<name>/`: `object-ids.jsonl`, `hooks.jsonl` (Random calls with `entry_caller`), `frames/`, and per-capture extras. Each has a README.
 - `game/src/engine/` (`ai.js`, `robots.js`, `game.js`, `rng.js`) and `game/tools/compare-capture.mjs`: the clone, read-only here.
@@ -122,10 +127,15 @@ node re/scripts/play-clusters.mjs harness/captures/play-1/play-object-ids.jsonl 
 node re/scripts/ctor-range.mjs harness/captures/win-1/object-ids.jsonl 1860 1910
 python3 -I re/scripts/id-runs.py harness/captures/win-1/object-ids.jsonl 2998 3679
 
+# What each control-script method runs (every non-robot script, or name some)
+python3 -I re/scripts/domethod-dispatch.py re/bin/Gridz.pef re/decomp/raw/all.c re/decomp/control_scripts.txt "Game Control"
+
 # Align the engine's labelled Random calls with a capture's call sites
 node re/scripts/lr-vs-label.mjs harness/captures/play-1 300
 
-# Compare the clone with a capture
+# Compare the clone with a capture (--ai prints player 2's AI state each frame). To log engine
+# internals, such as every AIPG4 think, copy game/ to a scratch dir, symlink harness, re and
+# original next to it, and wrap the method in a module imported first by the copy's compare-capture.
 node game/tools/compare-capture.mjs harness/captures/play-1
 
 # Push doc work

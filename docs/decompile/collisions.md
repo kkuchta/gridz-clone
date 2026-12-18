@@ -344,7 +344,7 @@ The engine thread decoded `PowerGridGame::GetStartingPosition(player, &x, &z)` @
 
 Player 1 is always `(S−2, S−2)`. A player number with no case returns without writing `x` or `z`. In network play (`+0x3a` set) the player number is first mapped through `NetGame::RemoveSkippedFromOrder`.
 
-## Open items
+## Settled former open items
 
-- Where the camera sits each frame (its position, rotation, and how the arrow keys and home moves change them). Robot turns read its heading, and its box wakes Things without the always-update flag.
-- The exact `lo` and `hi` of the whip from `ArmController::MakeWhip`.
+- Where the camera sits each frame is in [player.md](player.md), "The camera copies the piece's position and rotation in the same frame". Its heading stays 0 in single-player play.
+- The whip's box: `ArmController::MakeWhip` @ `0x1007afe0` builds both vectors of `SetBLLnFUROffsets` from the floats at `0x100a488c + 0xc` and `+0x10` (2.0 and 3.0), so `lo` = `hi` = (2, 3, 2), on the last segment only (`+0xc6`), which it also sets to always change. [robots.md](robots.md) has the whip's segment order.

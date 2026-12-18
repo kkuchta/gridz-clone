@@ -303,7 +303,8 @@ The steps run in this order:
 owner(+0xfc)      = GetOwner(piece);
 energy(+0x16c)    = piece->GetCurrentEnergy();        // UInt32 → long
 ComputeEnergyRatios();
-percentOwned(+0x170) = piece->GetPercentOwned();      // = controller+0xa6 from the last CheckEnergy
+percentOwned(+0x170) = piece->GetPercentOwned();      // = controller+0xa6 from the last CheckEnergy,
+                                                      // from the previous pass's tile count (0 on a level's first pass)
 ComputeTilePercentRatios();
 inactivePosts(+0x17c) = (long)GetInactivePostCount(piece);   // PlayerPieceSprite+0x180
 activePosts(+0x178)   = (long)GetActivePostCount(piece);     // PlayerPieceSprite+0x182
