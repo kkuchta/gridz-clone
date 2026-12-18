@@ -9,7 +9,7 @@ import { GAME } from './engine/constants.js';
 import { loadArt, loadCustomArt, loadSavedArt, loadHelpArt, loadLoadingPicture, loadMenuArt, loadOptionsArt, loadOptionsScreenArt, loadSetupArt, loadTitleArt, robotLists, setPlayerLooks } from './assets.js';
 import { MainMenu, SetupScreen, OptionsScreen, HelpScreen, CustomLevelScreen, SavedGameScreen, NameDialog } from './menus.js';
 import { listSaves, createSave, writeSave } from './saves.js';
-import { MenuBar, loadMenuBarArt, drawPaused, MENU_BAR_CANVAS } from './menubar.js';
+import { MenuBar, loadMenuBarArt, drawPaused, MENU_BAR_CANVAS, AboutDialog, loadAboutArt } from './menubar.js';
 import { Sound, loadSoundSets, SET, SOUND } from './sound.js';
 import { renderView, renderConsole, renderCustom, renderSaved, renderNameDialog, customBoard, renderHelp, renderLoading, renderMenu, renderOptions, renderOptionsScreen, optionsMonitor, renderSetup, renderTitle, summaryButtons, TitleSequence, W, H } from './render.js';
 
@@ -51,7 +51,11 @@ const levels = parseLevels(new Uint8Array(await (await fetch('../' + encodeURI(L
 const showTitle = !params.has('level') && !params.has('replay');
 // The game art loads behind the title, which needs only its own art; a level waits for both.
 const artLoad = loadArt();
-const [manifest, soundSets, title] = await Promise.all([fetch('src/sounds.json').then(r => r.json()), loadSoundSets(), showTitle ? loadTitleArt() : null]);
+// A level picked in the URL loads the title's and the menus' art behind it too, for Quit.
+const titleLoad = loadTitleArt();
+const [manifest, soundSets] = await Promise.all([fetch('src/sounds.json').then(r => r.json()), loadSoundSets()]);
+let title = showTitle ? await titleLoad : null;
+if (!title) titleLoad.then(t => { title = t; });
 let art = showTitle ? null : await artLoad;
 // The title's text lines use the game's bitmap font once it is in.
 if (!art) artLoad.then(a => { art = a; });
@@ -67,8 +71,9 @@ let titleSeq = showTitle ? new TitleSequence() : null, titleT0 = performance.now
 const firstLevel = Number(params.get('level') ?? 1) - 1;
 // A title skipped before the game art is in shows the loading picture until it is. The main
 // menu follows; New Game opens the player-setup screen, whose OK starts the first level.
-const menuArtLoad = showTitle ? Promise.all([loadMenuArt(), loadSetupArt(), loadOptionsScreenArt(), loadHelpArt(), loadCustomArt(), loadSavedArt()]) : null;
+const menuArtLoad = Promise.all([loadMenuArt(), loadSetupArt(), loadOptionsScreenArt(), loadHelpArt(), loadCustomArt(), loadSavedArt()]);
 let menuArt = null, setupArt = null, prefsArt = null, helpArt = null, customArt = null, savedArt = null;
+if (!showTitle) menuArtLoad.then(([m, s, o, h, c, l]) => { [menuArt, setupArt, prefsArt, helpArt] = [m, s, o, h]; customArt = { ...s, ...c }; savedArt = { ...s, ...l }; });
 /** @type {MainMenu | null} */
 let menu = null;
 /** @type {SetupScreen | null} */
@@ -107,6 +112,7 @@ async function endTitle() {
 }
 function toMenu() {
   if (game) lastBank = game.tokenBank[0] ?? 0;
+  paused = false; // ClearGame
   game = null; setup = null; prefs = null; help = null; custom = null; saved = null; menu = new MainMenu(); menuT0 = performance.now(); menuLast = 0; }
 // The Presents screen before the title loads the title sound set and roars (PowerGridGame::DoMethod
 // 0x19d). A browser lets it sound only if the page may already play audio.
@@ -131,7 +137,7 @@ let seen = new Set();
 setInterval(() => { for (const k of held) seen.add(k); }, 32);
 let capsLock = false;
 
-function toTitle() { game = null; titleSeq = new TitleSequence(); titleT0 = performance.now(); titleLast = 0; }
+function toTitle() { paused = false; game = null; titleSeq = new TitleSequence(); titleT0 = performance.now(); titleLast = 0; }
 /** @type {object | Promise<void> | null} */
 let optionsArt = null;
 
@@ -140,6 +146,7 @@ let gameOptions = {};
 const paramTokens = () => Math.max(0, Math.min(180, Math.trunc(Number(params.get('tokens') ?? 0)) || 0));
 function start(level, options = gameOptions) {
   gameOptions = options;
+  paused = false; // ClearGame
   ui.custom = false;
   // ?tokens=N is the player screen's starting token count (↑ and ↓ there, 0 to 180).
   const tokens = [paramTokens()];
@@ -176,22 +183,49 @@ function keys() {
 
 function menuKeys() { const k = seen; seen = new Set(); return k; }
 
-// HandleMenu's File menu: Pause (item 1) toggles the pause; Quit (item 3) unpauses and sends the
-// game 0x353, the summary's Done, which ends the game the same way.
-function togglePause() { if (!game) return; paused = !paused; still = false; }
+// HandleMenu. Pause toggles on the game's real pause flag, and only it sets and clears the File
+// menu's check mark, so the mark goes stale when Quit or a screen change (ClearGame) unpauses.
+// Pausing saves real-time mode and turns it off, which greys the menus; resuming restores it.
+// Quit unpauses and sends the game 0x353: a game goes back to the main menu, and on any other
+// screen the browser's stand-in for quitting is the title. About shows its dialog; Use Default
+// Controls only reloads the default key table, which is the one the clone always uses. Set
+// Custom Controls, Serial Number (the game counts as registered) and the system's Help items do
+// nothing here.
+let pauseMark = false, realTime = true, savedRealTime = true;
+/** @type {AboutDialog | null} */
+let about = null;
+const aboutArt = loadAboutArt();
+function togglePause() {
+  if (!game) return;
+  if (!paused) { pauseMark = true; paused = true; savedRealTime = realTime; realTime = false; }
+  else { pauseMark = false; paused = false; realTime = savedRealTime; }
+  still = false;
+}
 function quit() {
   paused = false; still = false; nameDialog = null;
-  if (game || menu || setup || prefs || help || custom || saved) toTitle();
+  if (game && !replaying && menuArt) toMenu();
+  else if (title && (game || menu || setup || prefs || help || custom || saved)) toTitle();
 }
 const menuBar = new MenuBar(await loadMenuBarArt(), barCanvas, {
-  isPaused: () => !!game && paused,
-  choose: item => (item === 'pause' ? togglePause() : quit()),
+  grey: () => !realTime,
+  marked: () => pauseMark,
+  choose: async (m, item) => {
+    if (item === 'pause') togglePause();
+    else if (item === 'quit') quit();
+    else if (item === 'about') about = new AboutDialog(await aboutArt);
+  },
 });
+function closeAbout() {
+  about = null;
+  // Refresh: a game that does not run passes now redraws its picture.
+  if (game && paused && !still && game.frame > 0) { drawGame(); renderConsole(ctx, game, art, ui); }
+}
 
 function frame() {
   menuBar.draw();
   // MenuSelect keeps the event loop while a menu is down: nothing runs or redraws until it closes.
   if (menuBar.open) { requestAnimationFrame(frame); return; }
+  if (about) { about.draw(ctx); requestAnimationFrame(frame); return; }
   if (titleSeq) {
     const now = Math.floor(((performance.now() - titleT0) * 60) / 1000);
     titleSeq.advance(now - titleLast);
@@ -293,6 +327,7 @@ canvas.addEventListener('mousemove', e => {
 addEventListener('mouseup', e => {
   down = false;
   const [sx, sy] = canvasPoint(e);
+  if (about) { if (about.release([sx, sy])) closeAbout(); return; }
   if (nameDialog) { const b = nameDialog.release([sx, sy]); if (b) closeNameDialog(b); return; }
   if (help) {
     const b = help.release(helpArt, [sx, sy]);
@@ -344,6 +379,7 @@ addEventListener('mouseup', e => {
 // ground draws the selection rectangle; holding still on a robot opens its command menu.
 canvas.addEventListener('mousedown', e => {
   sound.unlock();
+  if (about) { if (e.button === 0) about.press(canvasPoint(e)); return; }
   if (titleSeq) { endTitle(); return; }
   const [sx, sy] = canvasPoint(e);
   // Menu points are window points (the canvas is the window).
@@ -383,6 +419,7 @@ canvas.addEventListener('contextmenu', e => e.preventDefault());
 
 addEventListener('keydown', e => {
   sound.unlock();
+  if (about) { if (e.key === 'Enter') closeAbout(); e.preventDefault(); return; }
   if (titleSeq) { endTitle(); return; }
   capsLock = e.getModifierState('CapsLock'); optionKey = e.altKey;
   // The modal dialog takes every key while it is up (ModalDialog).
