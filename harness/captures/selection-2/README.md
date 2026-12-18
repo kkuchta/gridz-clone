@@ -28,8 +28,8 @@ The game object is 0xdbaea40, the code base 0x3e2cdc40, and the cursor's control
 | 11478 | Click the Select tool (96,172). | `DoClick` at 11500. |
 | 11560 | Press at (215,250); the cursor moves to (430,405) at 3 px a tick. | `DoClick` at 11581, `StartDrag` at 11587: +0xe8 = 1, +0xf7 = 1, and `UnselectPieces` clears 0xe128940 (its byte goes to 0 at 11592). |
 | 11589–11648 | | Each pass: `HandleDragRect(0)` → `UnselectPieces` (from code+0x75600) → `ShowSelectionRect`. The sensor reports nothing yet. |
-| 11649 | | The rectangle reaches the builders: `PossibleTarget` → `CheckForAnotherSelection` → `SelectPiece` for 0xe127930, then 0xe128940. Both select bytes are 1 from 11651. |
-| 11649–11755 | | Each pass the list is emptied and refilled. From 11667 the sensor reports each builder twice per pass, once through code+0x8f564 and once through code+0x330e4, so the count reaches 4 before the next pass empties it. |
+| 11649 | | The cursor's own box reaches the builders: `Cursor_Robot` (`PossibleTarget` from code+0x330e4) → `CheckForAnotherSelection` → `SelectPiece` for 0xe127930, then 0xe128940. Both select bytes are 1 from 11651. |
+| 11649–11755 | | Each pass the list is emptied and refilled. The cursor path (code+0x330e4) reports both builders on passes 11649–11722; the rectangle's sensor (code+0x8f564) does from 11667 to 11755. While both do, each builder is added twice (`SelectPiece` doesn't dedupe), so the count reaches 4 before the next pass empties it. |
 | 11760 | Release. | `HandleDragRect(1)` at 11762 ends the rectangle; the list keeps 2 entries. |
 | 11960 | Click empty board (560,450). | `DoClick` at 11966, `StartDrag` → `UnselectPieces` at 11973; both bytes are 0 at 11978. |
 

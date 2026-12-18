@@ -6,6 +6,7 @@ A live recording that walks Gridz's front end with the mouse and keyboard and ta
 
 - `shots/TICK-NAME.png`: one screenshot per step, named by the tick it was taken at. All are PNG8 except `029052-cs-esc.png`, which didn't re-encode losslessly and is kept as captured.
 - `steps.jsonl`: one row per step, in order: `name`, `kind` (`click`, `key` or `wait`), `x`/`y` for clicks, `key` for keys, `press` (the tick the button or key went down), `tick` and `shot`. A click steers the cursor there (at most 12 px a tick), holds the button 4 ticks, then waits.
+- `keys.jsonl`: every `KeyMap` change, from a replay; typed name characters go down 1–7 ticks after they were sent; some wait behind the previous key's queued delay.
 - `states.jsonl`: every `Controller::CheckState` (frame pc code+0x5e994: `this` is the controller, `newState` is r4) and every `DoClick` (code+0x29c30) in the run, with tick and icount.
 - `inputs.json`, `inputs_applied.jsonl`, `run.json`, `state.jsonl`, `qemu_args.json`: the recording, as for every capture. `state.jsonl` has a row per pass (ChangeTime, code+0x5d7d0).
 
