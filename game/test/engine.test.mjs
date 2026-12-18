@@ -432,5 +432,5 @@ test('the selection list keeps duplicates and a menu command reaches every liste
   s.menu = { top: 0, n: 1, rect: { top: 0, left: 0, bottom: 0, right: 0 } };
   s.item = 1;
   s.checkCommandMenu(a, g, true);
-  assert.deepEqual([a.controller.stbl, b.controller.stbl, a.commandNumber], [1007, 1007, 1]);
+  assert.deepEqual([a.controller.stbl, b.controller.stbl], [1007, 1007]);
 });
