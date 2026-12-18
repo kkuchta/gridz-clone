@@ -398,13 +398,14 @@ if (saveAt >= 0) {
   // a different pass. shots maps a screenshot's tick to [top, left, bottom, right, pass] rects.
   // A DuplicateToWindow copies top down at about 2400 instructions per 640-pixel row, so a
   // screenshot taken while it runs shows only its first rows, and the pass before below them
-  // (bullet-seeds-1's every-tick frames); such a rect gets that row count as a sixth element.
+  // (bullet-seeds-1's every-tick frames); such a rect gets that row count as a sixth element. A
+  // Console piece's CopyTo straight to the screen is caught the same way (the scanner ball at 10909).
   const ROW_ICOUNT = 2400;
   const copied = (r, b) => {
     const rows = Math.floor((r.icount - b.icount) / ((ROW_ICOUNT * (b.rect[3] - b.rect[1])) / 640));
     return r.icount !== undefined && b.icount !== undefined && rows < b.rect[2] - b.rect[0] ? [Math.max(0, rows)] : [];
   };
   const shots = existsSync(dir + 'passes.jsonl') ? Object.fromEntries(readFileSync(dir + 'passes.jsonl', 'utf8').trim().split('\n')
-    .map(l => JSON.parse(l)).map(r => [r.tick, [...r.blits.filter(b => b.pass).map(b => [...b.rect, b.pass.tick, ...copied(r, b)]), ...(r.console ?? []).map(c => [...c.rect, c.pass])]])) : undefined;
+    .map(l => JSON.parse(l)).map(r => [r.tick, [...r.blits.filter(b => b.pass).map(b => [...b.rect, b.pass.tick, ...copied(r, b)]), ...(r.console ?? []).map(c => [...c.rect, c.pass, ...copied(r, c)])]])) : undefined;
   writeFileSync(args[saveAt + 1], JSON.stringify({ header, frames: out, shots }));
 }
