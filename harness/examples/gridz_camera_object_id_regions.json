@@ -1,0 +1,108 @@
+{
+  "dt": {
+    "addr": "r2+0x668c",
+    "size": 4
+  },
+  "lastTime": {
+    "addr": "r2+0x6690",
+    "size": 4
+  },
+  "worldPerTile": {
+    "addr": "r2+0x537c",
+    "size": 4
+  },
+  "r4pos": {
+    "addr": "r4+0x64",
+    "size": 12
+  },
+  "soundSystem": {
+    "addr": "r2+0x5354",
+    "size": 4
+  },
+  "r4flags": {
+    "addr": "r4+0x24",
+    "size": 8
+  },
+  "soundMode": {
+    "addr": "r2+0x52e8",
+    "deref": [
+      "0x4e",
+      "0",
+      "0x230"
+    ],
+    "size": 2
+  },
+  "effectVolume": {
+    "addr": "r2+0x52e8",
+    "deref": [
+      "0x4e",
+      "0",
+      "0x252"
+    ],
+    "size": 1
+  },
+  "soundSystemBytes12": {
+    "addr": "r2+0x5354",
+    "deref": [
+      "0x12"
+    ],
+    "size": 4
+  },
+  "camera": {
+    "addr": "r3+0x64",
+    "size": "0x78"
+  },
+  "idCounter": {
+    "addr": "r2-0x3688",
+    "size": 2,
+    "at": [
+      "code+0x8df0"
+    ],
+    "ret": true
+  },
+  "idMask": {
+    "addr": "r2-0x3686",
+    "size": 2,
+    "at": [
+      "code+0x8df0"
+    ],
+    "ret": true
+  },
+  "ctorObject": {
+    "addr": "r3",
+    "size": 8,
+    "at": [
+      "code+0x89e0"
+    ],
+    "ret": true
+  },
+  "setIdObject": {
+    "addr": "r3",
+    "size": 8,
+    "at": [
+      "code+0x8d40"
+    ],
+    "ret": true
+  },
+  "counterGlobal": {
+    "addr": "0xdb77788",
+    "size": 4,
+    "at": [
+      "code+0x5d7d0"
+    ]
+  },
+  "inUseCollection": {
+    "addr": "0xdb800f4",
+    "size": 4,
+    "at": [
+      "code+0x5d7d0"
+    ]
+  },
+  "dtorObject": {
+    "addr": "r3",
+    "size": 8,
+    "at": [
+      "code+0x8ab0"
+    ]
+  }
+}

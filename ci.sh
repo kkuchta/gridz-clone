@@ -27,8 +27,7 @@ for c in harness/captures/*/; do
   # Not engine checks: energy-gauge-1, addtoscene-1 and digits-1 log only drawing, and menus-1
   # only the front end, and menus-2 only the menu bar. command-menu-1 logs only the command menu's geometry.
   # gauges-1 can't be replayed; gauges-2 diverges at game frame 35 (DoRandomMove draws).
-  # token-lost-1's 3D cursor differs at game frame 344.
-  case "$c" in harness/captures/energy-gauge-1/|harness/captures/addtoscene-1/|harness/captures/digits-1/|harness/captures/menus-1/|harness/captures/gauges-1/|harness/captures/menus-2/|harness/captures/command-menu-1/|harness/captures/gauges-2/|harness/captures/token-lost-1/) continue ;; esac
+  case "$c" in harness/captures/energy-gauge-1/|harness/captures/addtoscene-1/|harness/captures/digits-1/|harness/captures/menus-1/|harness/captures/gauges-1/|harness/captures/menus-2/|harness/captures/command-menu-1/|harness/captures/gauges-2/) continue ;; esac
   if out=$(node game/tools/compare-capture.mjs "$c" 2>&1); then
     echo "ok   $c"
   else
