@@ -568,10 +568,18 @@
 {"hook":"CheckState","tick":9154,"icount":47108073914,"r3":"0xe0f7ec0","r4":"0x579","lr":"code+0x6ae5c"}
 {"hook":"CheckState","tick":9154,"icount":47108074358,"r3":"0xe0f7ec0","r4":"0x57b","lr":"code+0x6ae6c"}
 {"hook":"CheckState","tick":9154,"icount":47108086782,"r3":"0xdbaf640","r4":"0xfffff8f7","lr":"code+0x276a8"}
+{"hook":"Board::PlantPost","tick":9353,"icount":47208697793,"r3":"0xdd2d3e0","r4":"0x6","lr":"code+0x80b08","px":6,"py":6,"player":1,"kind":20,"cursorPos":"000000000000000000000000"}
+{"hook":"Board::PlantPost","tick":9353,"icount":47208746203,"r3":"0xdd2d3e0","r4":"0x7","lr":"code+0x80b24","px":7,"py":6,"player":1,"kind":20,"cursorPos":"000000000000000000000000"}
+{"hook":"Board::PlantPost","tick":9354,"icount":47208791923,"r3":"0xdd2d3e0","r4":"0x7","lr":"code+0x80b44","px":7,"py":7,"player":1,"kind":20,"cursorPos":"000000000000000000000000"}
+{"hook":"Board::PlantPost","tick":9354,"icount":47208823824,"r3":"0xdd2d3e0","r4":"0x6","lr":"code+0x80b60","px":6,"py":7,"player":1,"kind":20,"cursorPos":"000000000000000000000000"}
 {"hook":"CheckState","tick":9354,"icount":47208855639,"r3":"0xe11fb40","r4":"0x7d1","lr":"code+0x21ac"}
 {"hook":"CheckState","tick":9354,"icount":47208856479,"r3":"0xe11fd20","r4":"0x7d1","lr":"code+0x21ac"}
 {"hook":"CheckState","tick":9354,"icount":47208862770,"r3":"0xe11ff00","r4":"0x7d1","lr":"code+0x21ac"}
 {"hook":"CheckState","tick":9354,"icount":47208868833,"r3":"0xe1200e0","r4":"0x7d1","lr":"code+0x21ac"}
+{"hook":"Board::PlantPost","tick":9479,"icount":47272013653,"r3":"0xdd2d3e0","r4":"0x1","lr":"code+0x80b08","px":1,"py":1,"player":2,"kind":20,"cursorPos":"000000000000000000000000"}
+{"hook":"Board::PlantPost","tick":9479,"icount":47272017962,"r3":"0xdd2d3e0","r4":"0x2","lr":"code+0x80b24","px":2,"py":1,"player":2,"kind":20,"cursorPos":"000000000000000000000000"}
+{"hook":"Board::PlantPost","tick":9479,"icount":47272022283,"r3":"0xdd2d3e0","r4":"0x2","lr":"code+0x80b44","px":2,"py":2,"player":2,"kind":20,"cursorPos":"000000000000000000000000"}
+{"hook":"Board::PlantPost","tick":9479,"icount":47272026614,"r3":"0xdd2d3e0","r4":"0x1","lr":"code+0x80b60","px":1,"py":2,"player":2,"kind":20,"cursorPos":"000000000000000000000000"}
 {"hook":"CheckState","tick":9479,"icount":47272031005,"r3":"0xe1215e0","r4":"0x7d1","lr":"code+0x21ac"}
 {"hook":"CheckState","tick":9479,"icount":47272031779,"r3":"0xe1217c0","r4":"0x7d1","lr":"code+0x21ac"}
 {"hook":"CheckState","tick":9479,"icount":47272038045,"r3":"0xe1219a0","r4":"0x7d1","lr":"code+0x21ac"}
@@ -714,6 +722,7 @@
 {"hook":"CursorMoveBy","tick":9673,"icount":47369568475,"r3":"0xdf41520","r4":"0xdb801a4","lr":"code+0x73e20","v":"0116","h":"022b","f1":"402287cca0000000","f2":"c026000000000000","f3":"c01e4791e0000000","cursorPos":"421c000041300000424c0000","mouse":"01b0022b"}
 {"hook":"ChangeTime","frame":561,"tick":9678,"icount":47372365308,"now":101164,"dt":"00000007","lastTime":"00018b27","gameMouse":"01b0022b","gameClickFlags":"0000","gameLastClick":"ffffffff","gameClickedButton":"00000000","gameTrackFlag":"00","gameTool":"073b","gameDragFlag":"00","cursorPos":"42410f9900000000422db86e","windowOrigin":"00000000","viewFloats":"c0c0000040000000c280000042800000"}
 {"hook":"CheckState","tick":9678,"icount":47372371471,"r3":"0xdf40c50","r4":"0xbb9","lr":"code+0x61774"}
+{"hook":"Board::PlantPost","tick":9678,"icount":47372372060,"r3":"0xdd2d3e0","r4":"0x0","lr":"code+0x6393c","px":0,"py":1,"player":2,"kind":10,"cursorPos":"42410f9900000000422db86e"}
 {"hook":"CheckState","tick":9678,"icount":47372397984,"r3":"0xe122350","r4":"0x7d2","lr":"code+0x79dc0"}
 {"hook":"CheckState","tick":9678,"icount":47372398751,"r3":"0xe122c00","r4":"0x7d2","lr":"code+0x79dc0"}
 {"hook":"CheckState","tick":9678,"icount":47372399518,"r3":"0xe122df0","r4":"0x7d2","lr":"code+0x79dc0"}
@@ -725,6 +734,7 @@
 {"hook":"CheckState","tick":9678,"icount":47372443514,"r3":"0xe121b80","r4":"0x7d4","lr":"code+0x21ac"}
 {"hook":"ChangeTime","frame":562,"tick":9684,"icount":47375228727,"now":101170,"dt":"00000005","lastTime":"00018b2c","gameMouse":"01b0022b","gameClickFlags":"0000","gameLastClick":"ffffffff","gameClickedButton":"00000000","gameTrackFlag":"00","gameTool":"073b","gameDragFlag":"00","cursorPos":"42410f9900000000422db86e","windowOrigin":"00000000","viewFloats":"c0c0000040000000c280000042800000"}
 {"hook":"CheckState","tick":9684,"icount":47375234890,"r3":"0xdf40c50","r4":"0xbb9","lr":"code+0x61774"}
+{"hook":"Board::PlantPost","tick":9684,"icount":47375235461,"r3":"0xdd2d3e0","r4":"0x0","lr":"code+0x6393c","px":0,"py":0,"player":2,"kind":10,"cursorPos":"42410f9900000000422db86e"}
 {"hook":"CheckState","tick":9684,"icount":47375261350,"r3":"0xe122350","r4":"0x7d2","lr":"code+0x79dc0"}
 {"hook":"CheckState","tick":9684,"icount":47375262117,"r3":"0xe122c00","r4":"0x7d2","lr":"code+0x79dc0"}
 {"hook":"CheckState","tick":9684,"icount":47375262884,"r3":"0xe122df0","r4":"0x7d2","lr":"code+0x79dc0"}
@@ -743,6 +753,7 @@
 {"hook":"CheckState","tick":9691,"icount":47378700242,"r3":"0xe121b80","r4":"0x7d4","lr":"code+0x21ac"}
 {"hook":"ChangeTime","frame":564,"tick":9696,"icount":47381505421,"now":101182,"dt":"00000007","lastTime":"00018b39","gameMouse":"01b0022b","gameClickFlags":"0000","gameLastClick":"ffffffff","gameClickedButton":"00000000","gameTrackFlag":"00","gameTool":"073b","gameDragFlag":"00","cursorPos":"42410f9900000000422db86e","windowOrigin":"00000000","viewFloats":"c0c0000040000000c280000042800000"}
 {"hook":"CheckState","tick":9697,"icount":47381526468,"r3":"0xdf40c50","r4":"0xbb9","lr":"code+0x61774"}
+{"hook":"Board::PlantPost","tick":9697,"icount":47381527052,"r3":"0xdd2d3e0","r4":"0x1","lr":"code+0x6393c","px":1,"py":0,"player":2,"kind":10,"cursorPos":"42410f9900000000422db86e"}
 {"hook":"CheckState","tick":9697,"icount":47381552839,"r3":"0xe122350","r4":"0x7d2","lr":"code+0x79dc0"}
 {"hook":"CheckState","tick":9697,"icount":47381553606,"r3":"0xe122c00","r4":"0x7d2","lr":"code+0x79dc0"}
 {"hook":"CheckState","tick":9697,"icount":47381554373,"r3":"0xe122df0","r4":"0x7d2","lr":"code+0x79dc0"}
@@ -752,6 +763,7 @@
 {"hook":"CheckState","tick":9697,"icount":47381599087,"r3":"0xe121b80","r4":"0x7d4","lr":"code+0x21ac"}
 {"hook":"ChangeTime","frame":565,"tick":9702,"icount":47384512760,"now":101188,"dt":"00000005","lastTime":"00018b3e","gameMouse":"01b0022b","gameClickFlags":"0000","gameLastClick":"ffffffff","gameClickedButton":"00000000","gameTrackFlag":"00","gameTool":"073b","gameDragFlag":"00","cursorPos":"42410f9900000000422db86e","windowOrigin":"00000000","viewFloats":"c0c0000040000000c280000042800000"}
 {"hook":"CheckState","tick":9702,"icount":47384518869,"r3":"0xdf40c50","r4":"0xbb9","lr":"code+0x61774"}
+{"hook":"Board::PlantPost","tick":9702,"icount":47384519453,"r3":"0xdd2d3e0","r4":"0x2","lr":"code+0x6393c","px":2,"py":0,"player":2,"kind":10,"cursorPos":"42410f9900000000422db86e"}
 {"hook":"CheckState","tick":9702,"icount":47384545583,"r3":"0xe122350","r4":"0x7d2","lr":"code+0x79dc0"}
 {"hook":"CheckState","tick":9702,"icount":47384546364,"r3":"0xe122c00","r4":"0x7d2","lr":"code+0x79dc0"}
 {"hook":"CheckState","tick":9702,"icount":47384547145,"r3":"0xe122df0","r4":"0x7d2","lr":"code+0x79dc0"}
@@ -763,6 +775,7 @@
 {"hook":"CheckState","tick":9703,"icount":47384623686,"r3":"0xe121b80","r4":"0x7d4","lr":"code+0x21ac"}
 {"hook":"ChangeTime","frame":566,"tick":9708,"icount":47387411274,"now":101194,"dt":"00000006","lastTime":"00018b44","gameMouse":"01b0022b","gameClickFlags":"0000","gameLastClick":"ffffffff","gameClickedButton":"00000000","gameTrackFlag":"00","gameTool":"073b","gameDragFlag":"00","cursorPos":"42410f9900000000422db86e","windowOrigin":"00000000","viewFloats":"c0c0000040000000c280000042800000"}
 {"hook":"CheckState","tick":9708,"icount":47387417438,"r3":"0xdf40c50","r4":"0xbb9","lr":"code+0x61774"}
+{"hook":"Board::PlantPost","tick":9708,"icount":47387418022,"r3":"0xdd2d3e0","r4":"0x3","lr":"code+0x6393c","px":3,"py":0,"player":2,"kind":10,"cursorPos":"42410f9900000000422db86e"}
 {"hook":"CheckState","tick":9708,"icount":47387432009,"r3":"0xe0f8910","r4":"0x7d2","lr":"code+0x5e214"}
 {"hook":"CheckState","tick":9708,"icount":47387433100,"r3":"0xe0f8d50","r4":"0x7d2","lr":"code+0x5e214"}
 {"hook":"CheckState","tick":9708,"icount":47387434160,"r3":"0xe0f90d0","r4":"0x7d2","lr":"code+0x5e214"}
@@ -788,6 +801,7 @@
 {"hook":"CheckState","tick":9714,"icount":47390374355,"r3":"0xe121b80","r4":"0x7d4","lr":"code+0x21ac"}
 {"hook":"ChangeTime","frame":568,"tick":9720,"icount":47393573445,"now":101206,"dt":"00000006","lastTime":"00018b50","gameMouse":"01b0022b","gameClickFlags":"0000","gameLastClick":"ffffffff","gameClickedButton":"00000000","gameTrackFlag":"00","gameTool":"073b","gameDragFlag":"00","cursorPos":"42410f9900000000422db86e","windowOrigin":"00000000","viewFloats":"c0c0000040000000c280000042800000"}
 {"hook":"CheckState","tick":9720,"icount":47393579609,"r3":"0xdf40c50","r4":"0xbb9","lr":"code+0x61774"}
+{"hook":"Board::PlantPost","tick":9720,"icount":47393580224,"r3":"0xdd2d3e0","r4":"0x3","lr":"code+0x6393c","px":3,"py":1,"player":2,"kind":10,"cursorPos":"42410f9900000000422db86e"}
 {"hook":"CheckState","tick":9720,"icount":47393606177,"r3":"0xe122350","r4":"0x7d2","lr":"code+0x79dc0"}
 {"hook":"CheckState","tick":9720,"icount":47393606944,"r3":"0xe122c00","r4":"0x7d2","lr":"code+0x79dc0"}
 {"hook":"CheckState","tick":9720,"icount":47393607711,"r3":"0xe122df0","r4":"0x7d2","lr":"code+0x79dc0"}
@@ -797,6 +811,7 @@
 {"hook":"CheckState","tick":9721,"icount":47393671144,"r3":"0xe121b80","r4":"0x7d4","lr":"code+0x21ac"}
 {"hook":"ChangeTime","frame":569,"tick":9726,"icount":47396459970,"now":101212,"dt":"00000006","lastTime":"00018b56","gameMouse":"01b0022b","gameClickFlags":"0000","gameLastClick":"ffffffff","gameClickedButton":"00000000","gameTrackFlag":"00","gameTool":"073b","gameDragFlag":"00","cursorPos":"42410f9900000000422db86e","windowOrigin":"00000000","viewFloats":"c0c0000040000000c280000042800000"}
 {"hook":"CheckState","tick":9726,"icount":47396466134,"r3":"0xdf40c50","r4":"0xbb9","lr":"code+0x61774"}
+{"hook":"Board::PlantPost","tick":9726,"icount":47396466749,"r3":"0xdd2d3e0","r4":"0x3","lr":"code+0x6393c","px":3,"py":2,"player":2,"kind":10,"cursorPos":"42410f9900000000422db86e"}
 {"hook":"CheckState","tick":9726,"icount":47396493025,"r3":"0xe122350","r4":"0x7d2","lr":"code+0x79dc0"}
 {"hook":"CheckState","tick":9726,"icount":47396493792,"r3":"0xe122c00","r4":"0x7d2","lr":"code+0x79dc0"}
 {"hook":"CheckState","tick":9726,"icount":47396494559,"r3":"0xe122df0","r4":"0x7d2","lr":"code+0x79dc0"}
@@ -806,6 +821,7 @@
 {"hook":"CheckState","tick":9726,"icount":47396544249,"r3":"0xe121b80","r4":"0x7d4","lr":"code+0x21ac"}
 {"hook":"ChangeTime","frame":570,"tick":9733,"icount":47399686207,"now":101219,"dt":"00000006","lastTime":"00018b5c","gameMouse":"01b0022b","gameClickFlags":"0000","gameLastClick":"ffffffff","gameClickedButton":"00000000","gameTrackFlag":"00","gameTool":"073b","gameDragFlag":"00","cursorPos":"42410f9900000000422db86e","windowOrigin":"00000000","viewFloats":"c0c0000040000000c280000042800000"}
 {"hook":"CheckState","tick":9733,"icount":47399692371,"r3":"0xdf40c50","r4":"0xbb9","lr":"code+0x61774"}
+{"hook":"Board::PlantPost","tick":9733,"icount":47399692986,"r3":"0xdd2d3e0","r4":"0x3","lr":"code+0x6393c","px":3,"py":3,"player":2,"kind":10,"cursorPos":"42410f9900000000422db86e"}
 {"hook":"CheckState","tick":9733,"icount":47399718967,"r3":"0xe122350","r4":"0x7d2","lr":"code+0x79dc0"}
 {"hook":"CheckState","tick":9733,"icount":47399719734,"r3":"0xe122c00","r4":"0x7d2","lr":"code+0x79dc0"}
 {"hook":"CheckState","tick":9733,"icount":47399720501,"r3":"0xe122df0","r4":"0x7d2","lr":"code+0x79dc0"}
@@ -937,6 +953,7 @@
 {"hook":"CursorMoveBy","tick":9815,"icount":47441489781,"r3":"0xdf41520","r4":"0xdb801a4","lr":"code+0x73e20","v":"0116","h":"022b","f1":"402287cca0000000","f2":"c026000000000000","f3":"c01e4791e0000000","cursorPos":"421c000041300000424c0000","mouse":"01b0022b"}
 {"hook":"ChangeTime","frame":585,"tick":9822,"icount":47444882833,"now":101308,"dt":"00000006","lastTime":"00018bb5","gameMouse":"01b0022b","gameClickFlags":"0000","gameLastClick":"ffffffff","gameClickedButton":"00000000","gameTrackFlag":"00","gameTool":"073b","gameDragFlag":"00","cursorPos":"42410f9900000000422db86e","windowOrigin":"00000000","viewFloats":"c0c0000040000000c280000042800000"}
 {"hook":"CheckState","tick":9822,"icount":47444888930,"r3":"0xdf40c50","r4":"0xbb9","lr":"code+0x61774"}
+{"hook":"Board::PlantPost","tick":9822,"icount":47444889545,"r3":"0xdd2d3e0","r4":"0x2","lr":"code+0x6393c","px":2,"py":3,"player":2,"kind":10,"cursorPos":"42410f9900000000422db86e"}
 {"hook":"CheckState","tick":9822,"icount":47444915683,"r3":"0xe122350","r4":"0x7d2","lr":"code+0x79dc0"}
 {"hook":"CheckState","tick":9822,"icount":47444916464,"r3":"0xe122c00","r4":"0x7d2","lr":"code+0x79dc0"}
 {"hook":"CheckState","tick":9822,"icount":47444917245,"r3":"0xe122df0","r4":"0x7d2","lr":"code+0x79dc0"}
@@ -1082,6 +1099,7 @@
 {"hook":"CursorMoveBy","tick":9917,"icount":47492705279,"r3":"0xdf41520","r4":"0xdb801a4","lr":"code+0x73e20","v":"0116","h":"022b","f1":"402287cca0000000","f2":"c026000000000000","f3":"c01e4791e0000000","cursorPos":"421c000041300000424c0000","mouse":"01b0022b"}
 {"hook":"ChangeTime","frame":601,"tick":9923,"icount":47496001264,"now":101409,"dt":"00000007","lastTime":"00018c1b","gameMouse":"01b0022b","gameClickFlags":"0000","gameLastClick":"ffffffff","gameClickedButton":"00000000","gameTrackFlag":"00","gameTool":"073b","gameDragFlag":"00","cursorPos":"42410f9900000000422db86e","windowOrigin":"00000000","viewFloats":"c0c0000040000000c280000042800000"}
 {"hook":"CheckState","tick":9923,"icount":47496007427,"r3":"0xdf40c50","r4":"0xbb9","lr":"code+0x61774"}
+{"hook":"Board::PlantPost","tick":9923,"icount":47496008042,"r3":"0xdd2d3e0","r4":"0x1","lr":"code+0x6393c","px":1,"py":3,"player":2,"kind":10,"cursorPos":"42410f9900000000422db86e"}
 {"hook":"CheckState","tick":9924,"icount":47496076426,"r3":"0xe122350","r4":"0x7d2","lr":"code+0x79dc0"}
 {"hook":"CheckState","tick":9924,"icount":47496077193,"r3":"0xe122c00","r4":"0x7d2","lr":"code+0x79dc0"}
 {"hook":"CheckState","tick":9924,"icount":47496077960,"r3":"0xe122df0","r4":"0x7d2","lr":"code+0x79dc0"}
@@ -1245,6 +1263,7 @@
 {"hook":"CheckState","tick":10031,"icount":47550392056,"r3":"0xe124f70","r4":"0x7d4","lr":"code+0x21ac"}
 {"hook":"ChangeTime","frame":619,"tick":10037,"icount":47553201221,"now":101523,"dt":"00000006","lastTime":"00018c8d","gameMouse":"01b0022b","gameClickFlags":"0000","gameLastClick":"ffffffff","gameClickedButton":"00000000","gameTrackFlag":"00","gameTool":"073b","gameDragFlag":"00","cursorPos":"42410f9900000000422db86e","windowOrigin":"00000000","viewFloats":"c0c0000040000000c280000042800000"}
 {"hook":"CheckState","tick":10037,"icount":47553207385,"r3":"0xdf40c50","r4":"0xbb9","lr":"code+0x61774"}
+{"hook":"Board::PlantPost","tick":10037,"icount":47553207974,"r3":"0xdd2d3e0","r4":"0x0","lr":"code+0x6393c","px":0,"py":3,"player":2,"kind":10,"cursorPos":"42410f9900000000422db86e"}
 {"hook":"CheckState","tick":10037,"icount":47553234083,"r3":"0xe122350","r4":"0x7d2","lr":"code+0x79dc0"}
 {"hook":"CheckState","tick":10037,"icount":47553234850,"r3":"0xe122c00","r4":"0x7d2","lr":"code+0x79dc0"}
 {"hook":"CheckState","tick":10037,"icount":47553235617,"r3":"0xe122df0","r4":"0x7d2","lr":"code+0x79dc0"}
@@ -1363,6 +1382,7 @@
 {"hook":"CheckState","tick":10113,"icount":47591967513,"r3":"0xe125150","r4":"0x7d4","lr":"code+0x21ac"}
 {"hook":"ChangeTime","frame":632,"tick":10120,"icount":47595339096,"now":101606,"dt":"00000006","lastTime":"00018cdf","gameMouse":"01b0022b","gameClickFlags":"0000","gameLastClick":"ffffffff","gameClickedButton":"00000000","gameTrackFlag":"00","gameTool":"073b","gameDragFlag":"00","cursorPos":"42410f9900000000422db86e","windowOrigin":"00000000","viewFloats":"c0c0000040000000c280000042800000"}
 {"hook":"CheckState","tick":10120,"icount":47595345286,"r3":"0xdf40c50","r4":"0xbb9","lr":"code+0x61774"}
+{"hook":"Board::PlantPost","tick":10120,"icount":47595345875,"r3":"0xdd2d3e0","r4":"0x0","lr":"code+0x6393c","px":0,"py":2,"player":2,"kind":10,"cursorPos":"42410f9900000000422db86e"}
 {"hook":"CheckState","tick":10120,"icount":47595371831,"r3":"0xe122350","r4":"0x7d2","lr":"code+0x79dc0"}
 {"hook":"CheckState","tick":10120,"icount":47595372598,"r3":"0xe122c00","r4":"0x7d2","lr":"code+0x79dc0"}
 {"hook":"CheckState","tick":10120,"icount":47595373365,"r3":"0xe122df0","r4":"0x7d2","lr":"code+0x79dc0"}
@@ -1684,6 +1704,7 @@
 {"hook":"CursorMoveBy","tick":10344,"icount":47708361716,"r3":"0xdf41520","r4":"0xdb801a4","lr":"code+0x73e20","v":"0116","h":"022b","f1":"402287cca0000000","f2":"c026000000000000","f3":"c01e4791e0000000","cursorPos":"421c000041300000424c0000","mouse":"01b0022b"}
 {"hook":"ChangeTime","frame":669,"tick":10349,"icount":47711192263,"now":101835,"dt":"00000006","lastTime":"00018dc6","gameMouse":"01b0022b","gameClickFlags":"0000","gameLastClick":"ffffffff","gameClickedButton":"00000000","gameTrackFlag":"00","gameTool":"073b","gameDragFlag":"00","cursorPos":"42410f9900000000422db86e","windowOrigin":"00000000","viewFloats":"c0c0000040000000c280000042800000"}
 {"hook":"CheckState","tick":10349,"icount":47711198451,"r3":"0xdf40c50","r4":"0xbb9","lr":"code+0x61774"}
+{"hook":"Board::PlantPost","tick":10349,"icount":47711199040,"r3":"0xdd2d3e0","r4":"0x0","lr":"code+0x6393c","px":0,"py":4,"player":2,"kind":10,"cursorPos":"42410f9900000000422db86e"}
 {"hook":"CheckState","tick":10349,"icount":47711225696,"r3":"0xe122350","r4":"0x7d2","lr":"code+0x79dc0"}
 {"hook":"CheckState","tick":10350,"icount":47711241328,"r3":"0xe122c00","r4":"0x7d2","lr":"code+0x79dc0"}
 {"hook":"CheckState","tick":10350,"icount":47711242095,"r3":"0xe122df0","r4":"0x7d2","lr":"code+0x79dc0"}
@@ -1694,6 +1715,7 @@
 {"hook":"CheckState","tick":10350,"icount":47711300345,"r3":"0xe125510","r4":"0x7d1","lr":"code+0x21ac"}
 {"hook":"ChangeTime","frame":670,"tick":10357,"icount":47715024968,"now":101843,"dt":"00000005","lastTime":"00018dcb","gameMouse":"01b0022b","gameClickFlags":"0000","gameLastClick":"ffffffff","gameClickedButton":"00000000","gameTrackFlag":"00","gameTool":"073b","gameDragFlag":"00","cursorPos":"42410f9900000000422db86e","windowOrigin":"00000000","viewFloats":"c0c0000040000000c280000042800000"}
 {"hook":"CheckState","tick":10357,"icount":47715031167,"r3":"0xdf40c50","r4":"0xbb9","lr":"code+0x61774"}
+{"hook":"Board::PlantPost","tick":10357,"icount":47715031782,"r3":"0xdd2d3e0","r4":"0x1","lr":"code+0x6393c","px":1,"py":4,"player":2,"kind":10,"cursorPos":"42410f9900000000422db86e"}
 {"hook":"CheckState","tick":10357,"icount":47715072471,"r3":"0xe122350","r4":"0x7d2","lr":"code+0x79dc0"}
 {"hook":"CheckState","tick":10357,"icount":47715073238,"r3":"0xe122c00","r4":"0x7d2","lr":"code+0x79dc0"}
 {"hook":"CheckState","tick":10357,"icount":47715074005,"r3":"0xe122df0","r4":"0x7d2","lr":"code+0x79dc0"}
@@ -1705,6 +1727,7 @@
 {"hook":"CheckState","tick":10357,"icount":47715135061,"r3":"0xe125510","r4":"0x7d4","lr":"code+0x21ac"}
 {"hook":"ChangeTime","frame":671,"tick":10364,"icount":47718652120,"now":101850,"dt":"00000008","lastTime":"00018dd3","gameMouse":"01b0022b","gameClickFlags":"0000","gameLastClick":"ffffffff","gameClickedButton":"00000000","gameTrackFlag":"00","gameTool":"073b","gameDragFlag":"00","cursorPos":"42410f9900000000422db86e","windowOrigin":"00000000","viewFloats":"c0c0000040000000c280000042800000"}
 {"hook":"CheckState","tick":10364,"icount":47718658294,"r3":"0xdf40c50","r4":"0xbb9","lr":"code+0x61774"}
+{"hook":"Board::PlantPost","tick":10364,"icount":47718658909,"r3":"0xdd2d3e0","r4":"0x2","lr":"code+0x6393c","px":2,"py":4,"player":2,"kind":10,"cursorPos":"42410f9900000000422db86e"}
 {"hook":"CheckState","tick":10364,"icount":47718699618,"r3":"0xe122350","r4":"0x7d2","lr":"code+0x79dc0"}
 {"hook":"CheckState","tick":10364,"icount":47718700399,"r3":"0xe122c00","r4":"0x7d2","lr":"code+0x79dc0"}
 {"hook":"CheckState","tick":10364,"icount":47718701180,"r3":"0xe122df0","r4":"0x7d2","lr":"code+0x79dc0"}
@@ -1714,6 +1737,7 @@
 {"hook":"CheckState","tick":10364,"icount":47718763572,"r3":"0xe125510","r4":"0x7d4","lr":"code+0x21ac"}
 {"hook":"ChangeTime","frame":672,"tick":10371,"icount":47721881520,"now":101857,"dt":"00000007","lastTime":"00018dda","gameMouse":"01b0022b","gameClickFlags":"0000","gameLastClick":"ffffffff","gameClickedButton":"00000000","gameTrackFlag":"00","gameTool":"073b","gameDragFlag":"00","cursorPos":"42410f9900000000422db86e","windowOrigin":"00000000","viewFloats":"c0c0000040000000c280000042800000"}
 {"hook":"CheckState","tick":10371,"icount":47721887694,"r3":"0xdf40c50","r4":"0xbb9","lr":"code+0x61774"}
+{"hook":"Board::PlantPost","tick":10371,"icount":47721888309,"r3":"0xdd2d3e0","r4":"0x3","lr":"code+0x6393c","px":3,"py":4,"player":2,"kind":10,"cursorPos":"42410f9900000000422db86e"}
 {"hook":"CheckState","tick":10371,"icount":47721914525,"r3":"0xe122350","r4":"0x7d2","lr":"code+0x79dc0"}
 {"hook":"CheckState","tick":10371,"icount":47721915292,"r3":"0xe122c00","r4":"0x7d2","lr":"code+0x79dc0"}
 {"hook":"CheckState","tick":10371,"icount":47721916059,"r3":"0xe122df0","r4":"0x7d2","lr":"code+0x79dc0"}
@@ -2858,6 +2882,7 @@
 {"hook":"CheckState","tick":11290,"icount":48186379736,"r3":"0xe11ff00","r4":"0x7d4","lr":"code+0x21ac"}
 {"hook":"ChangeTime","frame":805,"tick":11296,"icount":48189455698,"now":102782,"dt":"00000006","lastTime":"00019178","gameMouse":"0135011c","gameClickFlags":"0000","gameLastClick":"ffffffff","gameClickedButton":"00000000","gameTrackFlag":"00","gameTool":"073c","gameDragFlag":"00","cursorPos":"4219111100000000421d1111","windowOrigin":"00000000","viewFloats":"c0c0000040000000c280000042800000"}
 {"hook":"CheckState","tick":11296,"icount":48189462309,"r3":"0xdf40c50","r4":"0xbb9","lr":"code+0x61774"}
+{"hook":"Board::PlantPost","tick":11296,"icount":48189462924,"r3":"0xdd2d3e0","r4":"0x3","lr":"code+0x6393c","px":3,"py":5,"player":2,"kind":10,"cursorPos":"4219111100000000421d1111"}
 {"hook":"CheckState","tick":11297,"icount":48189503873,"r3":"0xe122350","r4":"0x7d2","lr":"code+0x79dc0"}
 {"hook":"CheckState","tick":11297,"icount":48189504640,"r3":"0xe122c00","r4":"0x7d2","lr":"code+0x79dc0"}
 {"hook":"CheckState","tick":11297,"icount":48189505407,"r3":"0xe122df0","r4":"0x7d2","lr":"code+0x79dc0"}
@@ -2894,6 +2919,7 @@
 {"hook":"CheckState","tick":11309,"icount":48196021263,"r3":"0xe11ff00","r4":"0x7d4","lr":"code+0x21ac"}
 {"hook":"ChangeTime","frame":808,"tick":11316,"icount":48199459155,"now":102802,"dt":"00000006","lastTime":"0001918b","gameMouse":"00d900c0","gameClickFlags":"0000","gameLastClick":"ffffffff","gameClickedButton":"00000000","gameTrackFlag":"00","gameTool":"073c","gameDragFlag":"00","cursorPos":"41d444440000000041dc4444","windowOrigin":"00000000","viewFloats":"c0c0000040000000c280000042800000"}
 {"hook":"CheckState","tick":11316,"icount":48199465345,"r3":"0xdf40c50","r4":"0xbb9","lr":"code+0x61774"}
+{"hook":"Board::PlantPost","tick":11316,"icount":48199465960,"r3":"0xdd2d3e0","r4":"0x3","lr":"code+0x6393c","px":3,"py":6,"player":2,"kind":10,"cursorPos":"41d444440000000041dc4444"}
 {"hook":"CheckState","tick":11316,"icount":48199492350,"r3":"0xe122350","r4":"0x7d2","lr":"code+0x79dc0"}
 {"hook":"CheckState","tick":11316,"icount":48199493117,"r3":"0xe122c00","r4":"0x7d2","lr":"code+0x79dc0"}
 {"hook":"CheckState","tick":11316,"icount":48199546957,"r3":"0xe122df0","r4":"0x7d2","lr":"code+0x79dc0"}
@@ -2927,6 +2953,7 @@
 {"hook":"CheckState","tick":11331,"icount":48206856019,"r3":"0xe11ff00","r4":"0x7d4","lr":"code+0x21ac"}
 {"hook":"ChangeTime","frame":811,"tick":11338,"icount":48210298702,"now":102824,"dt":"00000008","lastTime":"000191a1","gameMouse":"00ac00a0","gameClickFlags":"0000","gameLastClick":"ffffffff","gameClickedButton":"00000000","gameTrackFlag":"00","gameTool":"073c","gameDragFlag":"00","cursorPos":"421c000041300000424c0000","windowOrigin":"00000000","viewFloats":"c0c0000040000000c280000042800000"}
 {"hook":"CheckState","tick":11338,"icount":48210304812,"r3":"0xdf40c50","r4":"0xbb9","lr":"code+0x61774"}
+{"hook":"Board::PlantPost","tick":11338,"icount":48210305427,"r3":"0xdd2d3e0","r4":"0x3","lr":"code+0x6393c","px":3,"py":7,"player":2,"kind":10,"cursorPos":"421c000041300000424c0000"}
 {"hook":"CheckState","tick":11338,"icount":48210333316,"r3":"0xe122350","r4":"0x7d2","lr":"code+0x79dc0"}
 {"hook":"CheckState","tick":11338,"icount":48210334083,"r3":"0xe122c00","r4":"0x7d2","lr":"code+0x79dc0"}
 {"hook":"CheckState","tick":11338,"icount":48210334850,"r3":"0xe122df0","r4":"0x7d2","lr":"code+0x79dc0"}
@@ -2992,6 +3019,7 @@
 {"hook":"CheckState","tick":11369,"icount":48226318944,"r3":"0xe11ff00","r4":"0x7d4","lr":"code+0x21ac"}
 {"hook":"ChangeTime","frame":816,"tick":11376,"icount":48229861533,"now":102862,"dt":"00000007","lastTime":"000191c7","gameMouse":"01420136","gameClickFlags":"0000","gameLastClick":"ffffffff","gameClickedButton":"00000000","gameTrackFlag":"00","gameTool":"073c","gameDragFlag":"00","cursorPos":"420b6a5700000000420b03f0","windowOrigin":"00000000","viewFloats":"c0c0000040000000c280000042800000"}
 {"hook":"CheckState","tick":11376,"icount":48229867643,"r3":"0xdf40c50","r4":"0xbb9","lr":"code+0x61774"}
+{"hook":"Board::PlantPost","tick":11376,"icount":48229868258,"r3":"0xdd2d3e0","r4":"0x2","lr":"code+0x6393c","px":2,"py":7,"player":2,"kind":10,"cursorPos":"420b6a5700000000420b03f0"}
 {"hook":"CheckState","tick":11376,"icount":48229894686,"r3":"0xe122350","r4":"0x7d2","lr":"code+0x79dc0"}
 {"hook":"CheckState","tick":11376,"icount":48229895453,"r3":"0xe122c00","r4":"0x7d2","lr":"code+0x79dc0"}
 {"hook":"CheckState","tick":11376,"icount":48229896220,"r3":"0xe122df0","r4":"0x7d2","lr":"code+0x79dc0"}
@@ -3023,6 +3051,7 @@
 {"hook":"CursorMoveBy","tick":11393,"icount":48238211604,"r3":"0xdf41520","r4":"0xdb801a4","lr":"code+0x73e20","v":"00bf","h":"0140","f1":"0000000000000000","f2":"c026000000000000","f3":"c026000000000000","cursorPos":"421c000041300000424c0000","mouse":"01590140"}
 {"hook":"ChangeTime","frame":819,"tick":11400,"icount":48241936177,"now":102886,"dt":"00000009","lastTime":"000191df","gameMouse":"01590140","gameClickFlags":"0000","gameLastClick":"ffffffff","gameClickedButton":"00000000","gameTrackFlag":"00","gameTool":"073c","gameDragFlag":"00","cursorPos":"421c00000000000042200000","windowOrigin":"00000000","viewFloats":"c0c0000040000000c280000042800000"}
 {"hook":"CheckState","tick":11400,"icount":48241942299,"r3":"0xdf40c50","r4":"0xbb9","lr":"code+0x61774"}
+{"hook":"Board::PlantPost","tick":11400,"icount":48241942914,"r3":"0xdd2d3e0","r4":"0x1","lr":"code+0x6393c","px":1,"py":7,"player":2,"kind":10,"cursorPos":"421c00000000000042200000"}
 {"hook":"CheckState","tick":11400,"icount":48241969062,"r3":"0xe122350","r4":"0x7d2","lr":"code+0x79dc0"}
 {"hook":"CheckState","tick":11400,"icount":48241969829,"r3":"0xe122c00","r4":"0x7d2","lr":"code+0x79dc0"}
 {"hook":"CheckState","tick":11400,"icount":48241970596,"r3":"0xe122df0","r4":"0x7d2","lr":"code+0x79dc0"}
@@ -3069,6 +3098,7 @@
 {"hook":"CheckState","tick":11421,"icount":48252403482,"r3":"0xdbaf640","r4":"0xfffff8f7","lr":"code+0x276a8"}
 {"hook":"ChangeTime","frame":822,"tick":11423,"icount":48253406716,"now":102909,"dt":"00000007","lastTime":"000191f4","gameMouse":"01590140","gameClickFlags":"0000","gameLastClick":"ffffffff","gameClickedButton":"00000000","gameTrackFlag":"00","gameTool":"073b","gameDragFlag":"00","cursorPos":"421c00000000000042200000","windowOrigin":"00000000","viewFloats":"c0c0000040000000c280000042800000"}
 {"hook":"CheckState","tick":11423,"icount":48253412851,"r3":"0xdf40c50","r4":"0xbb9","lr":"code+0x61774"}
+{"hook":"Board::PlantPost","tick":11423,"icount":48253413440,"r3":"0xdd2d3e0","r4":"0x0","lr":"code+0x6393c","px":0,"py":7,"player":2,"kind":10,"cursorPos":"421c00000000000042200000"}
 {"hook":"CheckState","tick":11423,"icount":48253439671,"r3":"0xe122350","r4":"0x7d2","lr":"code+0x79dc0"}
 {"hook":"CheckState","tick":11423,"icount":48253440438,"r3":"0xe122c00","r4":"0x7d2","lr":"code+0x79dc0"}
 {"hook":"CheckState","tick":11423,"icount":48253441205,"r3":"0xe122df0","r4":"0x7d2","lr":"code+0x79dc0"}
@@ -3138,6 +3168,7 @@
 {"hook":"CursorMoveBy","tick":11454,"icount":48268884266,"r3":"0xdf41520","r4":"0xdb801a4","lr":"code+0x73e20","v":"00bf","h":"0140","f1":"0000000000000000","f2":"c026000000000000","f3":"c026000000000000","cursorPos":"421c000041300000424c0000","mouse":"01590140"}
 {"hook":"ChangeTime","frame":827,"tick":11462,"icount":48272858359,"now":102948,"dt":"00000008","lastTime":"0001921c","gameMouse":"01590140","gameClickFlags":"0000","gameLastClick":"ffffffff","gameClickedButton":"00000000","gameTrackFlag":"00","gameTool":"073b","gameDragFlag":"00","cursorPos":"421c00000000000042200000","windowOrigin":"00000000","viewFloats":"c0c0000040000000c280000042800000"}
 {"hook":"CheckState","tick":11462,"icount":48272864561,"r3":"0xdf40c50","r4":"0xbb9","lr":"code+0x61774"}
+{"hook":"Board::PlantPost","tick":11462,"icount":48272865150,"r3":"0xdd2d3e0","r4":"0x0","lr":"code+0x6393c","px":0,"py":6,"player":2,"kind":10,"cursorPos":"421c00000000000042200000"}
 {"hook":"CheckState","tick":11462,"icount":48272891554,"r3":"0xe122350","r4":"0x7d2","lr":"code+0x79dc0"}
 {"hook":"CheckState","tick":11462,"icount":48272892321,"r3":"0xe122c00","r4":"0x7d2","lr":"code+0x79dc0"}
 {"hook":"CheckState","tick":11462,"icount":48272893088,"r3":"0xe122df0","r4":"0x7d2","lr":"code+0x79dc0"}
@@ -3169,6 +3200,7 @@
 {"hook":"CheckState","tick":11473,"icount":48278495166,"r3":"0xe11fb40","r4":"0x7d4","lr":"code+0x21ac"}
 {"hook":"ChangeTime","frame":829,"tick":11480,"icount":48282241150,"now":102966,"dt":"0000000a","lastTime":"0001922e","gameMouse":"01590140","gameClickFlags":"0000","gameLastClick":"ffffffff","gameClickedButton":"00000000","gameTrackFlag":"00","gameTool":"073b","gameDragFlag":"00","cursorPos":"421c00000000000042200000","windowOrigin":"00000000","viewFloats":"c0c0000040000000c280000042800000"}
 {"hook":"CheckState","tick":11480,"icount":48282247286,"r3":"0xdf40c50","r4":"0xbb9","lr":"code+0x61774"}
+{"hook":"Board::PlantPost","tick":11480,"icount":48282247875,"r3":"0xdd2d3e0","r4":"0x0","lr":"code+0x6393c","px":0,"py":5,"player":2,"kind":10,"cursorPos":"421c00000000000042200000"}
 {"hook":"CheckState","tick":11480,"icount":48282274146,"r3":"0xe122350","r4":"0x7d2","lr":"code+0x79dc0"}
 {"hook":"CheckState","tick":11480,"icount":48282274913,"r3":"0xe122c00","r4":"0x7d2","lr":"code+0x79dc0"}
 {"hook":"CheckState","tick":11480,"icount":48282275680,"r3":"0xe122df0","r4":"0x7d2","lr":"code+0x79dc0"}
@@ -4329,6 +4361,7 @@
 {"hook":"CursorMoveBy","tick":12070,"icount":48580450038,"r3":"0xdf41520","r4":"0xdb801a4","lr":"code+0x73e20","v":"00bf","h":"0140","f1":"0000000000000000","f2":"c026000000000000","f3":"c026000000000000","cursorPos":"41bb332e41300000424c0000","mouse":"01590140"}
 {"hook":"ChangeTime","frame":909,"tick":12076,"icount":48583388774,"now":103562,"dt":"00000006","lastTime":"00019484","gameMouse":"01590140","gameClickFlags":"0000","gameLastClick":"ffffffff","gameClickedButton":"00000000","gameTrackFlag":"00","gameTool":"073b","gameDragFlag":"00","cursorPos":"41bb332e0000000042200000","windowOrigin":"00000000","viewFloats":"c0c0000040000000c280000042800000"}
 {"hook":"CheckState","tick":12076,"icount":48583394976,"r3":"0xdf40c50","r4":"0xbb9","lr":"code+0x61774"}
+{"hook":"Board::PlantPost","tick":12076,"icount":48583395591,"r3":"0xdd2d3e0","r4":"0x4","lr":"code+0x6393c","px":4,"py":2,"player":2,"kind":10,"cursorPos":"41bb332e0000000042200000"}
 {"hook":"CheckState","tick":12076,"icount":48583422199,"r3":"0xe122350","r4":"0x7d2","lr":"code+0x79dc0"}
 {"hook":"CheckState","tick":12076,"icount":48583422966,"r3":"0xe122c00","r4":"0x7d2","lr":"code+0x79dc0"}
 {"hook":"CheckState","tick":12076,"icount":48583423733,"r3":"0xe122df0","r4":"0x7d2","lr":"code+0x79dc0"}
@@ -4360,6 +4393,7 @@
 {"hook":"CheckState","tick":12091,"icount":48590670243,"r3":"0xe127e90","r4":"0x7d4","lr":"code+0x21ac"}
 {"hook":"ChangeTime","frame":911,"tick":12102,"icount":48596261078,"now":103588,"dt":"0000000e","lastTime":"00019498","gameMouse":"01590140","gameClickFlags":"0000","gameLastClick":"ffffffff","gameClickedButton":"00000000","gameTrackFlag":"00","gameTool":"073b","gameDragFlag":"00","cursorPos":"41bb332e0000000042200000","windowOrigin":"00000000","viewFloats":"c0c0000040000000c280000042800000"}
 {"hook":"CheckState","tick":12102,"icount":48596267281,"r3":"0xdf40c50","r4":"0xbb9","lr":"code+0x61774"}
+{"hook":"Board::PlantPost","tick":12102,"icount":48596267896,"r3":"0xdd2d3e0","r4":"0x5","lr":"code+0x6393c","px":5,"py":2,"player":2,"kind":10,"cursorPos":"41bb332e0000000042200000"}
 {"hook":"CheckState","tick":12102,"icount":48596308860,"r3":"0xe122350","r4":"0x7d2","lr":"code+0x79dc0"}
 {"hook":"CheckState","tick":12102,"icount":48596309641,"r3":"0xe122c00","r4":"0x7d2","lr":"code+0x79dc0"}
 {"hook":"CheckState","tick":12102,"icount":48596310422,"r3":"0xe122df0","r4":"0x7d2","lr":"code+0x79dc0"}
@@ -4389,6 +4423,7 @@
 {"hook":"CheckState","tick":12112,"icount":48601267220,"r3":"0xe127e90","r4":"0x7d4","lr":"code+0x21ac"}
 {"hook":"ChangeTime","frame":913,"tick":12118,"icount":48604542609,"now":103604,"dt":"00000008","lastTime":"000194ac","gameMouse":"01590140","gameClickFlags":"0000","gameLastClick":"ffffffff","gameClickedButton":"00000000","gameTrackFlag":"00","gameTool":"073b","gameDragFlag":"00","cursorPos":"41bb332e0000000042200000","windowOrigin":"00000000","viewFloats":"c0c0000040000000c280000042800000"}
 {"hook":"CheckState","tick":12118,"icount":48604563286,"r3":"0xdf40c50","r4":"0xbb9","lr":"code+0x61774"}
+{"hook":"Board::PlantPost","tick":12118,"icount":48604563901,"r3":"0xdd2d3e0","r4":"0x6","lr":"code+0x6393c","px":6,"py":2,"player":2,"kind":10,"cursorPos":"41bb332e0000000042200000"}
 {"hook":"CheckState","tick":12118,"icount":48604605414,"r3":"0xe122350","r4":"0x7d2","lr":"code+0x79dc0"}
 {"hook":"CheckState","tick":12118,"icount":48604606181,"r3":"0xe122c00","r4":"0x7d2","lr":"code+0x79dc0"}
 {"hook":"CheckState","tick":12118,"icount":48604606948,"r3":"0xe122df0","r4":"0x7d2","lr":"code+0x79dc0"}
@@ -4432,6 +4467,7 @@
 {"hook":"CheckState","tick":12132,"icount":48611659942,"r3":"0xe127e90","r4":"0x7d4","lr":"code+0x21ac"}
 {"hook":"ChangeTime","frame":916,"tick":12138,"icount":48614573179,"now":103624,"dt":"00000007","lastTime":"000194c2","gameMouse":"01590140","gameClickFlags":"0000","gameLastClick":"ffffffff","gameClickedButton":"00000000","gameTrackFlag":"00","gameTool":"073b","gameDragFlag":"00","cursorPos":"41bb332e0000000042200000","windowOrigin":"00000000","viewFloats":"c0c0000040000000c280000042800000"}
 {"hook":"CheckState","tick":12138,"icount":48614579382,"r3":"0xdf40c50","r4":"0xbb9","lr":"code+0x61774"}
+{"hook":"Board::PlantPost","tick":12138,"icount":48614579997,"r3":"0xdd2d3e0","r4":"0x7","lr":"code+0x6393c","px":7,"py":2,"player":2,"kind":10,"cursorPos":"41bb332e0000000042200000"}
 {"hook":"CheckState","tick":12138,"icount":48614606225,"r3":"0xe122350","r4":"0x7d2","lr":"code+0x79dc0"}
 {"hook":"CheckState","tick":12138,"icount":48614606992,"r3":"0xe122c00","r4":"0x7d2","lr":"code+0x79dc0"}
 {"hook":"CheckState","tick":12138,"icount":48614607759,"r3":"0xe122df0","r4":"0x7d2","lr":"code+0x79dc0"}
@@ -4530,6 +4566,7 @@
 {"hook":"CheckState","tick":12175,"icount":48633446318,"r3":"0xe128070","r4":"0x7d1","lr":"code+0x21ac"}
 {"hook":"ChangeTime","frame":923,"tick":12183,"icount":48637293938,"now":103669,"dt":"00000006","lastTime":"000194ed","gameMouse":"01590140","gameClickFlags":"0000","gameLastClick":"ffffffff","gameClickedButton":"00000000","gameTrackFlag":"00","gameTool":"073b","gameDragFlag":"00","cursorPos":"41bb332e0000000042200000","windowOrigin":"00000000","viewFloats":"c0c0000040000000c280000042800000"}
 {"hook":"CheckState","tick":12183,"icount":48637300075,"r3":"0xdf40c50","r4":"0xbb9","lr":"code+0x61774"}
+{"hook":"Board::PlantPost","tick":12183,"icount":48637300690,"r3":"0xdd2d3e0","r4":"0x7","lr":"code+0x6393c","px":7,"py":3,"player":2,"kind":10,"cursorPos":"41bb332e0000000042200000"}
 {"hook":"CheckState","tick":12183,"icount":48637327226,"r3":"0xe122350","r4":"0x7d2","lr":"code+0x79dc0"}
 {"hook":"CheckState","tick":12183,"icount":48637327993,"r3":"0xe122c00","r4":"0x7d2","lr":"code+0x79dc0"}
 {"hook":"CheckState","tick":12183,"icount":48637328760,"r3":"0xe122df0","r4":"0x7d2","lr":"code+0x79dc0"}
@@ -4561,6 +4598,7 @@
 {"hook":"CheckState","tick":12190,"icount":48640834381,"r3":"0xe128070","r4":"0x7d4","lr":"code+0x21ac"}
 {"hook":"ChangeTime","frame":925,"tick":12197,"icount":48644609439,"now":103683,"dt":"00000007","lastTime":"000194fc","gameMouse":"01590140","gameClickFlags":"0000","gameLastClick":"ffffffff","gameClickedButton":"00000000","gameTrackFlag":"00","gameTool":"073b","gameDragFlag":"00","cursorPos":"41bb332e0000000042200000","windowOrigin":"00000000","viewFloats":"c0c0000040000000c280000042800000"}
 {"hook":"CheckState","tick":12197,"icount":48644615640,"r3":"0xdf40c50","r4":"0xbbe","lr":"code+0x61774"}
+{"hook":"Board::PlantPost","tick":12197,"icount":48644616384,"r3":"0xdd2d3e0","r4":"0x7","lr":"code+0x6393c","px":7,"py":4,"player":2,"kind":10,"cursorPos":"41bb332e0000000042200000"}
 {"hook":"CheckState","tick":12197,"icount":48644643199,"r3":"0xe122350","r4":"0x7d2","lr":"code+0x79dc0"}
 {"hook":"CheckState","tick":12197,"icount":48644643966,"r3":"0xe122c00","r4":"0x7d2","lr":"code+0x79dc0"}
 {"hook":"CheckState","tick":12197,"icount":48644644733,"r3":"0xe122df0","r4":"0x7d2","lr":"code+0x79dc0"}

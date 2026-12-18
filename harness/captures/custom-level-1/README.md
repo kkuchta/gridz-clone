@@ -12,7 +12,7 @@ Level 1 of a Custom Level at 640×480, with nothing changed in the game. The cod
 | 7349 | The grid picture (248,288). | `SetBoardSize(16)` at 7359; `+0x31c` = 16. |
 | 7827 | The computer players coil (267,120). | `SetEnemyCount(2)` at 7837; `+0x316` = 3. |
 | 8029–8370 | Option-↑ ×9, then ↑ ×5. | Tokens read 95 (see `keys.jsonl`). Smarter Enemies stays unticked; `+0xa60` = 2 throughout. |
-| 8520 | OK (555,432). | `AnotherLevel` at 8536 returns 1, `CheckRobotOptions` at 8536, `ShowRobotOptions` at 8545. Three `UseRobot(0)` at 9089–9090 restore the saved Builder I, Striker I, Hacker I. `+0xa5a` goes back to 0 and `+0x324`.. changes at 9242. |
+| 8520 | OK (555,432). | `AnotherLevel` at 8536 returns 1, `CheckRobotOptions` at 8536, `ShowRobotOptions` at 8545. Three `UseRobot(0)` at 9089–9090 restore the saved Builder I, Striker I, Hacker I. `AnotherLevel` clears `+0xa5a`; no `ChangeTime` runs between 8532 (`+0xa5a` = 1) and 9242, the first sample after it (`+0xa5a` = 0, and `+0x324`.. holds the rolled values). |
 | 10930–11639 | Clicks on Boomer, the seesaw and a drag to the top row: none of them uses it. | `DoClick` only. |
 | 12064, 12255, 12414 | Use (164,154), Crash (225,275), Use (164,154). The first Use applies to Boomer, still selected. | `UseRobot(1)` at 12079 (Boomer, 10) and 12432 (Crash, 5). Tokens show 80 left. |
 | 12684 | OK (425,430). | The Toolbots loading screen, then the level. |

@@ -35,7 +35,7 @@ Only builders were bought, and **no robot was steered**: both drags planted post
   - `Controller::CheckState` (r3 = controller, r4 = state; every controller, not only the game's), `UIPGSelector::StartDrag` and `EndDrag`, and `GuideRobot` (never hit).
 
   Each ChangeTime record also has the game object's mouse (`+0x30`), click flags (`+0x0c`, `+0x0d`), last click (`+0x22`), clicked button (`+0x26`), button tracking flag (`+0x3e`), tool (`+0x2f8`), drag flag (`+0x368`), the cursor Thing's position, and the window-origin and view globals. Its `frame` counts ChangeTime calls from 0.
-- `keys-measured.jsonl`: every `KeyMap` change, from a replay, in the harness's `keys.jsonl` format. It isn't named `keys.jsonl` because compare-capture reads arrows from that file, and the engine doesn't yet match play-1 with them. ← is down 11266–11291, ↑ 11314–11340, Esc at 13508, → 15674–15698 and ↓ 15722–15746. ↑ and ↓ were sent at 11301 and 15679 but waited behind the previous key's queued delay (see the harness README).
+- `keys.jsonl`: every `KeyMap` change, from a replay. ← is down 11266–11291, ↑ 11314–11340, Esc at 13508, → 15674–15698 and ↓ 15722–15746. ↑ and ↓ were sent at 11301 and 15679 but waited behind the previous key's queued delay (see the harness README).
 - `hooks.jsonl`: all 1,090 `Random()` results. They follow the same seed-1 sequence as `new-game-1`.
 - `state.jsonl`: low memory, registers, and the screen hash at every 30th tick.
 - `frames/`: 50 screenshots, named by tick:
