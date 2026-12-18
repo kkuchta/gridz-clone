@@ -15,6 +15,7 @@ import { parseLevels, LEVELS_PATH } from '../src/engine/levels.js';
 import { isRobot } from '../src/engine/constants.js';
 import { KEY } from '../src/engine/game.js';
 import { viewRect } from '../src/engine/ui.js';
+import { WorkerController } from '../src/engine/robots.js';
 
 // Remember the pass in which the engine's camera last woke each Thing: the camera logs what it
 // wakes during collisions, so a Thing hidden later in the pass (the selection rectangle's
@@ -135,6 +136,7 @@ for (const h of clickLog) {
   else if (h.hook === 'EndDrag' && h.r4 === '0x1' && h.lr === 'code+0x2dbf8' && drags.at(-1)?.end === Infinity) drags.at(-1).end = h.icount;
 }
 const events = existsSync(dir + 'inputs.json') ? JSON.parse(readFileSync(dir + 'inputs.json', 'utf8')).events : [];
+const downs = events.filter(e => e.type === 'button' && e.down), doClicks = clickLog.filter(r => r.hook === 'DoClick');
 const pt = hex => { const v = parseInt(hex.slice(0, 4), 16) << 16 >> 16, h = parseInt(hex.slice(4), 16) << 16 >> 16; return [h, v]; };
 const f32s = hex => [0, 1, 2].map(i => Buffer.from(hex.slice(8 * i, 8 * i + 8), 'hex').readFloatBE(0));
 // The button is down between its events. The arrow keys reach Gridz some ticks after inputs.json
@@ -158,7 +160,13 @@ function inputAt(i) {
   if (r.gameClickFlags.startsWith('01')) { const [h, v] = pt(r.gameLastClick); input.click = [h + VIEW.left, v + VIEW.top]; }
   else if (r.gameClickFlags.slice(2, 4) === '01') { const [h, v] = pt(r.gameLastClick); input.click = [h + 0x120 + VIEW.console[0], v + 25 + VIEW.console[1]]; }
   const button = events.filter(e => e.type === 'button' && e.tick < end).pop();
-  if (button?.down) input.down = true;
+  // StillDown is false while a mouse-up waits in the event queue. Gridz takes each click about 25
+  // ticks late (DoClick), so a mouse-up stays queued until the next press is taken, even when
+  // that press is already down (selection-1: the Select click's mouse-up at 11482 is still queued
+  // in the 11515 pass, whose palette button acts although the drag's press went down at 11503).
+  const k = downs.indexOf(button);
+  const queuedUp = k > 0 && doClicks.length === downs.length && doClicks[k].icount > (passes[i + 1]?.icount ?? Infinity);
+  if (button?.down && !queuedUp) input.down = true;
   // While a selector drag is on, Gridz polls StillDown at the end of each pass and ends the drag
   // with the mouse-up (EndDrag(1) from code+0x2dbf8), which can come passes after the release
   // (hacker-1: released at 12993, inside the slow 12866 pass; EndDrag(1) at 13110). So with the
@@ -443,6 +451,30 @@ if (typePokes.length) {
     return buy(poke ? parseInt(poke.bytes, 16) : type, cost, pos, visible);
   };
 }
+// An energy poke at the nth CheckGuages entry (code+0x3b2c0) sets player 1's energy (the game's
+// +0x30a player list, item 0, +0x14e). CheckGuages runs once in each ChangeTime pass from launch,
+// so the nth call is in pass n - 1 (selection-1 and -2: 700, tick 10795).
+const gaugePoke = (run.pokes ?? []).find(p => p.pc === Number(CODE + 0x3b2c0n) && p.addr === 'r3+0x30a' && p.deref?.join() === '0x14,0x0,0x14e');
+if (gaugePoke) {
+  const check = g.checkGauges.bind(g);
+  g.checkGauges = () => { if (passNow === gaugePoke.hit - 1 - g0) g.human.energy = parseInt(gaugePoke.bytes, 16); check(); };
+}
+// A code poke that writes blr (4e800020) over RobotWorkerController::PrivateChange (code+0x65230)
+// at the nth PlayerMakeRobot freezes every robot's shared frame step; the subclasses' own steps
+// before it (attack cooldowns, Hacker5's spin) still run. A later poke at the mth DoClick
+// (code+0x29c30) writes the first instruction back (selection-1 and -2). The blr returns r3, the
+// controller's address, so the robot counts as changed.
+const STEP = '0x' + (CODE + 0x65230n).toString(16);
+const freeze = (run.pokes ?? []).find(p => p.addr === STEP && p.bytes === '4e800020' && p.pc === Number(CODE + 0x32e20n));
+const thaw = (run.pokes ?? []).find(p => p.addr === STEP && p.bytes !== '4e800020' && p.pc === Number(CODE + 0x29c30n));
+let frozen = false;
+if (freeze) {
+  const step = WorkerController.prototype.privateChange;
+  WorkerController.prototype.privateChange = function (r, gg) { return frozen ? true : step.call(this, r, gg); };
+  const buy = g.playerMakeRobot.bind(g);
+  let hit = 0;
+  g.playerMakeRobot = (...a) => { if (++hit === freeze.hit) frozen = true; return buy(...a); };
+}
 // robots.jsonl: every MakeRobot, as (pass, type, player) in order; the same in every capture's
 // format (type and player, or entry_r4 and entry_r5).
 const theirMade = madeRobotsAll.map(r => {
@@ -529,6 +561,8 @@ for (let i = 0; i < game.length && i < maxFrames; i++) {
   bulletStarts = [];
   passNow = i;
   let blades = [];
+  // DoClick counts from launch, menu clicks included, so the thaw comes from clicks.jsonl.
+  if (thaw && doClicks[thaw.hit - 1]?.icount < f.icount) frozen = false;
   g.step({ now: f.now, ...f.input }, gg => {
     for (const t of gg.world.each()) drawnSel.set(t, !!t.selected);
     blades = [...gg.world.each()].filter(t => t.controller?.constructor.name === 'BladeController').map(t => [...t.pos]);

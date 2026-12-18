@@ -25,10 +25,9 @@ done
 echo '== emulator captures'
 for c in harness/captures/*/; do
   # Not engine checks: energy-gauge-1, addtoscene-1 and digits-1 log only drawing, and menus-1
-  # only the front end. selection-1, selection-2, gauges-1 and hacker-blips-1 log no clicks, and
-  # all but gauges-1 log passes only inside a short window, so their runs can't be replayed yet.
-  # screen-mode6-2 and menus-2 are new and not yet checked by the engine.
-  case "$c" in harness/captures/energy-gauge-1/|harness/captures/addtoscene-1/|harness/captures/digits-1/|harness/captures/menus-1/|harness/captures/selection-1/|harness/captures/selection-2/|harness/captures/gauges-1/|harness/captures/hacker-blips-1/|harness/captures/screen-mode6-2/|harness/captures/menus-2/) continue ;; esac
+  # only the front end, and menus-2 only the menu bar. gauges-1 can't be replayed. selection-2
+  # and hacker-blips-1 still diverge (FindClearDirection), and screen-mode6-2 is not yet checked.
+  case "$c" in harness/captures/energy-gauge-1/|harness/captures/addtoscene-1/|harness/captures/digits-1/|harness/captures/menus-1/|harness/captures/selection-2/|harness/captures/gauges-1/|harness/captures/hacker-blips-1/|harness/captures/screen-mode6-2/|harness/captures/menus-2/) continue ;; esac
   if out=$(node game/tools/compare-capture.mjs "$c" 2>&1); then
     echo "ok   $c"
   else
