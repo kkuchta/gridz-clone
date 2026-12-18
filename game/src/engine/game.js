@@ -74,6 +74,24 @@ class TokenController extends Controller {
   }
 }
 
+// The home robot's eyes (MakeRobot case 0x37, Maker 0x9f / 0x2b): a SpinController that also
+// follows the home robot 3 units up and turns y at 3.75 degrees a tick (0x100ab1c4 + 0x54).
+class HomeEyesController extends Controller {
+  constructor(home) { super(); this.target = home; }
+  privateChange(t, g) {
+    if (!this.target.alive) return false;
+    t.pos = [this.target.pos[0], f32(this.target.pos[1] + 3), this.target.pos[2]];
+    t.rot = [t.rot[0], addAngle(t.rot[1], f32(g.dt * 3.75)), t.rot[2]];
+    return true;
+  }
+}
+
+// A SensorSprite2 made with no target (the home robot's): FollowController::PrivateChange has
+// nothing to follow, so it never changes and never tests collisions.
+class IdleSensorController extends Controller {
+  privateChange() { return false; }
+}
+
 // Player piece (PlayerPieceSprite). Its controller is the human's UIPGController or an AI.
 class Player extends Thing {
   constructor(n, pos) {
@@ -456,6 +474,7 @@ export class Game {
   // for strikers, 0x30 for hackers), so every level-1 robot senses 9 units around it.
   makeRobot(type, owner, pos) {
     const r = new Robot(type, owner, pos);
+    r.pieceSprite = type !== 0x36; // Maker class 0x9f; Hacker 5 is a FlailPieceSprite (0xa1)
     // Maker::Make allocates the piece, then its controller (heap.js). Hacker 5's controller makes
     // its flail ball as it attaches.
     this.allocate(r, SIZE.piece, ROBOT_CONTROLLER[type]);
@@ -468,6 +487,7 @@ export class Game {
     this.world.add(r);
     r.controller.resetLimits?.(r, this);
     r.buildBox(this.world);
+    if (type === T.HOME) this.makeHomeParts(r);
     if (type !== T.HOME) {
       const k = f32(f32(4.5) * (robotLevel(type) + 1));
       this.attachSensor(r, [[-k, -2, -k], [k, 2, k]], [0, 2, 0]);
@@ -486,15 +506,35 @@ export class Game {
     return r;
   }
 
+  // MakeRobot case 0x37, after the home piece: its eyes (a PieceSprite 3 units up, always updating
+  // and in the scene) and a SensorSprite2 with no target at its feet. hacker-1's allocs.jsonl
+  // (9391) has their blocks: 334 and 170 for the eyes, 308 and 166 for the sensor.
+  makeHomeParts(home) {
+    const [x, y, z] = home.pos;
+    const eyes = new Thing(0x11, home.owner, [x, f32(y + 3), z]);
+    this.allocate(eyes, SIZE.piece, SIZE.eyesController);
+    eyes.alwaysUpdates = eyes.alwaysInScene = true;
+    eyes.homeEyes = eyes.pieceSprite = true;
+    eyes.controller = new HomeEyesController(home);
+    this.world.add(eyes);
+    eyes.buildBox(this.world);
+    const s = new Thing(T.SENSOR, 0, [x, 0, z], BOX.sensor);
+    this.allocate(s, SIZE.sensor, SIZE.follow);
+    s.alwaysUpdates = s.alwaysInScene = true;
+    s.controller = new IdleSensorController();
+    this.world.add(s);
+    s.buildBox(this.world);
+  }
+
   attachSensor(target, box = BOX.sensor, offset = [0, 0, 0]) {
-    // SensorSprite's constructor and PrivateUseThing set type 0x16 and the always-update flag.
+    // SensorSprite2's constructor @ 0x1008f840 sets type 0x16, always-update and always-in-scene.
     // The sensor keeps priority 0, so it takes a robot-range slot: level21-1's camera log (slot
     // order) has c540's sensor c840 between robots, and it reports bfa0 before bfa0's own
     // collisions kill it in pass 247.
     const s = new Thing(T.SENSOR, target.owner, target.pos.map((v, i) => v + offset[i]), box);
     // SensorSprite2 and its FollowController. A dead robot's sensor is never deleted.
     this.allocate(s, SIZE.sensor, SIZE.follow);
-    s.alwaysUpdates = true;
+    s.alwaysUpdates = s.alwaysInScene = true;
     s.controller = new SensorController(target, offset);
     this.world.add(s);
     s.buildBox(this.world);
@@ -1209,10 +1249,12 @@ export class Game {
   playerHasLost(p) {
     if (p.hasLost) return;
     this.board.removePlayer(p.owner);
-    // RemovePieces @ 0x10089a40: every PieceSprite (Maker class 0x9f) of the player, which takes
-    // in robots, the home robot, and the Enslaver's arm and whip pieces.
+    // RemovePieces @ 0x10089a40 -> RemovePiece @ 0x10089ac0: every object of class exactly 0x9f
+    // (a PieceSprite) the player owns, with no explosion: robots and the home robot but not Hacker
+    // 5 (FlailPieceSprite, 0xa1), the home robot's eyes, and the Enslaver's arm and whip pieces.
+    // Blades (Sprite_gdc, 0x9c), sensors and shadows stay.
     for (const t of [...this.world.each()]) {
-      if (t.owner === p.owner && (isRobot(t.type) || t.type === T.HOME || t.type === 0x11 || t.type === T.WHIP)) this.removeThing(t);
+      if (t.owner === p.owner && t.pieceSprite) this.removeThing(t);
     }
     p.hasLost = true;
   }

@@ -58,6 +58,9 @@ export class Thing {
     this.force = false;        // +0x25: rebuild the box and join the changed list every update
     this.woken = false;        // +0x26: set by the camera's box for `countdown` updates
     this.alwaysUpdates = false;// +0x28: SetAlwaysUpdates; robots, posts, and home robots lack it
+    this.alwaysInScene = false;// +0x27: filed into the camera's list every pass, woken or not
+    this.pieceSprite = false;  // made as Maker class 0x9f (a PieceSprite), which RemovePieces deletes
+    this.homeEyes = false;     // the home robot's eyes piece
     this.countdown = 0;        // +0x14
     this.visible = true;       // SetVisible
     this.rectPart = false;     // one of the selector's rectangle Things (ui.js)

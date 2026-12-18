@@ -559,6 +559,7 @@ export class EnslaverController extends AttackerController {
   // one after (enslaver-2's draw order: all eight Enslavers list robot, sensor, whip, arm).
   attachArm(r, g) {
     const arm = new Thing(ARM_TYPE, r.owner, [r.pos[0], 0, r.pos[2]]);
+    arm.pieceSprite = true;
     g.allocate(arm, SIZE.arm, SIZE.armController); // the whip's pieces are not modelled in the heap
     const c = new ArmController(r);
     arm.controller = c;
@@ -633,6 +634,7 @@ export class ArmController extends Controller {
     for (let i = 0; i < 9; i++) {
       const p = new Thing(ARM_TYPE, 1, arm.pos.slice(), i === 8 ? [[-2, -3, -2], [2, 3, 2]] : undefined);
       p.controller = new Controller();
+      p.pieceSprite = true;
       g.world.add(p);
       p.buildBox(g.world);
       this.pieces.push(p);
