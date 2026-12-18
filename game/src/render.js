@@ -809,8 +809,9 @@ function drawHud(ctx, game, art, ui) {
 // (+1, +1) in black first, then in its colour. The offscreen sits at the point by the mode: its
 // low digit 0 puts the left edge there and 1 the middle; its high digit 0 the top, 1 the middle
 // and 2 the bottom. Lines are Geneva 9 bold (TextBackground's default) unless SetTextTraits says
-// otherwise. The glyphs are measured from captures (game/tools/extract-glyphs.py); a character no
-// capture shows yet falls back to a browser font.
+// otherwise. Geneva 9, 12 and 18 bold come from the font (game/tools/extract-geneva.py); Monaco 12 and
+// Geneva 36 are measured from captures (game/tools/extract-glyphs.py), and a character they don't
+// show yet falls back to a browser font.
 const YELLOW = '#ffff00', RED = '#ff0000', GREEN = '#00ff00';
 // The offscreen grows to fit each SetText and never shrinks, and many lines are first given their
 // template's "This is a long string to make sure": the level label and the token count keep its
@@ -842,10 +843,10 @@ function textLine(ctx, art, text, x, y, mode, color, font = 'geneva9b', underlin
   };
   const w = Math.trunc((size * (Math.max(text.length, minChars) + 1) * 2) / 3), h = size + Math.trunc((size + 1) / 2);
   const left = x - ((mode & 0xf) === 1 ? w >> 1 : 0), top = y - [0, h >> 1, h][mode >> 4];
-  // StringWidth adds up the drawn advances, except at 12 points, where it measures the smoothed
-  // outline font (MacWindow::DrawString turns smoothing off only to draw); those widths come
-  // from the harness's log.
-  const width = art.glyphs.widths[font]?.[text] ?? [...text].reduce((n, ch) => n + advance(ch), 0);
+  // StringWidth adds each glyph's own width (`sw`, game/tools/extract-geneva.py): the drawn advance
+  // below 12 points, the smoothed outline font's from 12 up (MacWindow::DrawString turns smoothing
+  // off only to draw).
+  const width = [...text].reduce((n, ch) => n + (glyphs[ch]?.sw ?? advance(ch)), 0);
   const pen = left + (mode === 0x11 ? (w >> 1) - (width >> 1) : 0), base = top + h - (size >> 1);
   ctx.save();
   ctx.beginPath(); ctx.rect(left, top, w, h); ctx.clip();

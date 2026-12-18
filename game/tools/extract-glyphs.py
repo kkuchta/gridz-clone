@@ -97,10 +97,11 @@ LINES += help_lines()
 # for strings no screenshot shows. At 12 points it is not: MacWindow::DrawString turns
 # anti-aliased text off around DrawString but StringWidth leaves it on, so StringWidth measures the
 # smoothed outline font while the bitmap draws (475 for the win message, whose advances add up to
-# 486). Those widths are kept as they are, for centring.
+# 486). extract-geneva.py now takes Geneva 9, 12 and 18 bold, widths included, from the font.
 TEXT_LOGS = [os.path.join(ROOT, 'harness', 'captures', c, 'text.jsonl') for c in ('hacker-1', 'enslaver-2', 'digits-1')]
 WIDTH_FONTS = {(3, 9, 1): 'geneva9b', (3, 12, 1): 'geneva12b'}
 SMOOTHED = {'geneva12b'}
+FROM_FONT = {'geneva9b', 'geneva12b', 'geneva18b'}
 ABOVE, BELOW = 12, 4  # rows kept above and below the baseline
 ABOVE_18 = 14         # Geneva 18's capitals reach 13 rows up
 # A constraint the lines alone cannot give: Monaco is monospaced, so its space, seen only between
@@ -175,13 +176,12 @@ def main():
     for font, _, _, glyphs, eqs in lines:
         for c, m in glyphs: occurrences[font, c].append(m)
         equations[font] += eqs
-    string_widths = defaultdict(dict)
     for log in TEXT_LOGS:
         for line in open(log):
             r = json.loads(line)
             font = WIDTH_FONTS.get((r.get('font'), r.get('size'), r.get('style')))
             if r.get('hook') != 'StringWidth' or not font or not r['text']: continue
-            if font in SMOOTHED: string_widths[font][r['text']] = r['width']; continue
+            if font in SMOOTHED: continue
             coef = defaultdict(int)
             for c in r['text']: coef['adv', c] += 1
             equations[font].append((dict(coef), r['width']))
@@ -245,11 +245,15 @@ def main():
             off = ink - glyphs[text[0]]['lb'] - (centre - (sum(glyphs[c]['adv'] for c in text) >> 1))
             if off: print(f'{font} {text[:24]!r}...: {off} right of where centre - StringWidth/2 puts it')
         fonts[font] = glyphs
-    fonts['widths'] = string_widths
     if skipped: print(f'{len(skipped)} Help lines left out (touching glyphs or art in the band), such as {skipped[0]!r}')
-    with open(os.path.join(ROOT, 'game', 'src', 'glyphs.json'), 'w') as f:
-        json.dump(fonts, f, indent=1)
-    for font, g in fonts.items(): print(font, ''.join(sorted(g)) if font != 'widths' else g)
+    # Geneva 9, 12 and 18 bold come from the font itself (extract-geneva.py); keep those.
+    out_path = os.path.join(ROOT, 'game', 'src', 'glyphs.json')
+    kept = json.load(open(out_path))
+    for font, g in fonts.items():
+        if font not in FROM_FONT: kept[font] = g
+    with open(out_path, 'w') as f:
+        json.dump(kept, f, indent=1)
+    for font, g in fonts.items(): print(font, ''.join(sorted(g)), '(kept from the font)' if font in FROM_FONT else '')
 
 
 main()
