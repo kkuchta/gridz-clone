@@ -63,12 +63,20 @@ Not swept, with the sweep's reason:
 
 ## Open items
 
-- **enslaver-2, 56 px at 14700 and 15000.** The far grid line at window y 187 (view row 33), x 276–313, shows broken in the original, as if something dark is drawn over it. Ours draws it whole. Also 13 px at (323–328, 249–252) at 15000. Ruled out by the previous thread: the 8×8 ground-buffer wrap (now in, from the decompile, no effect here), lifting the 36-unit sprite cull, and drawing lost players' eyes as black silhouettes (≈2,000 px worse). Lead: the original files 9 Things of type 0 at BuildScene 14397 (`draw-order.jsonl`); compare our filed list at pass 14355 with it and find what draws over (282, 184). The capture has no window rects in its draw log, so a harness request for a draw log with window rects over 14560–15000 would settle it.
+- **enslaver-2, 56 px at 14700 and 15000** (waiting on the harness). In the original, the far grid line at window y 187 (view row 53, the z = 12 tile boundary), x 276–313 (tiles x 4–6), breaks into dashes from 14700 on. It is solid at 13800, and a robot blew up there around 14400. Ours stays solid. Ruled out: sprites (our filed list at pass 14355 matches the original's 251 Things type for type, and the eyes and tower of a lost player are class 0x9f with its owner, so `RemovePiece` removes them in both); tile owners (ours don't change there); `RemovePlayer`'s reset texture (item 0 is TILE 1000, the one we draw); the 8×8 buffer wrap and the 36-unit cull (previous thread). Open lead: the original changes those tiles' texture. `Board::SetTexture(short)` @ 0x10082a90 can give a tile a multi-frame texture that `UpdateBoardBuffer` animates, but no caller has turned up. The old machine is gone, so the harness is recording a fresh game with tile-cell and draw logs instead (see pending requests). Also 13 px at (323–328, 249–252) at 15000, not looked at.
 - **screen-mode6-2's pass log is stale after tick 16800** (asked of the harness thread). Every row from 16830 to 20070 names pass 16786, though the replay runs passes in between, because the blit hooks only covered 12000–12120 and 16540–16800. That is most of its 9.9M px. Once the log is fixed, rerun the sweep; screen-mode5-1 and 6-1 pass logs need fresh recordings on rebuilt machines, so ask for them only if 6-2 then checks out.
 - **hacker-blips-1 11300:** the first logged shot has no view blit (it landed before the log window), so the view is composed from the wrong pass. A log edge, not a render difference.
 - **token-lost-1** (new, 1.29M px): by 24570 the original's home tile has lost its red carpet while ours still draws it, and late shots differ over the whole Console. Not investigated; check the engine's tile owners against the capture before touching the renderer.
 - **Replays the sweep can't build yet** (list above): carrying the custom game and the gauge, freeze and text pokes into `--save-replay`'s header and `showCaptureTicks`, and capture ticks for captures without `camera.jsonl`.
 - **The token ring's colour** is done: it reads the engine's `t.modeOwner`. The engine also keeps the step deadline as `t.controller.nextStep` and lists both in `game.snapshot().tokens`.
+
+## Pending requests to other threads
+
+- Harness: screen-mode6-2's rows after 16800 name a stale pass (16786). The harness will drop `pass`/`blits` from the rows its hooks didn't cover, then record a fresh 960×720 capture with blits hooked for the whole game (its queue item 7). The old machine snapshots are gone, so the capture can't be re-logged.
+- Harness: enslaver-2 can't be replayed for the same reason, so the harness will record a fresh game with the Board cell log (+4, +8, +0xc, +0xf–+0x13), the tile collection's item pointers and a draw log with window rects armed throughout. It will point at any broken grid line after an explosion.
+- Not requested yet: screen-mode5-1 and screen-mode6-1 pass logs, which need fresh recordings on rebuilt machines. Ask once screen-mode6-2 checks out with a full log.
+
+Nothing is pending with the engine or decompile threads.
 
 ## How the screenshot is composed
 
