@@ -386,7 +386,10 @@ export class Game {
   // PowerGridGame::PopulateLevel1 @ 0x1002c420, in order. Steps 4-6 consume random numbers.
   populate() {
     const s = this.settings, size = s.boardSize;
-    this.world = new World(this.world?.capacity);
+    // The Thing list's capacity and the object id counter carry across levels.
+    const old = this.world;
+    this.world = new World(old?.capacity, old?.nextId);
+    if (old?.wrapped) this.world.wrapped = true;
     // TrailSprite's pool (0x100b8ac4), last in first out: BuildTrails(0x40) makes 1 + 64 trails.
     this.trails = Array.from({ length: 65 }, (_, i) => new Trail(0x10000 + i));
     // BulletSprite's pool (0x100b8ae0), rebuilt each level; shots take the last one.

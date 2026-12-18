@@ -140,13 +140,17 @@ export class AreaGrid {
 // carries across levels. A new Thing takes the first free slot at or above
 // priority * (capacity >> 2) (Thing::PrioritySort), which is often one a destroyed Thing freed;
 // probing past the capacity grows it by 100 (OrderedCollection::Add @ 0x10045e30).
-// Ids only order same-type collision pairs. The original's GetNextObjectID @ 0x10008df0 is one
-// 15-bit counter for every GDCObject, menus included, so its value and wrap point can't be derived;
-// a per-level count of Things keeps the same order until it wraps.
+// Ids only order same-type collision pairs. They come from GetNextObjectID @ 0x10008df0, one
+// counter for every GDCObject from launch that carries across levels: an object takes the counter
+// and advances it, masked to 0x7fff, so after 0x7fff comes 0, skipping ids still in use. Level 1's
+// first object gets 363 after ⌘O, New Game and OK (menus-2's object-ids.jsonl), the start used
+// here. The original also counts objects the engine does not make (559 at level 1's setup against
+// the engine's 35), so the engine reaches the wrap later than the original does.
+export const FIRST_OBJECT_ID = 363;
 export class World {
-  constructor(capacity = 1024) { this.things = []; this.nextId = 0; this.grid = null; this.capacity = capacity; }
-  // `id` is a new GDCObject id unless a pooled Thing (a trail) comes back with its own.
-  add(thing, id = this.nextId++) {
+  constructor(capacity = 1024, nextId = FIRST_OBJECT_ID) { this.things = []; this.nextId = nextId; this.wrapped = false; this.grid = null; this.capacity = capacity; }
+  // `id` is a new GDCObject id unless a pooled Thing (a trail, a bullet) comes back with its own.
+  add(thing, id = this.newId()) {
     thing.id = id;
     thing.alive = true;
     let i = thing.priority * (this.capacity >> 2);
@@ -154,6 +158,14 @@ export class World {
     while (this.things.length < i) this.things.push(null);
     this.things[i] = thing;
     return thing;
+  }
+  newId() {
+    for (;;) {
+      const id = this.nextId;
+      this.nextId = (id + 1) & 0x7fff;
+      if (this.nextId === 0) this.wrapped = true;
+      if (!this.wrapped || !this.things.some(t => t?.alive && t.id === id)) return id;
+    }
   }
   remove(thing) {
     if (!thing.alive) return;
