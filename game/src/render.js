@@ -53,8 +53,6 @@ function sincePass(game, key, now) {
   if (!seen.has(key)) seen.set(key, pass);
   return seen.get(key) < pass;
 }
-// The title's robots, which have scale 3, were measured at art size at depth 9.
-const SPRITE_DEPTH = 9;
 const BLACK = 0xff000000;
 
 export function cameraPose(game) {
@@ -738,7 +736,7 @@ function drawHud(ctx, game, art, ui) {
 // and 2 the bottom. Lines are Geneva 9 bold (TextBackground's default) unless SetTextTraits says
 // otherwise. The glyphs are measured from captures (game/tools/extract-glyphs.py); a character no
 // capture shows yet falls back to a browser font.
-const YELLOW = '#ffff00', RED = '#ff0000';
+const YELLOW = '#ffff00', RED = '#ff0000', GREEN = '#00ff00';
 const FONT_SIZE = { geneva9b: 9, geneva12b: 12, monaco12b: 12, geneva18b: 18, geneva36b: 36 };
 const glyphCanvases = new Map();
 function glyphCanvas(g, color) {
@@ -970,8 +968,7 @@ export function renderLoading(ctx, picture) {
 // Title screen (ShowAbout, NextTitleStep). The camera is the stationary player's, at (24, 15, −6.4)
 // facing heading 180. The letters G R I D Z hang at x 33, z 2.4, from y 10.2 down in steps of 3.2.
 // Each robot spins at its rate in degrees per tick, recoloured by its transfer mode's colour
-// number, and draws about 10% larger than the in-game sprite scale (measured on play-1).
-const TITLE_SCALE = 1.1;
+// number.
 const TITLE_ROBOTS = [
   { pos: [20, 7.5, 1.4], rate: 5, color: 0 },
   { pos: [25.8, -12.5, 9.1], rate: -5, color: 5 },
@@ -1008,31 +1005,37 @@ export class TitleSequence {
   }
 }
 
-export function renderTitle(ctx, title, seq) {
+export function renderTitle(ctx, title, seq, art = null) {
   ctx.imageSmoothingEnabled = false;
   ctx.drawImage(title.bg, 0, 0);
   const cam = { pos: [24, 15, -6.4], fx: 0, fz: 1, rx: -1, rz: 0 };
   const list = [];
-  title.letters.forEach((img, i) => list.push({ p: project(cam, 33, 10.2 - 3.2 * i, 2.4, -1), img, flip: false }));
+  // Letters (scale 3, whole frames) and robots are Sprite_gdcs standing on their points (mode
+  // 0x21), laid out by CopyFrame like any sprite, with the robots' PNT# crops and #Img dy
+  // (fitted-rules.md R3). The title scene's centre row is −1 and its point's v adds 1, as on the
+  // Custom Level screen: the same rows as R3's centre 0 with registration v 0 (play-1 1740's
+  // letters match to within 15-48 pixels each).
+  title.letters.forEach((img, i) => list.push({ p: project(cam, 33, 10.2 - 3.2 * i, 2.4, -1), img, frame: { full: [img.width, img.height], crop: [0, 0] }, place: { scale: 3, dx: 0, dy: 0 }, flip: false }));
   const visible = seq.shown.filter(r => r.frame < seq.frame);
   visible.forEach((s, i) => {
-    const r = TITLE_ROBOTS[i];
-    const { img, flip } = robotImage(title.robots[i], 0, s.heading, 180);
+    const r = TITLE_ROBOTS[i], sheet = title.robots[i];
+    const { img, flip } = robotImage(sheet, 0, s.heading, 180);
     const look = LOOKS.find(l => l.number === r.color);
-    list.push({ p: project(cam, ...r.pos, -1), img: tinted(img, 0, look), flip, scale: TITLE_SCALE });
+    list.push({ p: project(cam, ...r.pos, -1), img: tinted(img, 0, look), frame: img, place: sheet, flip });
   });
   list.sort((a, b) => b.p[2] - a.p[2]);
-  for (const { p: [x, y, d], img, flip, scale = 1 } of list) {
-    const k = (SPRITE_DEPTH * scale) / d;
-    drawAt(ctx, img, x - (img.width * k) / 2, y - img.height * k, k, flip);
+  for (const { p: [x, y, d], img, frame, place, flip } of list) {
+    drawFrame(ctx, img, frame, x, y, copyScale(d, place.scale), false, place.dx, place.dy, flip);
   }
   if (visible.length) {
-    // Step 1 adds these with Builder 1: QuickDraw styles 0x11 (bold, shadow) and 0x10 (shadow), in
-    // green. Positions measured on the capture (the decompile gives 225 and 210 for the pen).
-    for (const [text, x, y] of [[title.version, 211, 389], ['© 1997, 1998 Green Dragon Creations, Inc.', 209, 432]]) {
-      ctx.font = 'bold 10px Geneva, Verdana, sans-serif';
-      ctx.fillStyle = '#004400'; ctx.fillText(text, x + 1, y + 1);
-      ctx.fillStyle = '#00ff00'; ctx.fillText(text, x, y);
+    // Step 1 adds these with Builder 1 (NextTitleStep): MakeTextLine(0xe1, 0x181, version, 0x11)
+    // and MakeTextLine(0xd2, 0x1ad, copyright, 0x10), Geneva 9 bold TextBackground lines in green
+    // (fitted-rules.md R4). The bitmap font comes with the game art; until it loads, a browser
+    // font stands in.
+    for (const [text, x, y, mode] of [[title.version, 0xe1, 0x181, 0x11], ['© 1997, 1998 Green Dragon Creations, Inc.', 0xd2, 0x1ad, 0x10]]) {
+      if (art) { textLine(ctx, art, text, x, y, mode, GREEN); continue; }
+      ctx.font = 'bold 9px Geneva, Verdana, sans-serif';
+      ctx.fillStyle = GREEN; ctx.fillText(text, mode === 0x11 ? x - (ctx.measureText(text).width >> 1) : x, y + 3);
     }
   }
 }
@@ -1207,20 +1210,26 @@ export function renderNameDialog(ctx, art, dialog) {
   if (dialog.caretOn()) { ctx.fillStyle = '#000'; ctx.fillRect(Math.floor(pen + 0.5), cy + ft + 1, 1, 15); }
 }
 
-// The options screen's monitor: a scale-6 sheet at world (13, 0, 4) from the title's camera, drawn
-// from its bottom centre (window (461, 152) at 1.73x, measured on menus-1).
+// The options screen's monitor: a Sprite_gdc showing a scale-6 sheet (whole frames, no offset),
+// standing (mode 0x21) on world (13, 0, 4) seen from the title's camera, laid out by CopyFrame and
+// drawn by the 16.16 scaler like the title's sprites (fitted-rules.md R5).
+const OPTIONS_CAM = { pos: [24, 15, -6.4], fx: 0, fz: 1, rx: -1, rz: 0 }, MONITOR_SCALE = 6;
 export function optionsMonitor(oart, screen) {
   const img = oart.screens[screen.screenMode][0];
-  const [x, y, d] = project({ pos: [24, 15, -6.4], fx: 0, fz: 1, rx: -1, rz: 0 }, ...OPTIONS_AT.monitor, -1);
-  const k = (SPRITE_DEPTH * 2) / d;
-  return { left: x - (img.width * k) / 2, top: y - img.height * k, k };
+  const [x, y, d] = project(OPTIONS_CAM, ...OPTIONS_AT.monitor, -1);
+  const s = copyScale(d, MONITOR_SCALE), w = copyLength(img.width, s), h = copyLength(img.height, s);
+  return { x, y, s, left: CX + Math.trunc(x - CX) - (w >> 1), top: Math.trunc(y) + 1 - h, k: w / img.width };
 }
 
 // The sound and screen options (menus.js OptionsScreen), in the order ShowOptions makes them.
 export function renderOptionsScreen(ctx, oart, screen) {
   ctx.imageSmoothingEnabled = false;
   ctx.drawImage(oart.bg, 0, 0);
-  for (const s of screen.sprites(oart, optionsMonitor(oart, screen))) drawAt(ctx, s.img, s.x, s.y, s.k, false);
+  const mon = optionsMonitor(oart, screen);
+  for (const s of screen.sprites(oart, mon)) {
+    if (s.name === 'monitor') drawFrame(ctx, s.img, { full: [s.img.width, s.img.height], crop: [0, 0] }, mon.x, mon.y, mon.s, false, 0, 0, false);
+    else drawAt(ctx, s.img, s.x, s.y, s.k, false);
+  }
 }
 
 // Help (menus.js HelpScreen). The hub: its background, the buttons in the order ShowMainHelp

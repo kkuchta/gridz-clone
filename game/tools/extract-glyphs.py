@@ -19,7 +19,7 @@ from PIL import Image
 
 ROOT = os.path.join(os.path.dirname(__file__), '..', '..')
 CAP = lambda name, tick: os.path.join(ROOT, 'harness', 'captures', name, 'frames', f'{tick:06d}.png')
-YELLOW, RED = (248, 248, 0), (248, 0, 0)
+YELLOW, RED, GREEN = (248, 248, 0), (248, 0, 0), (0, 248, 0)
 
 # Font, capture, colour, string, pen x (or ('centre', x) for mode 0x11), baseline row: QuickDraw's, the row under
 # the ink of letters without descenders, on the screen with its menu bar. The summary's are
@@ -42,6 +42,9 @@ LINES = [
     ('geneva9b', CAP('hacker-1', 14700), YELLOW, 'Level 2', 0x26, 134 + 0x2c + 10 + 20),
     ('geneva9b', CAP('level18-1', 12060), YELLOW, 'Level 18', 0x26, 134 + 0x2c + 10 + 20),
     ('geneva9b', CAP('level21-1', 10830), YELLOW, 'Level 21', 0x26, 134 + 0x2c + 10 + 20),
+    # The title's copyright (NextTitleStep: MakeTextLine(0xd2, 0x1ad, ..., 0x10) in green), the
+    # only line that shows a ©. Its 14-row offscreen is centred on 0x1ad: baseline 3 rows below.
+    ('geneva9b', CAP('play-1', 1740), GREEN, '© 1997, 1998 Green Dragon Creations, Inc.', 0xd2, 0x1ad + 3 + 20),
     # The help line's first text and the token count on a level's first pass (play-1 9649).
     ('geneva9b', os.path.join(ROOT, 'harness/captures/play-1/frames-level-start/009649.png'), YELLOW, 'None', 50, 170),
     ('geneva9b', os.path.join(ROOT, 'harness/captures/play-1/frames-level-start/009649.png'), YELLOW, '0', ('centre', 36), 177),

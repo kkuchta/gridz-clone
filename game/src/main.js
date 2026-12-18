@@ -53,6 +53,8 @@ const showTitle = !params.has('level') && !params.has('replay');
 const artLoad = loadArt();
 const [manifest, soundSets, title] = await Promise.all([fetch('src/sounds.json').then(r => r.json()), loadSoundSets(), showTitle ? loadTitleArt() : null]);
 let art = showTitle ? null : await artLoad;
+// The title's text lines use the game's bitmap font once it is in.
+if (!art) artLoad.then(a => { art = a; });
 // The options screen's settings, kept like the original's preferences file: effect level 4 and
 // 640 x 480 (screen mode 4) until changed.
 const fxLevel = () => Number(localStorage.getItem('gridz.fxLevel') ?? 4);
@@ -195,7 +197,7 @@ function frame() {
     titleSeq.advance(now - titleLast);
     titleLast = now;
     if (titleSeq.done) endTitle();
-    else { renderTitle(ctx, title, titleSeq); requestAnimationFrame(frame); return; }
+    else { renderTitle(ctx, title, titleSeq, art); requestAnimationFrame(frame); return; }
   }
   if (menu || setup || prefs || help || custom || saved) {
     const now = Math.floor(((performance.now() - menuT0) * 60) / 1000);
