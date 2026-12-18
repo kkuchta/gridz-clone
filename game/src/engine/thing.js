@@ -39,7 +39,7 @@ export class Thing {
     this.id = -1;              // GDCObject id; -1 once deleted
     this.type = type;
     this.owner = owner;        // PieceSprite +0x134
-    this.priority = 0;         // +0x12, picks the slot range (priority * 256)
+    this.priority = 0;         // +0x12, picks the slot range (priority * capacity/4)
     this.pos = pos.map(f32);
     this.prior = this.pos.slice();
     this.vel = [0, 0, 0];      // +0x44
@@ -136,16 +136,21 @@ export class AreaGrid {
   }
 }
 
-// The global Thing list: an OrderedCollection of slots. A new Thing takes the first free slot at
-// or above priority * 256, which is often one a destroyed Thing freed (OrderedCollection::Add).
+// The global Thing list: an OrderedCollection of slots, made once in Thing::Init, so its capacity
+// carries across levels. A new Thing takes the first free slot at or above
+// priority * (capacity >> 2) (Thing::PrioritySort), which is often one a destroyed Thing freed;
+// probing past the capacity grows it by 100 (OrderedCollection::Add @ 0x10045e30).
+// Ids only order same-type collision pairs. The original's GetNextObjectID @ 0x10008df0 is one
+// 15-bit counter for every GDCObject, menus included, so its value and wrap point can't be derived;
+// a per-level count of Things keeps the same order until it wraps.
 export class World {
-  constructor() { this.things = []; this.nextId = 0; this.grid = null; }
+  constructor(capacity = 1024) { this.things = []; this.nextId = 0; this.grid = null; this.capacity = capacity; }
   // `id` is a new GDCObject id unless a pooled Thing (a trail) comes back with its own.
   add(thing, id = this.nextId++) {
     thing.id = id;
     thing.alive = true;
-    let i = thing.priority * 256;
-    while (i < this.things.length && this.things[i]) i++;
+    let i = thing.priority * (this.capacity >> 2);
+    while (i < this.things.length && this.things[i]) if (++i >= this.capacity) this.capacity += 100;
     while (this.things.length < i) this.things.push(null);
     this.things[i] = thing;
     return thing;
