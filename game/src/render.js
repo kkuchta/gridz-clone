@@ -126,7 +126,9 @@ export function screenToWorld(game, sx, sy) {
 // camX · 128/6 − 320 · step and its texel row is camZ · 128/6 − depth · 128/6. Rows stop 768 texels
 // past the bottom row's (323) depth, and each side blanks whole 4-pixel blocks, ((half − 378) / step + 2)
 // >> 2 of them, where half = (view width / 2) · step (BuildRectangleOffsets' 378 texels, in every
-// screen mode, so a wider view blanks more of each far row).
+// screen mode, so a wider view blanks more of each far row). The draw reads an 8×8-tile buffer that
+// UpdateBoardBuffer @ 0x10084370 refills around the camera's tile, wrapping texels at 1024, so a far
+// row more than 7 tiles beyond the camera's tile repeats the tiles 8 nearer.
 const X2Fix = v => Math.round(v * 65536);
 const fixMul = (a, b) => Math.floor((a * b) / 65536);
 function drawGround(ctx, game, art, cam, buf) {
@@ -136,6 +138,10 @@ function drawGround(ctx, game, art, cam, buf) {
   const Y = X2Fix(cam.pos[1]), X0 = fixMul(X2Fix(cam.pos[0]), 0x155555), Z0 = fixMul(X2Fix(cam.pos[2]), 0x155555);
   const zOf = R => fixMul(Math.trunc((-192 * Y) / (R + 1)) * 64, 0x5555);
   const limit = zOf(VIEW_H - 1) - 768 * 65536;
+  // The buffer holds tiles cx − 3 … cx + 4 and cz − 7 … cz; a texel outside it reads the tile 8 tiles
+  // nearer, which shares its slot.
+  const [cx, cz] = world2Tile(cam.pos).map(v => Math.min(Math.max(v, 0), N - 1));
+  const wrap = (t, lo) => lo + (((t - lo) % 8) + 8) % 8;
   for (let row = 0; row < VIEW_H; row++) {
     let o = row * w;
     const z = zOf(row);
@@ -143,15 +149,15 @@ function drawGround(ctx, game, art, cam, buf) {
     const step = fixMul(fixMul(Math.trunc((-192 * Y) / (row + 1)), -0x5555), 0x5555);
     const half = fixMul(step, (VIEW_W / 2) * 65536);
     const blank = half > 378 * 65536 ? (Math.trunc((half - 378 * 65536) / step) + 2) >> 2 : 0;
-    const tz = (z + Z0) >> 16, tileZ = Math.floor(tz / 128), fz = ((tz % 128) + 128) % 128;
+    const tz = (z + Z0) >> 16, tileZ = wrap(Math.floor(tz / 128), cz - 7), fz = ((tz % 128) + 128) % 128;
     let X = X0 - half + step * 4 * blank;
     out.fill(BLACK, o, o + 4 * blank); o += 4 * blank;
     for (let x = 4 * blank; x < w - 4 * blank; x++, o++, X += step) {
-      const tx = Math.floor(X / 65536), tileX = Math.floor(tx / 128);
+      const tx = Math.floor(X / 65536), tileX = wrap(Math.floor(tx / 128), cx - 3);
       if (tileX < 0 || tileZ < 0 || tileX >= N || tileZ >= N) { out[o] = BLACK; continue; }
       const owner = b.owner[b.tileIdx(tileX, tileZ)];
       const t = (owner && owner !== 0xfe && tex[owner]) || art.board;
-      out[o] = t[fz * 128 + (tx - tileX * 128)];
+      out[o] = t[fz * 128 + (((tx % 128) + 128) % 128)];
     }
     out.fill(BLACK, o, o + 4 * blank);
   }
@@ -252,7 +258,9 @@ function drawSprites(ctx, game, art, ui, cam) {
       // activation loop, and a hit's frame, whose Alst 1002 names Damaged Posts.PICR (enslaver-2
       // 13800, a flail's hit on the home corner post).
       const img = f & 4 ? art.damaged : post ? (post.controller.alst === 1002 ? art.damagedPosts : poles.frames)[post.frame(pole)] : f & 1 ? poles.active : poles.planted;
-      add(slots.get(post) ?? -1, [px * 6, 0, py * 6], img, art.postPlace, b.owner[i], {}, true, post?.woken ?? true);
+      // A planted post draws at its Thing's position, which for the (0, 0) corner is (0.01, 0.01)
+      // (enslaver-1 17850, where the hundredth moves the corner post's edge by a pixel).
+      add(slots.get(post) ?? -1, post?.pos ?? [px * 6, 0, py * 6], img, art.postPlace, b.owner[i], {}, true, post?.woken ?? true);
     }
   }
   // MakeWhipPulse makes each of the Enslaver's nine whip pieces a PieceSprite showing Pulse.PICR,
