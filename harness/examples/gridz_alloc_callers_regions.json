@@ -1,0 +1,33 @@
+{
+ "bt1": {
+  "addr": "r1",
+  "deref": [
+   "0x8"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x9c350",
+   "code+0x9c3e0",
+   "code+0xa1428",
+   "code+0xa1440",
+   "code+0x9d790",
+   "code+0x9d7d0"
+  ]
+ },
+ "bt2": {
+  "addr": "r1",
+  "deref": [
+   "0x0",
+   "0x8"
+  ],
+  "size": 4,
+  "at": [
+   "code+0x9c350",
+   "code+0x9c3e0",
+   "code+0xa1428",
+   "code+0xa1440",
+   "code+0x9d790",
+   "code+0x9d7d0"
+  ]
+ }
+}
