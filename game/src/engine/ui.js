@@ -263,6 +263,8 @@ export class SelectorController extends Controller {
       return;
     }
     piece.selected = true;
+    // The KeyedCollection and its collection are made on the level's first add: 2 ids.
+    if (!this.listMade) { this.listMade = true; g.world.skipIds(2); }
     this.selected.push(piece);
   }
 

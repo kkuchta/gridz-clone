@@ -789,7 +789,7 @@ export class BreakerController extends WorkerController {
       g.board.destroyPost(px, py, true);
       this.target = null;
       this.checkState(r, g, 0x83a);
-      if (r.owner > 1) g.players[r.owner - 1]?.controller.postSpotAvailable?.(px, py);
+      if (r.owner > 1) g.players[r.owner - 1]?.controller.postSpotAvailable?.(g, px, py);
     }
     if (post.owner === 1) g.sound(SND.ENEMY_HACKER_ATTACK, r);
     else g.soundIfInScene(SND.HACKER_ATTACK, r);

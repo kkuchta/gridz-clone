@@ -21,7 +21,7 @@ import { Rng } from './rng.js';
 import { viewListTop, VIEW_LIST_SLOTS, VIEW_LIST_STEP } from './view-list.js';
 import { Heap, SIZE, ROBOT_CONTROLLER, block } from './heap.js';
 import { Board, tileCenter2World, world2Tile } from './board.js';
-import { World, Thing, Controller, AreaGrid, SensorController, ShadowController, BOX } from './thing.js';
+import { World, Thing, Controller, AreaGrid, SensorController, ShadowController, BOX, fastSin, fastCos } from './thing.js';
 import { makeCursor, makePalette, paletteButtonAt, inView, radarPoint, toolType, TOOL_POST, TOOL_SELECT, DEFAULT_ROBOT_CHOICES, viewRect, DEFAULT_CONTROLS, CTL } from './ui.js';
 
 const f32 = Math.fround;
@@ -91,6 +91,18 @@ class HomeEyesController extends Controller {
 // nothing to follow, so it never changes and never tests collisions.
 class IdleSensorController extends Controller {
   privateChange() { return false; }
+}
+
+// A FollowController on the camera at distance (0, -5, -12) in the camera's frame: on the title
+// screen, facing 180, play-1 logs it at (23.9994, 10, 5.6) for the camera at (24, 15, -6.4); in
+// play, at (45, 6, 33) and then (39, 6, 39) a pass after the camera reaches (45, 11, 45), (39, 11, 51).
+class CameraFollowController extends Controller {
+  constructor(camera) { super(); this.camera = camera; }
+  privateChange(t) {
+    const c = this.camera, a = c.rot[1], sn = fastSin(a), cs = fastCos(a);
+    t.pos = [f32(c.pos[0] + f32(-12 * sn)), f32(c.pos[1] - 5), f32(c.pos[2] + f32(-12 * cs))];
+    return true;
+  }
 }
 
 // Player piece (PlayerPieceSprite). Its controller is the human's UIPGController or an AI.
@@ -282,8 +294,11 @@ export class Game {
   /** @param {{ levels?: object[], [option: string]: any }} [options] */
   constructor({ levels, level = 0, seed = 1, sound = true, gameType = GAME.BASE, aiType = 2,
     rng = null, lastTime = 0, dt = 0, bulletSeeds = undefined, tokens = [0],
-    robotChoices = DEFAULT_ROBOT_CHOICES, timedPosts = false, blips = false, screenMode = 4, screen = undefined, controls = DEFAULT_CONTROLS, custom = null, resume = false } = {}) {
+    robotChoices = DEFAULT_ROBOT_CHOICES, timedPosts = false, blips = false, screenMode = 4, screen = undefined, controls = DEFAULT_CONTROLS, custom = null, resume = false, firstObjectId = undefined } = {}) {
     this.rng = rng ?? new Rng(seed);
+    // The object id counter at the first level's setup: 363 after ⌘O, New Game and OK; a capture
+    // that reached the game another way gives its own (play-1 and hacker-1 start at 364).
+    this.firstObjectId = firstObjectId;
     // GDCPrefs::GetScreenMode as the game reads it (the options screen's monitor, 2-6, after
     // Window::CheckScreenMode clamps it to the display's width / 160). It widens the piece's z
     // limits (ExpandLimits) as well as the view, so replays record it.
@@ -392,7 +407,7 @@ export class Game {
     const s = this.settings, size = s.boardSize;
     // The Thing list's capacity and the object id counter carry across levels.
     const old = this.world;
-    this.world = new World(old?.capacity, old?.nextId);
+    this.world = new World(old?.capacity, old?.nextId ?? this.firstObjectId);
     if (old?.wrapped) this.world.wrapped = true;
     const firstId = this.world.nextId;
     // TrailSprite's pool (0x100b8ac4), last in first out: BuildTrails(0x40) makes 1 + 64 trails.
@@ -445,7 +460,11 @@ export class Game {
     this.cursor.controller.makeRect(this.world, this.cursor);
     // MakePalette: 10 buttons, each drawing its door timer.
     this.palette = makePalette(this.rng, this.robotChoices, getRobotCost);
-    ui(0x11); for (let k = 0; k < 6; k++) ui(2); ui(0x24); for (let k = 0; k < 9; k++) ui(0x11);
+    // The first Sprite_gdc here follows the camera 5 below and 12 ahead (play-1's camera log), a
+    // pass behind since it updates first; it files at the camera's depth for draw order.
+    const follower = ui(0x11);
+    follower.controller = new CameraFollowController(this.camera);
+    for (let k = 0; k < 6; k++) ui(2); ui(0x24); for (let k = 0; k < 9; k++) ui(0x11);
     for (let k = 0; k < 30; k++) ui(2);
     // For each player: CreateHomeTile, then MakeRobot(0x37) at the home tile centre.
     for (const pl of this.players) {
@@ -455,10 +474,24 @@ export class Game {
     }
     this.makeTokens(s.tokens);
     ui(2); ui(2);
-    // Setup makes 1269 + 42n GDCObjects for n players, and 4t + 10 more for t > 0 tokens, Things
-    // and others; the ids the engine has not used go to the others (collisions.md "Object ids").
-    const ids = 1269 + 42 * this.players.length + (s.tokens > 0 ? 4 * s.tokens + 10 : 0);
+    // Setup's GDCObjects, Things and others; the ids the engine has not used go to the others
+    // (collisions.md "Object ids"). The art is made on first use and never freed, so a later level
+    // of the game makes only what is new to it: art for player numbers the game has not had (13
+    // each), and the token art on its first level with tokens. The area grid takes 1 + c² ids, and
+    // twice that on the first level (boards 8 and 32 confirmed).
+    const t = s.tokens, area = 1 + Math.trunc(size / 4) ** 2, art = this.artMade;
+    // MakePalette's first button from each robot's template makes that template's art (1 id); the
+    // first-level count includes the default three. A custom level makes no saved-game record (-1)
+    // and not the text line before the homes (-4).
+    const buttons = new Set(art?.buttons);
+    for (const r of this.robotChoices) if (r) buttons.add(r);
+    const buttonArt = buttons.size - (art?.buttons.size ?? 3);
+    const ids = buttonArt + (!art
+      ? 1259 + 2 * area + 42 * n + 4 * t + (t > 0 ? 10 : 0) - (this.custom ? 5 : 0)
+      : 604 + area + 29 * n + 4 * t + 13 * Math.max(0, n - art.players) + (t > 0 && !art.tokens ? 10 : 0));
+    this.artMade = { players: Math.max(n, art?.players ?? 0), tokens: t > 0 || !!art?.tokens, buttons };
     this.world.skipIds(((firstId + ids - this.world.nextId) & 0x7fff));
+    this.world.playing = true;
     this.board.tallyOwnedTiles();
   }
 
@@ -1257,6 +1290,7 @@ export class Game {
       // StopPiece @ 0x1008a840 sends 0x853 to every robot (types 0x28-0x36), in slot order.
       this.initSoundSet(1004);
       if (this.result.winner === 1) {
+        this.world.skipIds(47); // the summary's panels and text (one sample: 2 players)
         for (const t of [...this.world.each()]) if (t.type >= 0x28 && t.type < 0x37) t.controller?.checkState?.(t, this, 0x853);
         this.savePlayerTokens();
       }

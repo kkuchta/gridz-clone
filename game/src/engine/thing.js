@@ -144,14 +144,17 @@ export class AreaGrid {
 // counter for every GDCObject from launch that carries across levels: an object takes the counter
 // and advances it, masked to 0x7fff, so after 0x7fff comes 0, skipping ids still in use. Level 1's
 // first object gets 363 after ⌘O, New Game and OK (menus-2's object-ids.jsonl), the start used
-// here. Objects the engine does not make take ids too: level setup and each AI player's first
-// think skip them (Game.populate, AIController), but in-play events don't yet, so during play the
-// engine falls behind the original's count.
+// here. Objects the engine does not make take ids too, so they are skipped: the rest of level
+// setup (Game.populate), each AI player's first think and its lazy post-spot list (AIController),
+// the selector's list (UISelector) and the level summary. During play each Thing made takes 2,
+// itself and its controller; pooled bullets and trails take none (collisions.md "Object ids").
 export const FIRST_OBJECT_ID = 363;
 export class World {
-  constructor(capacity = 1024, nextId = FIRST_OBJECT_ID) { this.things = []; this.nextId = nextId; this.wrapped = false; this.grid = null; this.capacity = capacity; }
+  constructor(capacity = 1024, nextId = FIRST_OBJECT_ID) { this.things = []; this.nextId = nextId; this.wrapped = false; this.grid = null; this.capacity = capacity; this.playing = false; }
   // `id` is a new GDCObject id unless a pooled Thing (a trail, a bullet) comes back with its own.
-  add(thing, id = this.newId()) {
+  // Once setup has counted its ids (`playing`), a new Thing's controller takes the next id too.
+  add(thing, id) {
+    if (id === undefined) { id = this.newId(); if (this.playing) this.newId(); }
     thing.id = id;
     thing.alive = true;
     let i = thing.priority * (this.capacity >> 2);

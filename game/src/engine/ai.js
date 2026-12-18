@@ -450,15 +450,17 @@ export class AIController extends Controller {
   // ---- DoNothing, CheckPostSpots, Patrol, DoRandomMove ----
   doNothing(piece, g) { // @ 0x10062b80
     if (!this.underHackerAttack && piece.classCount(0) > 0) {
-      this.checkPostSpots();
+      this.checkPostSpots(g);
       if (this.patrolActive) this.doPatrol(piece, g); else this.buildPosts(piece, g);
     }
   }
-  checkPostSpots() { // @ 0x10064e60
-    this.postSpots ??= [];
+  // CheckPostSpots and PostSpotAvailable make the list (+0x18c) on first use in a level: 1 id.
+  spots(g) { if (!this.postSpots) { this.postSpots = []; g.world.skipIds(1); } return this.postSpots; }
+  checkPostSpots(g) { // @ 0x10064e60
+    this.spots(g);
     if (!this.patrolActive && this.postSpots.length > 0) { this.patrol = this.postSpots.shift(); this.patrolActive = true; }
   }
-  postSpotAvailable(x, z) { (this.postSpots ??= []).push([x, z]); } // @ 0x10064f50
+  postSpotAvailable(g, x, z) { this.spots(g).push([x, z]); } // @ 0x10064f50
   doPatrol(piece, g) { // Patrol @ 0x10064610; dx/dx makes every step +1
     let [x, z] = world2Tile(piece.pos);
     let dx = s16(x - this.patrol[0]), dz = s16(z - this.patrol[1]);

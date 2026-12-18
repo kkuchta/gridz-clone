@@ -361,11 +361,17 @@ const finalChoices = row => {
 };
 const nextLevel = lastOptions ? { tokens: [lastOptions.aa8], robotChoices: finalChoices(lastOptions).map(typeOfButton) } : {};
 const GAME_LEVEL = afterOptions ? LEVEL + 1 : LEVEL;
+// The object id counter at the first level's setup: the first object an id log shows, which is
+// made as setup starts (play-1 and hacker-1 start at 364, not 363).
+const idLog = ['setup-object-ids.jsonl', 'play-object-ids.jsonl'].map(readJsonl).find(l => l.length) ?? [];
+// Hacker Blips was ticked on the setup screen when the capture logs a blip being made.
+const BLIPS = readJsonl('blips.jsonl').some(r => r.hook === 'PowerGridGame::MakeHackerBlip');
+const FIRST_ID = afterOptions ? undefined : idLog.find(r => r.hook === 'GDCObjectCtor')?.id;
 function setUp(menuDraws) {
   const rng = new Rng(1);
   for (let i = 0; i < menuDraws; i++) rng.random('menus');
   rng.trace = [];
-  const g = new Game({ levels, level: GAME_LEVEL, aiType: AI_TYPE, sound: true, rng, screenMode: SCREEN_MODE, screen: SCREEN,
+  const g = new Game({ levels, level: GAME_LEVEL, aiType: AI_TYPE, sound: true, rng, screenMode: SCREEN_MODE, screen: SCREEN, firstObjectId: FIRST_ID, blips: BLIPS,
     lastTime: game[0].lastTime, ...(custom ? { custom: custom.custom, tokens: custom.tokens } : {}), ...nextLevel });
   if (g.options && custom) { g.options = null; g.robotChoices = custom.robotChoices; g.initSoundSet(1000); g.loadLevel(0); }
   const ok = rng.trace.every((t, i) => t[3] === allPre[menuDraws + i]) && before === menuDraws + rng.trace.length;
@@ -572,6 +578,12 @@ for (const r of allocRows) {
   if (r.hook === 'delete' && r.lr === 'code+0x89134') theirHeap.push([r.frame, 'free', r.addr]);
 }
 const ourHeap = [];
+// The object id counter (play-object-ids.jsonl): each pass's ChangeTime logs it as the pass's
+// clock is read, which the engine's counter before the same pass must equal. A level's first
+// ChangeTime runs while its setup is still making objects, so that pass is not checked.
+const idsAt = new Map();
+for (const r of readJsonl('play-object-ids.jsonl')) if (r.hook === 'ChangeTime' && !idsAt.has(r.now)) idsAt.set(r.now, r.counter);
+let firstIds = null;
 for (let i = 0; i < game.length && i < maxFrames; i++) {
   const f = game[i];
   g.heap.log = [];
@@ -585,6 +597,10 @@ for (let i = 0; i < game.length && i < maxFrames; i++) {
   let blades = [];
   // DoClick counts from launch, menu clicks included, so the thaw comes from clicks.jsonl.
   if (thaw && doClicks[thaw.hit - 1]?.icount < f.icount) frozen = false;
+  if (i > 0 && !levelStarts.includes(i) && idsAt.has(f.now) && firstIds === null && idsAt.get(f.now) !== g.world.nextId) {
+    firstIds = i;
+    console.log(`object ids differ before frame ${i}: capture counter ${idsAt.get(f.now)}, engine ${g.world.nextId}`);
+  }
   g.step({ now: f.now, ...f.input }, gg => {
     for (const t of gg.world.each()) drawnSel.set(t, !!t.selected);
     blades = [...gg.world.each()].filter(t => t.controller?.constructor.name === 'BladeController').map(t => [...t.pos]);
@@ -776,6 +792,7 @@ if (robotStates.size) console.log(firstState === null ? `robot states match (${r
 if (cam.length) console.log(firstPos === null ? 'robot positions match' : `robot positions first differ at game frame ${firstPos}`);
 if (cam.length) console.log(firstCam === null ? 'camera positions match' : `camera positions first differ at game frame ${firstCam}`);
 if (passes.length) console.log(firstUi === null ? 'tool and cursor match' : `tool or cursor first differs at game frame ${firstUi}`);
+if (idsAt.size) console.log(firstIds === null ? 'object ids match' : `object ids first differ before game frame ${firstIds}`);
 if (passes.length && plantsLogged) console.log(firstPlant === null ? 'planted posts match' : `planted posts first differ at game frame ${firstPlant}`);
 let firstHeap = null;
 if (allocFile) {
@@ -802,14 +819,14 @@ if (game.some(f => f.bullets)) console.log(firstBullet === null ? `all ${game.re
 if (!passes.length && cam.some(c => c.woken)) console.log(firstCursor === null ? 'the 3D cursor is where the capture wakes it' : `the 3D cursor first differs at game frame ${firstCursor}`);
 if (per.some((_, i) => game[i]?.sites)) console.log(firstSite === null ? 'draw call sites match' : `draw call sites first differ at game frame ${firstSite}`);
 if (learnSites) writeFileSync(SITES_PATH, JSON.stringify(Object.fromEntries(Object.entries(SITES).sort()), null, 0).replace(/\],/g, '],\n') + '\n');
-if (firstSite !== null || firstCursor !== null || firstMade !== null || firstBullet !== null || firstSeed !== null || firstSpin !== null || firstBlade_ !== null || firstHeap !== null || firstBad !== null || firstPos !== null || firstCam !== null || firstUi !== null || firstPlant !== null || firstSel !== null || firstState !== null) process.exitCode = 1;
+if (firstSite !== null || firstCursor !== null || firstMade !== null || firstBullet !== null || firstSeed !== null || firstSpin !== null || firstBlade_ !== null || firstHeap !== null || firstBad !== null || firstPos !== null || firstCam !== null || firstUi !== null || firstPlant !== null || firstIds !== null || firstSel !== null || firstState !== null) process.exitCode = 1;
 console.log(firstBad === null ? `all ${Math.min(game.length, maxFrames)} frames match` : `first divergence at game frame ${firstBad}`);
 // --save-replay <file> writes the capture's game passes as a replay the browser can load
 // (game/?replay=<file>&tick=<T>), each tagged with the capture tick it ran at, so the clone can
 // be drawn at the moment of any screenshot in frames/.
 const saveAt = args.indexOf('--save-replay');
 if (saveAt >= 0) {
-  const header = { seed: 1, sound: true, level: GAME_LEVEL, ...nextLevel, aiType: AI_TYPE, lastTime: game[0].lastTime, screenMode: SCREEN_MODE, screen: SCREEN,
+  const header = { seed: 1, sound: true, level: GAME_LEVEL, ...nextLevel, aiType: AI_TYPE, lastTime: game[0].lastTime, screenMode: SCREEN_MODE, screen: SCREEN, firstObjectId: FIRST_ID, blips: BLIPS,
     menuDraws: SETUP_BEFORE, ...(energyPoke ? { p2Energy: parseInt(energyPoke.bytes, 16) } : {}),
     ...(typePokes.length ? { robotTypes: Object.fromEntries(typePokes.map(p => [p.hit, parseInt(p.bytes, 16)])) } : {}) };
   const out = game.map(f => ({ now: f.now, ...f.input, tick: f.cam?.tick }));
