@@ -1,7 +1,7 @@
 // PowerGridGame: level setup and the per-frame simulation step. Rendering never writes here.
 //
 // A replay is a session header plus one record per pass of the original event loop:
-//   header: { seed, sound, level, gameType, aiType, timedTicks, bulletSeeds? }
+//   header: { seed, sound, level, gameType, aiType, bulletSeeds? }
 //   (bulletSeeds: the bullet pool's 50 starting seeds, for a level a capture reached by winning)
 //   frame:  { now, keys?, mouse?, click?, down?, cmds?, nextLevel? }
 // `now` is TickCount() for the pass. The controller clock (Controller::ChangeTime @ 0x1005d7d0)
@@ -280,7 +280,7 @@ class Post extends Thing {
 export class Game {
   /** @param {{ levels?: object[], [option: string]: any }} [options] */
   constructor({ levels, level = 0, seed = 1, sound = true, gameType = GAME.BASE, aiType = 2,
-    timedTicks = 18000, rng = null, lastTime = 0, dt = 0, bulletSeeds = undefined, tokens = [0],
+    rng = null, lastTime = 0, dt = 0, bulletSeeds = undefined, tokens = [0],
     robotChoices = DEFAULT_ROBOT_CHOICES, timedPosts = false, blips = false, screenMode = 4, custom = null, resume = false } = {}) {
     this.rng = rng ?? new Rng(seed);
     // GDCPrefs::GetScreenMode as the game reads it (the options screen's monitor, 2-6, after
@@ -296,7 +296,6 @@ export class Game {
     this.gameType = gameType;
     this.aiType = aiType;
     this.levels = levels;
-    this.timedTicks = timedTicks;
     this.timedPosts = timedPosts; // the setup screen's Timed Nodes box (Board::SetTimedPosts)
     this.blips = blips; // its Hacker Blips box (PostSprite::SetPostBlipState)
     // +0xa78, the token bank: item p - 1 is what player p carries into the next level. A new game
@@ -331,7 +330,9 @@ export class Game {
     this.movedHome = false;     // +0xbf5, MovePlayerToHomeTile has run
     this.result = null;         // { winner } once +0xa5c is set
     this.warning = false;       // +0x369
-    this.timer = this.gameType === GAME.TIMED ? this.timedTicks : 0; // GetGameTimer; start value not read yet
+    // StartGame @ 0x1002c000: a timed game's clock (+0x338) starts at (trunc(size / 8)² + 1) · 3600
+    // ticks: 7200 on 8 tiles, 18000 on 16, 61200 on 32.
+    this.timer = this.gameType === GAME.TIMED ? (Math.trunc(this.settings.boardSize / 8) ** 2 + 1) * 3600 : 0;
     this.state = STATE.PLAYING;
     this.gauges = [1, 1, 1, 1, 1]; // the Console coil's five AnimGauge ratios (+0x156), 1.0 when built
     this.bulletSeeds = bulletSeeds; // the pool's 50 starting seeds, when a capture gives them
@@ -1066,9 +1067,10 @@ export class Game {
   }
   robotBoomer(R, B) { if (R.owner !== B.owner) B.controller.doBoom = true; this.robotRobot(R, B); }
   strikerBoomer(S, B) { if (S.owner !== B.owner) B.controller.doBoom = true; this.strikerRobot(S, B); }
-  // Boomer_Boomer @ 0x1008acb0 runs only from one side (a heap address compare); ids stand in.
+  // Boomer_Boomer @ 0x1008acb0 runs only when A's address is above B's (`cmplw r29, r30; ble`
+  // at 0x1008acc8, unsigned).
   boomerBoomer(A, B) {
-    if (!(B.id < A.id)) return;
+    if (!(A.addr > B.addr)) return;
     if (A.owner !== B.owner) { A.controller.doBoom = true; B.controller.doBoom = true; }
     this.robotRobot(A, B);
   }

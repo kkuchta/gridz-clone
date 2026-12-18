@@ -9,7 +9,7 @@ export const T = {
   STRIKER1: 0x2d, STRIKER5: 0x31,
   HACKER1: 0x32, HACKER5: 0x36,
   HOME: 0x37,
-  PLAYER: 0xa3, // PlayerPieceSprite::__ct sets type 0xa3
+  PLAYER: 0x13, // PlayerPieceSprite::__ct sets type 0x13 (0xa3 is its class)
 };
 
 export const isBuilder = t => t >= 0x28 && t <= 0x2c;
