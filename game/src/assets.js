@@ -199,6 +199,7 @@ export async function loadArt() {
   // FlailPieceSprite::InitFlailImages: Hacker 5's rotor and its flail chain.
   put(sheet('HeloBlades.PICR'), s => { art.heloBlades = s; });
   put(sheet('Hacker5Chain.PICR'), s => { art.flailChain = s; });
+  put(sheet('ShadowDither.PICR'), s => { art.shadow = s; }); // Builder 5's and Hacker 5's shadow
   put(Promise.all([1000, 1001, 1002, 1003].map(id => image(`${COMMON}/HackerBlip.PICR/PICT/${id}.png`))), f => { art.blip = f; });
   put(sheet('RectSelection.PICR'), s => { art.rectMark = s; }); // the selection rectangle's markers
   put(controlArt('Trail Control', Object.keys(TRAIL_SCRIPT.alst)), l => { art.trails = l; }); // sparks, fire, debris

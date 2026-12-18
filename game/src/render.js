@@ -214,6 +214,13 @@ function drawSprites(ctx, game, art, ui, cam) {
     const slot = slots.get(t);
     if (whip.has(t)) add(slot, t.pos, art.pulse.frames[0], art.pulse, t.owner, { center: true });
     else if (t.token) add(slot, t.pos, art.token.frames[0], art.token, t.tokenOwner ?? 0); // TokenController's owner colour
+    // MakeRobot gives Builder 5 and Hacker 5 a shadow (T.SHADOW, which its ShadowController keeps
+    // on the ground under the robot while it runs; it is not always-update, so it shows only while
+    // woken): an UnderSprite centred on its point (mode 0x11) showing Shadow Control's Alst 1000,
+    // ShadowDither.PICR in mode 0x24. UnderSprite::Project @ 0x10085bc0 swaps the z it files by
+    // for a constant (TOC -0x1bfd) and AddToScene puts the real one back for drawing; the
+    // constant files it behind every sprite (enslaver-2 13800, under its Hacker 5).
+    else if (t.type === T.SHADOW) { if (art.shadow) add(slot, t.pos, art.shadow.frames[0], art.shadow, 0, { center: true, ground: true }, true, t.woken); }
     // The Select tool's rectangle: MakeRectSegments' 12 Sprite_gdc markers showing
     // RectSelection.PICR centred on their points, in the scene whenever ShowSelectionRect shows
     // them (hacker-1 12900's yellow balls).
@@ -316,12 +323,14 @@ function drawSprites(ctx, game, art, ui, cam) {
   list.sort((a, b) => a.slot - b.slot);
   const used = new Set();
   for (const s of list) {
+    if (s.ground) continue;
     let i = ((((Math.trunc(Math.fround(65536 * Math.fround(-s.z))) + 0x40000001) >>> 0) >>> 14) & 0x7ff);
     while (used.has(i)) i++;
     used.add(i);
     s.at = i;
   }
-  list.sort((a, b) => a.at - b.at);
+  // Shadows (UnderSprites, filed by a constant far z) draw first, in Thing order.
+  list.sort((a, b) => Number(!!b.ground) - Number(!!a.ground) || (a.ground ? 0 : a.at - b.at));
   ctx.save();
   ctx.beginPath(); ctx.rect(0, VIEW_Y, W, VIEW_H); ctx.clip();
   for (const s of list) {
