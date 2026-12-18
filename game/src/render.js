@@ -802,10 +802,11 @@ function drawBall(ctx, game, art) {
   }
   // RedBallDirect draws into its own 100 × 100 offscreen and copies it to the window whole. The
   // offscreen is never cleared, so a shut ball draws its frame (mode 0x24) over what the last open
-  // pass left (hacker-1 13200).
+  // pass left (hacker-1 13200). It starts out holding RedBallBase, so the shut ball's see-through
+  // rim shows the base's dark red, not black, from a level's start (67 pixels in nearly every frame).
   if (!b.off) {
     b.off = document.createElement('canvas'); b.off.width = b.off.height = 100;
-    const o = b.off.getContext('2d'); o.fillStyle = '#000'; o.fillRect(0, 0, 100, 100);
+    const o = b.off.getContext('2d'); o.fillStyle = '#000'; o.fillRect(0, 0, 100, 100); o.drawImage(tinted(art.ballBase, 1), 0, 0);
   }
   const o = b.off.getContext('2d');
   o.imageSmoothingEnabled = false;
