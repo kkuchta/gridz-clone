@@ -3,7 +3,9 @@
 Replay an allocs.jsonl through a model of the MSL large-block heap (next-fit per chunk).
 Only chunks created during the log are modelled (they start empty). Each logged large `new`
 that lands in a modelled chunk is checked against the prediction, then the observed result is
-forced into the model so later predictions start from the true state as far as the log shows it."""
+forced into the model so later predictions start from the true state as far as the log shows it.
+When the log has `malloc`/`free` rows (which include every `new`/`delete`), those are replayed
+instead, so direct malloc callers are modelled too."""
 import json, sys, collections
 recs = [json.loads(l) for l in open(sys.argv[1])]
 verbose = len(sys.argv) > 2
@@ -65,6 +67,13 @@ class Chunk:
             s.unlink(nb)
             if s.rover is None: s.rover = blk
 
+# A malloc row is stamped at entry, so it precedes the NewPtr row of the chunk it creates; swap them.
+for i in range(len(recs) - 1):
+    r, q = recs[i], recs[i + 1]
+    if r['hook'] in ('malloc', 'new') and q['hook'] == 'NewPtr' and \
+            int(q['result'], 16) <= int(r['result'], 16) < int(q['result'], 16) + q['size']:
+        recs[i], recs[i + 1] = q, r
+ALLOC, FREE = ('malloc', 'free') if any(r['hook'] == 'malloc' for r in recs) else ('new', 'delete')
 chunks = []
 live = {}                     # user addr -> (chunk, blocksize)
 stat = collections.Counter(); bad = []
@@ -75,7 +84,7 @@ for r in recs:
     elif h == 'DisposePtr':
         a = int(r['addr'], 16)
         chunks = [c for c in chunks if c.base != a]
-    elif h == 'new' and r['size'] >= 0x4d:
+    elif h == ALLOC and r['size'] >= 0x4d:
         a = int(r['result'], 16); blk = a - 8; z = bs(r['size'])
         c = next((c for c in chunks if c.contains(a)), None)
         if c is None: stat['untracked chunk'] += 1; continue
@@ -83,10 +92,10 @@ for r in recs:
         if p == blk: stat['predicted'] += 1
         else:
             stat['mispredicted'] += 1
-            bad.append((r['tick'], r['lr'], r['size'], hex(a), hex(p + 8) if p else None))
+            bad.append((r['tick'], r.get('callers', [r.get('lr')])[0], r['size'], hex(a), hex(p + 8) if p else None))
         if not c.take(blk, z): stat['conflict (model thinks occupied)'] += 1
         live[a] = (c, z)
-    elif h == 'delete':
+    elif h == FREE:
         a = int(r['addr'], 16)
         if a in live:
             c, z = live.pop(a)

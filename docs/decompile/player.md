@@ -188,3 +188,42 @@ In the next `Update`, the frame runs in this order:
 4. When a pressed Thing is released (`+0x3e` cleared by `StillDown` being false), `Game::Update` takes its command (`ClickSelf`, vtable slot 0x40), sends it 0x57b, clears `+0x26`, and runs the command through `CheckState`. A palette button selects its tool this way, through method 0x515, which sets `+0x2f8` and plays 0x6983.
 
 So a board click is **one-shot**. It buys in the first `Update` after the event is handled, or never. The purchase runs after that frame's `UpdateThings`, so the new robot first moves in the next frame. The game has no queue or timer that holds a click back. In play-1 the wrench was picked at 10609–10612 and took effect at the end of frame 562 (tick 10646), before the board click at 10659. A purchase in frame 567 (tick 10746) therefore means one of two things: the mouseDown reached the game (`DoClick` or ISp) only just before frame 567, or something else triggered the tool then. Neither the game code nor the capture settles which. Hooks at `Game::DoClick` (`code+0x26ff0`), `PowerGridGame::HandleISpEvent` (`code+0x454a0`), and `PlayerMakeRobot` (`code+0x32e20`) on a replay of play-1 would show it. Until then, a clone should apply a click in the frame when the capture shows its effect, not the frame of the button press.
+
+## A rectangle drag selects the player's robots whose boxes touch it
+
+**A robot is selected when it belongs to player 1 and its collision box overlaps the dragged ground rectangle in the frame the button comes up.** The selected flag is `PieceSprite+0x14a` (`SetSelect` @ `0x1008a0f0`, `GetSelect` @ `0x1008a490`). The list is a `KeyedCollection` at `UIPGSelector+0xf8`, keyed by object ID. The cursor's controller is the `UIPGSelector`, and `Game+0x264` points to it.
+
+### Starting a drag needs the selection tool and empty ground
+
+A board click fires the current tool (see above). Only state 0x743, the selection tool (palette state 0x711 picks it), runs method 0x516, which calls `UIPGSelector::StartDrag` @ `0x10074c00` and stores its result (always 1) in `Game+0x368`. Holding Option (KeyMap byte 7, bit 2) sends method 0x516 directly, whatever the tool. With any other tool, a drag is just a click.
+
+`StartDrag` sets `+0xe8` (dragging). Then:
+
+- If `+0xe0` holds a robot, the cursor was touching one of the player's robots (`Cursor_Robot`, kept while within 3 units; [collisions.md](collisions.md)). The drag selects that robot and becomes a guide drag that aims it. No rectangle.
+- Otherwise, unless the game is over (`+0xea`), it stores the cursor's ground position in `+0x104` as the first corner, sets `+0xf7` (rectangle mode), and clears the selection.
+
+`UnselectPieces` does nothing while Shift (KeyMap byte 7, bit 0) is held, so Shift adds to the selection.
+
+### Each frame the rectangle is rebuilt, and collisions refill the selection
+
+While `+0xe8` is set, the cursor's `UIGroundLocation::PrivateChange` calls `EndDrag(0)` after it moves the cursor, which runs `HandleDragRect(0)` @ `0x100753e0`:
+
+```text
+(x1, z1) = cursor position if the mouse is in view (+0xe9), else the last stored corner (+0x110, +0x118)
+dx = x1 - x0;  dz = z1 - z0                       // (x0, z0) = +0x104, +0x10c
+cx = min(x0, x1) + 0.5·|dx|;  cz = min(z0, z1) + 0.5·|dz|     // f32 each step
+sensor.MoveTo(cx, 0, cz)
+sensor box: lo = -(0.5·|dx|, 8, 0.5·|dz|), hi = +(0.5·|dx|, 8, 0.5·|dz|)
+UnselectPieces()                                  // unless Shift
+ShowSelectionRect(): sensor type 0x19, visible, always changes
+```
+
+The sensor (`+0x120`, made by `MakeSelectionRectSensor` with `Maker` 0xad/0x49) follows the cursor. As type 0x19 it is tested against every Thing in the global list in that frame's collision pass. For each robot it overlaps, `Sensor_Sprite` calls the cursor controller's `PossibleTarget`. That function ignores robots whose owner is not 1. While dragging, it calls `CheckForAnotherSelection`, which in rectangle mode calls `SelectPiece(robot, 0)`: set `+0x14a`, add to the list.
+
+A robot's box is `pos + (−1, −0.1, −1)` to `pos + (1, 3.5, 1)`, and the test is inclusive, so **a robot is selected when |robot.x − cx| ≤ 0.5·|dx| + 1 and |robot.z − cz| ≤ 0.5·|dz| + 1** (with the f32 box corners). A robot only needs to touch the rectangle, not lie inside it. The robot state 0x3e9 check applies only to the hover target, not to rectangle selection.
+
+The rectangle has no effect in the press frame. `StartDrag` runs after that frame's collisions, and the sensor stays type 0 until the next frame's `HandleDragRect`.
+
+### Releasing keeps the last frame's selection
+
+In the release frame, the cursor's update runs `EndDrag(0)` once more: it clears the selection, and the collision pass refills it from the final rectangle. After the update, `PowerGridGame::PrivateUpdate` sees `+0x368` set and `StillDown` false and sends 0x57b. Method 0x532 clears `+0x368` and calls `EndDrag(1)`, whose `HandleDragRect(1)` moves the sensor once more, clears `+0xe8`, and hides the sensor (type 0) without clearing the selection. `EndDrag` then clears `+0xf7`. So the selection is the set of robots the rectangle touched in the release frame.
