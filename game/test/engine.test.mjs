@@ -8,7 +8,7 @@ import { DEFAULT_CONTROLS } from '../src/engine/ui.js';
 import { runReplay } from '../src/engine/replay.js';
 import { Rng } from '../src/engine/rng.js';
 import { fireObject } from '../src/engine/bullets.js';
-import { FrontIds } from '../src/front-ids.js';
+import { FrontIds, FRONT_IDS } from '../src/front-ids.js';
 
 const levels = parseLevels(readFileSync(LEVELS_PATH));
 
@@ -313,18 +313,27 @@ test('level setup and each AI player\'s first think take the original\'s count o
 });
 
 test('the front end brings level 1 to the original\'s first object id on each logged path', () => {
-  // menus-2: launch, the title and the main menu take ids 1-291, New Game's player screen
-  // 292-362, so level 1's first object is 363. play-1 and hacker-1 reach it at 364 on the same
-  // clicks (a hover the front end does not model yet); a game given that start takes 364 + 1375.
-  const ids = new FrontIds();
-  ids.launch(); ids.newGame();
-  assert.equal(ids.next, 363);
-  const g = new Game({ levels, level: 0, aiType: 2, firstObjectId: ids.next });
-  assert.equal(g.world.nextId, 363 + 1375);
-  assert.equal(new Game({ levels, level: 0, aiType: 2, firstObjectId: 364 }).world.nextId, 364 + 1375);
-  // Quit takes 116 after the game's last id (menus-2: 1817-1932).
-  ids.leaveGame(g);
-  assert.equal(ids.next, 363 + 1375 + 116);
+  // collisions.md's front-end table: launch to the first main menu takes 291 ids and New Game's
+  // player screen 71, so menus-2's ⌘O, New Game, OK starts level 1 at 363. play-1 takes the same
+  // path, but its pointer crosses Custom Level, whose help text (39 characters) is longer than
+  // the menu's default (33) and rebuilds the line: 364. New Game's own (31) is shorter.
+  const path = hovers => {
+    const ids = new FrontIds();
+    ids.screen(FRONT_IDS.launch, 'Make your choice and click on it.');
+    for (const h of hovers) ids.helpText(h);
+    ids.screen(FRONT_IDS.newGame, 'x'.repeat(51));
+    return ids;
+  };
+  const custom = 'Click here to setup and play any level.', newGame = 'Click here to start a new game.';
+  assert.equal(path([newGame]).next, 363);
+  assert.equal(path([newGame, custom, newGame, custom]).next, 364);
+  const g = new Game({ levels, level: 0, aiType: 2, firstObjectId: 364 });
+  assert.equal(g.world.nextId, 364 + 1375);
+  // A name longer than the line's 34-character template rebuilds it (menus-1); Quit's return to
+  // the main menu takes 115 after the game's last id.
+  const ids = path([]); ids.nameText('x'.repeat(34)); assert.equal(ids.next, 363);
+  ids.nameText('x'.repeat(41)); assert.equal(ids.next, 364);
+  ids.leaveGame(g); ids.screen(FRONT_IDS.menu); assert.equal(ids.next, 364 + 1375 + 115);
 });
 
 test('the scrolling keys come from the control table, which an input can replace mid-game', () => {

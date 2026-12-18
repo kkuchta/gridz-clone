@@ -12,9 +12,9 @@ import { Recorder, runReplay } from './engine/replay.js';
 import { Rng } from './engine/rng.js';
 import { GAME } from './engine/constants.js';
 import { loadArt, loadCustomArt, loadSavedArt, loadHelpArt, loadLoadingPicture, loadMenuArt, loadOptionsArt, loadOptionsScreenArt, loadSetupArt, loadTitleArt, robotLists, setPlayerLooks } from './assets.js';
-import { MainMenu, SetupScreen, OptionsScreen, HelpScreen, CustomLevelScreen, SavedGameScreen, NameDialog } from './menus.js';
+import { MainMenu, SetupScreen, OptionsScreen, HelpScreen, CustomLevelScreen, SavedGameScreen, NameDialog, helpLine } from './menus.js';
 import { listSaves, createSave, writeSave } from './saves.js';
-import { FrontIds } from './front-ids.js';
+import { FrontIds, FRONT_IDS } from './front-ids.js';
 import { MenuBar, loadMenuBarArt, drawPaused, MENU_BAR_CANVAS, AboutDialog, loadAboutArt } from './menubar.js';
 import { Sound, loadSoundSets, SET, SOUND } from './sound.js';
 import { renderView, renderConsole, renderCustom, renderSaved, renderNameDialog, customBoard, renderHelp, renderLoading, renderMenu, renderOptions, renderOptionsScreen, optionsMonitor, renderSetup, renderTitle, summaryButtons, TitleSequence, setScreenMode, renderMenuBarConsole, W, H, viewRows } from './render.js';
@@ -110,7 +110,7 @@ let saved = null;
 let nameDialog = null;
 // ChangePlayerName: OK with some text renames the player; Cancel or an empty answer keeps the name.
 function closeNameDialog(b) {
-  if (b === 'ok' && nameDialog.text && setup) { setup.name = nameDialog.text; localStorage.setItem('gridz.name', setup.name); }
+  if (b === 'ok' && nameDialog.text && setup) { setup.name = nameDialog.text; localStorage.setItem('gridz.name', setup.name); frontIds?.nameText(setup.name); }
   nameDialog = null;
 }
 // The campaign's save file (PowerGridGame +0xbc6): made by New Game, picked on Saved Game, none
@@ -128,16 +128,17 @@ async function endTitle() {
   titleSeq = null; showLoading();
   art = await artLoad; let c, l; [menuArt, setupArt, prefsArt, helpArt, c, l] = await menuArtLoad;
   customArt = { ...setupArt, ...c }; savedArt = { ...setupArt, ...l };
-  if (!frontIds) { frontIds = new FrontIds(); frontIds.launch(); }
+  frontIds ??= new FrontIds();
   toMenu();
 }
 // The object id counter the front end has reached (front-ids.js); null when the page skipped
 // the title (?level), where a game starts at 363 as after ⌘O, New Game and OK.
 /** @type {FrontIds | null} */
-let frontIds = null;
+let frontIds = null, menusShown = 0;
 function toMenu() {
   if (game) lastBank = game.tokenBank[0] ?? 0;
   if (game && frontIds) frontIds.leaveGame(game);
+  frontIds?.screen(menusShown++ ? FRONT_IDS.menu : FRONT_IDS.launch, menuArt.helpLine);
   paused = false; // ClearGame
   useScreenMode(4);
   game = null; setup = null; prefs = null; help = null; custom = null; saved = null; menu = new MainMenu(); menuT0 = performance.now(); menuLast = 0; }
@@ -287,6 +288,13 @@ function cursorShape() {
     : help ? help.hit(helpArt, p) : custom ? custom.hit(customArt, customBoard(customArt, custom), p) : saved ? saved.hit(savedArt, p) : undefined;
   // CheckHelpLine reads the same hovered Thing.
   if (screen) screen.hover = hit;
+  // CheckHelpLine shows the hovered control's text, which takes an id when it is the longest yet.
+  if (frontIds) {
+    if (menu) frontIds.helpText(helpLine(menu, 'menu', menuArt.hoverHelp, menuArt.helpLine));
+    else if (setup) frontIds.helpText(helpLine(setup, 'setup', setupArt.setupHover, setupArt.helpLine));
+    else if (custom) frontIds.helpText(helpLine(custom, 'custom', customArt.customHover, customArt.customHelp));
+    else if (saved) frontIds.helpText(helpLine(saved, 'saved', savedArt.savedHover, savedArt.savedHelp));
+  }
   if (hit !== undefined) return hit ? 'hand' : 'arrow';
   if (game && !game.options) {
     const m = /** @type {[number, number]} */ ([p[0], p[1] + MENU_BAR]);
@@ -415,7 +423,14 @@ addEventListener('mouseup', e => {
   if (controlsDialog) { const b = controlsDialog.release([sx, sy]); if (b) closeControls(b); return; }
   if (nameDialog) { const b = nameDialog.release([sx, sy]); if (b) closeNameDialog(b); return; }
   if (help) {
+    const was = { view: help.view, page: help.page };
     const b = help.release(helpArt, [sx, sy]);
+    // How To Play's pages and the hub each make their own text and pictures (front-ids.js).
+    if (frontIds && help.view === 'hub' && was.view === 'page') frontIds.screen(FRONT_IDS.helpHub);
+    else if (frontIds && help.view === 'page' && help.set === 1066) {
+      if (was.view === 'hub' || help.page > was.page) frontIds.screen(FRONT_IDS.howTo[help.page - 1] ?? 0);
+      else if (help.page < was.page) frontIds.screen(FRONT_IDS.helpPrev);
+    }
     if (b === 'menu') toMenu();
     else if (b === 'credits') { sound.useSet(SET.TITLE); sound.play(SOUND.ROAR); } // ShowCredits
     return;
@@ -471,15 +486,18 @@ canvas.addEventListener('mousedown', e => {
   // Menu points are window points (the canvas is the window).
   if (menu && e.button === 0) {
     const b = menu.hit(menuArt, [sx, sy]);
-    if (b === 'saved') { menu = null; menuT0 = performance.now(); menuLast = 0; saved = new SavedGameScreen(listSaves()); }
+    if (b === 'saved') { menu = null; frontIds?.screen(FRONT_IDS.saved, savedArt.savedHelp); menuT0 = performance.now(); menuLast = 0; saved = new SavedGameScreen(listSaves()); }
     else if (b === 'custom') {
-      menu = null; menuT0 = performance.now(); menuLast = 0;
+      menu = null; menuT0 = performance.now(); menuLast = 0; frontIds?.screen(FRONT_IDS.custom, customArt.customHelp);
       custom = new CustomLevelScreen({ ...gameOptions, boardSize: lastBoardSize, tokens: lastBank ?? paramTokens() });
     }
-    else if (b === 'new') { menu = null; frontIds?.newGame(); setup = new SetupScreen(localStorage.getItem('gridz.name') || 'Player'); }
+    else if (b === 'new') {
+      menu = null; frontIds?.screen(FRONT_IDS.newGame, setupArt.helpLine);
+      setup = new SetupScreen(localStorage.getItem('gridz.name') || 'Player'); frontIds?.nameText(setup.name);
+    }
     else if (b === 'quit') { menu = null; toTitle(); }
-    else if (b === 'options') { menu = null; prefs = new OptionsScreen(fxLevel(), screenMode()); menuT0 = performance.now(); menuLast = 0; }
-    else if (b === 'help') { menu = null; help = new HelpScreen(); menuT0 = performance.now(); menuLast = 0; }
+    else if (b === 'options') { menu = null; frontIds?.screen(FRONT_IDS.options); prefs = new OptionsScreen(fxLevel(), screenMode()); menuT0 = performance.now(); menuLast = 0; }
+    else if (b === 'help') { menu = null; frontIds?.screen(FRONT_IDS.helpHub); help = new HelpScreen(); menuT0 = performance.now(); menuLast = 0; }
     return; // Net Play is not ported.
   }
   if (help) { if (e.button === 0) help.pressed = help.hit(helpArt, [sx, sy]); return; }
