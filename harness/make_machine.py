@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Builds a machine with a bigger display from harness/work's machine, with no person at VNC.
 
-usage: python3 harness/make_machine.py WIDTHxHEIGHT --menu-y Y --icon X,Y
+usage: python3 harness/make_machine.py WIDTHxHEIGHT --menu-y Y --icon X,Y [--rtc-base T --name NAME]
        python3 harness/make_machine.py WIDTHxHEIGHT --menu-y Y   (stops at the new desktop: WORK/desktop.png)
        python3 harness/make_machine.py WIDTHxHEIGHT --inspect
 
@@ -24,8 +24,10 @@ ap.add_argument("size")
 ap.add_argument("--menu-y", type=int)
 ap.add_argument("--icon")
 ap.add_argument("--inspect", action="store_true")
+ap.add_argument("--rtc-base", help="the guest clock at boot (default: harness/work's), e.g. 1998-01-01T09:00:00 for an AM menu-bar clock")
+ap.add_argument("--name", help="the machine directory, harness/work-NAME (default: the size)")
 a = ap.parse_args()
-work = os.path.join(HERE, f"work-{a.size}")
+work = os.path.join(HERE, f"work-{a.name or a.size}")
 os.environ["GRIDZ_WORK"] = work
 sys.path.insert(0, HERE)
 import gridz_harness as g  # noqa: E402  (reads GRIDZ_WORK)
@@ -34,10 +36,12 @@ os.makedirs(work, exist_ok=True)
 with open(os.path.join(HERE, "work", "machine.json")) as f:
     m = json.load(f)
 m.update(resolution=f"{a.size}x32", work=work)
+if a.rtc_base:
+    m["rtc_base"] = a.rtc_base
 with open(os.path.join(work, "machine.json"), "w") as f:
     json.dump(m, f, indent=1)
 base = os.path.join(HERE, "work", "machine.qcow2")
-rd = g.fresh_run_dir(f"make-{a.size}")
+rd = g.fresh_run_dir(f"make-{a.name or a.size}")
 subprocess.run([os.path.join(HERE, "work", "qemu", "bin", "qemu-img"), "create", "-q", "-f", "qcow2",
                 "-F", "qcow2", "-b", base, os.path.join(rd, "machine.qcow2")], check=True)
 

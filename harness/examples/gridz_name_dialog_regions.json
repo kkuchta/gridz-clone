@@ -1,0 +1,40 @@
+{
+ "putStr": {
+  "addr": "r5",
+  "size": "0x40",
+  "at": [
+   "code+0x9a20",
+   "code+0xf4a0",
+   "code+0x21c80",
+   "code+0x22d30"
+  ]
+ },
+ "openName": {
+  "addr": "r3",
+  "size": "0x40",
+  "at": [
+   "code+0x8da80"
+  ]
+ },
+ "setText": {
+  "addr": "r4",
+  "size": "0x40",
+  "at": [
+   "code+0xa21a8"
+  ]
+ },
+ "cpnName": {
+  "addr": "r1",
+  "size": "0x110",
+  "at": [
+   "code+0x8d490"
+  ]
+ },
+ "dlgArg": {
+  "addr": "r3",
+  "size": "0x40",
+  "at": [
+   "code+0x8d490"
+  ]
+ }
+}

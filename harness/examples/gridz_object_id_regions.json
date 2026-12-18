@@ -1,0 +1,4 @@
+{
+ "idCounter": {"addr": "r2-0x3688", "size": 2, "at": ["code+0x8df0"], "ret": true},
+ "idMask": {"addr": "r2-0x3686", "size": 2, "at": ["code+0x8df0"], "ret": true}
+}

@@ -1,0 +1,12 @@
+{
+ "fg": {"addr": "r3", "size": "0x130", "at": ["code+0x6f750"]},
+ "srcRect": {"addr": "r7", "size": 8, "at": ["code+0x54990"]},
+ "dstRect": {"addr": "r8", "size": 8, "at": ["code+0x54990"]},
+ "srcPortRect": {"addr": "r5+0x10", "size": 8, "at": ["code+0x54990"]},
+ "srcPixBounds": {"addr": "r5+0x2", "deref": ["0", "6"], "size": 8, "at": ["code+0x54990"]},
+ "dstPort": {"addr": "r1+0x3c", "size": 4, "at": ["code+0x54990"]},
+ "dstPortRect": {"addr": "r1+0x3c", "deref": ["0x10"], "size": 8, "at": ["code+0x54990"]},
+ "radarOff": {"addr": "0xdbb5f60", "size": "0xb0", "at": ["code+0x54990", "code+0x6f750", "code+0x5220", "code+0x54390"]},
+ "dupRect": {"addr": "r5", "size": 8, "at": ["code+0x54390"]},
+ "copyToRect6": {"addr": "r6", "size": 8, "at": ["code+0x50500", "code+0x50c60", "code+0x50ea0", "code+0x51150", "code+0x51940"]}
+}

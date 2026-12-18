@@ -1,0 +1,6 @@
+{
+ "sprite": {"addr": "r3", "size": "0x180", "at": ["code+0x85160", "code+0x84f80"]},
+ "spriteRet": {"addr": "r3", "size": "0x180", "ret": true, "at": ["code+0x85160"]},
+ "ctl": {"addr": "r3", "size": "0x30", "at": ["code+0x5dee0"]},
+ "testThing": {"addr": "r4", "size": "0x80", "at": ["code+0x346f0"]}
+}

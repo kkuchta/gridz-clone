@@ -50,6 +50,17 @@ Only builders were bought, and **no robot was steered**: both drags planted post
 
 There is no level-summary screen, because the level didn't end.
 
+## The first passes' drawing (`first-passes-blits.jsonl`, fitted rule R10)
+
+From a replay with `examples/gridz_radar_copy_regions.json` over ticks 1140–1310, which cover the first five passes (`ChangeTime` at 1151, 1249, 1293, 1300 and 1307). One row per hit, in instruction order, of `ChangeTime`, `ForegroundDirect::AddToScene` (code+0x6f750), `HalfScene::RenderBackground` (code+0x5220), `PGScene::RenderBackground` (code+0x67b0), `OffScreen::Copy` (code+0x54990), `DuplicateToWindow` (code+0x54390) and every `OffScreen::CopyTo` overload. Rects are `[top, left, bottom, right]`; `copyToRect6` is the rect in r6, and `dupRect` the one in r5.
+
+- **`ForegroundDirect::AddToScene` and `HalfScene::RenderBackground` never run** in these passes.
+- **`0xdbb5f60` is the whole-screen back buffer**, not a radar offscreen: each pass ends with `DuplicateToWindow(0xdbb5f60 → window, [20, 0, 480, 640])` from code+0x50ac. Its coordinates are the window's less the 20-pixel menu bar.
+- Each pass first copies the background offscreen `0xdbbc7a0` (460 × 640) into it whole (`CopyTo` from code+0x5827c). It then copies five offscreens `0xdbbcf10`, `0xdbbd190`, `0xdbbd410`, `0xdbbd690` and `0xdbbd910` from code+0x57fd0, to `[53,113,104,168]`, `[122,113,174,168]`, `[196,130,244,151]`, `[117,269,163,314]` and `[111,332,170,384]`, the same in every pass.
+- From the third pass (1293), two more offscreens come from code+0x5827c right after the background, `0xdd82770` to `[378,120,392,330]` and `0xdd83830` to `[422,210,436,462]`. One sprite is also drawn through `CopyTo` from code+0x598d4, which calls `OffScreen::Copy` from code+0x51a80. At 1295 that copy has source `[0,0,73,84]` and destination `[109,389,193,485]`; its source port is 460 × 640.
+- `PGScene::RenderBackground` runs at 1153, 1244 and 1305, outside the passes. Each time it duplicates the background `0xdbbc7a0` straight to the window (code+0x687c).
+- **No copy draws the radar's marker** in these passes. The radar's port is `[5, 288, 133, 416]` in the back buffer. Only the lower parts of the fourth and fifth part copies above overlap it, and those copies are the same in every pass. The earlier QuickDraw hooks (`CopyBits`, `FrameRect`, `PaintRect`, `LineTo`) never hit either. So the marker is drawn some other way, probably by writing pixels directly. The 127 × 127 clip is still unexplained.
+
 ## What it shows
 
 - **A click acts in the first frame after `DoClick`, at the mouse's position then, not at the click point.** Each frame the cursor first follows the camera to (39, 11, 51), then moves to the ground under the mouse, with v = mouse v − 154 and h = mouse h. The plant at 10461 uses the cursor from that same frame, (48.10, 0, 41.90), and plants corner (8, 7). The click at (432, 293) reached `DoClick` at 10540, but by the next frame the mouse was at (365, 225), heading for the wrench. So the plant at 10558 used cursor (45.88, 0, 21.67) and corner (8, 4).

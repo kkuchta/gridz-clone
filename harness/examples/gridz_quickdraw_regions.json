@@ -1,0 +1,9 @@
+{
+ "bt1": {"addr": "r1", "deref": ["0x8"], "size": 4, "at": ["code+0xa2bc8", "code+0xa1950", "code+0xa19f8", "code+0xa1a40"]},
+ "bt2": {"addr": "r1", "deref": ["0x0", "0x8"], "size": 4, "at": ["code+0xa2bc8", "code+0xa1950", "code+0xa19f8", "code+0xa1a40"]},
+ "srcBits": {"addr": "r3", "size": 14, "at": ["code+0xa2bc8"]},
+ "dstBits": {"addr": "r4", "size": 14, "at": ["code+0xa2bc8"]},
+ "srcRect": {"addr": "r5", "size": 8, "at": ["code+0xa2bc8"]},
+ "dstRect": {"addr": "r6", "size": 8, "at": ["code+0xa2bc8"]},
+ "rect": {"addr": "r3", "size": 8, "at": ["code+0xa1950", "code+0xa1a40"]}
+}

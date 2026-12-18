@@ -28,3 +28,27 @@ The code base is `0x3e2cdc40`, the game object `0xdbaea40`, and the cursor's con
 | 12764 | Click empty board (400,262). | `DoClick` at 12771, `StartDrag` → `UnselectPieces` at 12777; the byte is 0 at 12783. |
 
 Builder `0xe127680` was off screen, so only one builder was selected.
+
+## The cursor at passes 12474–12490 (`cursor-sprite.jsonl`)
+
+From a replay with `examples/gridz_cursor_sprite_regions.json`, ticks 12468–12495, for the cursor Thing `0xdf41520` and its `UIPGSelector` `0xdf41660` only, in instruction order: `ChangeTime`; `Controller::CheckNextStep` (code+0x5dee0: the anim list `+0x18`, step `+0x20`, next step time `+0x22`, count `+0x26`, and 0x30 bytes); `Sprite_gdc::Project` (code+0x85160) and its return; and `Sprite_gdc::AddToScene` (code+0x84f80), each with the position `+0x64`, `+0x7c`, `+0x80`, the frame `+0x114` and 0x180 bytes of the Thing at entry.
+
+| Pass | `CheckNextStep` step at entry | `Project` (tick) | frame `+0x114` | x `+0x64` | `AddToScene` (tick) |
+|---|---|---|---|---|---|
+| 12474 | 4 | 12474 | 5 | 30.7448 | 12477 |
+| 12481 | 5 | 12482 | 0 | 31.9172 | 12485 |
+| 12490 | 0 | 12491 | 1 | 33.4345 | 12494 |
+
+The Arrow animation wraps from frame 5 to frame 0 in pass 12481's `CheckNextStep`, before that pass projects the cursor. `Project` returns 1 every pass. Each pass's `AddToScene` runs 3 ticks after its `Project`, when the scene is drawn.
+
+### What `CopyFrame` draws (`cursor-copyframe.jsonl`)
+
+A second replay (`examples/gridz_cursor_copyframe_regions.json`, ticks 12466–12496) adds `CheckNextStep`'s return (index `+0x20`, next step time `+0x22` and `lastTime` at entry and return), `Project`'s return, and `MultiWorld::CopyFrame` (code+0x59550) when called from the cursor's `AddToScene` (lr code+0x850ec). Each row also has the sprite's `+0x7c` vector and `+0xfc`.
+
+| Pass | `CheckNextStep` index entry → return | `Project` x `+0x64` → `+0x7c` x after | `CopyFrame` tick | frame (r7) |
+|---|---|---|---|---|
+| 12474 | 4 → 5 | 30.7448 → 7.3448 | 12477 | 5 |
+| 12481 | 5 → 0 | 31.9172 → 8.5172 | 12485 | **0** |
+| 12490 | 0 → 1 | 33.4345 → 10.0345 | 12494 | 1 |
+
+**The original draws Arrow frame 0 at pass 12481**, at x 31.9172. The next step time `+0x22` stays 1, so the index steps once every pass. `Project` sets `+0x7c` x to `+0x64` x less 23.4; `+0xfc` stays 0. `CopyFrame` always goes to offscreen `0xdeaa750` on MultiWorld `0xdf3f820`, with r5 = 0x24, r8 = r9 = 0 and r10 = 0x21. By the PowerPC calling convention its float argument takes the r6 slot, so r6 (500, 533, 567, 610) is not an argument. The destination point and rect are passed on the stack and were not read.

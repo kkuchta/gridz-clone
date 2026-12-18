@@ -1,0 +1,10 @@
+{
+ "sprite": {"addr": "r3", "size": "0x180", "at": ["code+0x85160", "code+0x84f80"]},
+ "spriteRet": {"addr": "r3", "size": "0x180", "ret": true, "at": ["code+0x85160"]},
+ "ctl": {"addr": "r3", "size": "0x30", "at": ["code+0x5dee0"]},
+ "ctlRet": {"addr": "r3", "size": "0x30", "ret": true, "at": ["code+0x5dee0"]},
+ "lastTime": {"addr": "r2+0x6690", "size": 4, "at": ["code+0x5dee0"]},
+ "lastTimeRet": {"addr": "r2+0x6690", "size": 4, "ret": true, "at": ["code+0x5dee0"]},
+ "cfRect": {"addr": "r1+0x38", "deref": ["0"], "size": 8, "at": ["code+0x59550"]},
+ "cfDestPort": {"addr": "r4", "size": "0x40", "at": ["code+0x59550"]}
+}

@@ -52,10 +52,12 @@ Over VNC (`:5901`): quit the Setup Assistant, drag `Gridz ƒ` from the Gridz CD 
 ```sh
 python3 harness/make_machine.py 800x600 --menu-y 334 --icon 150,145
 python3 harness/make_machine.py 1024x768 --menu-y 346 --icon 164,162
+python3 harness/make_machine.py 960x720 --menu-y 334 --icon 158,160
+python3 harness/make_machine.py 640x480 --menu-y 306 --icon 140,130 --rtc-base 1998-01-01T09:00:00 --name 640x480-am
 GRIDZ_WORK=harness/work-800x600 python3 harness/gridz_harness.py live --name mode5
 ```
 
-`--inspect` stops with the resolution menu open and saves `menu.png`, to find `--menu-y`; leaving out `--icon` saves `desktop.png`, to find the icon. The Control Strip offers no 960×720, so mode 6 runs on the 1024×768 machine, where Gridz centres its 960×720 window. On both machines, built from a cold boot, the code base is `0x3e37dc40` (physical `0xa71fc40`), not the 640×480 machine's.
+`--inspect` stops with the resolution menu open and saves `menu.png`, to find `--menu-y`; leaving out `--icon` saves `desktop.png`, to find the icon. Stock QEMU offers Mac OS no 960×720 mode. `build_qemu.sh` adds one: `qemu-960x720.patch` marks 960×720 as supported in the display's EDID when QEMU runs with `-g 960x720`, and the script rewrites the 640×350 entry in QEMU's Mac display driver to 960×720. So `work-960x720` runs mode 6 at its real size. Older mode 6 captures ran on the 1024×768 machine, where Gridz centres its 960×720 window. `--rtc-base` sets the Mac's clock at boot. `work-640x480-am` starts at 9:00 AM, so the menu-bar clock shows AM times. `--name` names the work directory. Every machine built from a cold boot loads Gridz at code base `0x3e37dc40` (physical `0xa71fc40`), not at the original 640×480 machine's `0x3e2cdc40`.
 
 ## Recording
 

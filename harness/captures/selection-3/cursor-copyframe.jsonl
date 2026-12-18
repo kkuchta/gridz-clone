@@ -1,0 +1,26 @@
+{"tick":12466,"icount":48780315813,"hook":"ChangeTime","now":103952}
+{"tick":12467,"icount":48780618884,"hook":"Project","pos":[29.6414,0.0,44.3793],"p7c":[5.0,-11.0,-6.6207],"fc":0,"frame114":4}
+{"tick":12467,"icount":48780619158,"hook":"Project return","r3":1,"pos":[29.6414,0.0,44.3793],"p7c":[6.2414,-11.0,-6.6207],"fc":0,"frame114":4}
+{"tick":12469,"icount":48781846083,"hook":"AddToScene","pos":[29.6414,0.0,44.3793],"p7c":[6.2414,-11.0,-6.6207],"fc":0,"frame114":4}
+{"tick":12469,"icount":48781846284,"hook":"CopyFrame","this":"0xdf3f820","dest":"0xdeaa750","r5":36,"r7frame":4,"r8":0,"r9":0,"r10":33,"lr":"code+0x850ec"}
+{"tick":12474,"icount":48784174917,"hook":"ChangeTime","now":103960}
+{"tick":12474,"icount":48784244735,"hook":"CheckNextStep","index":4,"nextStepTime":1,"lastTime":103960}
+{"tick":12474,"icount":48784244848,"hook":"CheckNextStep return","index":5,"nextStepTime":1,"lastTime":103960}
+{"tick":12474,"icount":48784426415,"hook":"Project","pos":[30.7448,0.0,44.3793],"p7c":[6.2414,-11.0,-6.6207],"fc":0,"frame114":5}
+{"tick":12474,"icount":48784426703,"hook":"Project return","r3":1,"pos":[30.7448,0.0,44.3793],"p7c":[7.3448,-11.0,-6.6207],"fc":0,"frame114":5}
+{"tick":12477,"icount":48785654949,"hook":"AddToScene","pos":[30.7448,0.0,44.3793],"p7c":[7.3448,-11.0,-6.6207],"fc":0,"frame114":5}
+{"tick":12477,"icount":48785655150,"hook":"CopyFrame","this":"0xdf3f820","dest":"0xdeaa750","r5":36,"r7frame":5,"r8":0,"r9":0,"r10":33,"lr":"code+0x850ec"}
+{"tick":12481,"icount":48787993973,"hook":"ChangeTime","now":103967}
+{"tick":12482,"icount":48788080526,"hook":"CheckNextStep","index":5,"nextStepTime":1,"lastTime":103967}
+{"tick":12482,"icount":48788080648,"hook":"CheckNextStep return","index":0,"nextStepTime":1,"lastTime":103967}
+{"tick":12482,"icount":48788372299,"hook":"Project","pos":[31.9172,0.0,44.3793],"p7c":[7.3448,-11.0,-6.6207],"fc":0,"frame114":0}
+{"tick":12482,"icount":48788372587,"hook":"Project return","r3":1,"pos":[31.9172,0.0,44.3793],"p7c":[8.5172,-11.0,-6.6207],"fc":0,"frame114":0}
+{"tick":12485,"icount":48789683476,"hook":"AddToScene","pos":[31.9172,0.0,44.3793],"p7c":[8.5172,-11.0,-6.6207],"fc":0,"frame114":0}
+{"tick":12485,"icount":48789683677,"hook":"CopyFrame","this":"0xdf3f820","dest":"0xdeaa750","r5":36,"r7frame":0,"r8":0,"r9":0,"r10":33,"lr":"code+0x850ec"}
+{"tick":12490,"icount":48792403514,"hook":"ChangeTime","now":103976}
+{"tick":12490,"icount":48792473498,"hook":"CheckNextStep","index":0,"nextStepTime":1,"lastTime":103976}
+{"tick":12490,"icount":48792473611,"hook":"CheckNextStep return","index":1,"nextStepTime":1,"lastTime":103976}
+{"tick":12491,"icount":48792795777,"hook":"Project","pos":[33.4345,0.0,44.3793],"p7c":[8.5172,-11.0,-6.6207],"fc":0,"frame114":1}
+{"tick":12491,"icount":48792796065,"hook":"Project return","r3":1,"pos":[33.4345,0.0,44.3793],"p7c":[10.0345,-11.0,-6.6207],"fc":0,"frame114":1}
+{"tick":12494,"icount":48794281450,"hook":"AddToScene","pos":[33.4345,0.0,44.3793],"p7c":[10.0345,-11.0,-6.6207],"fc":0,"frame114":1}
+{"tick":12494,"icount":48794281651,"hook":"CopyFrame","this":"0xdf3f820","dest":"0xdeaa750","r5":36,"r7frame":1,"r8":0,"r9":0,"r10":33,"lr":"code+0x850ec"}
