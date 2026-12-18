@@ -655,6 +655,27 @@ Each player piece holds two counts: `+0x184`, the tokens carried in (`SetTokens(
 - then v < 360 returns v;
 - anything else returns −f32(360 · trunc(v / 360) − v).
 
+**A token's ring takes its owner's colour only between animation steps.** A token is a PieceSprite (class 0x9f), so its transfer mode `+0xf6` has three writers:
+- `TokenController::PrivateChange` sets `+0xf6 = GetPlayerColor(tileOwner) | 0x24` while the tile under the token has an owner. An unowned tile skips this, so `+0xf6` keeps its last value.
+- Each animation step calls `GetStepInfo` @ `0x1005ec80`, which calls the sprite's `SetFrame(step +0xe, step +0x10)` (vtable slot 0x6c). For a PieceSprite that is `PieceSprite::SetFrame` @ `0x10089300`, which passes the mode through `AdjustTransferMode` @ `0x10089830`: `+0x136 = GetPlayerColor(+0x134)`, and the result is `+0x136 | mode`. Then `Sprite_gdc::SetFrame` @ `0x10085840` stores it in `+0xf6`, because the mode isn't −1. A token's own owner `+0x134` stays 0: the PieceSprite constructor sets it, and `MakeTokens` @ `0x1003b930` never calls `SetOwner`. `GetPlayerColor(0)` asks for collection index −1, which `Collection_gdc::Get` rejects, so it returns 0. Every step therefore stores plain 0x24, the art's own red.
+- The `Sprite_gdc` constructor sets 0x24.
+
+`SetAnimation` (reached through `ChangeAnimList`) only sets the sheet `+0xf2` and the frame count. It never touches the mode. Nothing else writes a token's mode: of the other `SetTransferMode` callers, `SetPlayerColor` changes only the options-screen swatches, and the other `AdjustTransferMode` caller is `PlayerPieceSprite::SetOwner`.
+
+Within one update the order is as follows. `Controller::Change` @ `0x1005d690` calls `PrivateChange` (vtable slot 0x14), then `CheckNextStep` @ `0x1005dee0` if the Thing still has an id. `TokenController::PrivateChange` calls `SetTransferMode` first, then `CheckState(0x7d1)` (owned) or `CheckState(0x7d2)` (unowned), then the spin. Token Control has two state tables:
+- Stbl 1000 maps 2001 to Alst 1001 and Stbl 1001.
+- Stbl 1001 maps 2002 to Alst 1000 and Stbl 1000.
+
+When a state changes the table, `CheckState` runs `ChangeAnimList`, then `GetStepInfo` (which calls `SetFrame(0, 0x24)`), then `ChangeSteps`. That stores 0x24 in the same update, right after `SetTransferMode`, and sets the deadline `+0x22 = now + ticks`. A state with no entry in the current table does nothing, so this happens only on the update when the token is captured or freed.
+
+`CheckNextStep` does nothing while `now` (global `0x100b8a60`) is less than `+0x22`. When the deadline has passed, it decrements the repeat count `+0x26`. Both Alsts have a count of 0, so the count drops below 1 every time. The step then advances by +1, which wraps back to step 0, and `GetStepInfo` calls `SetFrame(0, 0x24)` again. `ChangeSteps` then sets `+0x22 = now + ticks`, measured from the current tick, not from the old deadline. The step's method (`+0x16`) is 0, so nothing more runs.
+
+For an owned token, `+0xf6` at draw time is therefore:
+- `color | 0x24` when that update's `CheckNextStep` didn't fire;
+- plain 0x24 (no remap, the art's red) on the update when the token was captured, and on each update where `now ≥ +0x22` (Alst 1001: at least 10 ticks after the last reset).
+
+The next update's `PrivateChange` restores the colour. A freed token gets 0x24 from the 2002 transition and keeps it. A token captured from one player by another stays in Stbl 1001, so it takes the new colour on its next update.
+
 ### The summary banks tokens only after a win
 
 `ShowGameSummery` @ `0x1003f2d0` (Game Control state 0x359, method 0x1b0). When player 1 won (`+0xa5e == 1`) and this is not the reward level:
