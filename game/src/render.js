@@ -68,10 +68,19 @@ export function cameraPose(game) {
 
 // World point to screen: [x, y, depth], or null behind the camera.
 // The title scene's view starts at the window's top, so its centre row is −1.
-function project(cam, x, y, z, cy = CY) {
+// A PieceSprite (robots, posts, tokens, the home tower) lands where float32 math with the depth's
+// reciprocal puts it: scale = F · (1/d), then scale · offset. It differs from the exact quotient
+// only when that is a hair under a whole pixel, and then the piece is a row or column lower or
+// further right: enslaver-1 17850's posts 13.2 and 19.2 units ahead (camera z 19.2) sit at
+// v + 160 and v + 110, not 159 and 109; bullet-seeds-1 from 12167 fits it too. The decompiled
+// PieceSprite::AddToScene reads as a plain quotient, so this is fitted, not read. Other sprites
+// (the cursor, trails, bullets) keep the exact quotient (the tool icon at play-1 13290).
+function project(cam, x, y, z, cy = CY, piece = false) {
   const dx = x - cam.pos[0], dz = z - cam.pos[2];
   const d = dx * cam.fx + dz * cam.fz, r = dx * cam.rx + dz * cam.rz;
   if (d < 0.5) return null;
+  const f = Math.fround;
+  if (piece) { const k = f(F * f(1 / f(d))); return [CX + f(k * r), cy + f(k * (cam.pos[1] - y)), d]; }
   return [CX + (F * r) / d, cy + (F * (cam.pos[1] - y)) / d, d];
 }
 
@@ -178,7 +187,7 @@ function drawSprites(ctx, game, art, ui, cam) {
   // hit, farther off, still draws over it.
   const add = (slot, pos, img, place, owner, extra = {}, piece = true, woken = true) => {
     if (!woken || (piece && !locationVisible(cam, pos[0], pos[2]))) return;
-    const p = project(cam, pos[0], pos[1], pos[2]);
+    const p = project(cam, pos[0], pos[1], pos[2], CY, piece);
     if (!p || !img) return;
     let z = p[2];
     if (extra.sprite) {
