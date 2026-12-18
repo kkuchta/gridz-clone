@@ -340,13 +340,13 @@ function drawSprites(ctx, game, art, ui, cam) {
   // the previous pass chose after its draw (enslaver-1 13380 still shows the Saw just after the
   // purchase put the post tool back), at the cursor's current position. That choice saw the tool
   // and board as this draw does, but the cursor, the mouse button and Option as the previous pass
-  // had them (bullet-seeds-1 12170 shows none after the purchase click's pass); a level's first
-  // pass has none.
+  // had them (bullet-seeds-1 12170 shows none after the purchase click's pass). A level's first
+  // pass shows the picture the icon starts with, player 1's post (play-1 9660, enslaver-2 10530).
   let icon = 0;
   if (cursor) {
     const held = ui.down || game.keys?.has(OPTION_KEY);
     let st = cursorIcons.get(game.board);
-    if (!st) cursorIcons.set(game.board, (st = { frame: game.frame, shown: 0, pos: cursor.pos.slice(), held }));
+    if (!st) cursorIcons.set(game.board, (st = { frame: game.frame, shown: 0x27, pos: cursor.pos.slice(), held }));
     if (st.frame !== game.frame) Object.assign(st, { frame: game.frame, shown: toolIcon(game, st.held, st.pos), pos: cursor.pos.slice(), held });
     icon = st.shown;
   }
