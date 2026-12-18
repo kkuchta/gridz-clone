@@ -726,8 +726,15 @@ async function sweepCapture(url, cap) {
       c.putImageData(r.img, r.x, r.y, 0, 0, r.w, best.rows);
     }
     // The view's rows count as the view (in mode 4 with the two black rows under it); what lies
-    // below them in the larger modes is the Mac's Control Strip.
-    const [top, bottom] = viewRows(), b = c.getImageData(0, 0, W, H).data, console_ = differs(b, 0, 0, W, top), view = differs(b, 0, top, W, Math.min(H, bottom + 2) - top);
+    // below them in the larger modes is the Mac's Control Strip. The game never draws in those two
+    // rows, so only black counts there: a click on the Control Strip can leave its edge behind
+    // (play-1 14490 to 16440, after the click at 13478).
+    const [top, bottom] = viewRows(), b = c.getImageData(0, 0, W, H).data;
+    for (let y = bottom; y < Math.min(H, bottom + 2); y++) for (let x = 0; x < W; x++) {
+      const i = (y * W + x) * 4;
+      if (a[i] | a[i + 1] | a[i + 2]) { b[i] = a[i]; b[i + 1] = a[i + 1]; b[i + 2] = a[i + 2]; }
+    }
+    const console_ = differs(b, 0, 0, W, top), view = differs(b, 0, top, W, Math.min(H, bottom + 2) - top);
     out[tick] = { total: console_ + view, console: console_, view };
     // &keep keeps each composed frame, for reading back with toDataURL.
     if (params.has('keep')) { const k = document.createElement('canvas'); k.width = W; k.height = H; k.getContext('2d').drawImage(c.canvas, 0, 0); (globalThis.frames_ ??= {})[tick] = k; }
