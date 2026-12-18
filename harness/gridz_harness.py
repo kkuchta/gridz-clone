@@ -530,6 +530,13 @@ class Session:
         rec = {"hook": name, "frame": self.frame, "tick": self.tick, "icount": self.icount(),
                "r3": r3, "short": (r3 & 0xFFFF) - 0x10000 if r3 & 0x8000 else r3 & 0xFFFF,
                "entry_r3": entry["r3"], "entry_r4": entry["r4"], "entry_r5": entry["r5"], "entry_lr": entry["lr"]}
+        # The caller's caller: the LR saved in the frame above the caller's (back chain + 8), so a
+        # draw through GetRandom names GetRandom's caller and not GetRandom.
+        try:
+            back = int.from_bytes(self.gdb.read(entry["r1"], 4), "big")
+            rec["entry_caller"] = int.from_bytes(self.gdb.read(back + 8, 4), "big")
+        except RuntimeError:
+            pass
         regions = self.read_regions(entry, entry["pc"], True)
         if regions:
             rec["regions"] = regions
@@ -942,6 +949,8 @@ def cmd_replay(a):
     try:
         # Inputs come from the replay log; the harness only steps and captures.
         run_ticks(sess, meta["ticks"], {}, meta["capture_every"], window=window, window_pcs=window_pcs)
+        if a.dump_ram:
+            sess.qmp.cmd("pmemsave", val=0, size=m["ram_mb"] << 20, filename=os.path.join(run_dir, "ram.bin"))
     finally:
         stop_qemu(proc, sess)
     os.unlink(os.path.join(run_dir, "machine.qcow2"))
@@ -1082,6 +1091,7 @@ def main():
     rp.add_argument("--window", metavar="FROM:TO[,FROM:TO...]", help="also capture every tick in these ranges")
     rp.add_argument("--window-hook", action="append", metavar="ADDR", help="arm this --frame-pc or --ret-hook "
                     "only on --window ticks, for code that runs too often to hook everywhere")
+    rp.add_argument("--dump-ram", action="store_true", help="save guest RAM to ram.bin after the last tick")
     rp.set_defaults(func=cmd_replay)
 
     st = sub.add_parser("settle", help="re-save snapshot 'start' once guest input works (prepare runs this)")
