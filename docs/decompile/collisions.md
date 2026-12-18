@@ -57,7 +57,12 @@ Slots after setup, in the order the Things are made. The id column is hacker-bli
 | Level | Ids | Checked on |
 |---|---|---|
 | first level of a new game | 1259 + 2(1 + c²) + 42n + 4t, plus 10 if t > 0 | play-1, hacker-1 and menus-2 (board 8, n = 2, t = 3: 1375), hacker-blips-1 (board 8, n = 10, t = 0: 1689), level18-1 (board 32, n = 7, t = 20: 1773) |
-| a later level of the same game | 604 + (1 + c²) + 29n + 4t, plus 13 for each player number the game hasn't had yet, plus 10 if this is the game's first level with tokens | hacker-1's level 2 (n = 3, t = 3, one new player: 721) |
+| a later level of the same game | 604 + (1 + c²) + 29n + 4t, plus 13 for each player number the game hasn't had yet, plus 10 if this is the game's first level with tokens | hacker-1's and win-1's level 2 (n = 3, t = 3, one new player: 721) |
+| the first level of a second New Game in the same session | the later-level formula, plus 1 for the new saved-game record | win-1's second game (board 8, n = 2, t = 3, no new player: 680) |
+
+The totals include the level's last text line (4 ids), which the first gameplay pass makes. The counter read at the first pass is therefore 4 lower: 1735 in play-1 and win-1 for a 1375 level, and 2624 for win-1's 721.
+
+The art persists across games, not just levels, so "new player number", "first level with tokens", the single area grid and the palette art count per session. After Done, win-1's second game made the later-level count plus its saved-game record.
 
 The first-level phases:
 
@@ -96,12 +101,12 @@ The first-level phases:
 | each AI player's first think in a level | 7 | collections in `ComputeEnergyRatios` @ `0x100621b0`, `ComputeTilePercentRatios` and `ComputePostRatios` @ `0x10063c50` |
 | each AI player's first `CheckPostSpots` @ `0x10064e60` or `PostSpotAvailable` @ `0x10064f50` in a level | 1 | `CreateCollection(+0x18c)` |
 | the first time player 1's selection list is filled in a level | 2 | `UIPGSelector+0xf8` KeyedCollection and its collection; freed at the level's end |
-| the level summary after a win | 47 | panels and 7 text items; one sample, 2 players |
+| the level summary after a win | 47 the first time in a session, then 45 | panels and 7 text items; win-1 (2 and 3 players) |
 | the level summary after a loss | 15 | panels and one text line, "Your domain has been destroyed."; token-lost-1 |
 
 - These counts reproduce play-1's play exactly: 77 ids from 1746 to 1822, made up of 5 robots, 27 posts, one first selection and one AI's `CheckPostSpots`.
 - The level end frees the level's Things, controllers and collections but not the art. The next level's setup starts with the counter as the summary left it.
-- Both summaries start with the same two panels, 4 + 5 = 9 ids. The loss summary then makes one text line of 6: TextBackground, a buffer for its empty text, Controller, a buffer for the 34-character template, and a third buffer when `MakeTextLine` sets the real text. The third rebuild happens although the text (31) is shorter than the template, which fits `MakeTextLine` changing the font size first, since `SetText` also rebuilds when the buffer is too short. The win summary's 47 are the 9, 1 more, and 7 text items of 5 or 6 ids each. Another player count may change the win summary's items.
+- Both summaries start with two panels of 4 ids each, plus 1 for each panel whose art the session hasn't loaded yet. That came to 4 + 5 = 9 in token-lost-1's loss summary, and 5 + 5 in win-1's first win summary. The loss summary then makes one text line of 6: TextBackground, a buffer for its empty text, Controller, a buffer for the 34-character template, and a third buffer when `MakeTextLine` sets the real text. The third rebuild happens although the text (31) is shorter than the template, which fits `MakeTextLine` changing the font size first, since `SetText` also rebuilds when the buffer is too short. The win summary is the panels plus 37 for 7 text items of 5 or 6 ids each: 47 the first time in a session, 45 after that. win-1's second win summary, on level 2 with 3 players, took 45 with the same text items, so the player count doesn't change them.
 - In token-lost-1, Done on the loss summary was followed by a PostSprite and its controller (2 ids, tick 25516) during the teardown, and then Gridz quit with error type 2, also without hooks. So a loss followed by Done can't yet be followed further.
 
 **The front end takes a fixed number of ids per screen, plus one for each help text that grows.** From `frontend-object-ids.jsonl` in play-1, menus-1 and menus-2, which log every object from launch. The counts include each screen's default help text, and exclude hover texts (next item):
@@ -109,7 +114,7 @@ The first-level phases:
 | Step | Ids |
 |---|---|
 | launch, the opening screens and the title, up to and including the first main menu | 291 (176 up to the title's last step) |
-| each later return to the main menu: Quit from a game, Options' Done, the Help hub's DONE, Saved Game's or Custom Level's Cancel | 115 |
+| each later return to the main menu: Quit from a game, Done on a won summary (win-1), Options' Done, the Help hub's DONE, Saved Game's or Custom Level's Cancel | 115 |
 | New Game: the player setup screen | 71 |
 | OK on the player setup screen | 0; level setup starts with its saved-game record |
 | Options | 33 |

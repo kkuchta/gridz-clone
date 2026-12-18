@@ -694,7 +694,21 @@ After a loss nothing is banked, the level counter stays, and Try Again replays t
 - the robots' sensors, whose FollowControllers keep their targets;
 - the selector's selection list (`UIPGSelector+0xf8`).
 
-The tool icon is safe, because `CheckGameOver` clears `Game+0x354` once player 1 has lost. Normal robot deaths leave the same kind of pointers, and the code relies on freed memory still reading object id −1. Which stale pointer faults, and where, is not known: the faulting address hasn't been captured. That it is a use-after-free rather than an emulator fault is a hypothesis from these findings.
+The tool icon is safe, because `CheckGameOver` clears `Game+0x354` once player 1 has lost. Normal robot deaths leave the same kind of pointers, and the code relies on freed memory still reading object id −1.
+
+**The fault is a call through a freed whip piece.** The harness replayed token-lost-1 with breakpoints on the DSI and ISI vectors. The first fault from Gridz code is a DSI at tick 25550, 73 ticks after Done's button-up:
+- SRR0 is the cross-TOC glue `0x100a3200`, and LR is `0x10001f68`. So the faulting call is the slot-0x3c call (`PrivateUseThing`) at the end of `Thing::UseThing` @ `0x10001e90`, on the `UseThing(0)` path (r30 = 0).
+- r3 = r29 = `0xe0f0450`, which is id 1448 in token-lost-1's `object-ids.jsonl`. It is the second of the nine whip pieces (PieceSprites 1446, 1448, …) that `ArmController::MakeWhip` @ `0x1007afe0` made at tick 9190–9195 for setup's preview Enslaver. The arm Thing (1444) and its ArmController (1445) are never freed. `RemovePieces` freed the whip pieces at 24577–24582, after `PlayerHasLost`, because they belong to player 1.
+- At the fault the block's first 0x100 bytes are zero. The vtable is 0, so the glue loads its TVector from low memory (r12 = DAR = 0x28000000).
+
+**Zeroed memory defeats the id check.** The code expects a freed object to read id −1 (`+6`), but this block's id reads 0. `UnuseTheObject` @ `0x10013f10` and `Board::RemovePlayer` check only `id != −1`, so they pass. (`RemovePiece` also checks class 0x9f, which a zeroed block fails.) Before the final call, `UseThing(0)` also sees `+0x20 = 0`, not −1, so it calls `Area::RemoveThing` and removes in-use slot 0. `ValidateObjectID` (id equals the stored id), which `ArmController::DisposeWhip` uses, would reject the block. So the stale pointer is not the ArmController's whip array, unless the block was zeroed between its check and the call.
+
+**The caller is not yet known.** It still holds 1448 when Done tears the level down. The teardown's `UseThing(0)` callers on lists of Things are:
+- `DisposeInUseThings` @ `0x100021f0` (the in-use list, through `UnuseTheObject`);
+- `DisposeSensors`, `DisposeTrails`, `DisposeBullets` and `FlushPostThingsCollection` (the same callback on their pools);
+- `Board::RemovePlayer` (tile pointers).
+
+The saved LR one frame up from the faulting `UseThing` decides it. After a won level the same teardown does not fault (win-1). That fits, since only a loss frees player 1's pieces before Done. ⌘Q on the lost summary also returns to the main menu safely.
 
 A clone does what Done is meant to do: it clears the game and shows the main menu, as ⌘Q in play does. It does not reproduce the crash.
 
