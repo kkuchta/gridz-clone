@@ -224,7 +224,14 @@ function polledKeys(icount) {
 const hookLog = readJsonl('hooks.jsonl');
 const draws = hookLog.filter((h, i) => h.hook === 'Random' && hookLog[i + 1]?.hook !== 'GetRandomFromSeed');
 // A draw's call site: Random's return address against the code base, when the hook logs it.
-const siteOf = d => (d.entry_lr === undefined ? null : Number(BigInt(d.entry_lr) - CODE));
+// A draw through GetRandom (Random's caller at code+0x13198) is named by GetRandom's caller,
+// entry_caller, where the hook logs it.
+const siteOf = d => {
+  if (d.entry_lr === undefined) return null;
+  const lr = Number(BigInt(d.entry_lr) - CODE);
+  if (lr !== 0x13198) return lr;
+  return d.entry_caller === undefined ? null : Number(BigInt(d.entry_caller) - CODE);
+};
 let pre = [];
 if (frames.length) {
   // Assign each draw to the last ChangeTime before it, by instruction count.
