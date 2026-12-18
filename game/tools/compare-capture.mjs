@@ -14,6 +14,7 @@ import { Rng } from '../src/engine/rng.js';
 import { parseLevels, LEVELS_PATH } from '../src/engine/levels.js';
 import { isRobot } from '../src/engine/constants.js';
 import { KEY } from '../src/engine/game.js';
+import { viewRect } from '../src/engine/ui.js';
 
 // Remember the pass in which the engine's camera last woke each Thing: the camera logs what it
 // wakes during collisions, so a Thing hidden later in the pass (the selection rectangle's
@@ -95,8 +96,8 @@ if (!frames.length && !cam.length) {
 }
 // clicks.jsonl has one ChangeTime record per camera.jsonl record. Each gives the game's mouse
 // (+0x30, v then h), the click flags (+0x0c is a click in the view) with the click point (+0x22,
-// relative to the view, whose top is screen row 154), the tool and the cursor as the pass began.
-const VIEW_TOP = 154;
+// relative to the view's corner, VIEW.top and VIEW.left on the screen), the tool and the cursor as the pass began.
+const VIEW = viewRect(SCREEN_MODE);
 const clickLog = readJsonl('clicks.jsonl');
 const passes = clickLog.filter(r => r.hook === 'ChangeTime');
 // scanner-1 logs its passes only in clicks.jsonl: one ChangeTime record each, as the camera log's.
@@ -154,8 +155,8 @@ function inputAt(i) {
   const input = { mouse: pt(r.gameMouse) };
   // gameClickFlags is +0xc (a click in the view) then +0xd (on the radar); gameLastClick is
   // relative to the view's or the radar port's corner (0x120, 5 in the window).
-  if (r.gameClickFlags.startsWith('01')) { const [h, v] = pt(r.gameLastClick); input.click = [h, v + VIEW_TOP]; }
-  else if (r.gameClickFlags.slice(2, 4) === '01') { const [h, v] = pt(r.gameLastClick); input.click = [h + 0x120, v + 25]; }
+  if (r.gameClickFlags.startsWith('01')) { const [h, v] = pt(r.gameLastClick); input.click = [h + VIEW.left, v + VIEW.top]; }
+  else if (r.gameClickFlags.slice(2, 4) === '01') { const [h, v] = pt(r.gameLastClick); input.click = [h + 0x120 + VIEW.console[0], v + 25 + VIEW.console[1]]; }
   const button = events.filter(e => e.type === 'button' && e.tick < end).pop();
   if (button?.down) input.down = true;
   // While a selector drag is on, Gridz polls StillDown at the end of each pass and ends the drag
@@ -448,7 +449,7 @@ const theirMade = madeRobotsAll.map(r => {
   const type = Number(r.type ?? r.entry_r4), player = Number(r.player ?? r.entry_r5);
   return `${game.findLastIndex(f => f.icount !== undefined && f.icount <= r.icount)}:${type.toString(16)}/${player}`;
 });
-let firstBullet = null, firstSeed = null, firstSpin = null, firstBlade_ = null, firstCam = null, firstUi = null, firstPlant = null, firstSel = null;
+let firstCursor = null, firstBullet = null, firstSeed = null, firstSpin = null, firstBlade_ = null, firstCam = null, firstUi = null, firstPlant = null, firstSel = null;
 // The selection (selection-2's and selection-3's logs): selector.jsonl's UIPGSelector records carry
 // the cursor's list of selected pieces (+0xf8: count and addresses, duplicates kept). The first
 // StartDrag or HandleDragRect of a pass runs before anything selects in it, so it shows the list
@@ -630,6 +631,15 @@ for (let i = 0; i < game.length && i < maxFrames; i++) {
       return e;
     };
     const theirGround = f.cam.woken.filter(w => w[2] === 0).map(w => [w[1], w[3]]);
+    // Without a click log, the 3D cursor is checked through the camera too: when the camera wakes
+    // it, the capture must wake a Thing where it is (screen-mode5-1's parked mouse puts it on the
+    // ground, below mode 4's view).
+    const cursor = g.cursor;
+    if (!passes.length && firstCursor === null && cursor.seenFrame === g.frame &&
+      !f.cam.woken.some(w => [0, 1, 2].every(j => Math.abs(w[j + 1] - cursor.pos[j]) < 1e-3))) {
+      firstCursor = i;
+      console.log(`the 3D cursor differs at frame ${i}: the capture wakes nothing at ${JSON.stringify(cursor.pos)}`);
+    }
     // A piece and its sensor share a position, so compare unique positions, and check only that
     // each engine AI piece sits where some capture piece does (the capture has extra movers).
     const uniq = l => [...new Map(l.map(p => [p.join(','), p])).values()];
@@ -709,7 +719,8 @@ if (theirMade.length) {
   } else console.log(`all ${theirs.length} robots are made in the same passes`);
 }
 if (game.some(f => f.bullets)) console.log(firstBullet === null ? `all ${game.reduce((n, f) => n + (f.bullets?.length ?? 0), 0)} bullet updates start where the engine's bullets are` : `bullets first differ at game frame ${firstBullet}`);
-if (firstMade !== null || firstBullet !== null || firstSeed !== null || firstSpin !== null || firstBlade_ !== null || firstHeap !== null || firstBad !== null || firstPos !== null || firstCam !== null || firstUi !== null || firstPlant !== null || firstSel !== null || firstState !== null) process.exitCode = 1;
+if (!passes.length && cam.some(c => c.woken)) console.log(firstCursor === null ? 'the 3D cursor is where the capture wakes it' : `the 3D cursor first differs at game frame ${firstCursor}`);
+if (firstCursor !== null || firstMade !== null || firstBullet !== null || firstSeed !== null || firstSpin !== null || firstBlade_ !== null || firstHeap !== null || firstBad !== null || firstPos !== null || firstCam !== null || firstUi !== null || firstPlant !== null || firstSel !== null || firstState !== null) process.exitCode = 1;
 console.log(firstBad === null ? `all ${Math.min(game.length, maxFrames)} frames match` : `first divergence at game frame ${firstBad}`);
 // --save-replay <file> writes the capture's game passes as a replay the browser can load
 // (game/?replay=<file>&tick=<T>), each tagged with the capture tick it ran at, so the clone can

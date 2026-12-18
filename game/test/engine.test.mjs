@@ -400,6 +400,21 @@ test('the screen mode moves the human piece\'s z limits (ExpandLimits)', () => {
   }
 });
 
+test('the screen mode places the view and moves the Console\'s hit tests with it (SetViewOffset)', () => {
+  // gridz-reference.md, "Screen modes 5 and 6": view top and left, registration column, and the
+  // Console's offset against mode 4.
+  const want = { 4: [154, 0, 478, 320, [0, 0]], 5: [159, 0, 564, 400, [80, 5]], 6: [188, 32, 674, 512, [192, 34]] };
+  for (const [mode, [top, left, bottom, regH, consoleOff]] of Object.entries(want)) {
+    const g = new Game({ levels, level: 0, screenMode: Number(mode) });
+    assert.deepEqual([g.view.top, g.view.left, g.view.bottom, g.view.regH, g.view.console], [top, left, bottom, regH, consoleOff]);
+    // A radar click 100 pixels into the port lands on tile (6, 6) of 8, wherever the Console is.
+    let now = 100;
+    g.step({ now }); g.step({ now: now += 2 }); g.step({ now: now += 2 });
+    g.step({ now: now + 2, click: [0x120 + 100 + consoleOff[0], 25 + 100 + consoleOff[1]] });
+    assert.deepEqual([g.human.pos[0], g.human.pos[2]], [39, 39], `mode ${mode}`);
+  }
+});
+
 // hacker-blips-1: the blip made in the 102806 pass steps one frame per pass (each pass is longer
 // than its 5-tick steps): SetFrame 1, 2, 3, 2, 1, 0 on the next six passes, and its last step's
 // method 700 deletes it in the pass after that.

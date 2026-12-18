@@ -22,7 +22,7 @@ import { viewListTop, VIEW_LIST_SLOTS, VIEW_LIST_STEP } from './view-list.js';
 import { Heap, SIZE, ROBOT_CONTROLLER, block } from './heap.js';
 import { Board, tileCenter2World, world2Tile } from './board.js';
 import { World, Thing, Controller, AreaGrid, SensorController, ShadowController, BOX } from './thing.js';
-import { makeCursor, makePalette, paletteButtonAt, inView, radarPoint, toolType, TOOL_POST, TOOL_SELECT, DEFAULT_ROBOT_CHOICES, VIEW } from './ui.js';
+import { makeCursor, makePalette, paletteButtonAt, inView, radarPoint, toolType, TOOL_POST, TOOL_SELECT, DEFAULT_ROBOT_CHOICES, viewRect } from './ui.js';
 
 const f32 = Math.fround;
 
@@ -287,6 +287,7 @@ export class Game {
     // Window::CheckScreenMode clamps it to the display's width / 160). It widens the piece's z
     // limits (ExpandLimits) as well as the view, so replays record it.
     this.screenMode = screenMode;
+    this.view = viewRect(screenMode); // the 3D view's screen rect and the Console's offset
     this.heap = new Heap(); // addresses for the blacklist (heap.js)
     // Camera::Init's view list, made once in Game::Setup: its capacity and, once it has grown,
     // its two arrays' blocks (the first ones predate the model).
@@ -671,7 +672,7 @@ export class Game {
     // The scene build lets the palette button under the click take it (CheckClickedThing).
     // A closed button takes the press too: CheckClickedThing asks only IsClickable and the rect,
     // so its tool holds for one pass until CheckPaletteButtons sends it back (level21-1, 11259).
-    const button = input.click ? paletteButtonAt(this.palette, input.click) : null;
+    const button = input.click ? paletteButtonAt(this.palette, input.click, this.view) : null;
     if (button) { this.pressed = button; this.pressedFrame = this.frame; }
     for (const top = viewListTop(this); top >= this.viewSlots;) this.growViewList();
     draw?.(this);
@@ -679,7 +680,7 @@ export class Game {
     // click moves the piece, and a click in the view fires the current tool (0x1002f5a4). Once the
     // summary is up, its signs are clickable Things too, so a click on one fires no tool.
     this.radarClick(input.click);
-    if (input.click && !button && inView(input.click) && !this.summarySignAt(input.click)) this.fireTool();
+    if (input.click && !button && inView(input.click, this.view) && !this.summarySignAt(input.click)) this.fireTool();
     this.movePlayerToHomeTile();
     // The mouse-up state 0x57b ends a drag the tool started (EndDrag(1)).
     if (this.dragFlag && !input.down) { this.dragFlag = false; this.cursor.controller.endDrag(this.cursor, this, true); }
@@ -702,7 +703,7 @@ export class Game {
   // at its own height. Board::MapToTile @ 0x10080ee0 scales each coordinate by board size over the
   // port's width, in integer division (enslaver-1 17513: (10, 14) on 32 tiles is tile (2, 3)).
   radarClick(click) {
-    const p = click && !this.pressed && !inView(click) ? radarPoint(click) : null;
+    const p = click && !this.pressed && !inView(click, this.view) ? radarPoint(click, this.view) : null;
     if (!p) return;
     const N = this.settings.boardSize, tx = Math.trunc((N * p[0]) / 128), ty = Math.trunc((N * p[1]) / 128);
     const [cx, , cz] = tileCenter2World(tx, ty);
@@ -747,12 +748,12 @@ export class Game {
     if (cur && !cur.active) this.clickButton(this.palette[1]);
   }
 
-  // ShowGameSummery's signs: EndGameButton (62 x 82) at h 320 - 100 and NextLevelButton (61 x 65)
-  // or TryAgainButton (62 x 84) at h 320 + 100, centred on the view's row 0xff.
+  // ShowGameSummery's signs: EndGameButton (62 x 82) at the view's registration column - 100 and
+  // NextLevelButton (61 x 65) or TryAgainButton (62 x 84) at + 100, centred on the view's row 0xff.
   summarySignAt([h, v]) {
     if (!this.result) return false;
-    const y = VIEW.top + 0xff;
-    const signs = [[220, 62, 82], this.result.winner === 1 ? [420, 61, 65] : [420, 62, 84]];
+    const y = this.view.top + 0xff, c = this.view.regH;
+    const signs = [[c - 100, 62, 82], this.result.winner === 1 ? [c + 100, 61, 65] : [c + 100, 62, 84]];
     return signs.some(([x, w, ht]) => h >= x - (w >> 1) && h < x - (w >> 1) + w && v >= y - (ht >> 1) && v < y - (ht >> 1) + ht);
   }
 

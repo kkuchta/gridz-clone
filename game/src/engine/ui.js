@@ -9,12 +9,24 @@ import { ROBOT_COMMANDS } from './ai.js';
 
 const f32 = Math.fround;
 
-// The 3D view in screen coordinates: 640 x 324 (UseWindow), placed by PGScene::SetViewOffset
-// at row 20 + 134. play-1's logged cursor matches this to the bit in every frame it is on the ground.
-export const VIEW = { top: 154, left: 0, bottom: 478, right: 640 };
-// SetScale(64, -64, 2) and SetCameraDistance(-6) (Camera::Camera via SpriteCamera), and the
-// view's centre column.
-const SX = 64, SY = -64, SZ = 2, DIST = -6, CENTER_H = 320;
+// The 3D view in screen coordinates, placed by PGScene::SetViewOffset @ 0x10006b30 for screen
+// mode m on its screen (640 x 480, 800 x 600 or 1024 x 768; gridz-reference.md, "Screen modes 5
+// and 6"): 160m x 81m, at column trunc(trunc((sw - 160m) / 2) / 32) * 32 and row
+// (sh - 120m) / 2 + 5m + 134. Mode 4 gives (154, 0) to (478, 640). The view's registration column
+// is its W / 2, and the Console (radar, palette, signs' rows) moves with the window by `console`
+// against mode 4: (80, 5) in mode 5 and (192, 34) in mode 6. play-1's logged cursor matches mode 4
+// to the bit in every frame it is on the ground; screen-mode5-1 and screen-mode6-1's parked mouse
+// puts it where their cameras wake it.
+const SCREENS = { 4: [640, 480], 5: [800, 600], 6: [1024, 768] };
+export function viewRect(mode = 4) {
+  const m = SCREENS[mode] ? mode : 4, [sw, sh] = SCREENS[m];
+  const left = Math.trunc(Math.trunc((sw - 160 * m) / 2) / 32) * 32, top = (sh - 120 * m) / 2 + 5 * m + 134;
+  return { top, left, bottom: top + 81 * m, right: left + 160 * m, regH: left + 80 * m,
+    console: [left + (160 * m - 640) / 2, top - 154] };
+}
+export const VIEW = viewRect(4);
+// SetScale(64, -64, 2) and SetCameraDistance(-6) (Camera::Camera via SpriteCamera).
+const SX = 64, SY = -64, SZ = 2, DIST = -6;
 // UIPGSelector constants (table at 0x100a47b8) and the distance ValidateClosestThing allows
 // (DAT_100b7748, half a tile).
 const C = { zero: 0, gain: 10, deg: f32(57.29578), half: 180, flatX: 2700, flatNegX: 90, minDrag: 20, half1: 0.5, rectY: 8, rectInit: 4 };
@@ -26,14 +38,14 @@ const KEEP_DIST = 3;
 // MakeCommandMenu: menu widths for builders, strikers and hackers; items are 14 pixels apart.
 const MENU_W = { builder: 0x50, striker: 0x78, hacker: 0x6e };
 
-export function inView([h, v]) {
-  return v >= VIEW.top && v < VIEW.bottom && h >= VIEW.left && h < VIEW.right;
+export function inView([h, v], view = VIEW) {
+  return v >= view.top && v < view.bottom && h >= view.left && h < view.right;
 }
 
 // The radar map's 128 x 128 port, (0x120, 5) in the window under the 20-pixel menu bar. DoClick's
 // IsPointInRadar keeps a click there relative to the port's corner: [h, v], or null outside it.
-export function radarPoint([h, v]) {
-  const x = h - 0x120, y = v - 25;
+export function radarPoint([h, v], view = VIEW) {
+  const x = h - view.console[0] - 0x120, y = v - view.console[1] - 25;
   return x >= 0 && x < 128 && y >= 0 && y < 128 ? [x, y] : null;
 }
 
@@ -99,7 +111,8 @@ export function makePalette(rng, choices, cost) {
 }
 
 /** @returns {PaletteButton | null} the button under a screen point */
-export function paletteButtonAt(palette, [h, v]) {
+export function paletteButtonAt(palette, [h, v], view = VIEW) {
+  h -= view.console[0]; v -= view.console[1];
   return palette.find(b => v >= b.rect.top && v < b.rect.bottom && h >= b.rect.left && h < b.rect.right) ?? null;
 }
 
@@ -195,15 +208,15 @@ export class SelectorController extends Controller {
     c.pos = g.camera.pos.map(f32);
     c.rot = g.camera.rot.slice();
     const [h, v] = g.mouse;
-    const seen = inView(g.mouse);
-    if (seen) this.view = [v - VIEW.top, h - VIEW.left];
+    const seen = inView(g.mouse, g.view);
+    if (seen) this.view = [v - g.view.top, h - g.view.left];
     this.visible = false;
     if (!this.gameOver && seen && this.view[0] >= 0x38 && this.view[1] > 0) {
       this.visible = true;
       const y = c.pos[1];
       const k = f32(f32(f32(-y * SY) * DIST) / SZ);
       const z = f32(k / f32(this.view[0] + 1));
-      const x = f32(f32(f32(f32(z * SZ) / DIST) * f32(this.view[1] - CENTER_H)) / SX);
+      const x = f32(f32(f32(f32(z * SZ) / DIST) * f32(this.view[1] - (g.view.regH - g.view.left))) / SX);
       this.off = [x, -y, z];
       // MoveBy in the cursor's frame; its heading is the camera's, always 0 offline.
       for (let i = 0; i < 3; i++) c.pos[i] = f32(c.pos[i] + this.off[i]);
