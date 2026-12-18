@@ -1,0 +1,623 @@
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12304,"icount":48698785579,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12305,"icount":48698810467,"ball":"0xe0a5ce0","frame16c":7,"insideScale170":0.8999999761581421}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12305,"icount":48698810831,"world":"0xe0fcb20","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":6,"insideScale170":0.8999999761581421,"dstRect_local50":[19,40,82,61],"srcRect_local48":[0,0,70,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12305,"icount":48698810832,"this":"0xe0fcb20","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12305,"icount":48698811087,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[0,0,70,24],"dstRect":[19,40,82,61]}
+{"hook":"Scale_4e000","tick":12305,"icount":48698811260,"srcW":24,"srcH":70,"dstW":21,"dstH":63,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12305,"icount":48698823538,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12314,"icount":48703505443,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12314,"icount":48703515806,"ball":"0xe0a5ce0","frame16c":6,"insideScale170":0.8999999761581421}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12314,"icount":48703537188,"world":"0xe0fca60","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":5,"insideScale170":0.8999999761581421,"dstRect_local50":[19,40,82,61],"srcRect_local48":[0,0,70,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12314,"icount":48703537189,"this":"0xe0fca60","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12314,"icount":48703537444,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[0,0,70,24],"dstRect":[19,40,82,61]}
+{"hook":"Scale_4e000","tick":12314,"icount":48703537617,"srcW":24,"srcH":70,"dstW":21,"dstH":63,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12314,"icount":48703549900,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12321,"icount":48707317595,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12321,"icount":48707327517,"ball":"0xe0a5ce0","frame16c":5,"insideScale170":0.8999999761581421}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12321,"icount":48707327881,"world":"0xe0fc9a0","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":4,"insideScale170":0.8999999761581421,"dstRect_local50":[19,40,82,61],"srcRect_local48":[0,0,70,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12321,"icount":48707327882,"this":"0xe0fc9a0","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12321,"icount":48707328137,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[0,0,70,24],"dstRect":[19,40,82,61]}
+{"hook":"Scale_4e000","tick":12321,"icount":48707328310,"srcW":24,"srcH":70,"dstW":21,"dstH":63,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12321,"icount":48707340580,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12329,"icount":48711188688,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12329,"icount":48711198610,"ball":"0xe0a5ce0","frame16c":4,"insideScale170":0.8999999761581421}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12329,"icount":48711198974,"world":"0xe0fc8e0","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":3,"insideScale170":0.8999999761581421,"dstRect_local50":[23,40,77,61],"srcRect_local48":[0,0,61,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12329,"icount":48711198975,"this":"0xe0fc8e0","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12329,"icount":48711199230,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[0,0,61,24],"dstRect":[23,40,77,61]}
+{"hook":"Scale_4e000","tick":12329,"icount":48711199403,"srcW":24,"srcH":61,"dstW":21,"dstH":54,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12329,"icount":48711210155,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12338,"icount":48715557981,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12338,"icount":48715567903,"ball":"0xe0a5ce0","frame16c":3,"insideScale170":0.8999999761581421}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12338,"icount":48715568267,"world":"0xe0fc820","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":2,"insideScale170":0.8999999761581421,"dstRect_local50":[33,37,67,64],"srcRect_local48":[0,0,38,31]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12338,"icount":48715568268,"this":"0xe0fc820","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12338,"icount":48715568523,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[0,0,38,31],"dstRect":[33,37,67,64]}
+{"hook":"Scale_4e260","tick":12338,"icount":48715568696,"srcW":31,"srcH":38,"dstW":27,"dstH":34,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12338,"icount":48715577277,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12347,"icount":48720403782,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12347,"icount":48720413704,"ball":"0xe0a5ce0","frame16c":2,"insideScale170":0.8999999761581421}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12347,"icount":48720414068,"world":"0xe0fc760","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":1,"insideScale170":0.8999999761581421,"dstRect_local50":[33,37,67,63],"srcRect_local48":[0,0,38,29]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12347,"icount":48720414069,"this":"0xe0fc760","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12347,"icount":48720414324,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[0,0,38,29],"dstRect":[33,37,67,63]}
+{"hook":"Scale_4e260","tick":12347,"icount":48720414497,"srcW":29,"srcH":38,"dstW":26,"dstH":34,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12347,"icount":48720422619,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12355,"icount":48724145527,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12355,"icount":48724157233,"ball":"0xe0a5ce0","frame16c":1,"insideScale170":0.8999999761581421}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12355,"icount":48724157597,"world":"0xe0fc6a0","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":0,"insideScale170":0.8999999761581421,"dstRect_local50":[33,40,67,61],"srcRect_local48":[0,0,38,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12355,"icount":48724157598,"this":"0xe0fc6a0","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12355,"icount":48724157853,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[0,0,38,24],"dstRect":[33,40,67,61]}
+{"hook":"Scale_4e000","tick":12355,"icount":48724158026,"srcW":24,"srcH":38,"dstW":21,"dstH":34,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12355,"icount":48724165118,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12362,"icount":48728040480,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12363,"icount":48728065336,"ball":"0xe0a5ce0","frame16c":0,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12363,"icount":48728065702,"world":"0xe0fc6a0","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":0,"insideScale170":1.0,"dstRect_local50":[31,38,69,62],"srcRect_local48":[0,0,38,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12363,"icount":48728065703,"this":"0xe0fc6a0","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12363,"icount":48728065958,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[0,0,38,24],"dstRect":[31,38,69,62]}
+{"hook":"Scale_4e530","tick":12363,"icount":48728066131,"srcW":24,"srcH":38,"dstW":24,"dstH":38,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12363,"icount":48728074664,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12373,"icount":48733191516,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12373,"icount":48733201441,"ball":"0xe0a5ce0","frame16c":0,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12373,"icount":48733201806,"world":"0xe0fc760","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":1,"insideScale170":1.0,"dstRect_local50":[31,36,69,65],"srcRect_local48":[0,0,38,29]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12373,"icount":48733201807,"this":"0xe0fc760","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12373,"icount":48733202062,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[0,0,38,29],"dstRect":[31,36,69,65]}
+{"hook":"Scale_4e000","tick":12373,"icount":48733202235,"srcW":29,"srcH":38,"dstW":29,"dstH":38,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12373,"icount":48733212502,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12383,"icount":48738188403,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12383,"icount":48738198328,"ball":"0xe0a5ce0","frame16c":1,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12383,"icount":48738198693,"world":"0xe0fc820","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":2,"insideScale170":1.0,"dstRect_local50":[31,35,69,66],"srcRect_local48":[0,0,38,31]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12383,"icount":48738198694,"this":"0xe0fc820","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12383,"icount":48738198949,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[0,0,38,31],"dstRect":[31,35,69,66]}
+{"hook":"Scale_4e7d0","tick":12383,"icount":48738199122,"srcW":31,"srcH":38,"dstW":31,"dstH":38,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12383,"icount":48738209759,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12394,"icount":48743809591,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12394,"icount":48743819516,"ball":"0xe0a5ce0","frame16c":2,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12394,"icount":48743819881,"world":"0xe0fc8e0","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":3,"insideScale170":1.0,"dstRect_local50":[20,38,81,62],"srcRect_local48":[0,0,61,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12394,"icount":48743819882,"this":"0xe0fc8e0","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12394,"icount":48743820137,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[0,0,61,24],"dstRect":[20,38,81,62]}
+{"hook":"Scale_4e530","tick":12394,"icount":48743820310,"srcW":24,"srcH":61,"dstW":24,"dstH":61,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12394,"icount":48743833400,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12404,"icount":48748895307,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12404,"icount":48748905232,"ball":"0xe0a5ce0","frame16c":3,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12404,"icount":48748905628,"world":"0xe0fc9a0","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":4,"insideScale170":1.0,"dstRect_local50":[18,38,82,62],"srcRect_local48":[3,0,67,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12404,"icount":48748905629,"this":"0xe0fc9a0","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12404,"icount":48748905884,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[3,0,67,24],"dstRect":[18,38,82,62]}
+{"hook":"Scale_4e530","tick":12404,"icount":48748906057,"srcW":24,"srcH":64,"dstW":24,"dstH":64,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12404,"icount":48748919463,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12412,"icount":48753087255,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12412,"icount":48753097183,"ball":"0xe0a5ce0","frame16c":4,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12412,"icount":48753097579,"world":"0xe0fca60","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":5,"insideScale170":1.0,"dstRect_local50":[18,38,82,62],"srcRect_local48":[3,0,67,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12412,"icount":48753097580,"this":"0xe0fca60","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12412,"icount":48753097835,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[3,0,67,24],"dstRect":[18,38,82,62]}
+{"hook":"Scale_4e530","tick":12412,"icount":48753098008,"srcW":24,"srcH":64,"dstW":24,"dstH":64,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12412,"icount":48753111416,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12421,"icount":48757450840,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12421,"icount":48757460766,"ball":"0xe0a5ce0","frame16c":5,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12421,"icount":48757461162,"world":"0xe0fcb20","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":6,"insideScale170":1.0,"dstRect_local50":[18,38,82,62],"srcRect_local48":[3,0,67,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12421,"icount":48757461163,"this":"0xe0fcb20","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12421,"icount":48757461418,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[3,0,67,24],"dstRect":[18,38,82,62]}
+{"hook":"Scale_4e530","tick":12421,"icount":48757461591,"srcW":24,"srcH":64,"dstW":24,"dstH":64,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12421,"icount":48757474996,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12429,"icount":48761359524,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12429,"icount":48761369450,"ball":"0xe0a5ce0","frame16c":6,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12429,"icount":48761369846,"world":"0xe0fcbe0","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":7,"insideScale170":1.0,"dstRect_local50":[18,38,82,62],"srcRect_local48":[3,0,67,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12429,"icount":48761369847,"this":"0xe0fcbe0","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12429,"icount":48761370102,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[3,0,67,24],"dstRect":[18,38,82,62]}
+{"hook":"Scale_4e530","tick":12429,"icount":48761370275,"srcW":24,"srcH":64,"dstW":24,"dstH":64,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12429,"icount":48761383686,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12437,"icount":48765599616,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12437,"icount":48765609965,"ball":"0xe0a5ce0","frame16c":7,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12437,"icount":48765610361,"world":"0xe0fcca0","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":8,"insideScale170":1.0,"dstRect_local50":[18,38,82,62],"srcRect_local48":[3,0,67,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12437,"icount":48765610362,"this":"0xe0fcca0","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12437,"icount":48765610617,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[3,0,67,24],"dstRect":[18,38,82,62]}
+{"hook":"Scale_4e530","tick":12437,"icount":48765610790,"srcW":24,"srcH":64,"dstW":24,"dstH":64,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12437,"icount":48765624196,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12446,"icount":48769987356,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12446,"icount":48769997282,"ball":"0xe0a5ce0","frame16c":8,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12446,"icount":48769997678,"world":"0xe0fcd60","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":9,"insideScale170":1.0,"dstRect_local50":[18,38,82,62],"srcRect_local48":[3,0,67,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12446,"icount":48769997679,"this":"0xe0fcd60","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12446,"icount":48769997934,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[3,0,67,24],"dstRect":[18,38,82,62]}
+{"hook":"Scale_4e530","tick":12446,"icount":48769998107,"srcW":24,"srcH":64,"dstW":24,"dstH":64,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12446,"icount":48770025877,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12453,"icount":48773833275,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12453,"icount":48773843201,"ball":"0xe0a5ce0","frame16c":9,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12453,"icount":48773843602,"world":"0xe0fcd60","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":9,"insideScale170":1.0,"dstRect_local50":[18,38,82,62],"srcRect_local48":[3,0,67,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12453,"icount":48773843603,"this":"0xe0fcd60","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12453,"icount":48773843858,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[3,0,67,24],"dstRect":[18,38,82,62]}
+{"hook":"Scale_4e530","tick":12453,"icount":48773844031,"srcW":24,"srcH":64,"dstW":24,"dstH":64,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12453,"icount":48773857425,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12461,"icount":48777724658,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12461,"icount":48777734584,"ball":"0xe0a5ce0","frame16c":9,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12461,"icount":48777734979,"world":"0xe0fcca0","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":8,"insideScale170":1.0,"dstRect_local50":[18,38,82,62],"srcRect_local48":[3,0,67,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12461,"icount":48777734980,"this":"0xe0fcca0","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12461,"icount":48777735235,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[3,0,67,24],"dstRect":[18,38,82,62]}
+{"hook":"Scale_4e530","tick":12461,"icount":48777735408,"srcW":24,"srcH":64,"dstW":24,"dstH":64,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12461,"icount":48777748814,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12470,"icount":48782142498,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12470,"icount":48782152424,"ball":"0xe0a5ce0","frame16c":8,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12470,"icount":48782152819,"world":"0xe0fcbe0","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":7,"insideScale170":1.0,"dstRect_local50":[18,38,82,62],"srcRect_local48":[3,0,67,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12470,"icount":48782152820,"this":"0xe0fcbe0","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12470,"icount":48782153075,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[3,0,67,24],"dstRect":[18,38,82,62]}
+{"hook":"Scale_4e530","tick":12470,"icount":48782153248,"srcW":24,"srcH":64,"dstW":24,"dstH":64,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12470,"icount":48782166659,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12477,"icount":48785943252,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12477,"icount":48785953178,"ball":"0xe0a5ce0","frame16c":7,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12477,"icount":48785953573,"world":"0xe0fcb20","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":6,"insideScale170":1.0,"dstRect_local50":[18,38,82,62],"srcRect_local48":[3,0,67,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12477,"icount":48785953574,"this":"0xe0fcb20","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12477,"icount":48785953829,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[3,0,67,24],"dstRect":[18,38,82,62]}
+{"hook":"Scale_4e530","tick":12477,"icount":48785954002,"srcW":24,"srcH":64,"dstW":24,"dstH":64,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12477,"icount":48785967407,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12485,"icount":48789923493,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12485,"icount":48789933419,"ball":"0xe0a5ce0","frame16c":6,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12485,"icount":48789933814,"world":"0xe0fca60","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":5,"insideScale170":1.0,"dstRect_local50":[18,38,82,62],"srcRect_local48":[3,0,67,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12485,"icount":48789933815,"this":"0xe0fca60","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12485,"icount":48789934070,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[3,0,67,24],"dstRect":[18,38,82,62]}
+{"hook":"Scale_4e530","tick":12485,"icount":48789934243,"srcW":24,"srcH":64,"dstW":24,"dstH":64,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12485,"icount":48789948272,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12494,"icount":48794532409,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12494,"icount":48794542335,"ball":"0xe0a5ce0","frame16c":5,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12494,"icount":48794542730,"world":"0xe0fc9a0","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":4,"insideScale170":1.0,"dstRect_local50":[18,38,82,62],"srcRect_local48":[3,0,67,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12494,"icount":48794542731,"this":"0xe0fc9a0","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12494,"icount":48794542986,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[3,0,67,24],"dstRect":[18,38,82,62]}
+{"hook":"Scale_4e530","tick":12494,"icount":48794543159,"srcW":24,"srcH":64,"dstW":24,"dstH":64,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12494,"icount":48794557024,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12503,"icount":48798845845,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12503,"icount":48798855771,"ball":"0xe0a5ce0","frame16c":4,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12503,"icount":48798856135,"world":"0xe0fc8e0","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":3,"insideScale170":1.0,"dstRect_local50":[20,38,81,62],"srcRect_local48":[0,0,61,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12503,"icount":48798856136,"this":"0xe0fc8e0","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12503,"icount":48798856391,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[0,0,61,24],"dstRect":[20,38,81,62]}
+{"hook":"Scale_4e530","tick":12503,"icount":48798856564,"srcW":24,"srcH":61,"dstW":24,"dstH":61,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12503,"icount":48798869654,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12512,"icount":48803453577,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12512,"icount":48803463503,"ball":"0xe0a5ce0","frame16c":3,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12512,"icount":48803463867,"world":"0xe0fc820","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":2,"insideScale170":1.0,"dstRect_local50":[31,35,69,66],"srcRect_local48":[0,0,38,31]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12512,"icount":48803463868,"this":"0xe0fc820","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12512,"icount":48803464123,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[0,0,38,31],"dstRect":[31,35,69,66]}
+{"hook":"Scale_4e7d0","tick":12512,"icount":48803464296,"srcW":31,"srcH":38,"dstW":31,"dstH":38,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12512,"icount":48803474933,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12519,"icount":48806942440,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12519,"icount":48806952726,"ball":"0xe0a5ce0","frame16c":2,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12519,"icount":48806953090,"world":"0xe0fc760","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":1,"insideScale170":1.0,"dstRect_local50":[31,36,69,65],"srcRect_local48":[0,0,38,29]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12519,"icount":48806953091,"this":"0xe0fc760","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12519,"icount":48806953346,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[0,0,38,29],"dstRect":[31,36,69,65]}
+{"hook":"Scale_4e000","tick":12519,"icount":48806953519,"srcW":29,"srcH":38,"dstW":29,"dstH":38,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12519,"icount":48806963786,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12525,"icount":48810197286,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12525,"icount":48810207212,"ball":"0xe0a5ce0","frame16c":1,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12525,"icount":48810207576,"world":"0xe0fc6a0","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":0,"insideScale170":1.0,"dstRect_local50":[31,38,69,62],"srcRect_local48":[0,0,38,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12525,"icount":48810207577,"this":"0xe0fc6a0","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12525,"icount":48810207832,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[0,0,38,24],"dstRect":[31,38,69,62]}
+{"hook":"Scale_4e530","tick":12525,"icount":48810208005,"srcW":24,"srcH":38,"dstW":24,"dstH":38,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12525,"icount":48810216538,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12533,"icount":48814021524,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12533,"icount":48814045892,"ball":"0xe0a5ce0","frame16c":0,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12533,"icount":48814046258,"world":"0xe0fc6a0","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":0,"insideScale170":1.0,"dstRect_local50":[31,38,69,62],"srcRect_local48":[0,0,38,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12533,"icount":48814046259,"this":"0xe0fc6a0","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12533,"icount":48814046514,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[0,0,38,24],"dstRect":[31,38,69,62]}
+{"hook":"Scale_4e530","tick":12533,"icount":48814046687,"srcW":24,"srcH":38,"dstW":24,"dstH":38,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12533,"icount":48814098170,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12539,"icount":48817361569,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12539,"icount":48817371495,"ball":"0xe0a5ce0","frame16c":0,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12539,"icount":48817371860,"world":"0xe0fc760","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":1,"insideScale170":1.0,"dstRect_local50":[31,36,69,65],"srcRect_local48":[0,0,38,29]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12539,"icount":48817371861,"this":"0xe0fc760","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12539,"icount":48817372116,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[0,0,38,29],"dstRect":[31,36,69,65]}
+{"hook":"Scale_4e000","tick":12539,"icount":48817372289,"srcW":29,"srcH":38,"dstW":29,"dstH":38,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12540,"icount":48817397353,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12546,"icount":48820618340,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12546,"icount":48820664777,"ball":"0xe0a5ce0","frame16c":1,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12546,"icount":48820665142,"world":"0xe0fc820","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":2,"insideScale170":1.0,"dstRect_local50":[31,35,69,66],"srcRect_local48":[0,0,38,31]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12546,"icount":48820665143,"this":"0xe0fc820","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12546,"icount":48820665398,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[0,0,38,31],"dstRect":[31,35,69,66]}
+{"hook":"Scale_4e7d0","tick":12546,"icount":48820665571,"srcW":31,"srcH":38,"dstW":31,"dstH":38,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12546,"icount":48820676208,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12552,"icount":48823868441,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12552,"icount":48823878367,"ball":"0xe0a5ce0","frame16c":2,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12552,"icount":48823878732,"world":"0xe0fc8e0","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":3,"insideScale170":1.0,"dstRect_local50":[20,38,81,62],"srcRect_local48":[0,0,61,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12552,"icount":48823878733,"this":"0xe0fc8e0","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12552,"icount":48823878988,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[0,0,61,24],"dstRect":[20,38,81,62]}
+{"hook":"Scale_4e530","tick":12552,"icount":48823879161,"srcW":24,"srcH":61,"dstW":24,"dstH":61,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12552,"icount":48823892251,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12559,"icount":48827108661,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12559,"icount":48827118587,"ball":"0xe0a5ce0","frame16c":3,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12559,"icount":48827118983,"world":"0xe0fc9a0","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":4,"insideScale170":1.0,"dstRect_local50":[18,38,82,62],"srcRect_local48":[3,0,67,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12559,"icount":48827118984,"this":"0xe0fc9a0","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12559,"icount":48827119239,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[3,0,67,24],"dstRect":[18,38,82,62]}
+{"hook":"Scale_4e530","tick":12559,"icount":48827119412,"srcW":24,"srcH":64,"dstW":24,"dstH":64,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12559,"icount":48827177142,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12566,"icount":48830715538,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12566,"icount":48830725464,"ball":"0xe0a5ce0","frame16c":4,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12566,"icount":48830725860,"world":"0xe0fca60","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":5,"insideScale170":1.0,"dstRect_local50":[18,38,82,62],"srcRect_local48":[3,0,67,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12566,"icount":48830725861,"this":"0xe0fca60","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12566,"icount":48830726116,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[3,0,67,24],"dstRect":[18,38,82,62]}
+{"hook":"Scale_4e530","tick":12566,"icount":48830726289,"srcW":24,"srcH":64,"dstW":24,"dstH":64,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12566,"icount":48830754072,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12574,"icount":48834770521,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12574,"icount":48834780447,"ball":"0xe0a5ce0","frame16c":5,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12574,"icount":48834780843,"world":"0xe0fcb20","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":6,"insideScale170":1.0,"dstRect_local50":[18,38,82,62],"srcRect_local48":[3,0,67,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12574,"icount":48834780844,"this":"0xe0fcb20","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12574,"icount":48834781099,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[3,0,67,24],"dstRect":[18,38,82,62]}
+{"hook":"Scale_4e530","tick":12574,"icount":48834781272,"srcW":24,"srcH":64,"dstW":24,"dstH":64,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12574,"icount":48834794677,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12580,"icount":48837984094,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12580,"icount":48837994020,"ball":"0xe0a5ce0","frame16c":6,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12580,"icount":48837994416,"world":"0xe0fcbe0","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":7,"insideScale170":1.0,"dstRect_local50":[18,38,82,62],"srcRect_local48":[3,0,67,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12580,"icount":48837994417,"this":"0xe0fcbe0","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12580,"icount":48837994672,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[3,0,67,24],"dstRect":[18,38,82,62]}
+{"hook":"Scale_4e530","tick":12580,"icount":48837994845,"srcW":24,"srcH":64,"dstW":24,"dstH":64,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12580,"icount":48838008256,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12587,"icount":48841290389,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12587,"icount":48841300315,"ball":"0xe0a5ce0","frame16c":7,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12587,"icount":48841300711,"world":"0xe0fcca0","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":8,"insideScale170":1.0,"dstRect_local50":[18,38,82,62],"srcRect_local48":[3,0,67,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12587,"icount":48841300712,"this":"0xe0fcca0","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12587,"icount":48841300967,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[3,0,67,24],"dstRect":[18,38,82,62]}
+{"hook":"Scale_4e530","tick":12587,"icount":48841301140,"srcW":24,"srcH":64,"dstW":24,"dstH":64,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12587,"icount":48841314546,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12594,"icount":48844973793,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12594,"icount":48845020881,"ball":"0xe0a5ce0","frame16c":8,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12594,"icount":48845021277,"world":"0xe0fcd60","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":9,"insideScale170":1.0,"dstRect_local50":[18,38,82,62],"srcRect_local48":[3,0,67,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12594,"icount":48845021278,"this":"0xe0fcd60","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12594,"icount":48845021533,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[3,0,67,24],"dstRect":[18,38,82,62]}
+{"hook":"Scale_4e530","tick":12594,"icount":48845021706,"srcW":24,"srcH":64,"dstW":24,"dstH":64,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12594,"icount":48845035100,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12602,"icount":48849063053,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12602,"icount":48849072979,"ball":"0xe0a5ce0","frame16c":9,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12602,"icount":48849073380,"world":"0xe0fcd60","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":9,"insideScale170":1.0,"dstRect_local50":[18,38,82,62],"srcRect_local48":[3,0,67,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12602,"icount":48849073381,"this":"0xe0fcd60","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12602,"icount":48849073636,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[3,0,67,24],"dstRect":[18,38,82,62]}
+{"hook":"Scale_4e530","tick":12602,"icount":48849073809,"srcW":24,"srcH":64,"dstW":24,"dstH":64,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12602,"icount":48849087203,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12609,"icount":48852212018,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12609,"icount":48852221944,"ball":"0xe0a5ce0","frame16c":9,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12609,"icount":48852222339,"world":"0xe0fcca0","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":8,"insideScale170":1.0,"dstRect_local50":[18,38,82,62],"srcRect_local48":[3,0,67,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12609,"icount":48852222340,"this":"0xe0fcca0","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12609,"icount":48852222595,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[3,0,67,24],"dstRect":[18,38,82,62]}
+{"hook":"Scale_4e530","tick":12609,"icount":48852222768,"srcW":24,"srcH":64,"dstW":24,"dstH":64,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12609,"icount":48852236174,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12615,"icount":48855376764,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12615,"icount":48855386690,"ball":"0xe0a5ce0","frame16c":8,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12615,"icount":48855387085,"world":"0xe0fcbe0","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":7,"insideScale170":1.0,"dstRect_local50":[18,38,82,62],"srcRect_local48":[3,0,67,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12615,"icount":48855387086,"this":"0xe0fcbe0","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12615,"icount":48855387341,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[3,0,67,24],"dstRect":[18,38,82,62]}
+{"hook":"Scale_4e530","tick":12615,"icount":48855387514,"srcW":24,"srcH":64,"dstW":24,"dstH":64,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12615,"icount":48855400925,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12621,"icount":48858519475,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12621,"icount":48858529401,"ball":"0xe0a5ce0","frame16c":7,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12621,"icount":48858529796,"world":"0xe0fcb20","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":6,"insideScale170":1.0,"dstRect_local50":[18,38,82,62],"srcRect_local48":[3,0,67,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12621,"icount":48858529797,"this":"0xe0fcb20","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12621,"icount":48858530052,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[3,0,67,24],"dstRect":[18,38,82,62]}
+{"hook":"Scale_4e530","tick":12621,"icount":48858530225,"srcW":24,"srcH":64,"dstW":24,"dstH":64,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12621,"icount":48858543630,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12627,"icount":48861674597,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12627,"icount":48861684523,"ball":"0xe0a5ce0","frame16c":6,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12627,"icount":48861684918,"world":"0xe0fca60","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":5,"insideScale170":1.0,"dstRect_local50":[18,38,82,62],"srcRect_local48":[3,0,67,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12627,"icount":48861684919,"this":"0xe0fca60","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12627,"icount":48861685174,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[3,0,67,24],"dstRect":[18,38,82,62]}
+{"hook":"Scale_4e530","tick":12627,"icount":48861685347,"srcW":24,"srcH":64,"dstW":24,"dstH":64,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12627,"icount":48861698755,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12634,"icount":48865238264,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12634,"icount":48865248190,"ball":"0xe0a5ce0","frame16c":5,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12634,"icount":48865248585,"world":"0xe0fc9a0","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":4,"insideScale170":1.0,"dstRect_local50":[18,38,82,62],"srcRect_local48":[3,0,67,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12634,"icount":48865248586,"this":"0xe0fc9a0","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12634,"icount":48865248841,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[3,0,67,24],"dstRect":[18,38,82,62]}
+{"hook":"Scale_4e530","tick":12634,"icount":48865249014,"srcW":24,"srcH":64,"dstW":24,"dstH":64,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12634,"icount":48865262420,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12641,"icount":48868764113,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12641,"icount":48868774039,"ball":"0xe0a5ce0","frame16c":4,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12641,"icount":48868774403,"world":"0xe0fc8e0","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":3,"insideScale170":1.0,"dstRect_local50":[20,38,81,62],"srcRect_local48":[0,0,61,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12641,"icount":48868774404,"this":"0xe0fc8e0","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12641,"icount":48868774659,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[0,0,61,24],"dstRect":[20,38,81,62]}
+{"hook":"Scale_4e530","tick":12641,"icount":48868774832,"srcW":24,"srcH":61,"dstW":24,"dstH":61,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12641,"icount":48868787922,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12648,"icount":48872301202,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12648,"icount":48872311128,"ball":"0xe0a5ce0","frame16c":3,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12648,"icount":48872311492,"world":"0xe0fc820","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":2,"insideScale170":1.0,"dstRect_local50":[31,35,69,66],"srcRect_local48":[0,0,38,31]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12648,"icount":48872311493,"this":"0xe0fc820","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12648,"icount":48872311748,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[0,0,38,31],"dstRect":[31,35,69,66]}
+{"hook":"Scale_4e7d0","tick":12648,"icount":48872311921,"srcW":31,"srcH":38,"dstW":31,"dstH":38,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12648,"icount":48872322558,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12654,"icount":48875429675,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12654,"icount":48875439601,"ball":"0xe0a5ce0","frame16c":2,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12654,"icount":48875439965,"world":"0xe0fc760","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":1,"insideScale170":1.0,"dstRect_local50":[31,36,69,65],"srcRect_local48":[0,0,38,29]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12654,"icount":48875439966,"this":"0xe0fc760","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12654,"icount":48875440221,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[0,0,38,29],"dstRect":[31,36,69,65]}
+{"hook":"Scale_4e000","tick":12654,"icount":48875440394,"srcW":29,"srcH":38,"dstW":29,"dstH":38,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12654,"icount":48875450661,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12661,"icount":48878797687,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12661,"icount":48878807613,"ball":"0xe0a5ce0","frame16c":1,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12661,"icount":48878807977,"world":"0xe0fc6a0","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":0,"insideScale170":1.0,"dstRect_local50":[31,38,69,62],"srcRect_local48":[0,0,38,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12661,"icount":48878807978,"this":"0xe0fc6a0","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12661,"icount":48878808233,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[0,0,38,24],"dstRect":[31,38,69,62]}
+{"hook":"Scale_4e530","tick":12661,"icount":48878808406,"srcW":24,"srcH":38,"dstW":24,"dstH":38,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12661,"icount":48878817560,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12668,"icount":48882421914,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12668,"icount":48882431840,"ball":"0xe0a5ce0","frame16c":0,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12668,"icount":48882432206,"world":"0xe0fc6a0","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":0,"insideScale170":1.0,"dstRect_local50":[31,38,69,62],"srcRect_local48":[0,0,38,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12668,"icount":48882432207,"this":"0xe0fc6a0","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12668,"icount":48882432462,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[0,0,38,24],"dstRect":[31,38,69,62]}
+{"hook":"Scale_4e530","tick":12668,"icount":48882432635,"srcW":24,"srcH":38,"dstW":24,"dstH":38,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12668,"icount":48882441168,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12675,"icount":48885624043,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12675,"icount":48885633969,"ball":"0xe0a5ce0","frame16c":0,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12675,"icount":48885634334,"world":"0xe0fc760","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":1,"insideScale170":1.0,"dstRect_local50":[31,36,69,65],"srcRect_local48":[0,0,38,29]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12675,"icount":48885634335,"this":"0xe0fc760","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12675,"icount":48885634590,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[0,0,38,29],"dstRect":[31,36,69,65]}
+{"hook":"Scale_4e000","tick":12675,"icount":48885634763,"srcW":29,"srcH":38,"dstW":29,"dstH":38,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12675,"icount":48885645030,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12681,"icount":48888736733,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12681,"icount":48888746659,"ball":"0xe0a5ce0","frame16c":1,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12681,"icount":48888747024,"world":"0xe0fc820","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":2,"insideScale170":1.0,"dstRect_local50":[31,35,69,66],"srcRect_local48":[0,0,38,31]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12681,"icount":48888747025,"this":"0xe0fc820","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12681,"icount":48888747280,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[0,0,38,31],"dstRect":[31,35,69,66]}
+{"hook":"Scale_4e7d0","tick":12681,"icount":48888747453,"srcW":31,"srcH":38,"dstW":31,"dstH":38,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12681,"icount":48888758090,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12687,"icount":48891907779,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12687,"icount":48891917705,"ball":"0xe0a5ce0","frame16c":2,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12687,"icount":48891918070,"world":"0xe0fc8e0","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":3,"insideScale170":1.0,"dstRect_local50":[20,38,81,62],"srcRect_local48":[0,0,61,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12687,"icount":48891918071,"this":"0xe0fc8e0","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12687,"icount":48891918326,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[0,0,61,24],"dstRect":[20,38,81,62]}
+{"hook":"Scale_4e530","tick":12687,"icount":48891918499,"srcW":24,"srcH":61,"dstW":24,"dstH":61,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12687,"icount":48891931589,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12696,"icount":48896538488,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12696,"icount":48896548414,"ball":"0xe0a5ce0","frame16c":3,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12696,"icount":48896548810,"world":"0xe0fc9a0","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":4,"insideScale170":1.0,"dstRect_local50":[18,38,82,62],"srcRect_local48":[3,0,67,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12696,"icount":48896548811,"this":"0xe0fc9a0","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12696,"icount":48896549066,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[3,0,67,24],"dstRect":[18,38,82,62]}
+{"hook":"Scale_4e530","tick":12696,"icount":48896549239,"srcW":24,"srcH":64,"dstW":24,"dstH":64,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12696,"icount":48896562645,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12703,"icount":48900068739,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12703,"icount":48900078665,"ball":"0xe0a5ce0","frame16c":4,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12703,"icount":48900079061,"world":"0xe0fca60","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":5,"insideScale170":1.0,"dstRect_local50":[18,38,82,62],"srcRect_local48":[3,0,67,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12703,"icount":48900079062,"this":"0xe0fca60","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12703,"icount":48900079317,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[3,0,67,24],"dstRect":[18,38,82,62]}
+{"hook":"Scale_4e530","tick":12703,"icount":48900079490,"srcW":24,"srcH":64,"dstW":24,"dstH":64,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12703,"icount":48900092898,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12710,"icount":48903682798,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12711,"icount":48903707637,"ball":"0xe0a5ce0","frame16c":5,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12711,"icount":48903708033,"world":"0xe0fcb20","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":6,"insideScale170":1.0,"dstRect_local50":[18,38,82,62],"srcRect_local48":[3,0,67,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12711,"icount":48903708034,"this":"0xe0fcb20","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12711,"icount":48903708289,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[3,0,67,24],"dstRect":[18,38,82,62]}
+{"hook":"Scale_4e530","tick":12711,"icount":48903708462,"srcW":24,"srcH":64,"dstW":24,"dstH":64,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12711,"icount":48903721867,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12718,"icount":48907289731,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12718,"icount":48907299657,"ball":"0xe0a5ce0","frame16c":6,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12718,"icount":48907300053,"world":"0xe0fcbe0","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":7,"insideScale170":1.0,"dstRect_local50":[18,38,82,62],"srcRect_local48":[3,0,67,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12718,"icount":48907300054,"this":"0xe0fcbe0","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12718,"icount":48907300309,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[3,0,67,24],"dstRect":[18,38,82,62]}
+{"hook":"Scale_4e530","tick":12718,"icount":48907300482,"srcW":24,"srcH":64,"dstW":24,"dstH":64,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12718,"icount":48907313893,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12725,"icount":48911089536,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12725,"icount":48911099462,"ball":"0xe0a5ce0","frame16c":7,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12725,"icount":48911099858,"world":"0xe0fcca0","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":8,"insideScale170":1.0,"dstRect_local50":[18,38,82,62],"srcRect_local48":[3,0,67,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12725,"icount":48911099859,"this":"0xe0fcca0","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12725,"icount":48911100114,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[3,0,67,24],"dstRect":[18,38,82,62]}
+{"hook":"Scale_4e530","tick":12725,"icount":48911100287,"srcW":24,"srcH":64,"dstW":24,"dstH":64,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12725,"icount":48911113693,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12733,"icount":48914881935,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12733,"icount":48914891861,"ball":"0xe0a5ce0","frame16c":8,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12733,"icount":48914892257,"world":"0xe0fcd60","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":9,"insideScale170":1.0,"dstRect_local50":[18,38,82,62],"srcRect_local48":[3,0,67,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12733,"icount":48914892258,"this":"0xe0fcd60","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12733,"icount":48914892513,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[3,0,67,24],"dstRect":[18,38,82,62]}
+{"hook":"Scale_4e530","tick":12733,"icount":48914892686,"srcW":24,"srcH":64,"dstW":24,"dstH":64,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12733,"icount":48914906080,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12740,"icount":48918669177,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12740,"icount":48918679103,"ball":"0xe0a5ce0","frame16c":9,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12740,"icount":48918679504,"world":"0xe0fcd60","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":9,"insideScale170":1.0,"dstRect_local50":[18,38,82,62],"srcRect_local48":[3,0,67,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12740,"icount":48918679505,"this":"0xe0fcd60","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12740,"icount":48918679760,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[3,0,67,24],"dstRect":[18,38,82,62]}
+{"hook":"Scale_4e530","tick":12740,"icount":48918679933,"srcW":24,"srcH":64,"dstW":24,"dstH":64,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12740,"icount":48918693327,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12749,"icount":48923088302,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12749,"icount":48923098228,"ball":"0xe0a5ce0","frame16c":9,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12749,"icount":48923098623,"world":"0xe0fcca0","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":8,"insideScale170":1.0,"dstRect_local50":[18,38,82,62],"srcRect_local48":[3,0,67,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12749,"icount":48923098624,"this":"0xe0fcca0","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12749,"icount":48923098879,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[3,0,67,24],"dstRect":[18,38,82,62]}
+{"hook":"Scale_4e530","tick":12749,"icount":48923099052,"srcW":24,"srcH":64,"dstW":24,"dstH":64,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12749,"icount":48923112458,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12756,"icount":48926799950,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12756,"icount":48926809876,"ball":"0xe0a5ce0","frame16c":8,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12756,"icount":48926810271,"world":"0xe0fcbe0","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":7,"insideScale170":1.0,"dstRect_local50":[18,38,82,62],"srcRect_local48":[3,0,67,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12756,"icount":48926810272,"this":"0xe0fcbe0","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12756,"icount":48926810527,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[3,0,67,24],"dstRect":[18,38,82,62]}
+{"hook":"Scale_4e530","tick":12756,"icount":48926810700,"srcW":24,"srcH":64,"dstW":24,"dstH":64,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12756,"icount":48926824111,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12765,"icount":48931069923,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12765,"icount":48931079849,"ball":"0xe0a5ce0","frame16c":7,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12765,"icount":48931080244,"world":"0xe0fcb20","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":6,"insideScale170":1.0,"dstRect_local50":[18,38,82,62],"srcRect_local48":[3,0,67,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12765,"icount":48931080245,"this":"0xe0fcb20","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12765,"icount":48931080500,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[3,0,67,24],"dstRect":[18,38,82,62]}
+{"hook":"Scale_4e530","tick":12765,"icount":48931080673,"srcW":24,"srcH":64,"dstW":24,"dstH":64,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12765,"icount":48931094442,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12774,"icount":48935893480,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12774,"icount":48935903406,"ball":"0xe0a5ce0","frame16c":6,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12774,"icount":48935903801,"world":"0xe0fca60","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":5,"insideScale170":1.0,"dstRect_local50":[18,38,82,62],"srcRect_local48":[3,0,67,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12774,"icount":48935903802,"this":"0xe0fca60","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12774,"icount":48935904057,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[3,0,67,24],"dstRect":[18,38,82,62]}
+{"hook":"Scale_4e530","tick":12774,"icount":48935904230,"srcW":24,"srcH":64,"dstW":24,"dstH":64,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12774,"icount":48935917638,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12783,"icount":48940388344,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12783,"icount":48940398270,"ball":"0xe0a5ce0","frame16c":5,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12783,"icount":48940398665,"world":"0xe0fc9a0","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":4,"insideScale170":1.0,"dstRect_local50":[18,38,82,62],"srcRect_local48":[3,0,67,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12783,"icount":48940398666,"this":"0xe0fc9a0","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12783,"icount":48940398921,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[3,0,67,24],"dstRect":[18,38,82,62]}
+{"hook":"Scale_4e530","tick":12783,"icount":48940399094,"srcW":24,"srcH":64,"dstW":24,"dstH":64,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12783,"icount":48940412500,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12791,"icount":48944104032,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12791,"icount":48944113958,"ball":"0xe0a5ce0","frame16c":4,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12791,"icount":48944114322,"world":"0xe0fc8e0","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":3,"insideScale170":1.0,"dstRect_local50":[20,38,81,62],"srcRect_local48":[0,0,61,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12791,"icount":48944114323,"this":"0xe0fc8e0","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12791,"icount":48944114578,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[0,0,61,24],"dstRect":[20,38,81,62]}
+{"hook":"Scale_4e530","tick":12791,"icount":48944114751,"srcW":24,"srcH":61,"dstW":24,"dstH":61,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12791,"icount":48944127841,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12797,"icount":48947477910,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12797,"icount":48947487836,"ball":"0xe0a5ce0","frame16c":3,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12797,"icount":48947488200,"world":"0xe0fc820","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":2,"insideScale170":1.0,"dstRect_local50":[31,35,69,66],"srcRect_local48":[0,0,38,31]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12797,"icount":48947488201,"this":"0xe0fc820","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12797,"icount":48947488456,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[0,0,38,31],"dstRect":[31,35,69,66]}
+{"hook":"Scale_4e7d0","tick":12797,"icount":48947488629,"srcW":31,"srcH":38,"dstW":31,"dstH":38,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12798,"icount":48947514172,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12804,"icount":48950591241,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12804,"icount":48950601167,"ball":"0xe0a5ce0","frame16c":2,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12804,"icount":48950601531,"world":"0xe0fc760","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":1,"insideScale170":1.0,"dstRect_local50":[31,36,69,65],"srcRect_local48":[0,0,38,29]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12804,"icount":48950601532,"this":"0xe0fc760","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12804,"icount":48950601787,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[0,0,38,29],"dstRect":[31,36,69,65]}
+{"hook":"Scale_4e000","tick":12804,"icount":48950601960,"srcW":29,"srcH":38,"dstW":29,"dstH":38,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12804,"icount":48950612227,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12810,"icount":48953692194,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12810,"icount":48953702120,"ball":"0xe0a5ce0","frame16c":1,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12810,"icount":48953702484,"world":"0xe0fc6a0","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":0,"insideScale170":1.0,"dstRect_local50":[31,38,69,62],"srcRect_local48":[0,0,38,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12810,"icount":48953702485,"this":"0xe0fc6a0","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12810,"icount":48953702740,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[0,0,38,24],"dstRect":[31,38,69,62]}
+{"hook":"Scale_4e530","tick":12810,"icount":48953702913,"srcW":24,"srcH":38,"dstW":24,"dstH":38,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12810,"icount":48953711446,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12817,"icount":48957356991,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12817,"icount":48957366917,"ball":"0xe0a5ce0","frame16c":0,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12817,"icount":48957367283,"world":"0xe0fc6a0","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":0,"insideScale170":1.0,"dstRect_local50":[31,38,69,62],"srcRect_local48":[0,0,38,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12817,"icount":48957367284,"this":"0xe0fc6a0","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12817,"icount":48957367539,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[0,0,38,24],"dstRect":[31,38,69,62]}
+{"hook":"Scale_4e530","tick":12817,"icount":48957367712,"srcW":24,"srcH":38,"dstW":24,"dstH":38,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12817,"icount":48957376245,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12824,"icount":48960903579,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12824,"icount":48960913505,"ball":"0xe0a5ce0","frame16c":0,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12824,"icount":48960913870,"world":"0xe0fc760","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":1,"insideScale170":1.0,"dstRect_local50":[31,36,69,65],"srcRect_local48":[0,0,38,29]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12824,"icount":48960913871,"this":"0xe0fc760","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12824,"icount":48960914126,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[0,0,38,29],"dstRect":[31,36,69,65]}
+{"hook":"Scale_4e000","tick":12824,"icount":48960914299,"srcW":29,"srcH":38,"dstW":29,"dstH":38,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12824,"icount":48960924566,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12830,"icount":48963988190,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12830,"icount":48963998116,"ball":"0xe0a5ce0","frame16c":1,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12830,"icount":48963998481,"world":"0xe0fc820","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":2,"insideScale170":1.0,"dstRect_local50":[31,35,69,66],"srcRect_local48":[0,0,38,31]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12830,"icount":48963998482,"this":"0xe0fc820","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12830,"icount":48963998737,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[0,0,38,31],"dstRect":[31,35,69,66]}
+{"hook":"Scale_4e7d0","tick":12830,"icount":48963998910,"srcW":31,"srcH":38,"dstW":31,"dstH":38,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12830,"icount":48964009547,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12837,"icount":48967112834,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12837,"icount":48967122760,"ball":"0xe0a5ce0","frame16c":2,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12837,"icount":48967123125,"world":"0xe0fc8e0","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":3,"insideScale170":1.0,"dstRect_local50":[20,38,81,62],"srcRect_local48":[0,0,61,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12837,"icount":48967123126,"this":"0xe0fc8e0","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12837,"icount":48967123381,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[0,0,61,24],"dstRect":[20,38,81,62]}
+{"hook":"Scale_4e530","tick":12837,"icount":48967123554,"srcW":24,"srcH":61,"dstW":24,"dstH":61,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12837,"icount":48967136644,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12843,"icount":48970561213,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12843,"icount":48970571139,"ball":"0xe0a5ce0","frame16c":3,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12843,"icount":48970571535,"world":"0xe0fc9a0","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":4,"insideScale170":1.0,"dstRect_local50":[18,38,82,62],"srcRect_local48":[3,0,67,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12843,"icount":48970571536,"this":"0xe0fc9a0","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12843,"icount":48970571791,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[3,0,67,24],"dstRect":[18,38,82,62]}
+{"hook":"Scale_4e530","tick":12843,"icount":48970571964,"srcW":24,"srcH":64,"dstW":24,"dstH":64,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12843,"icount":48970585811,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12850,"icount":48974019890,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12850,"icount":48974029816,"ball":"0xe0a5ce0","frame16c":4,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12850,"icount":48974030212,"world":"0xe0fca60","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":5,"insideScale170":1.0,"dstRect_local50":[18,38,82,62],"srcRect_local48":[3,0,67,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12850,"icount":48974030213,"this":"0xe0fca60","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12850,"icount":48974030468,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[3,0,67,24],"dstRect":[18,38,82,62]}
+{"hook":"Scale_4e530","tick":12850,"icount":48974030641,"srcW":24,"srcH":64,"dstW":24,"dstH":64,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12850,"icount":48974044049,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12856,"icount":48977124875,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12856,"icount":48977134801,"ball":"0xe0a5ce0","frame16c":5,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12856,"icount":48977135197,"world":"0xe0fcb20","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":6,"insideScale170":1.0,"dstRect_local50":[18,38,82,62],"srcRect_local48":[3,0,67,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12856,"icount":48977135198,"this":"0xe0fcb20","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12856,"icount":48977135453,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[3,0,67,24],"dstRect":[18,38,82,62]}
+{"hook":"Scale_4e530","tick":12856,"icount":48977135626,"srcW":24,"srcH":64,"dstW":24,"dstH":64,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12856,"icount":48977149031,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12863,"icount":48980253565,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12863,"icount":48980263491,"ball":"0xe0a5ce0","frame16c":6,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12863,"icount":48980263887,"world":"0xe0fcbe0","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":7,"insideScale170":1.0,"dstRect_local50":[18,38,82,62],"srcRect_local48":[3,0,67,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12863,"icount":48980263888,"this":"0xe0fcbe0","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12863,"icount":48980264143,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[3,0,67,24],"dstRect":[18,38,82,62]}
+{"hook":"Scale_4e530","tick":12863,"icount":48980264316,"srcW":24,"srcH":64,"dstW":24,"dstH":64,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12863,"icount":48980277727,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12869,"icount":48983319158,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12869,"icount":48983329084,"ball":"0xe0a5ce0","frame16c":7,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12869,"icount":48983329480,"world":"0xe0fcca0","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":8,"insideScale170":1.0,"dstRect_local50":[18,38,82,62],"srcRect_local48":[3,0,67,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12869,"icount":48983329481,"this":"0xe0fcca0","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12869,"icount":48983329736,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[3,0,67,24],"dstRect":[18,38,82,62]}
+{"hook":"Scale_4e530","tick":12869,"icount":48983329909,"srcW":24,"srcH":64,"dstW":24,"dstH":64,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12869,"icount":48983343315,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12875,"icount":48986396195,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12875,"icount":48986406121,"ball":"0xe0a5ce0","frame16c":8,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12875,"icount":48986406517,"world":"0xe0fcd60","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":9,"insideScale170":1.0,"dstRect_local50":[18,38,82,62],"srcRect_local48":[3,0,67,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12875,"icount":48986406518,"this":"0xe0fcd60","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12875,"icount":48986406773,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[3,0,67,24],"dstRect":[18,38,82,62]}
+{"hook":"Scale_4e530","tick":12875,"icount":48986406946,"srcW":24,"srcH":64,"dstW":24,"dstH":64,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12875,"icount":48986420340,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12882,"icount":48990032571,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12882,"icount":48990042497,"ball":"0xe0a5ce0","frame16c":9,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12882,"icount":48990042898,"world":"0xe0fcd60","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":9,"insideScale170":1.0,"dstRect_local50":[18,38,82,62],"srcRect_local48":[3,0,67,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12882,"icount":48990042899,"this":"0xe0fcd60","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12882,"icount":48990043154,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[3,0,67,24],"dstRect":[18,38,82,62]}
+{"hook":"Scale_4e530","tick":12882,"icount":48990043327,"srcW":24,"srcH":64,"dstW":24,"dstH":64,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12882,"icount":48990056721,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12889,"icount":48993511781,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12889,"icount":48993521707,"ball":"0xe0a5ce0","frame16c":9,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12889,"icount":48993522102,"world":"0xe0fcca0","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":8,"insideScale170":1.0,"dstRect_local50":[18,38,82,62],"srcRect_local48":[3,0,67,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12889,"icount":48993522103,"this":"0xe0fcca0","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12889,"icount":48993522358,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[3,0,67,24],"dstRect":[18,38,82,62]}
+{"hook":"Scale_4e530","tick":12889,"icount":48993522531,"srcW":24,"srcH":64,"dstW":24,"dstH":64,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12889,"icount":48993535937,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12895,"icount":48996604130,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12895,"icount":48996614056,"ball":"0xe0a5ce0","frame16c":8,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12895,"icount":48996628931,"world":"0xe0fcbe0","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":7,"insideScale170":1.0,"dstRect_local50":[18,38,82,62],"srcRect_local48":[3,0,67,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12895,"icount":48996628932,"this":"0xe0fcbe0","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12895,"icount":48996629187,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[3,0,67,24],"dstRect":[18,38,82,62]}
+{"hook":"Scale_4e530","tick":12895,"icount":48996629360,"srcW":24,"srcH":64,"dstW":24,"dstH":64,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12895,"icount":48996642771,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12902,"icount":49000062477,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12902,"icount":49000072403,"ball":"0xe0a5ce0","frame16c":7,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12902,"icount":49000072798,"world":"0xe0fcb20","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":6,"insideScale170":1.0,"dstRect_local50":[18,38,82,62],"srcRect_local48":[3,0,67,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12902,"icount":49000072799,"this":"0xe0fcb20","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12902,"icount":49000073054,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[3,0,67,24],"dstRect":[18,38,82,62]}
+{"hook":"Scale_4e530","tick":12902,"icount":49000073227,"srcW":24,"srcH":64,"dstW":24,"dstH":64,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12902,"icount":49000086632,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12908,"icount":49003136610,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12908,"icount":49003146536,"ball":"0xe0a5ce0","frame16c":6,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12908,"icount":49003146931,"world":"0xe0fca60","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":5,"insideScale170":1.0,"dstRect_local50":[18,38,82,62],"srcRect_local48":[3,0,67,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12908,"icount":49003146932,"this":"0xe0fca60","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12908,"icount":49003147187,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[3,0,67,24],"dstRect":[18,38,82,62]}
+{"hook":"Scale_4e530","tick":12908,"icount":49003147360,"srcW":24,"srcH":64,"dstW":24,"dstH":64,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12908,"icount":49003160768,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12915,"icount":49006625674,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12915,"icount":49006637366,"ball":"0xe0a5ce0","frame16c":5,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12915,"icount":49006637761,"world":"0xe0fc9a0","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":4,"insideScale170":1.0,"dstRect_local50":[18,38,82,62],"srcRect_local48":[3,0,67,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12915,"icount":49006637762,"this":"0xe0fc9a0","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12915,"icount":49006638017,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[3,0,67,24],"dstRect":[18,38,82,62]}
+{"hook":"Scale_4e530","tick":12915,"icount":49006638190,"srcW":24,"srcH":64,"dstW":24,"dstH":64,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12915,"icount":49006651596,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12921,"icount":49009707967,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12921,"icount":49009717893,"ball":"0xe0a5ce0","frame16c":4,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12921,"icount":49009718257,"world":"0xe0fc8e0","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":3,"insideScale170":1.0,"dstRect_local50":[20,38,81,62],"srcRect_local48":[0,0,61,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12921,"icount":49009718258,"this":"0xe0fc8e0","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12921,"icount":49009718513,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[0,0,61,24],"dstRect":[20,38,81,62]}
+{"hook":"Scale_4e530","tick":12921,"icount":49009718686,"srcW":24,"srcH":61,"dstW":24,"dstH":61,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12921,"icount":49009731776,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12927,"icount":49012776537,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12927,"icount":49012786463,"ball":"0xe0a5ce0","frame16c":3,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12927,"icount":49012786827,"world":"0xe0fc820","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":2,"insideScale170":1.0,"dstRect_local50":[31,35,69,66],"srcRect_local48":[0,0,38,31]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12927,"icount":49012786828,"this":"0xe0fc820","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12927,"icount":49012787083,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[0,0,38,31],"dstRect":[31,35,69,66]}
+{"hook":"Scale_4e7d0","tick":12927,"icount":49012787256,"srcW":31,"srcH":38,"dstW":31,"dstH":38,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12927,"icount":49012797893,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12933,"icount":49015882718,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12933,"icount":49015892644,"ball":"0xe0a5ce0","frame16c":2,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12933,"icount":49015893008,"world":"0xe0fc760","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":1,"insideScale170":1.0,"dstRect_local50":[31,36,69,65],"srcRect_local48":[0,0,38,29]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12933,"icount":49015893009,"this":"0xe0fc760","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12933,"icount":49015893264,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[0,0,38,29],"dstRect":[31,36,69,65]}
+{"hook":"Scale_4e000","tick":12933,"icount":49015893437,"srcW":29,"srcH":38,"dstW":29,"dstH":38,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12933,"icount":49015903704,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12939,"icount":49019081051,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12939,"icount":49019090977,"ball":"0xe0a5ce0","frame16c":1,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12939,"icount":49019091341,"world":"0xe0fc6a0","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":0,"insideScale170":1.0,"dstRect_local50":[31,38,69,62],"srcRect_local48":[0,0,38,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12939,"icount":49019091342,"this":"0xe0fc6a0","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12939,"icount":49019091597,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[0,0,38,24],"dstRect":[31,38,69,62]}
+{"hook":"Scale_4e530","tick":12939,"icount":49019091770,"srcW":24,"srcH":38,"dstW":24,"dstH":38,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12939,"icount":49019100303,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12947,"icount":49022744191,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12947,"icount":49022754117,"ball":"0xe0a5ce0","frame16c":0,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12947,"icount":49022754483,"world":"0xe0fc6a0","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":0,"insideScale170":1.0,"dstRect_local50":[31,38,69,62],"srcRect_local48":[0,0,38,24]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12947,"icount":49022754484,"this":"0xe0fc6a0","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12947,"icount":49022754739,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[0,0,38,24],"dstRect":[31,38,69,62]}
+{"hook":"Scale_4e530","tick":12947,"icount":49022754912,"srcW":24,"srcH":38,"dstW":24,"dstH":38,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12947,"icount":49022763445,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12953,"icount":49026183882,"this":"0xe0a5fd0","thisName":"RedBallBase1.PICR","dest":"0xe0a5f10","mode":0,"rectR6":[0,0,100,100]}
+{"hook":"DrawInsideRobot","tick":12953,"icount":49026193808,"ball":"0xe0a5ce0","frame16c":0,"insideScale170":1.0}
+{"hook":"DrawInsideRobot:CopyToCall","tick":12953,"icount":49026194173,"world":"0xe0fc760","worldName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"frame16c":1,"insideScale170":1.0,"dstRect_local50":[31,36,69,65],"srcRect_local48":[0,0,38,29]}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,Rect*)","tick":12953,"icount":49026194174,"this":"0xe0fc760","thisName":"Power Pole 2.PICR","dest":"0xe0a5f10","mode":36,"rectR6":null}
+{"hook":"OffScreen::Copy(UChar*,UShort,GrafPtr,...)","tick":12953,"icount":49026194429,"dstPort":"0xdea3a30","dstPixMap":{"rowBytes":112,"bounds":[0,0,100,100],"pixelSize":8},"srcRect":[0,0,38,29],"dstRect":[31,36,69,65]}
+{"hook":"Scale_4e000","tick":12953,"icount":49026194602,"srcW":29,"srcH":38,"dstW":29,"dstH":38,"dstRowBytes":112}
+{"hook":"OffScreen::CopyTo(OffScreen*,s,Rect*,s)","tick":12953,"icount":49026219243,"this":"0xe0a6150","thisName":"RedBall.PICR","dest":"0xe0a5f10","mode":36,"rectR6":[0,0,100,100]}
