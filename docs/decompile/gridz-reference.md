@@ -235,6 +235,11 @@ The window gets each part of the screen in a fixed order (window coordinates, 20
 
 So **a level's first pass shows the console background, the view and the radar, but none of the console pieces**. From the second pass, nothing covers them (play-1 `level-start-blits.jsonl`).
 
+Two more first-pass details:
+
+- **The help line reads "None" on the first pass.** `MakeHelpLine` @ `0x1003e050`, called from `PopulateLevel1` as `MakeHelpLine(0x32, 0x14, 4)`, makes a `TextBackground` from Maker class 0xb4, template 6. Its `InitFromFile` @ `0x10090cc0` sets the text to the template's name, "None". The name sits in the template-name strings at file offset `0xb1a11`, between "Down Button Control" and "Credits2.PICR". Tying that entry to class 0xb4 template 6 is inferred from its position. `MakeHelpLine` only stores the default, STR# 1019 entry 4, which is empty, in `+0xac0`. `CheckHelpLine` @ `0x1003f1b0` is the first call to `SetText` it, and it runs after the pass's render. It sets the hovered Thing's help string from STR# `+0xbc0` (= 1100 + 4), or the empty default. The help line is drawn into the view, which is copied after the console repaint, so "None" shows on the first pass only.
+- **The spring is one animation step in on the first pass.** The spring and spring ball are made during level setup, and their first step's `nextStepTime` counts from the controller clock then. The first pass's `lastTime` covers the whole load, so `CheckNextStep` advances them one step on that pass (at most one step per pass). The cursor and Green Dots step the same way. The spring's first-pass frame is never seen, because it is a console piece and the repaint covers it. The spring ball sits in the strip under the console and shows it.
+
 The radar marker is a `MultiWorld` drawn with `CopyTo(OffScreen*, s, Rect*, s)` into the radar `AlignWorld`. It clips to `AlignWorld::GetPortRect` @ `0x1005a920`: the GWorld's 128 × 128 bounds minus `+0xa6` rows at the bottom. `MakeOffScreen` sets `+0xa6` to 1 for widths ≥ 32. **The marker is therefore clipped to x < 128 and y < 127.** play-1's rect `[120,88,136,104]` keeps rows 120–126.
 
 ### The scanner ball redraws its base and picture every pass
