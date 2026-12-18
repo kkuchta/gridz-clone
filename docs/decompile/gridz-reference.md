@@ -174,7 +174,7 @@ for edge in left, right, top, bottom:            // 0x10054a64, 0x10054adc, 0x10
   D loses c on that edge
 ```
 
-The kept source size is `ceil((D − c) · S / D)`. The port's h bounds are offset by the 16-byte gap before the view's pixels (vtable slot 0x24 minus `baseAddr`), so the game view clips h to [16, 656) in the coordinates the rect uses.
+The kept source size is `ceil((D − c) · S / D)`. The port's h bounds are offset by the gap between the view's pixel buffer and its 32-byte-aligned start (`AlignWorld::MakeOffScreen` @ `0x1005a670` stores aligned − base in `+0xa2`; `Copy`'s caller passes `GetBaseAddr` − `baseAddr`). Every sprite's destination rect is offset by the same amount: `PieceSprite::AddToScene` (`0x10089f7c`) and `Sprite_gdc::AddToScene` (`0x10085084`) add the view's `GetOffset` (vtable 0x28 → `+0xa2`) to the screen point. The gap therefore cancels, and the clip is the view's own [0, W) in view coordinates. The gap depends on where `malloc` put the buffer; it was 16 in the 640×480 captures, so rects there read [16, 656).
 
 The scalers then step through the kept source:
 - **Normal frames** (`0x1004e000`, `0x1004e260`, `0x1004e530`, `0x1004e7d0`): the steps are `X2Fix(f32(sw / dw))` and `X2Fix(f32(sh / dh))`. Destination pixel i reads source `(i · step) >> 16` from 0.
@@ -378,7 +378,7 @@ The frames confirm the scene rect: screen-mode5-1's view ends at row 563 and scr
 - Mode 5: Black80.PICR at (0, 0) and at (shift + 640, 0). Mode 6: Black160.PICR at the same two points. Both are class 0x89, positioning mode 0, transfer mode 0, always in the scene, and they cover the strips beside the console art.
 - Mode 4: YellowRingBottomRight.PICR is class 0x8a at `OffsetToView(640, 0x84)`. Modes 5 and 6: it is class 0x89 at (shift + 640, −1.0) instead (float `0x100a41a8`), in positioning mode 0 with transfer mode 0x24.
 
-**The ground and culling don't depend on the mode.** `DrawBoardTilesPPC_BoardBuffer_NoRotation` @ `0x1005cb30` reads its size from the view pixmap's bounds. It starts at row H − 1 with divisor H, stops at row 32, writes W/4 words per row, and uses span = step · (W/2). The far cutoff (768 texels) comes from the board buffer, and `BuildRectangleOffsets` @ `0x100849e0` fills its table with 378 · 65536 whatever the mode. `IsLocationVisible` @ `0x10084cd0` uses the same table and the board-derived `+0x3ce` (set at `0x1008430c`). So a wider view blanks more of each far row's sides, and sprites are culled at the same ±17.34 and 36 units. The sprite clip is the view port's own bounds, so in mode 4 it is h [16, 656) and in mode m presumably [16, 16 + 160m). That the 16-byte gap stays the same is not checked.
+**The ground and culling don't depend on the mode.** `DrawBoardTilesPPC_BoardBuffer_NoRotation` @ `0x1005cb30` reads its size from the view pixmap's bounds. It starts at row H − 1 with divisor H, stops at row 32, writes W/4 words per row, and uses span = step · (W/2). The far cutoff (768 texels) comes from the board buffer, and `BuildRectangleOffsets` @ `0x100849e0` fills its table with 378 · 65536 whatever the mode. `IsLocationVisible` @ `0x10084cd0` uses the same table and the board-derived `+0x3ce` (set at `0x1008430c`). So a wider view blanks more of each far row's sides, and sprites are culled at the same ±17.34 and 36 units. Sprites clip to the view's own [0, 160m) × [0, 81m) in every mode, because the alignment gap is added to both the clip bounds and the sprite rects (see "Clipped sprites keep the source rows").
 
 ## Input
 
