@@ -223,6 +223,20 @@ The clip table `BuildRectangleOffsets` builds holds 378 (texels) in all 1024 ent
 
 So a button whose door shuts, and the highlight that moves back to Post, both still show their old state in the pass where the change happened.
 
+### A level's first pass repaints the console background over the console
+
+`StartGame` @ `0x1002c000` sets `Game+0x269 = 1`, as do `ShowChoices`, `ShowOptions`, `ShowHelp`, `ShowGameOptions`, `ShowNetGameOptions` and `DoMethod` 399. `NoCameraUpdate` @ `0x1002b780` is the pass used when there is no extra camera (`+0x25c == 0`), as in play-1. It ends with `Render(camera, +0x269)` and then clears the flag. `SpriteGame::PrivateUpdate` passes 0.
+
+The window gets each part of the screen in a fixed order (window coordinates, 20 rows below the back buffer's):
+
+1. During the pass, the 13 console pieces (`ForegroundDirect::AddToScene` → `CopyTo(GrafPtr, …)`) draw straight to the window. They are the ring, the gauge bars, the robot names, the ball, YellowRingTop and YellowRingRight, and the spring.
+2. With the flag set, `Render` calls `PGScene::RenderBackground` @ `0x100067b0`, which duplicates the clean console offscreen to `[20,0,480,640]`, centred by the horizontal shift.
+3. The view offscreen goes to `[154,0,478,640]` and the radar `AlignWorld` to `[25,288,153,416]`.
+
+So **a level's first pass shows the console background, the view and the radar, but none of the console pieces**. From the second pass, nothing covers them (play-1 `level-start-blits.jsonl`).
+
+The radar marker is a `MultiWorld` drawn with `CopyTo(OffScreen*, s, Rect*, s)` into the radar `AlignWorld`. It clips to `AlignWorld::GetPortRect` @ `0x1005a920`: the GWorld's 128 × 128 bounds minus `+0xa6` rows at the bottom. `MakeOffScreen` sets `+0xa6` to 1 for widths ≥ 32. **The marker is therefore clipped to x < 128 and y < 127.** play-1's rect `[120,88,136,104]` keeps rows 120–126.
+
 ### The scanner ball redraws its base and picture every pass
 
 `RedBallDirect::AddToScene` @ `0x1000dab0` uses `AnimGauge::AddToScene` @ `0x1000cf40` while `+0x1c` = 0. Each pass it does four things in order:
