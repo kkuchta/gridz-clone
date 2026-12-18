@@ -649,6 +649,11 @@ Stbl 1001 has no entry for 0x7d1, so **a tile taken straight from one owner by a
 
 Each player piece holds two counts: `+0x184`, the tokens carried in (`SetTokens(bank item p − 1)` in `NewPlayer` and `CreateOtherPlayer`), and `+0x186`, the tokens held on this level. No game code reads them except the summary and the bank (below). The AI never looks at tokens.
 
+**A token spins 6° per tick about y.** `TokenController`'s constructor @ `0x10079c30` sets the spin rate `+0x76` to 6.0 (TOC r2−0x7044 → `0x100a4868`, which replaces SpinController's default of 1.0). It leaves SpinController's axis flags as they are: `+0x7a` = 0, `+0x7b` = 1, `+0x7c` = 0, so only y turns. Each update, `TokenController::PrivateChange` @ `0x10079d40` checks the tile owner, then `SpinController::PrivateChange` @ `0x1006ffa0` calls `RotateBy(0, f32(dt · 6.0), 0)`, with dt the global at `0x100b8a5c`. `Thing::RotateBy` @ `0x100005e0` adds to the stored angle (no matrix): `+0x74 = f32(AddAngle(+0x74, d))`. `AddAngle` @ `0x10013990` works like this, with v = f32(a + b):
+- if v < 0, v = f32(360 · (1 − trunc(v / 360)) + v);
+- then v < 360 returns v;
+- anything else returns −f32(360 · trunc(v / 360) − v).
+
 ### The summary banks tokens only after a win
 
 `ShowGameSummery` @ `0x1003f2d0` (Game Control state 0x359, method 0x1b0). When player 1 won (`+0xa5e == 1`) and this is not the reward level:
