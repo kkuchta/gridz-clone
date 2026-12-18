@@ -529,7 +529,24 @@ const gaugePoke = (run.pokes ?? []).find(p => p.pc === Number(CODE + 0x3b2c0n) &
 const STEP = '0x' + (CODE + 0x65230n).toString(16);
 const freeze = (run.pokes ?? []).find(p => p.addr === STEP && p.bytes === '4e800020' && p.pc === Number(CODE + 0x32e20n));
 const thaw = (run.pokes ?? []).find(p => p.addr === STEP && p.bytes !== '4e800020' && p.pc === Number(CODE + 0x29c30n));
+const at = (/** @type {bigint} */ off) => (run.pokes ?? []).filter(p => p.pc === Number(CODE + off));
+const int = p => parseInt(p.bytes, 16) | 0;
+const fieldPokes = at(0x29c30n).filter(p => ['0x184', '0x186'].includes(p.deref?.join()));
+const reg = (ps, r) => ps.find(p => p.addr === r);
+const textPokes = [0x41088n, 0x77e80n, 0x77e98n, 0x3f5e8n, 0x3f610n, 0x3f6d4n, 0x3f78cn].flatMap(at);
+const byHit = ps => Object.fromEntries(ps.map(p => [p.hit, int(p)]));
+const pairHits = [...new Set(at(0x77e98n).map(p => p.hit))];
+const summary = {
+  ...(at(0x3f5e8n).length ? { split: true } : {}),
+  ...(reg(at(0x3f610n), 'r5') ? { collected: int(reg(at(0x3f610n), 'r5')) } : {}),
+  ...(reg(at(0x3f610n), 'r6') ? { left: int(reg(at(0x3f610n), 'r6')) } : {}),
+  ...(at(0x3f6d4n).length ? { total: int(at(0x3f6d4n)[0]) } : {}),
+  ...(at(0x3f78cn).length ? { percent: int(at(0x3f78cn)[0]) } : {}),
+};
 const POKES = {
+  ...(fieldPokes.length ? { tokenFields: fieldPokes.map(p => [game.findIndex(f => doClicks[p.hit - 1]?.icount < f.icount), p.deref[0] === '0x184' ? 'tokens' : 'tokensCaptured', int(p)]) } : {}),
+  ...(textPokes.length ? { texts: { level: byHit(at(0x41088n)), count: byHit(at(0x77e80n)),
+    pair: Object.fromEntries(pairHits.map(n => { const ps = at(0x77e98n).filter(p => p.hit === n); return [n, [int(reg(ps, 'r5')), int(reg(ps, 'r6'))]]; })), summary } } : {}),
   ...(energyPoke ? { p2Energy: parseInt(energyPoke.bytes, 16) } : {}),
   ...(typePokes.length ? { robotTypes: Object.fromEntries(typePokes.map(p => [p.hit, parseInt(p.bytes, 16)])) } : {}),
   ...(gaugePoke ? { gaugeEnergy: [gaugePoke.hit - 1 - g0, parseInt(gaugePoke.bytes, 16)] } : {}),
@@ -876,7 +893,7 @@ if (saveAt >= 0) {
   // sweeping: pokes capture-game.js doesn't model, and passes without a capture tick. The bank
   // poke before a robot options screen (robot-options-1's +0xa78) shows in the bank that screen's
   // OK kept, which the setup carries.
-  const carried = new Set([levelPoke, energyPoke, ...typePokes, gaugePoke, freeze, thaw,
+  const carried = new Set([levelPoke, energyPoke, ...typePokes, gaugePoke, freeze, thaw, ...fieldPokes, ...textPokes,
     ...(lastOptions ? (run.pokes ?? []).filter(p => p.addr === 'r3+0xa78') : [])]);
   const missing = [...(run.pokes ?? []).filter(p => !carried.has(p)).map(p => `the poke at code+0x${(BigInt(p.pc) - CODE).toString(16)} (${p.addr})`),
     ...(out.some(f => f.tick === undefined) ? ['capture ticks'] : [])];

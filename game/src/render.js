@@ -1038,7 +1038,7 @@ export function renderView(ctx, game, art, ui) {
   drawGround(ctx, game, art, cam, buf);
   drawSprites(ctx, game, art, ui, cam);
   // CheckGameOver sets the result after the draw, so the summary shows from the next pass.
-  if (game.result) drawSummary(ctx, game, art, ui.texts?.values);
+  if (game.result) drawSummary(ctx, game, art, ui.texts?.summary);
 }
 
 // ShowGameSummery (Game Control state 0x359, method 0x1b0) first draws in the pass after the one
@@ -1056,16 +1056,19 @@ export function summaryButtons(game, art) {
     .map(([name, img, x]) => ({ name, img, left: x - (img.width >> 1), top: y - (img.height >> 1) }));
 }
 
-function drawSummary(ctx, game, art, shown) {
+// `poked` replaces the lines' numbers where a capture pokes them (capture-game.js's texts.summary).
+function drawSummary(ctx, game, art, poked = {}) {
   const text = art.summary.text, win = game.result.winner === 1;
   for (const b of summaryButtons(game, art)) ctx.drawImage(b.img, b.left, b.top);
   textLine(ctx, art, text[win ? 0 : 1], CX, VIEW_Y + 0x4b, 0x11, RED, 'geneva12b');
   if (!win) return;
   const pl = game.human, collected = pl.tokensCaptured ?? 0, carried = pl.tokens ?? 0, total = game.settings.tokens;
-  const values = [collected === total ? `${collected}` : `${collected}  (${total - collected} left on board)`, `${carried + collected}`, `${Math.trunc(pl.pct)}`];
+  const p = poked, shown = p.collected ?? collected;
+  const values = [(p.split ?? collected !== total) ? `${shown}  (${p.left ?? total - collected} left on board)` : `${shown}`,
+    `${p.total ?? carried + collected}`, `${p.percent ?? Math.trunc(pl.pct)}`];
   [0x73, 0x9b, 0xc3].forEach((y, i) => {
     textLine(ctx, art, text[2 + i], CX - 100, VIEW_Y + y, 0x10, YELLOW, 'geneva12b');
-    textLine(ctx, art, shown?.[i] ?? values[i], CX + 100, VIEW_Y + y, 0x10, YELLOW, 'monaco12b');
+    textLine(ctx, art, values[i], CX + 100, VIEW_Y + y, 0x10, YELLOW, 'monaco12b');
   });
 }
 
