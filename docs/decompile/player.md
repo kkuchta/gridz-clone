@@ -62,7 +62,7 @@ CheckFiring (slot 0x44): UIPGController's version returns 0
 | 0x10 | 0x2d | N | |
 | 0x11 | 0x31 | space | |
 
-`PowerGridGame::CheckArrowKeys` also sends states 0x33b (↑) and 0x33c (↓) to the game controller every frame. Only Game Control's Stbl 1008, the level picker, handles them: methods 0x1b6 and 0x1b7 add or subtract 1 from the chosen level (10 with Option), clamped to 0–180. During play the states fall through and do nothing.
+`PowerGridGame::CheckArrowKeys` also sends states 0x33b (↑) and 0x33c (↓) to the game controller every frame. Only Game Control's Stbl 1008, the Custom Level screen, handles them: methods 0x1b6 and 0x1b7 add or subtract 1 from its token count, bank item 0 (10 with Option), clamped to 0–180 ([gridz-reference.md](gridz-reference.md), "Tokens, robot choices, and custom levels"). During play the states fall through and do nothing.
 
 ## `LimitMotion` clamps x and z to the board, with a margin in z
 

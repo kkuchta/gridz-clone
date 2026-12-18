@@ -295,7 +295,7 @@ The resource (`Gridz.rsrc`, `Lvls` id 1000, named "Game Progression") is a big-e
 | 4 | AI move time max | `+0x326` | |
 | 5-10 | robot levels | `+0x328..+0x332` | Six values shuffled into each AI's builder, striker, and hacker level range |
 
-`PowerGridGame::LoadNextLevel()` @ `0x1003f070` loads record `SavedGameFile::GetLastLevel()`: the 0-based short at `SavedGameFile+0x15c`, reached through `PowerGridGame+0xbc6`. A new game starts it at 0, and only `ShowGameSummery` advances it (`NextLevel` @ `0x10048840`, +1). The save file's data fork holds it at byte offset `0x104` (big-endian), after a 2-byte version, a 256-byte name, and a 2-byte colour (`PGSavedGameFile::ReadSavedGameData` @ `0x100939c0`). The game has no level-select or cheat key. To start on level N, set that short to N − 1 before `LoadNextLevel` runs. On the player-setup screen (Game Control Stbl 1008), ↑ and ↓ change the starting token count instead (`+0xa78` item 0, ±1, or ±10 with Option, clamped to 0–180). `AnotherLevel()` @ `0x10040290` marks the game finished after the last record (index `count-1`) and then sets `+0xa5b`, which plays the reward sequence.
+`PowerGridGame::LoadNextLevel()` @ `0x1003f070` loads record `SavedGameFile::GetLastLevel()`: the 0-based short at `SavedGameFile+0x15c`, reached through `PowerGridGame+0xbc6`. A new game starts it at 0, and only `ShowGameSummery` advances it (`NextLevel` @ `0x10048840`, +1). The save file's data fork holds it at byte offset `0x104` (big-endian), after a 2-byte version, a 256-byte name, and a 2-byte colour (`PGSavedGameFile::ReadSavedGameData` @ `0x100939c0`). The game has no level-select or cheat key. To start on level N, set that short to N − 1 before `LoadNextLevel` runs. The Custom Level screen's token count is not a level select; see "Tokens, robot choices, and custom levels" below. `AnotherLevel()` @ `0x10040290` marks the game finished after the last record (index `count-1`) and then sets `+0xa5b`, which plays the reward sequence.
 
 ```text
 size en tok  min max  r0 r1 r2 r3 r4 r5
@@ -334,10 +334,7 @@ size en tok  min max  r0 r1 r2 r3 r4 r5
 
 ### Custom games roll their AI levels from the player's tokens
 
-Without a saved campaign (`+0xbc6 == 0`), `AnotherLevel` sets min 20, max 40, no tokens, robot levels `{1,1,1,0,0,0}`. It then reads the player's token count `t` (collection `+0xa78`, item 0):
-
-- `t >= 120`: r3..r5 = 5 and t -= 120. Otherwise `t >= 60`: 4, t -= 60. Otherwise `t >= 30`: 3, t -= 30. Otherwise `t >= 15`: 2, t -= 15.
-- Then with the remaining t: `>= 60` sets r0..r2 = `2 + GetRandom(3)` each. `>= 30` sets `2 + GetRandom(2)` each. `>= 15` sets 2.
+A custom level has no `Lvls` record. `AnotherLevel` builds one from the Custom Level screen's token count; the rule and its random draws are in "Tokens, robot choices, and custom levels" below.
 
 ### Level setup order
 
@@ -386,6 +383,70 @@ Note the probe counter is checked after the step, exactly as written. Copy the l
 ### Starting tiles
 
 `GetStartingPosition(player)` @ `0x10039980`: player 1 starts at tile `(size-2, size-2)`. Other players start at corners and edge midpoints, chosen by a jump table keyed by player count and player number. The full table is in [collisions.md](collisions.md), under "Starting positions".
+
+## Tokens, robot choices, and custom levels
+
+**Tokens never pay for anything. They are a budget for choosing robots between levels, and in a custom level they also set how strong the computer players' robots are.** The game keeps a token bank: a collection at `PowerGridGame+0xa78`, whose item `p − 1` is what player `p` carries into the next level. Only item 0, the human's, matters offline.
+
+### Tokens on the board change hands with their tile
+
+`MakeTokens` puts `+0xab0` tokens on the board (Lvls field 2; 0 in a custom level). Each runs a `TokenController` (Token Control script) and, every update, reads the owner of the tile under it:
+
+- Owned by player `o`: state 0x7d1 and `+0x7e = o`. In Stbl 1000 that runs method 701, which plays 0x6987 and calls `AddToken` on player `+0x7e` (`PlayerPieceSprite+0x186` += 1), then moves to Stbl 1001.
+- Unowned: state 0x7d2. In Stbl 1001 that runs method 702, which plays 0x6988 and calls `RemoveToken` on player `+0x7e` (`+0x186` −= 1), then moves back to Stbl 1000. `+0x7e` is then cleared.
+
+Stbl 1001 has no entry for 0x7d1, so **a tile taken straight from one owner by another moves the token without crediting the new owner, but `+0x7e` already names the new owner.** When that tile later becomes unowned, the new owner loses a token it never gained. `+0x186` is a short and can go negative.
+
+Each player piece holds two counts: `+0x184`, the tokens carried in (`SetTokens(bank item p − 1)` in `NewPlayer` and `CreateOtherPlayer`), and `+0x186`, the tokens held on this level. No game code reads them except the summary and the bank (below). The AI never looks at tokens.
+
+### The summary banks tokens only after a win
+
+`ShowGameSummery` @ `0x1003f2d0` (Game Control state 0x359, method 0x1b0). When player 1 won (`+0xa5e == 1`) and this is not the reward level:
+
+1. Lines show tokens carried in (`+0x184`), tokens captured (`+0x186`, or "`%d (%d left on board)`" with `+0xab0 − +0x186` when they differ), the total, and percent owned.
+2. With a saved campaign (`+0xbc6`): `NextLevel` (+1), then the save file gets tokens `+0x184 + +0x186`, the six robot choices `+0xa9c`, difficulty `+0xa60`, timed posts, and hacker blips.
+3. `SavePlayerTokens` @ `0x1003ba90` clears the bank and appends `+0x184 + +0x186` for every player piece in player order.
+
+After a loss nothing is banked, the level counter stays, and Try Again replays the level with the same bank. `AnotherLevel` empties the bank (sets item 0 to 0) when the finished level was the last record.
+
+### The robot choice screen appears with 5 or more tokens
+
+Next Level (state 0x354) and Try Again (0x355) both run game method 0x1ba: `AnotherLevel` @ `0x10040290`, then, if it returns true, `CheckRobotOptions` @ `0x1003eea0`. If it returns false the game goes back to the main menu (state 0x333).
+
+`CheckRobotOptions` reads bank item 0. **Below 5 tokens** it sets the six choices to Builder I, Striker I, Hacker I and three empty slots (commands 0x759, 0x75e, 0x763, 0, 0, 0) and starts the level. Otherwise it shows `ShowRobotOptions` @ `0x1003bb40` (Game Control Stbl 1012):
+
+- The budget `+0xaa8` = bank item 0, spent `+0xaac` = 0.
+- 15 choice buttons, commands 0x759 + 5·kind + (level − 1) (builders, strikers, hackers; levels I–V), with prices **0, 5, 10, 20, 40** by level (`MakeRobotChoiceButtons` @ `0x1003c380`).
+- For each of the six saved choices in order, the button is selected and kept (`UseRobot(0)`) only if `budget − spent` still covers its price.
+- Selecting a button (method 0x1bb) shows its movie. **Use** (0x339 → 0x539) puts the selected robot in the first empty slot and adds its price to spent; it is refused if the robot is already chosen or no slot is empty. **Don't Use** (0x33a → 0x53a) empties its slot and refunds the price. After either, `CheckAvailable` disables every unchosen button whose price is over `budget − spent`.
+- **OK** (0x329 → method 0x1bd) copies the chosen slots into `+0xa9c` (`SaveRobotChoices` @ `0x1003dc10`) and starts the level; the six slots become the robot palette. Cancel (0x333) goes to the main menu.
+- **Nothing is deducted from the bank.** The same budget comes back on the next level, plus whatever that level's summary adds.
+
+The engine's `game/src/engine/robot-options.js` implements this screen. `harness/captures/robot-options-1` records it with the bank poked to 30.
+
+### The Custom Level screen
+
+The main menu's Custom Level button sends state 0x327 (Stbl 1002 → Stbl 1008, method 0x1b9), which runs `ShowGameOptions` @ `0x10037de0`. It sets `+0xa5a = 1` and builds:
+
+| Control | Rule |
+| --- | --- |
+| Board size (`MakeBoardSizeButton` @ `0x100334e0`, BoardSize Button Control) | Each click (release on the button, state 0x57b) steps **8 → 16 → 32 → 64 → 128 → 8** and calls `SetBoardSize` (method 0x1a5, `+0x31c`). It starts on the current `+0x31c`, which the screen does not reset: 8 after New Game options, or the last campaign level's size. |
+| Computer players (`MakeComputerPlayerCountButton` @ `0x10036e90`, Enemy Count Control) | Starts at **1** (`+0x316 = 2`). Each click steps 1 → 2 → … → 9 → 1 through `SetEnemyCount(n)` (method 0x1b4, `+0x316 = n + 1`). |
+| **Tokens** (`MakeTokenButtons` @ `0x1003fa10`) | More (state 0x33b) and Less (0x33c) buttons, and ↑/↓, which `CheckArrowKeys` also sends as 0x33b/0x33c. Method 0x1b6 adds 1 (10 with Option), clamped to 180; 0x1b7 subtracts 1 (10 with Option), clamped to 0. Both write bank item 0 and redraw the number. The number starts at the bank's item 0 (0 if the bank is empty). |
+| Smarter Enemies, Timed Nodes, Hacker Blips (the "R" check boxes) | Each click toggles, sending 0xa2d/0xa2e (`+0xa60` = 3 / 2), 0xa29/0xa2a (`Board::SetTimedPosts`), and 0xa2b/0xa2c (`PostSprite::SetPostBlipState`). **The boxes always start unticked, but the settings keep their previous values**, so a box can show off while the option is still on from an earlier game. |
+| Player colour, texture | Cosmetic. |
+| OK (0x329) | Method 0x1ba, as after a level. Cancel (0x333) returns to the main menu. |
+
+The game type is not on this screen: it stays at 1 (`ShowChoices`), the base game, whose only end conditions are elimination. Only the network options screen has game-type buttons (`MakeGameTypeRadioButtons`).
+
+**OK with no saved campaign (`+0xbc6 == 0`)** runs `AnotherLevel`'s custom branch:
+
+1. It returns `+0xa5a` and clears it, so this is true only straight after the Custom Level screen. **A custom game is one level: its Next Level or Try Again returns to the main menu.**
+2. `+0xab0 = 0` (no tokens on the board), AI move time 20–40, robot levels `{1, 1, 1, 0, 0, 0}`.
+3. With `t` = bank item 0: `t ≥ 120` sets r3..r5 = 5 and subtracts 120; else `t ≥ 60`: 4, −60; else `t ≥ 30`: 3, −30; else `t ≥ 15`: 2, −15.
+4. Then with what is left: `≥ 60` sets r0, r1, r2 = `2 + GetRandom(3)` each, in that order; else `≥ 30`: `2 + GetRandom(2)` each; else `≥ 15`: 2 each. These are the only draws.
+
+Then `CheckRobotOptions` shows the robot choice screen when `t ≥ 5`, with the same `t` as its budget. So the Tokens control does three things at once: it makes the computer players' robots stronger, it is your robot budget, and it is shown as tokens carried on the summary. Board size and computer players go straight into `PopulateLevel1` (players clamped to 10 there). Sizes 64 and 128 occur only here; no campaign level uses them.
 
 ## Board
 
@@ -461,7 +522,7 @@ Spending uses `TakeEnergy(amount, force)`. It fails when energy is short, unless
 | 4, flags | When the board owner (`GetTileOwner`) under all four flags is the same non-zero player, that player wins. |
 | all types | If you (player 1) are out of the game, the first remaining player wins. If every AI is out, you win. |
 
-The result is stored as `+0xa5c = 1` and winner `+0xa5e` (1-based), then state 0x359 starts. Losers run `PlayerHasLost`, which removes their posts, walls, tiles, and robots (`Board::RemovePlayer`, `RemovePieces`). The end-of-level token award lives in `ShowGameSummery` @ `0x1003f2d0` (open item).
+The result is stored as `+0xa5c = 1` and winner `+0xa5e` (1-based), then state 0x359 starts. Losers run `PlayerHasLost`, which removes their posts, walls, tiles, and robots (`Board::RemovePlayer`, `RemovePieces`). What happens to tokens and the level counter afterwards is in "Tokens, robot choices, and custom levels".
 
 ## Collisions
 
