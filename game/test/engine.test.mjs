@@ -8,6 +8,7 @@ import { DEFAULT_CONTROLS } from '../src/engine/ui.js';
 import { runReplay } from '../src/engine/replay.js';
 import { Rng } from '../src/engine/rng.js';
 import { fireObject } from '../src/engine/bullets.js';
+import { FrontIds } from '../src/front-ids.js';
 
 const levels = parseLevels(readFileSync(LEVELS_PATH));
 
@@ -309,6 +310,21 @@ test('level setup and each AI player\'s first think take the original\'s count o
   assert.equal(g.world.nextId, 363 + 1375 + 7);
   assert.equal(new Game({ levels, level: 20, aiType: 2 }).world.nextId, 363 + 1689);
   assert.equal(new Game({ levels, level: 17, aiType: 2 }).world.nextId, 363 + 1773);
+});
+
+test('the front end brings level 1 to the original\'s first object id on each logged path', () => {
+  // menus-2: launch, the title and the main menu take ids 1-291, New Game's player screen
+  // 292-362, so level 1's first object is 363. play-1 and hacker-1 reach it at 364 on the same
+  // clicks (a hover the front end does not model yet); a game given that start takes 364 + 1375.
+  const ids = new FrontIds();
+  ids.launch(); ids.newGame();
+  assert.equal(ids.next, 363);
+  const g = new Game({ levels, level: 0, aiType: 2, firstObjectId: ids.next });
+  assert.equal(g.world.nextId, 363 + 1375);
+  assert.equal(new Game({ levels, level: 0, aiType: 2, firstObjectId: 364 }).world.nextId, 364 + 1375);
+  // Quit takes 116 after the game's last id (menus-2: 1817-1932).
+  ids.leaveGame(g);
+  assert.equal(ids.next, 363 + 1375 + 116);
 });
 
 test('the scrolling keys come from the control table, which an input can replace mid-game', () => {

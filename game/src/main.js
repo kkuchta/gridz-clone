@@ -14,6 +14,7 @@ import { GAME } from './engine/constants.js';
 import { loadArt, loadCustomArt, loadSavedArt, loadHelpArt, loadLoadingPicture, loadMenuArt, loadOptionsArt, loadOptionsScreenArt, loadSetupArt, loadTitleArt, robotLists, setPlayerLooks } from './assets.js';
 import { MainMenu, SetupScreen, OptionsScreen, HelpScreen, CustomLevelScreen, SavedGameScreen, NameDialog } from './menus.js';
 import { listSaves, createSave, writeSave } from './saves.js';
+import { FrontIds } from './front-ids.js';
 import { MenuBar, loadMenuBarArt, drawPaused, MENU_BAR_CANVAS, AboutDialog, loadAboutArt } from './menubar.js';
 import { Sound, loadSoundSets, SET, SOUND } from './sound.js';
 import { renderView, renderConsole, renderCustom, renderSaved, renderNameDialog, customBoard, renderHelp, renderLoading, renderMenu, renderOptions, renderOptionsScreen, optionsMonitor, renderSetup, renderTitle, summaryButtons, TitleSequence, setScreenMode, renderMenuBarConsole, W, H, viewRows } from './render.js';
@@ -127,10 +128,16 @@ async function endTitle() {
   titleSeq = null; showLoading();
   art = await artLoad; let c, l; [menuArt, setupArt, prefsArt, helpArt, c, l] = await menuArtLoad;
   customArt = { ...setupArt, ...c }; savedArt = { ...setupArt, ...l };
+  if (!frontIds) { frontIds = new FrontIds(); frontIds.launch(); }
   toMenu();
 }
+// The object id counter the front end has reached (front-ids.js); null when the page skipped
+// the title (?level), where a game starts at 363 as after ⌘O, New Game and OK.
+/** @type {FrontIds | null} */
+let frontIds = null;
 function toMenu() {
   if (game) lastBank = game.tokenBank[0] ?? 0;
+  if (game && frontIds) frontIds.leaveGame(game);
   paused = false; // ClearGame
   useScreenMode(4);
   game = null; setup = null; prefs = null; help = null; custom = null; saved = null; menu = new MainMenu(); menuT0 = performance.now(); menuLast = 0; }
@@ -179,7 +186,8 @@ function start(level, options = gameOptions) {
   ui.custom = false;
   // ?tokens=N is the player screen's starting token count (↑ and ↓ there, 0 to 180).
   const tokens = [paramTokens()];
-  const header = { seed: 1, sound: sound.enabled, level, gameType: Number(params.get('type') ?? GAME.BASE), aiType: 2, tokens, screenMode: screenMode(), controls: controls.slice(), ...options };
+  const header = { seed: 1, sound: sound.enabled, level, gameType: Number(params.get('type') ?? GAME.BASE), aiType: 2, tokens, screenMode: screenMode(), controls: controls.slice(),
+    ...(frontIds ? { firstObjectId: frontIds.next } : {}), ...options };
   game = new Game({ levels, ...header });
   useScreenMode(header.screenMode);
   setPlayerLooks(art, options.look, options.texture);
@@ -468,7 +476,7 @@ canvas.addEventListener('mousedown', e => {
       menu = null; menuT0 = performance.now(); menuLast = 0;
       custom = new CustomLevelScreen({ ...gameOptions, boardSize: lastBoardSize, tokens: lastBank ?? paramTokens() });
     }
-    else if (b === 'new') { menu = null; setup = new SetupScreen(localStorage.getItem('gridz.name') || 'Player'); }
+    else if (b === 'new') { menu = null; frontIds?.newGame(); setup = new SetupScreen(localStorage.getItem('gridz.name') || 'Player'); }
     else if (b === 'quit') { menu = null; toTitle(); }
     else if (b === 'options') { menu = null; prefs = new OptionsScreen(fxLevel(), screenMode()); menuT0 = performance.now(); menuLast = 0; }
     else if (b === 'help') { menu = null; help = new HelpScreen(); menuT0 = performance.now(); menuLast = 0; }
