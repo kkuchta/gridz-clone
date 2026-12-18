@@ -54,6 +54,36 @@ LINES = [
     ('monaco12b', CAP('digits-1', 13200), YELLOW, '1234567890', 420, 0x9b + 157),
     ('monaco12b', CAP('digits-1', 13200), YELLOW, '98765', 420, 0xc3 + 157),
 ]
+# menus-1's Help screenshots (with the menu bar, so window row + 20): the hub's labels, the
+# compass's "next" and "previous", and every left-aligned tutorial line (TUTORIAL_TEXT in
+# game/src/menus.js, read through node). A line's offscreen is 14 rows with the baseline 10 down,
+# and GetTextFromResource puts an STR#'s lines 14 rows apart. Step help-pK shows page K + 1.
+MENUS = os.path.join(ROOT, 'harness', 'captures', 'menus-1', 'shots')
+HELP_SHOTS = {1: '008482-help-howto.png', 3: '009637-help-page2.png',
+              **{k + 1: f'{t:06d}-help-p{k}.png' for k, t in zip(range(3, 20), range(10542, 26000, 905))}}
+STR = os.path.join(ROOT, 'original', 'resources', 'Gridz f', 'GridzTM', 'STR_')
+
+
+def help_lines():
+    import subprocess
+    table = json.loads(subprocess.run(['node', '--input-type=module', '-e',
+        "import { TUTORIAL_TEXT, HELP_HUB } from './game/src/menus.js'; console.log(JSON.stringify({ TUTORIAL_TEXT, HELP_HUB }))"],
+        cwd=ROOT, capture_output=True, text=True, check=True).stdout)
+    strs = {int(f.split(' ')[0]): json.load(open(os.path.join(STR, f)))['decoded']
+            for f in os.listdir(STR) if f.endswith('.json') and f.split(' ')[0].isdigit()}
+    out = [('geneva9b', os.path.join(MENUS, '008133-help.png'), YELLOW, t, x, y + 10 + 20) for t, x, y in table['HELP_HUB']['labels']]
+    for page, shot in HELP_SHOTS.items():
+        path = os.path.join(MENUS, shot)
+        out += [('geneva9b', path, YELLOW, 'next', 0x193, 400 + 30), ('geneva9b', path, YELLOW, 'previous', 0xbf, 399 + 30)]
+        for x, y, sid, mode in table['TUTORIAL_TEXT'].get(str(page), []):
+            # Mode 0 puts the offscreen's top on the point and 0x10 its middle (7 rows higher);
+            # centred lines (0x11) are left out.
+            if mode == 0x11: continue
+            out += [('geneva9b', path, YELLOW, t, x, y + 14 * k + 30 - (7 if mode else 0)) for k, t in enumerate(strs[sid]) if t.strip()]
+    return out
+
+
+LINES += help_lines()
 # StringWidth results the harness logged (text.jsonl). Geneva is font 3, and style 1 is bold. At 9
 # points StringWidth is the sum of the drawn advances, so each width is one more equation, even
 # for strings no screenshot shows. At 12 points it is not: MacWindow::DrawString turns
@@ -81,17 +111,26 @@ def runs(mask):
 def main():
     occurrences = defaultdict(list)  # (font, char) -> bitmaps
     equations = defaultdict(list)    # font -> (coefficients {(kind, char): k}, value)
+    skipped = []
+    lines = []  # (font, is Help, text, [(char, bitmap)], equations)
     for font, path, colour, text, pen, base in LINES:
         a = np.asarray(Image.open(path).convert('RGB')).astype(int)
         band = a[base - ABOVE:base + BELOW + 1]
         mask = (band == colour).all(-1)
+        help_line = path.startswith(MENUS)
+        # Help's lines sit 14 rows apart, so only the line's own offscreen counts: 10 rows above
+        # the baseline to 3 below.
+        if help_line: mask[:ABOVE - 10] = False; mask[ABOVE + 4:] = False
         chars = [c for c in text if c != ' ']
         found = runs(mask)
         if isinstance(pen, int): found = [r for r in found if r[0] >= pen - 2]
-        if len(found) < len(chars): sys.exit(f'{text!r}: {len(found)} ink runs for {len(chars)} characters')
+        if len(found) < len(chars):
+            # Bold glyphs can touch ("ff" in Geneva 9), which joins their ink; such a Help line
+            # is left out, since its letters show elsewhere.
+            if help_line: skipped.append(text); continue
+            sys.exit(f'{text!r}: {len(found)} ink runs for {len(chars)} characters')
         found = found[:len(chars)]
-        for c, (x0, x1) in zip(chars, found):
-            occurrences[font, c].append(mask[:, x0:x1])
+        eqs = []
         # Neighbouring inks, with the spaces between them.
         idx = [i for i, c in enumerate(text) if c != ' ']
         for k in range(len(idx) - 1):
@@ -99,9 +138,31 @@ def main():
             for j in range(idx[k], idx[k + 1]): coef['adv', text[j]] += 1
             coef['lb', text[idx[k + 1]]] += 1
             coef['lb', text[idx[k]]] -= 1
-            equations[font].append((dict(coef), found[k + 1][0] - found[k][0]))
-        if isinstance(pen, int): equations[font].append(({('lb', text[idx[0]]): 1}, found[0][0] - pen))
+            eqs.append((dict(coef), found[k + 1][0] - found[k][0]))
+        if isinstance(pen, int): eqs.append(({('lb', text[idx[0]]): 1}, found[0][0] - pen))
         else: equations[font + ':centred'].append((text, found[0][0], pen[1]))
+        lines.append((font, help_line, text, [(c, mask[:, x0:x1]) for c, (x0, x1) in zip(chars, found)], eqs))
+    # Touching glyphs that still leave enough runs, a glyph in two pieces (a quote mark) or art in
+    # the band shift a Help line's runs against its text. Such a line disagrees with the rest:
+    # solve them all by least squares and drop the worst Help line until every equation holds.
+    for font in {l[0] for l in lines}:
+        mine = [l for l in lines if l[0] == font]
+        while True:
+            eqs = [(i, c, v) for i, l in enumerate(mine) for c, v in l[4]]
+            keys = sorted({k for _, c, _ in eqs for k in c})
+            A = np.array([[c.get(k, 0) for k in keys] for _, c, _ in eqs], float)
+            b = np.array([v for _, _, v in eqs], float)
+            res = np.abs(A @ np.linalg.lstsq(A, b, rcond=None)[0] - b)
+            if res.max() < 1e-6: break
+            worst = defaultdict(float)
+            for (i, _, _), r in zip(eqs, res):
+                if mine[i][1]: worst[i] += r
+            if not worst: break
+            i = max(worst, key=worst.get)
+            skipped.append(mine[i][2]); lines.remove(mine[i]); del mine[i]
+    for font, _, _, glyphs, eqs in lines:
+        for c, m in glyphs: occurrences[font, c].append(m)
+        equations[font] += eqs
     string_widths = defaultdict(dict)
     for log in TEXT_LOGS:
         for line in open(log):
@@ -173,6 +234,7 @@ def main():
             if off: print(f'{font} {text[:24]!r}...: {off} right of where centre - StringWidth/2 puts it')
         fonts[font] = glyphs
     fonts['widths'] = string_widths
+    if skipped: print(f'{len(skipped)} Help lines left out (touching glyphs or art in the band), such as {skipped[0]!r}')
     with open(os.path.join(ROOT, 'game', 'src', 'glyphs.json'), 'w') as f:
         json.dump(fonts, f, indent=1)
     for font, g in fonts.items(): print(font, ''.join(sorted(g)) if font != 'widths' else g)

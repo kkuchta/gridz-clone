@@ -158,3 +158,118 @@ export class OptionsScreen {
     return b;
   }
 }
+
+// Help (PowerGridGame::ShowMainHelp @ 0x10038fb0 and ShowHelp @ 0x100367a0; Game Control Stbl
+// 1009 for the hub and 1007 for the pages). Window points are top-left corners (mode 0).
+// The hub: Help Background2.PICR; Basics (0x132, 0x2a), Commands (0xcb, 0x89), Tool Tech
+// (0xa3, 0xa8) and NetGridz (0x8d, 0xc9), the red balls SubHelpButton1-4; their labels at
+// (0xec, 0x2f), (0x99, 0x8e), (0x35, 0xb0) and (0x5b, 0xd1); WhatPackets (0x1a5, 0xad), the
+// "ToolBots" letters; WhoseIdea (0xa6, 0x141), the "Credits" letters; Done (0x1b2, 0x166).
+// Stbl 1009 maps Basics' 0x3b7 to the tutorial (method 0x227, STR# 1066) and WhatPackets'
+// 0x3b8 to the robot pages (STR# 1067). Commands, Tool Tech and NetGridz send 0x3bb-0x3bd, which
+// no record in 1009 takes, so they do nothing. WhoseIdea's 0x3b9 shows the credits (method
+// 0x197, ShowCredits @ 0x1003e250, Stbl 1011): Credits2.PICR centred, the title sound set and
+// its roar, and STR# 1020's lines (CREDIT_LINES), where any click (Game::DoClick's 0x321) goes
+// back to the hub. Done (0x329) goes back to the main menu.
+// A page: STR# set's string `page` names its background, drawn centred on (320, 230). Next
+// (0x32d, method 0x1ae) and Prev (0x32e, 0x1af) step the page and Done (0x329, 0x198) returns to
+// the hub, which starts again at page 1. Next is disabled (state 0x57c, command 0) on the set's
+// last page and Prev on its first, so Next on the last page does nothing.
+// The tutorial's controls are MakeNavigationCompass's: CompassBase.PICR (245, 369), Help Done
+// Button (303, 421), Help Next Arrow (347, 391) with "next" at (0x193, 400) and Help Prev Arrow
+// (245, 390) with "previous" at (0xbf, 399). ShowExtraTutorialStuff then adds the page's text:
+// GetTextFromResource puts each string of an STR# one line, 14 rows apart, from a point.
+export const HELP_HUB = {
+  buttons: [
+    { name: 'basics', at: [0x132, 0x2a], art: 'sub1', set: 1066 },
+    { name: 'commands', at: [0xcb, 0x89], art: 'sub2' },
+    { name: 'tooltech', at: [0xa3, 0xa8], art: 'sub3' },
+    { name: 'netgridz', at: [0x8d, 0xc9], art: 'sub4' },
+    { name: 'packets', at: [0x1a5, 0xad], art: 'packets', set: 1067 },
+    { name: 'whose', at: [0xa6, 0x141], art: 'whose', view: 'credits' },
+    { name: 'done', at: [0x1b2, 0x166], art: 'done' },
+  ],
+  labels: [['How To Play', 0xec, 0x2f], ['Controls', 0x99, 0x8e], ['Toolbot Technology', 0x35, 0xb0], ['NetGridz', 0x5b, 0xd1]],
+};
+export const HELP_COMPASS = {
+  base: [245, 369], done: [303, 421], next: [347, 391], prev: [245, 390],
+  labels: [['next', 0x193, 400], ['previous', 0xbf, 399]],
+};
+// ShowHelp's own controls, for every set but the tutorial: Help Next Button (408, 400), Help Prev
+// Button (344, 400) and MakeDoneButton (0x236, 400).
+export const HELP_BUTTONS = { next: [408, 400], prev: [344, 400], done: [0x236, 400] };
+// ShowExtraTutorialStuff @ 0x100412d0: each tutorial page's lines, as [x, y, STR# id, mode].
+export const TUTORIAL_TEXT = {
+  1: [[0x3d, 0xa7, 1805, 0], [0xe7, 0xa3, 1833, 0], [0x1c5, 0xa3, 1834, 0], [0x67, 300, 1835, 0], [0x179, 0x119, 1836, 0]],
+  2: [[0xb, 0x4b, 1800, 0], [0x138, 0xac, 1801, 0], [0x124, 0x116, 1802, 0]],
+  3: [[0x93, 0x53, 1806, 0], [0x104, 0xa0, 1818, 0], [0x77, 0x119, 1819, 0]],
+  4: [[0x46, 0x47, 1807, 0], [0x50, 0x7a, 1820, 0], [200, 0x9b, 1821, 0], [0x72, 0xc3, 1822, 0], [0x7c, 0xfe, 1823, 0], [0xe1, 0x132, 1824, 0]],
+  5: [[0x6e, 0x5e, 1803, 0]],
+  6: [[0x13c, 0x4b, 1808, 0], [0x8b, 0xa9, 1825, 0], [0xcc, 0xed, 1826, 0]],
+  7: [[0x170, 0x3f, 1809, 0], [0x146, 0xf2, 1827, 0]],
+  8: [[0xe0, 0x4a, 1810, 0], [0x82, 0x90, 1828, 0], [0xb4, 0xc9, 1829, 0]],
+  9: [[100, 0x96, 1811, 0x11], [0x96, 0x96, 1812, 0x10]],
+  10: [[100, 0x96, 1813, 0x11], [0x96, 0x96, 1814, 0x10]],
+  11: [[100, 0x96, 1815, 0x11], [0x96, 0x96, 1816, 0x10]],
+  12: [[0xdb, 0x47, 1817, 0], [0xdf, 0x139, 1830, 0]],
+  13: [[0x1a3, 0x48, 1831, 0], [0x57, 0xa8, 1832, 0]],
+  14: [[0x196, 0x56, 1837, 0], [0x196, 0x9a, 1845, 0], [0xfa, 0xef, 1846, 0], [0x8f, 0x128, 1847, 0]],
+  15: [[0x1a9, 99, 1839, 0], [0x1a9, 0x8d, 1850, 0], [0x1cf, 0xde, 1851, 0], [0x1cf, 0xee, 1852, 0], [0x1ea, 0x103, 1853, 0], [300, 0x132, 1854, 0]],
+  16: [[0x1a9, 99, 1839, 0], [0x1a9, 0x8d, 1860, 0], [0x1a9, 0xde, 1861, 0], [300, 0x132, 1854, 0]],
+  17: [[0x97, 0x49, 1840, 0], [0x97, 0x58, 1855, 0], [0xf4, 0xc2, 1842, 0], [0xb9, 0x118, 1841, 0], [0xb9, 0x12f, 1856, 0], [0xb9, 0x148, 1857, 0]],
+  18: [[0x7f, 0x79, 1843, 0], [0x7f, 0x8c, 1858, 0], [0x10a, 0xcd, 1859, 0]],
+  19: [[0x6e, 0x89, 1844, 0], [0xf8, 300, 1862, 0]],
+};
+const TUTORIAL = 1066;
+// ShowCredits' lines: [x, y, STR# 1020 index], each bottom-left on its point (mode 0x20) and
+// coloured 0xcaca, 0xcaca and a blue the decompile does not show.
+export const CREDIT_LINES = [
+  ...[[0x52, 13], [0x60, 3], [0x6e, 4], [0x9a, 6], [0xa8, 7], [0xd9, 16]].map(([y, i]) => [0x17c, y, i]),
+  ...Array.from({ length: 10 }, (_, k) => [0x17c, 0x108 + 14 * k, 18 + k]),
+  ...Array.from({ length: 10 }, (_, k) => [0x1fe, 0x108 + 14 * k, 28 + k]),
+];
+
+export class HelpScreen {
+  constructor() { this.view = 'hub'; this.set = 0; this.page = 1; this.pressed = null; }
+  // `pages` is the open set's STR# list.
+  canNext(pages) { return this.page < pages.length; }
+  canPrev() { return this.page >= 2; }
+  // Each control of the current view: name, picture frames (up, down, disabled) and top-left.
+  controls(hart) {
+    if (this.view === 'credits') return [];
+    if (this.view === 'hub') return HELP_HUB.buttons.map(b => ({ name: b.name, frames: hart[b.art], at: b.at, disabled: false }));
+    const pages = hart.sets[this.set];
+    const nav = this.set === TUTORIAL
+      ? { done: [hart.compassDone, HELP_COMPASS.done], next: [hart.nextArrow, HELP_COMPASS.next], prev: [hart.prevArrow, HELP_COMPASS.prev] }
+      : { done: [hart.done, HELP_BUTTONS.done], next: [hart.nextButton, HELP_BUTTONS.next], prev: [hart.prevButton, HELP_BUTTONS.prev] };
+    const enabled = { done: true, next: this.canNext(pages), prev: this.canPrev() };
+    return ['done', 'next', 'prev'].map(n => ({ name: n, frames: nav[n][0], at: nav[n][1], disabled: !enabled[n] }));
+  }
+  // The picture each control shows now: frame 1 while pressed, 2 while disabled.
+  frame(c) { return c.frames[c.disabled ? 2 : this.pressed === c.name ? 1 : 0] ?? c.frames[0]; }
+  // The enabled control whose picture's rectangle holds a window point, last made first.
+  hit(hart, [h, v]) {
+    for (const c of this.controls(hart).reverse()) {
+      const img = c.frames[0];
+      if (!c.disabled && h >= c.at[0] && v >= c.at[1] && h < c.at[0] + img.width && v < c.at[1] + img.height) return c.name;
+    }
+    return null;
+  }
+  // A release over the pressed control acts. Returns 'menu' when Help closes.
+  release(hart, point) {
+    if (this.view === 'credits') { this.view = 'hub'; return null; }
+    const b = this.pressed; this.pressed = null;
+    if (!b || this.hit(hart, point) !== b) return null;
+    if (this.view === 'hub') {
+      if (b === 'done') return 'menu';
+      const hub = HELP_HUB.buttons.find(x => x.name === b);
+      if (hub?.set) { this.view = 'page'; this.set = hub.set; }
+      if (hub?.view === 'credits') { this.view = 'credits'; return 'credits'; }
+      return null;
+    }
+    if (b === 'next') this.page++;
+    else if (b === 'prev') this.page--;
+    else { this.view = 'hub'; this.page = 1; }
+    return null;
+  }
+}

@@ -6,13 +6,13 @@
 // depth d and height h below the camera lands F·h/d below row CY, and F·r/d right of CX. The
 // view starts at row 134 under the Console art (PGScene::SetViewOffset). Heading 0 looks down
 // −z, and heading 90 down −x, the same convention robots use.
-import { LOOKS, lookOf, mapColor, playerTexture, robotLists, tinted } from './assets.js';
+import { LOOKS, lookOf, mapColor, playerTexture, robotLists, tinted, helpPage } from './assets.js';
 import { T, isRobot } from './engine/constants.js';
 import { BLADE_SCRIPT } from './engine/scripts.js';
 import { ArmController, Hacker5Controller } from './engine/robots.js';
 import { toolType, TOOL_SELECT } from './engine/ui.js';
 import { world2Tile } from './engine/board.js';
-import { LABELS as MENU_LABELS, HELP_AT as MENU_HELP_AT, SETUP, OPTIONS_AT } from './menus.js';
+import { LABELS as MENU_LABELS, HELP_AT as MENU_HELP_AT, SETUP, OPTIONS_AT, HELP_HUB, HELP_COMPASS, TUTORIAL_TEXT, CREDIT_LINES } from './menus.js';
 import { MOVIE_AT, USE_AT, UNUSE_AT, OK_AT, CANCEL_AT, SLOT_AT } from './engine/robot-options.js';
 
 export const W = 640, H = 460;
@@ -676,7 +676,7 @@ function drawHud(ctx, game, art, ui) {
 // otherwise. The glyphs are measured from captures (game/tools/extract-glyphs.py); a character no
 // capture shows yet falls back to a browser font.
 const YELLOW = '#ffff00', RED = '#ff0000';
-const FONT_SIZE = { geneva9b: 9, geneva12b: 12, monaco12b: 12, geneva18b: 18 };
+const FONT_SIZE = { geneva9b: 9, geneva12b: 12, monaco12b: 12, geneva18b: 18, geneva36b: 36 };
 const glyphCanvases = new Map();
 function glyphCanvas(g, color) {
   const key = `${color}${g.rows.join('/')}`;
@@ -1037,4 +1037,52 @@ export function renderOptionsScreen(ctx, oart, screen) {
   ctx.imageSmoothingEnabled = false;
   ctx.drawImage(oart.bg, 0, 0);
   for (const s of screen.sprites(oart, optionsMonitor(oart, screen))) drawAt(ctx, s.img, s.x, s.y, s.k, false);
+}
+
+// Help (menus.js HelpScreen). The hub: its background, the buttons in the order ShowMainHelp
+// makes them, then the four labels (mode 0). A page: its background, ShowExtraTutorialStuff's
+// lines (or a robot page's portrait, name, class and movie), then the navigation. Returns false
+// while the page's picture is still loading.
+export function renderHelp(ctx, art, hart, help, ticks) {
+  ctx.imageSmoothingEnabled = false;
+  if (help.view === 'hub') {
+    ctx.drawImage(hart.bg, 0, 0);
+    for (const c of help.controls(hart)) ctx.drawImage(help.frame(c), ...c.at);
+    for (const [t, x, y] of HELP_HUB.labels) textLine(ctx, art, t, x, y, 0, YELLOW);
+    return true;
+  }
+  if (help.view === 'credits') {
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, 640, 460);
+    ctx.drawImage(hart.credits, 320 - (hart.credits.width >> 1), 230 - (hart.credits.height >> 1));
+    for (const [x, y, i] of CREDIT_LINES) textLine(ctx, art, hart.creditText[i - 1], x, y, 0x20, '#cacaca');
+    return true;
+  }
+  const bg = helpPage(hart, hart.sets[help.set][help.page - 1]);
+  if (!bg) return false;
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, 640, 460);
+  ctx.drawImage(bg, 320 - (bg.width >> 1), 230 - (bg.height >> 1));
+  if (help.set === 1066) {
+    for (const [x, y, id, mode] of TUTORIAL_TEXT[help.page] ?? []) {
+      hart.text[id].forEach((t, k) => textLine(ctx, art, t, x, y + 14 * k, mode, YELLOW));
+    }
+    ctx.drawImage(hart.compass, ...HELP_COMPASS.base);
+    for (const [t, x, y] of HELP_COMPASS.labels) textLine(ctx, art, t, x, y, 0, YELLOW);
+  } else {
+    // ShowExtraRobotStuff: ChangeRobotMovie's box at (271, 34) with the robot's movie in it, its
+    // portrait (STR# 1069) at (0, 268), and its name (Geneva 36 bold) and class (Geneva 18 bold)
+    // centred on (122, 60) and (122, 100).
+    const i = help.page - 1;
+    ctx.drawImage(hart.box, 271, 34);
+    const movie = hart.movies[i];
+    if (movie) {
+      const n = movie.height / 120, k = Math.floor(ticks / 5) % n;
+      ctx.drawImage(movie, 0, k * 120, 160, 120, 271, 34, 320, 240);
+    }
+    const portrait = helpPage(hart, hart.portraits[i]);
+    if (portrait) ctx.drawImage(portrait, 0, 268);
+    textLine(ctx, art, hart.robotNames[i], 122, 60, 0x11, YELLOW, 'geneva36b');
+    textLine(ctx, art, hart.classes[i], 122, 100, 0x11, YELLOW, 'geneva18b');
+  }
+  for (const c of help.controls(hart)) ctx.drawImage(help.frame(c), ...c.at);
+  return true;
 }

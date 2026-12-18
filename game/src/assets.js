@@ -1,7 +1,7 @@
 // Loads the extracted art from original/. Palette index 0 (white) is the sprite
 // background, which the original draws as transparent, so pure white is keyed out here.
 import { BLADE_SCRIPT, BULLET_SCRIPT, ROBOT_SCRIPTS, TRAIL_SCRIPT } from './engine/scripts.js';
-import { SCREEN_SHEETS } from './menus.js';
+import { SCREEN_SHEETS, TUTORIAL_TEXT } from './menus.js';
 
 export const ROOT = '../original/resources/Gridz f/GridzTM Data';
 const QUILT = `${ROOT}/GridzTM Bits/quilt`;
@@ -337,4 +337,81 @@ export async function loadOptionsScreenArt() {
     ...modes.map(([, n]) => group(`${n}.PICR`, 7)),
   ]);
   return { bg, speaker, rings, done, screens: Object.fromEntries(modes.map(([m], i) => [m, screens[i]])) };
+}
+
+// The tutorial's STR# files are named by id and title.
+const HELP_STR_TITLES = {
+  1800: "Start Game Help Text", 1801: "Start Game Help Text", 1802: "Start Game Help Text",
+  1803: "ToolBar Help Text", 1804: "Terminology", 1805: "Definitions, part 1",
+  1806: "The Goal Of Gridz, part 1", 1807: "How To Play, part 1", 1808: "Capturing Gridz, part 1",
+  1809: "Controls, part 1", 1810: "ToolBot Creation, part 1", 1811: "Builder Commands",
+  1812: "Builder Command Explanations", 1813: "Striker Commands", 1814: "Striker Command Explanations",
+  1815: "Hacker Commands", 1816: "Hacker Command Explanations", 1817: "ToolBot Selection, part 1",
+  1818: "The Goal Of Gridz, part 2", 1819: "The Goal Of Gridz, part 3", 1820: "How To Play, part 2",
+  1821: "How To Play, part 3", 1822: "How To Play, part 4", 1823: "How To Play, part 5",
+  1824: "How To Play, part 6", 1825: "Capturing Gridz, part 2", 1826: "Capturing Gridz, part 3",
+  1827: "Controls, part 2", 1828: "ToolBot Creation, part 2", 1829: "ToolBot Creation, part 3",
+  1830: "ToolBot Selection, part 2", 1831: "ToolBot Selection, part 3", 1832: "ToolBot Selection, part 4",
+  1833: "Definitions, part 2", 1834: "Definitions, part 3", 1835: "Definitions, part 4",
+  1836: "Definitions, part 5", 1837: "NetGridz Help 1", 1838: "Join AppleTalk Help 1",
+  1839: "Join Internet Help 1", 1840: "Net Game Types Help 1", 1841: "Net Players Help 1",
+  1842: "Net Game Options Help", 1843: "Net Robot Options Help 1", 1844: "Net Game Changes Help",
+  1845: "NetGridz Help 2", 1846: "NetGridz Help 3", 1847: "NetGridz Help 4", 1848: "Join AppleTalk Help 2",
+  1849: "Join AppleTalk Help 3", 1850: "Join Internet Help 2", 1851: "Join Internet Help 3",
+  1852: "Join Internet Help 4", 1853: "Join Internet Help 5", 1854: "Join Internet Help 6",
+  1855: "Net Game Types Help 2", 1856: "Net Players Help 2", 1857: "Net Players Help 3",
+  1858: "Net Robot Options Help 2", 1859: "Net Robot Options Help 3", 1860: "Internet Game Server 1",
+  1861: "Internet Game Server 2", 1862: "Recycle Nodes",
+};
+
+// Help (menus.js HelpScreen): the hub's background, its buttons (up, down), both sets' page
+// lists (STR# 1066 tutorial, 1067 robots) and the tutorial's text (STR# 1800-1862), the
+// navigation controls (up, down, disabled), and for the robot pages their portraits (STR# 1069),
+// names (1016), classes (1018) and movies, and the credits' picture and lines (STR# 1020).
+// Pages load when first shown (helpPage).
+const HELP_TEXT_IDS = new Set(Object.values(TUTORIAL_TEXT).flat().map(t => t[2]));
+export async function loadHelpArt() {
+  const strings = name => fetch(enc(`${STR}/${name}.json`)).then(r => r.json()).then(s => s.decoded);
+  const sub = n => Promise.all([1000, 1001].map(id => image(`${COMMON}/SubHelpButton${n}.PICR/PICT/${id} defender${id - 999}.png`)));
+  const ids = [...HELP_TEXT_IDS];
+  const [bg, sub1, sub2, sub3, sub4, packets, whose, done, compass, compassDone, nextArrow, prevArrow, nextButton, prevButton,
+    tutorial, robots, portraits, robotNames, classes, box, texts, movies, credits, creditText] = await Promise.all([
+    image(`${COMMON}/Help Background2.PICR/PICT/1000 Help Background.PICR.png`, false),
+    sub(1), sub(2), sub(3), sub(4),
+    group('WhatDoThePacketsDo.PICR', 2), group('WhoseIdeaWasThis.PICR', 2), group('DoneButton.PICR', 2),
+    image(`${QUILT}/CompassBase.PICR/PICT/1000.png`),
+    group('HelpDoneButton.PICR', 3), group('HelpNextArrow.PICR', 3, false), group('HelpPrevArrow.PICR', 3, false),
+    group('HelpNextButton.PICR', 3, false), group('HelpPrevButton.PICR', 3, false),
+    strings('1066 Tutorial Help Set'), strings('1067 Robot Help Set'), strings('1069 Robot Portrait Names'),
+    strings('1016 Robot Names'), strings('1018 Robot Classes'),
+    image(`${QUILT}/BigMovieBox.PICR/PICT/1000.png`),
+    Promise.all(ids.map(id => strings(`${id} ${HELP_STR_TITLES[id]}`))),
+    Promise.all(CHOICE_ART.map((_, i) => image(`assets/movies/${i + 1}.png`, false))),
+    image(`${COMMON}/Credits2.PICR/PICT/1000 About.PICR.png`, false), strings('1020 Credits Strings'),
+  ]);
+  return {
+    credits, creditText,
+    bg, sub1, sub2, sub3, sub4, packets, whose, done, compass, compassDone, nextArrow, prevArrow, nextButton, prevButton,
+    sets: { 1066: tutorial, 1067: robots }, portraits, robotNames, classes, box, movies,
+    text: Object.fromEntries(ids.map((id, i) => [id, texts[i]])), pages: {},
+  };
+}
+
+// A help page's background by its STR# name: the tutorial's own pictures are in the quilt, the
+// NetGridz ones in Graphics/Common, and the last page's in the application's PICT 11000.
+const PAGE_PATHS = {
+  '14netgridz.PICR': `${COMMON}/14netgridz.PICR/PICT/1000 13choosingback.png`,
+  '16joinInternet.PICR': `${COMMON}/16joinInternet.PICR/PICT/1000 16joinInternet.PICR.png`,
+  '16joinInternetGS.PICR': `${COMMON}/16joinInternetGS.PICR/PICT/1000 16joinInternet.PICR.png`,
+  '17netGameOptions.PICR': `${COMMON}/17netGameOptions.PICR/PICT/1000 17netGameOptions.PICR.png`,
+  '18netRobotOptions.PICR': `${COMMON}/18netRobotOptions.PICR/PICT/1000 18netRobotOptions.PICR.png`,
+  '19netGameChanges.PICR': `${COMMON}/19netGameChanges.PICR/PICT/1000 19netGameChanges.PICR.png`,
+  'LastContactBuyMe.PICR': '../original/resources/Gridz f/GridzTM/PICT/11000 Last Contact BuyMe.png',
+};
+// Returns a page's background (and a robot page's portrait), or null while it loads.
+export function helpPage(hart, name) {
+  const have = hart.pages[name];
+  if (have && !(have instanceof Promise)) return have;
+  if (!have) hart.pages[name] = image(PAGE_PATHS[name] ?? `${QUILT}/${name}/PICT/1000.png`, false).then(c => { hart.pages[name] = c; });
+  return null;
 }
