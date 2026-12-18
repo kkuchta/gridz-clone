@@ -6,6 +6,8 @@ import { Game, KEY } from './engine/game.js';
 import { DEFAULT_CONTROLS, CTL } from './engine/ui.js';
 import { MAC_KEY } from './keycodes.js';
 import { ControlsDialog, loadControlsDialogArt } from './controls-dialog.js';
+import { MacCursor } from './cursor.js';
+import { inView, paletteButtonAt } from './engine/ui.js';
 import { Recorder, runReplay } from './engine/replay.js';
 import { Rng } from './engine/rng.js';
 import { GAME } from './engine/constants.js';
@@ -42,7 +44,14 @@ function fitCanvas() {
   screen.style.paddingTop = `${MENU_BAR * k}px`;
   barCanvas.style.width = `${MENU_BAR_CANVAS.w * k}px`;
   barCanvas.style.height = `${MENU_BAR_CANVAS.h * k}px`;
+  macCursor.setScale(k);
 }
+const macCursor = new MacCursor($('#screen'));
+// The window point under the mouse, for the Mac cursor (null off the game window), and whether
+// the last frame showed the loading picture.
+/** @type {[number, number] | null} */
+let pointer = null;
+let loadingShown = false;
 addEventListener('resize', fitCanvas);
 fitCanvas();
 // A game draws at its screen mode's size (render.js setScreenMode); the menus and title at 640 x 460.
@@ -56,7 +65,7 @@ function useScreenMode(m, screen) {
 // The Toolbots loading picture shows while the art loads, then the title screen plays unless
 // the URL picks a level. A click or a key skips the title.
 const loadingPicture = await loadLoadingPicture();
-renderLoading(ctx, loadingPicture);
+showLoading();
 const levels = parseLevels(new Uint8Array(await (await fetch('../' + encodeURI(LEVELS_PATH))).arrayBuffer()));
 const showTitle = !params.has('level') && !params.has('replay');
 // The game art loads behind the title, which needs only its own art; a level waits for both.
@@ -115,7 +124,7 @@ let lastBoardSize = 8, lastBank = null;
 let optionKey = false;
 let menuT0 = 0, menuLast = 0;
 async function endTitle() {
-  titleSeq = null; renderLoading(ctx, loadingPicture);
+  titleSeq = null; showLoading();
   art = await artLoad; let c, l; [menuArt, setupArt, prefsArt, helpArt, c, l] = await menuArtLoad;
   customArt = { ...setupArt, ...c }; savedArt = { ...setupArt, ...l };
   toMenu();
@@ -255,7 +264,27 @@ function closeAbout() { about = null; refresh(); }
 // Refresh: a game that does not run passes now redraws its picture.
 function refresh() { if (game && paused && !still && game.frame > 0) { drawGame(); renderConsole(ctx, game, art, ui); } }
 
+function showLoading() { renderLoading(ctx, loadingPicture); loadingShown = true; }
+// UpdateMacCursor (cursor.js): what shows under the mouse on the current screen.
+function cursorShape() {
+  if (loadingShown) return 'wait';
+  if (about || controlsDialog || nameDialog || titleSeq || !pointer) return 'arrow';
+  const p = pointer;
+  const hit = menu ? menu.hit(menuArt, p) : setup ? setup.hit(setupArt, p) : prefs ? prefs.hit(prefsArt, optionsMonitor(prefsArt, prefs), p)
+    : help ? help.hit(helpArt, p) : custom ? custom.hit(customArt, customBoard(customArt, custom), p) : saved ? saved.hit(savedArt, p) : undefined;
+  if (hit !== undefined) return hit ? 'hand' : 'arrow';
+  if (game && !game.options) {
+    const m = /** @type {[number, number]} */ ([p[0], p[1] + MENU_BAR]);
+    if (game.result && summaryButtons(game, art).some(b => p[0] >= b.left && p[0] < b.left + b.img.width && p[1] >= b.top && p[1] < b.top + b.img.height)) return 'hand';
+    if (paletteButtonAt(game.palette, m, game.view)) return 'hand';
+    if (inView(m, game.view)) return 'none';
+  }
+  return 'arrow';
+}
+
 function frame() {
+  macCursor.show(cursorShape(), Math.floor((performance.now() * 60) / 1000));
+  if (titleSeq || game || menu || setup || prefs || help || custom || saved) loadingShown = false;
   menuBar.draw();
   // MenuSelect keeps the event loop while a menu is down: nothing runs or redraws until it closes.
   if (menuBar.open) { requestAnimationFrame(frame); return; }
@@ -282,7 +311,7 @@ function frame() {
     }
     else if (menu) { menu.advance(now - menuLast); renderMenu(ctx, art, menuArt, menu); }
     else if (prefs) { prefs.advance(now - menuLast); renderOptionsScreen(ctx, prefsArt, prefs); }
-    else if (help) { if (!renderHelp(ctx, art, helpArt, help, now)) renderLoading(ctx, loadingPicture); }
+    else if (help) { if (!renderHelp(ctx, art, helpArt, help, now)) showLoading(); }
     else renderSetup(ctx, art, setupArt, setup);
     if (nameDialog) { nameDialog.advance(now - menuLast); renderNameDialog(ctx, art, nameDialog); }
     menuLast = now;
@@ -332,7 +361,7 @@ function frame() {
   }
   if (game && !still) {
     // Between passes (paused, or a finished replay) the screen keeps the last pass's picture.
-    if (!drewPass && game.frame === 0) renderLoading(ctx, loadingPicture);
+    if (!drewPass && game.frame === 0) showLoading();
     drewPass = false;
     if (paused) drawPaused(ctx, menuBar.art);
     $('#tick').textContent = `frame ${game.frame} · tick ${game.lastTime} · dt ${game.dt} · draws ${game.rng.draws}`;
@@ -345,11 +374,11 @@ function drawGame() {
   ui.selected = engineSelection();
   ui.down = replaying ? !!replaying.frames[replaying.i - 1]?.down : down;
   // Until a level's first pass the original still shows the loading picture (level18-1 9690).
-  if (game.frame === 0) renderLoading(ctx, loadingPicture);
+  if (game.frame === 0) showLoading();
   else if (game.options) {
     // The robot options screen's art loads the first time it shows.
     optionsArt ??= loadOptionsArt().then(a => { optionsArt = a; });
-    if (optionsArt instanceof Promise) renderLoading(ctx, loadingPicture);
+    if (optionsArt instanceof Promise) showLoading();
     else renderOptions(ctx, game, art, optionsArt);
   } else renderView(ctx, game, art, ui);
 }
@@ -361,7 +390,9 @@ function canvasPoint(e) {
 canvas.addEventListener('mousemove', e => {
   const [sx, sy] = canvasPoint(e);
   mouse = [Math.floor(sx), Math.floor(sy) + MENU_BAR];
+  pointer = [sx, sy];
 });
+canvas.addEventListener('mouseleave', () => { pointer = null; });
 addEventListener('mouseup', e => {
   down = false;
   const [sx, sy] = canvasPoint(e);
@@ -560,7 +591,7 @@ async function showCaptureTicks(url, ticks, shot) {
         ctx.putImageData(r.img, r.x, r.y, 0, 0, r.w, r.rows ?? r.h);
       }
       // Leaving a level's summary draws the loading picture until the next level's first pass (hacker-1 14400).
-      if (rep.frames[i + 1]?.nextLevel) renderLoading(ctx, loadingPicture);
+      if (rep.frames[i + 1]?.nextLevel) showLoading();
       await shot(s.tick, ctx, s.rects, rep.frames.filter(g => g.tick <= s.tick && g.mouse).pop()?.mouse);
       if (ticks.length > 1) ctx.putImageData(frame, 0, 0);
     }
