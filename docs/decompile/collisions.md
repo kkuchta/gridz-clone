@@ -102,23 +102,24 @@ The first-level phases:
 - The level end frees the level's Things, controllers and collections but not the art. The next level's setup starts with the counter as the summary left it.
 - The summary's 47 ids are 9 for two panels, 1 more, and 7 text items of 5 or 6 ids each. Each text item makes OffWorlds that seem to depend on its text, so a loss or another player count may differ.
 
-**The front end takes a fixed number of ids per screen, plus one for each text buffer that grows.** From `frontend-object-ids.jsonl` in play-1, menus-1 and menus-2, which log every object from launch:
+**The front end takes a fixed number of ids per screen, plus one for each help text that grows.** From `frontend-object-ids.jsonl` in play-1, menus-1 and menus-2, which log every object from launch. The counts include each screen's default help text, and exclude hover texts (next item):
 
-| Step | Ids, without text growth |
+| Step | Ids |
 |---|---|
-| launch, the opening screens and the title, up to and including the first main menu | 290 (176 up to the title's last step, then the main menu) |
-| each later return to the main menu: Quit from a game, Options' Done, the Help hub's DONE, Saved Game's or Custom Level's Cancel | 114 |
-| New Game: the player setup screen | 70 |
+| launch, the opening screens and the title, up to and including the first main menu | 291 (176 up to the title's last step) |
+| each later return to the main menu: Quit from a game, Options' Done, the Help hub's DONE, Saved Game's or Custom Level's Cancel | 115 |
+| New Game: the player setup screen | 71 |
 | OK on the player setup screen | 0; level setup starts with its saved-game record |
 | Options | 33 |
 | Help hub | 60 (also when Done on a page returns to it) |
 | How To Play, then each Next | 76, then 84, 89, 77, 117, 84, 83, 106, 134, 160, 113, 88, 101, 89, 81, 79, 92, 68, 92, 31 (the Last Contact ad); Next on the last page makes 0; Previous made 92 |
-| Saved Game, with an empty list | 184 |
+| Saved Game, with an empty list | 185 |
 | Custom Level | 105 |
 
-- The counts above are the same each time a screen was opened in these runs: four returns to the main menu all take 114, and three runs from launch all take 290. Help pages differ from page to page because each page builds its own text and pictures.
+- **Hovering adds ids:** on each screen, a hovered button's help text takes 1 id when it is longer, in characters, than every help text shown on that screen so far, including the default. On the main menu the default is "Make your choice and click on it." (33), so "Click here to setup and play any level." (39, Custom Level) adds 1 and "Click here to start a new game." (31) adds none. Every main-menu return in menus-1 hovered such a button, so each took 116.
+- The counts are the same each time a step repeats in these runs: four returns to the main menu and three runs from launch. Help pages differ from page to page because each page builds its own text and pictures.
 - **Text growth: `TextBackground::SetText` @ `0x10090830` takes 1 id when the new text is longer than the text the object's buffer was last built for.** Its buffer (an AnimWorld at `+0xf2`) fits trunc(size · (length + 1) · 2 / 3) pixels by size + (size + 1) / 2, where size is the font size `+0x21a` and length is the Pascal string's length. If the buffer is narrower or shorter than that, `SetText` frees it and makes a new one; the first `SetText` makes the first. For one object at one size this means: an id whenever the length beats the length the buffer was built for, and none otherwise.
-  - The help line on each new screen starts from its template text "None" (4). On the main menu "Make your choice and click on it." (33) then takes an id, and so does each longer hover text: "Click here to setup and play any level." (39) over Custom Level, and a 52-character one in menus-1. Shorter ones such as "Click here to start a new game." (31) take none. That is the 2 in the 116 seen on returns to the main menu.
+  - The help line on each new screen starts from its template text "None" (4), so its default text takes 1 id, and the hover rule above follows.
   - **This is why play-1 and hacker-1 start level 1 at 364 and menus-2 at 363.** All three take the same ⌘O, New Game, OK path, but play-1's pointer crosses Custom Level on its way to New Game (tick 2412). The 39-character help text rebuilds the buffer and takes id 292. menus-2's pointer never shows a text longer than 33.
   - On the player setup screen the help line goes "None", then 51 characters (1 id). The name line is built for its template text "This is a long string to make sure" (34), so typing a longer name takes 1 id (menus-1, 41 characters) and a shorter one none.
   - The same rule covers text in play: the level summary's text items, pausing (⌘P) and the help line over the console.
