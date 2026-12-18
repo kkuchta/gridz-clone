@@ -139,6 +139,7 @@ Only the division rule fits all five. The cursor's offset sits next to a whole r
   - k ≥ 3(stored − 1) draws turn − k, mirrored.
 - In that layout the mirror flag is written only in the two mirrored ranges and never cleared.
 - The frame is k + stored · frameRow.
+- **The sheet header gives stored and turn as its first two shorts.** `AnimWorld::IOffScreen` @ `0x10056fb0` reads `#Img` 1000 as: stored `+0x96`, turn `+0x98`, rows `+0x9a`, `+0x9c` and `+0x9e`, then a long for the scale, and `+0xa4`, `+0xa6`. It requires the frame count `+0x5c` to equal `+0x9c` · stored · rows. Its step is `+0xa8` = 360 / turn (360.0 at `0x100a43b4`). The fifth short is not the turn. ActiveToken.PICR's header [7, 24, 1, 1, 12, …] has 7 stored frames and 24 turn steps of 15°. That is the four-range layout: frames 0–6 cover 0° to 90° (frame 6, the thin sliver, is exactly edge-on), and the other three quarters reuse them, mirrored or not. A sheet with a single frame (`+0x5c` = 1) always draws frame 0.
 
 **Size.** `MultiWorld::CopyFrame` @ `0x10059550` computes s = f32(cameraScale / sheetScale). It then turns the full frame size, the crop size and the crop offset into pixels as trunc(f32(n / s)). A centred frame's left is h + trunc(offH / s) − (trunc(fullW / s) >> 1). Its top subtracts half the full height when centred (`0x10`) or all of it when standing (`0x20`).
 
