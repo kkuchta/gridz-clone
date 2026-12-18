@@ -110,7 +110,7 @@ function start(level, options = gameOptions) {
 }
 
 // The robot the engine's selector selected (SelectPiece: a robot you buy is selected).
-function engineSelection() { return [...game.cursor.controller.selected].find(t => t.alive)?.id ?? null; }
+function engineSelection() { return game.cursor.controller.selected.find(t => t.alive)?.id ?? null; }
 
 function ticks() { return 1 + Math.floor(((performance.now() - t0) * 60) / 1000); }
 

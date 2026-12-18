@@ -416,3 +416,21 @@ test('a hacker blip steps once per pass and deletes itself after frame 0', () =>
   }
   assert.deepEqual(seen, [1, 2, 3, 2, 1, 0, 'gone']);
 });
+
+// UIPGSelector's list (selection-2, player.md): SelectPiece appends without checking, so a robot
+// reported twice in one pass is listed twice; a command menu choice then reaches every listed
+// robot, and item k gives the type's k-th command (item 1, Stop, sends 0x853 to Stbl 1007).
+test('the selection list keeps duplicates and a menu command reaches every listed robot', () => {
+  const g = new Game({ levels, level: 0 });
+  g.keys = new Set();
+  const a = g.makeRobot(0x28, 1, [39, 0, 39]), b = g.makeRobot(0x28, 1, [39, 0, 39]);
+  const s = g.cursor.controller;
+  s.dragging = true; s.rectSelect = true;
+  for (const r of [a, b, a]) s.possibleTarget(g.cursor, r, g);
+  assert.deepEqual(s.selected, [a, b, a]);
+  assert.equal(a.controller.stbl, 1000);
+  s.menu = { top: 0, n: 1, rect: { top: 0, left: 0, bottom: 0, right: 0 } };
+  s.item = 1;
+  s.checkCommandMenu(a, g, true);
+  assert.deepEqual([a.controller.stbl, b.controller.stbl, a.commandNumber], [1007, 1007, 1]);
+});

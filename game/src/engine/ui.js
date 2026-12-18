@@ -117,7 +117,10 @@ export class SelectorController extends Controller {
     this.menuTimer = 0;       // +0x130
     this.menu = null;         // +0x124 / +0x128: the open command menu
     this.item = -1;           // +0x126
-    this.selected = new Set(); // +0xf8, the selected pieces; each also has its select flag set
+    // +0xf8, a KeyedCollection of the selected pieces in the order they were added; each also has
+    // its select flag set. AddWithKey appends without checking, so a piece the sensor and the
+    // cursor both report in one pass is listed twice (selection-2, release pass).
+    this.selected = [];
     this.rectSelect = false;  // +0xf7: a selection rectangle is being drawn
     this.rectStart = [0, 0, 0]; // +0x104: the cursor where the rectangle began
     this.rectEnd = [0, 0, 0];   // +0x110: the cursor when it was last over the view
@@ -230,19 +233,19 @@ export class SelectorController extends Controller {
     if (toggle && piece.selected) {
       if (!g.keys.has(0x38)) return;
       piece.selected = false;
-      this.selected.delete(piece);
+      this.selected.splice(this.selected.indexOf(piece), 1); // RemoveFromKey: the first entry
       this.target = null;
       return;
     }
     piece.selected = true;
-    this.selected.add(piece);
+    this.selected.push(piece);
   }
 
   // UnselectPieces @ 0x10074f10: not while Shift is down.
   unselectPieces(g) {
     if (g.keys.has(0x38)) return;
     for (const p of this.selected) p.selected = false;
-    this.selected.clear();
+    this.selected = [];
   }
 
   // StartDrag @ 0x10074c00. Without a target it starts a selection rectangle at the cursor
@@ -299,7 +302,11 @@ export class SelectorController extends Controller {
 
   // CheckCommandMenu @ 0x10075ad0. Holding the mouse within 10 pixels of the drag start for
   // 6 ticks opens the robot's command menu, one 14-pixel item per command with the current
-  // command under the mouse. Releasing over an item gives the robot that command.
+  // command under the mouse. Releasing gives the robot that command number, then sends the
+  // target type's command for it (GetCommand reads row type, slot item of the table
+  // SetRobotCommands fills from slot 1) to every listed piece, after VerifyPiece drops the dead
+  // ones: a piece listed twice gets it twice, and a striker in the list gets a builder's state.
+  // Released on the menu's margin, the item is -1, whose slot (the row before's last) is 0.
   checkCommandMenu(t, g, done) {
     let open = false;
     if (!done) {
@@ -322,8 +329,9 @@ export class SelectorController extends Controller {
       }
     } else if (this.menu) {
       t.commandNumber = this.item;
-      const state = ROBOT_COMMANDS[t.type]?.[this.item] ?? 0;
-      if (state) t.controller.checkState?.(t, g, state);
+      const state = (this.item >= 1 && ROBOT_COMMANDS[t.type]?.[this.item - 1]) || 0;
+      this.selected = this.selected.filter(p => p.alive);
+      for (const p of this.selected) p.controller.checkState?.(p, g, state); // CheckPieceState
       this.menu = null;
     }
     if (!this.menu) this.item = -1;
