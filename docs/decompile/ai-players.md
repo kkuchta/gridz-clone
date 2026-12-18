@@ -961,11 +961,22 @@ Notes:
 4. **Order inside AIPG4 CheckNeeds.** The hacker-vs-striker bar trick: the striker check compares against max(best, hackerDiff) but restores `best` when the striker loses.
 5. **Needs persist between decisions.** Several things change them outside ComputeNeeds: PossibleTarget's own-robot subtractions (every contact frame, ×3 from PostAffected), ChooseRectangle (−150/+150), and ChangeRectangle (−50). AIPG4 clamps to [0,999] before and after recomputing, then adds bonuses unclamped.
 
-## 6. OPEN items
+## 6. Board helpers and unreachable paths
 
-- `PowerGridGame+0xa60` default and whether difficulty 1 (AIPG3) can occur; what `AddStateResources("AI Player 1 Control")` does when the resource is missing (0x1005e670; it may `ErrorTerminate` when `Count1Resources < 1`).
-- Board helpers used as black boxes:
-  - `GetPostOwner` 0x10082d80, `OwnedTileAdjacent` 0x100812e0, `OwnedPostAdjacent` 0x10082810;
-  - `IsPostOnMap` 0x10083610, `GetTileOwner` 0x10080fc0;
-  - `FindNearestActiveTile` 0x10081b30, `FindNearestActiveWall` 0x10080ce0, `PlantPost` 0x1007eac0;
-  - `GetDistanceTo` 0x10013bb0, `AngleToTarget` 0x10013d00, `Thing::RotateToY` 0x10002cc0. (`Thing::MoveByZ` 0x10002cf0 is `MoveBy(0, 0, d)` in the piece's frame; gridz-reference.md, Moves in a Thing's own frame.)
+The AI's board queries index the lattice described in [gridz-reference.md](gridz-reference.md), "Board": cell `i = x + stride·y`, owner byte at `+8`, flags byte at `+9`, `N` = board size (`+0x280`), `count` = cells (`+0x2ca`). Post `(px, py)` is `i = 2px + 2py·stride`; tile `(tx, ty)` is `2tx + 1 + stride·(2ty + 1)`. The engine's `board.js` matches each of these as written.
+
+| Helper | Rule |
+| --- | --- |
+| `GetPostOwner(px, py)` @ 0x10082d80 | owner of the post cell, no bounds check |
+| `IsPostOnMap(px, py)` @ 0x10083610 | `0 ≤ px ≤ N` and `0 ≤ py ≤ N` (posts run to N inclusive) |
+| `GetTileOwner(tx, ty)` @ 0x10080fc0 | `0xfe` when `IsTileOnMap` fails (`0 ≤ t < N`), else the tile cell's owner |
+| `OwnedPostAdjacent(px, py, p)` @ 0x10082810 | true if any of the post cells `i − 2·stride` (py > 0), `i − 2` (px > 0), `i + 2·stride` (py < N), `i + 2` (px < N) is inside `[0, count)` and owned by `p`, whatever its flags |
+| `OwnedTileAdjacent(px, py, p)` @ 0x100812e0 | true if any of the four tile cells `i ∓ stride ∓ 1` touching the post is owned by `p`, each guarded by `py > 0` or `py < N` and `px > 0` or `px < N` and by `[0, count)` |
+| `FindNearestActiveTile(loc, p, r, mine)` @ 0x10081b30 | `(lx, lz) = World2Tile(loc)`; x from `max(lx − r, 0)` to `min(lx + r, N − 1)` (outer), z likewise (inner). A tile counts when its flags are exactly 1 and its owner equals `p` if `mine`, differs if not. Integer squared distance from `(lx, lz)`, starting bound 500, replaced only when strictly smaller, so the first tile at the minimum wins. Each new best writes its `TileCenter2World` into `loc`; returns whether one was found. |
+| `Thing::RotateToY(a)` @ 0x10002cc0 | `rot.y = f32(a)`, nothing else |
+
+`PlantPost` is in gridz-reference.md ("Planting"), and `GetDistanceTo` and `AngleToTarget`, with their rounding, are in [robots.md](robots.md).
+
+**Difficulty 1 cannot occur, and forcing it stops the game.** Only the constructor (2) and the menu methods 0xa2e (2) and 0xa2d (3) write `+0xa60`, and saved games store the value those wrote. With 1, `AIPGController3` asks for "AI Player 1 Control": `AddStateResources` @ 0x1005e670 finds no quilt entry, falls back to `OpenResourceFile` @ 0x1005dae0, `FSpOpenResFile` of a file by that name returns −1, and it calls `ErrorTerminate`.
+
+**`FindNearestActiveWall` @ 0x10080ce0 is unreachable offline.** Its callers are `AIPGController2::CheckMove`, which only AIPG3 runs, and `Board::SuckEnergyFromPosts`, which only game method 0x547 reaches. No Stbl entry, instruction, or data word holds 0x547 (`FindScalar`, `FindDataValue`, `control_scripts.txt`).
