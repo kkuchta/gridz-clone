@@ -383,36 +383,43 @@ function drawSprites(ctx, game, art, ui, cam) {
       // It passes the robot's own mirror flags (+0x116, +0x117), so the ring flips with the robot
       // (bullet-seeds-1 10923: the Striker 4 and its ring both go through the mirrored scaler).
       const sel = art.selector, ring = sel.frames[((game.lastTime - game.dt) >>> 3) % sel.frames.length];
-      drawFrame(ctx, ring, ring, x, y, (ART_DEPTH * sel.scale) / d, true, 0, 0, s.flip);
+      drawFrame(ctx, ring, ring, x, y, copyScale(d, sel.scale), true, 0, 0, s.flip);
     }
-    for (const u of s.under ?? []) drawFrame(ctx, u.img, u.img, x, y, (ART_DEPTH * u.place.scale) / d, false, u.place.dx, u.place.dy, u.flip);
+    for (const u of s.under ?? []) drawFrame(ctx, u.img, u.img, x, y, copyScale(d, u.place.scale), false, u.place.dx, u.place.dy, u.flip);
     const img = s.owner ? tinted(s.img, s.owner) : s.img;
-    if (s.img.full) drawFrame(ctx, img, s.img, x, y, k, s.center, dx, dy, s.flip);
+    if (s.img.full) drawFrame(ctx, img, s.img, x, y, copyScale(d, scale), s.center, dx, dy, s.flip);
     else {
       const [ax, ay] = (s.center ? s.img.center : s.img.anchor) ?? [img.width / 2, img.height];
       // Frames outside a sheet: anchored at their bottom centre (positioning mode 0x21), moved by
       // the sheet's offset; a mirrored frame mirrors its anchor.
       drawAt(ctx, img, x + (dx - (s.flip ? img.width - ax : ax)) * k, y + (dy - ay) * k, k, s.flip);
     }
-    for (const o of s.over ?? []) drawFrame(ctx, o.img, o.img, x, y, (ART_DEPTH * o.place.scale) / d, false, o.place.dx, o.place.dy, o.flip);
+    for (const o of s.over ?? []) drawFrame(ctx, o.img, o.img, x, y, copyScale(d, o.place.scale), false, o.place.dx, o.place.dy, o.flip);
   }
   ctx.restore();
 }
 
-// MultiWorld::CopyFrame lays a frame out in whole pixels. The uncropped frame is trunc(size · k)
+// MultiWorld::CopyFrame @ 0x10059550 divides by s = f32(depth / sheet scale), depth being
+// Camera::GetScale's f32(f32(z · 2) / 6), and every size and offset it lays out is
+// trunc(f32(n / s)) (fitted-rules.md R1: at depth 10.8 a scale-3 sheet's 46 pixels are 40).
+const copyScale = (d, scale) => Math.fround(Math.fround(Math.fround(d * 2) / 6) / scale);
+const copyLength = (n, s) => Math.trunc(Math.fround(n / s));
+
+// MultiWorld::CopyFrame lays a frame out in whole pixels. The uncropped frame is copyLength(size)
 // across, its left edge h − (w >> 1) from the screen point, and its top v − (h >> 1) when centred
 // (mode 0x11) or v − h when it stands on the point (mode 0x21). The crop (`frame`'s PNT# place)
-// is scaled on its own to trunc(crop size · k) and placed trunc((crop offset + #Img offset) · k)
+// is scaled on its own to copyLength(crop size) and placed copyLength(crop offset + #Img offset)
 // inside it; a mirrored frame mirrors its crop's place across the frame. Sprite_gdc::AddToScene
 // puts the point's h at the centre plus (int)(x · F / scale), truncated toward zero, and its v at
 // the projection truncated plus 1. The hooked draws of bullet-seeds-1 (draws.jsonl) give every
 // pulse ring at 12185-12209, the cannonball at 10923, and the posts, the Builder4 and its
 // PieceSelector ring at 12185 by this rule. `img` is the frame's pixels, tinted or not.
-function drawFrame(ctx, img, frame, x, y, k, center, dx, dy, flip) {
-  const [fw, fh] = frame.full, [cx0, cy] = frame.crop, w = Math.trunc(img.width * k), h = Math.trunc(img.height * k);
+function drawFrame(ctx, img, frame, x, y, s, center, dx, dy, flip) {
+  const L = n => copyLength(n, s);
+  const [fw, fh] = frame.full, [cx0, cy] = frame.crop, w = L(img.width), h = L(img.height);
   const cx = flip ? fw - cx0 - img.width : cx0, ox = center ? 0 : dx, oy = center ? 0 : dy;
-  const left = CX + Math.trunc(x - CX) - (Math.trunc(fw * k) >> 1) + Math.trunc((cx + ox) * k);
-  const top = Math.trunc(y) + 1 - (center ? Math.trunc(fh * k) >> 1 : Math.trunc(fh * k)) + Math.trunc((cy + oy) * k);
+  const left = CX + Math.trunc(x - CX) - (L(fw) >> 1) + L(cx + ox);
+  const top = Math.trunc(y) + 1 - (center ? L(fh) >> 1 : L(fh)) + L(cy + oy);
   const bottom = VIEW_Y + VIEW_H;
   if (w <= 0 || h <= 0 || top >= bottom || left >= W) return;
   // OffScreen::Copy clips the left edge, then the right: an edge that cuts c pixels drops
@@ -1113,8 +1120,8 @@ export function renderSetup(ctx, art, setupArt, screen) {
 export function customBoard(cart, screen) {
   const f = cart.boards[screen.boardSize][screen.boardFrame()];
   const [x, y, d] = project({ pos: [24, 15, -6.4], fx: 0, fz: 1, rx: -1, rz: 0 }, ...CUSTOM.board, -1);
-  const k = (ART_DEPTH * f.scale) / d, w = Math.trunc(f.full[0] * k), h = Math.trunc(f.full[1] * k);
-  return { f, k, x, y, left: CX + Math.trunc(x - CX) - (w >> 1), top: Math.trunc(y) + 1 - (h >> 1), w, h };
+  const s = copyScale(d, f.scale), w = copyLength(f.full[0], s), h = copyLength(f.full[1], s);
+  return { f, s, x, y, left: CX + Math.trunc(x - CX) - (w >> 1), top: Math.trunc(y) + 1 - (h >> 1), w, h };
 }
 
 // The Custom Level screen (menus.js CustomLevelScreen), in the order ShowGameOptions makes it.
@@ -1124,7 +1131,7 @@ export function renderCustom(ctx, art, a, screen) {
   const at = k => CUSTOM[k], look = LOOKS[screen.look], down = b => (screen.pressed === b ? 1 : 0);
   ctx.drawImage(a.bg, 0, 0);
   const b = customBoard(a, screen);
-  drawFrame(ctx, b.f.img, b.f, b.x, b.y, b.k, true, 0, 0, false);
+  drawFrame(ctx, b.f.img, b.f, b.x, b.y, b.s, true, 0, 0, false);
   ctx.drawImage(tinted(a.color, 1, look), ...at('color'));
   ctx.drawImage(tinted(a.robot, 1, look), ...at('robot'));
   ctx.drawImage(a.more[down('more')], ...at('more'));
