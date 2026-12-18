@@ -1,0 +1,20 @@
+// Setup id landmarks from a ctor stream (no Thing-slot log needed), for ids in [a, b].
+import fs from 'fs';
+const [file, a, b] = process.argv.slice(2);
+const c = fs.readFileSync(file, 'utf8').trim().split('\n').map(JSON.parse).filter(r => r.hook === 'GDCObjectCtor' && r.id >= +a && r.id <= +b);
+const cls = r => r.finalIdMatches ? r.finalClass : null, cal = r => (r.caller || '').split(' ')[1] || '';
+const marks = [];
+const at = (name, r) => r && marks.push([name, r.id, r.tick]);
+at('start', c[0]);
+at('BulletSprite first', c.find(r => cls(r) === 'BulletSprite'));
+at('FastBoard', c.find(r => cls(r) === 'FastBoard'));
+c.filter(r => cls(r) === 'PlayerPieceSprite').forEach((r, i) => at('player piece ' + (i + 1), r));
+const sel = c.find(r => cls(r) === 'UIPGSelector'); at('cursor (selector-1)', c[c.indexOf(sel) - 1]);
+at('first AnimGauge', c.find(r => cls(r) === 'AnimGauge'));
+const rb = c.find(r => cls(r) === 'RedBallDirect'); at('RedBallDirect', rb);
+at('first PGButtonController', c.find(r => cls(r) === 'PGButtonController'));
+const p0 = c.find(r => cls(r) === 'PostSprite' || (r.id > (rb?.id ?? 0) && /PostSprite/.test(r.finalClass || ''))); at('first PostSprite', p0);
+at('first TokenController', c.find(r => cls(r) === 'TokenController'));
+at('first AI think', c.find(r => /ComputeEnergyRatios/.test(cal(r))));
+marks.sort((x, y) => x[1] - y[1]);
+marks.forEach((m, i) => console.log(m[0].padEnd(24), String(m[1]).padStart(5), 't' + m[2], i ? '+' + (m[1] - marks[i - 1][1]) : ''));

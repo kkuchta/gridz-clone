@@ -15,3 +15,10 @@ GHIDRA=/path/to/ghidra_12.2_PUBLIC JAVA_HOME=/path/to/jdk-25 re/scripts/rebuild.
 ```
 
 `scripts/dis.py` disassembles a range of the PEF without Ghidra: `python3 re/scripts/dis.py re/bin/Gridz.pef 10067540 10067730` (needs `pip install capstone`). Words capstone can't decode, such as `fcmpo`, print as `.word` and the listing continues. Ghidra's decompiler sometimes drops arguments and float ops, so check a finding against this listing.
+
+Analysis helpers in `scripts/` (run from the repo root; usage is in each file's first lines and in [docs/handoff/decompile.md](../docs/handoff/decompile.md)):
+
+- Code scans over the PEF: `blscan.py` (callers of a function), `stwscan.py`, `stbscan.py`, `stfsscan.py`, `liscan.py`, `slotscan.py` (vtable slot calls), `vecscan.py`, `strref.py`, `cg.py` (call graph), `pefsec.py` (section table).
+- Data section: `pefdata.py` and `pefdata_lib.py` unpack the pattern-initialised data; `pstr.py` prints a float or C string at an address. `rsrc.py` parses a resource fork.
+- Harness object-id logs: `id-landmarks2.mjs`, `frontend-steps2.mjs`, `play-clusters.mjs`, `ctor-range.mjs`, `button-art.mjs`, `id-classes.mjs`, `id-runs.py`.
+- `lr-vs-label.mjs` aligns the clone's labelled `Random` calls with a capture's call sites.
