@@ -1,0 +1,152 @@
+{
+  "dt": {
+    "addr": "r2+0x668c",
+    "size": 4
+  },
+  "lastTime": {
+    "addr": "r2+0x6690",
+    "size": 4
+  },
+  "f1": {
+    "fpr": 1
+  },
+  "gameMouse": {
+    "addr": "r2+0x5350",
+    "deref": [
+      "0x30"
+    ],
+    "size": 4
+  },
+  "gameClickFlags": {
+    "addr": "r2+0x5350",
+    "deref": [
+      "0x0c"
+    ],
+    "size": 2
+  },
+  "gameLastClick": {
+    "addr": "r2+0x5350",
+    "deref": [
+      "0x22"
+    ],
+    "size": 4
+  },
+  "gameClickedButton": {
+    "addr": "r2+0x5350",
+    "deref": [
+      "0x26"
+    ],
+    "size": 4
+  },
+  "gameTrackFlag": {
+    "addr": "r2+0x5350",
+    "deref": [
+      "0x3e"
+    ],
+    "size": 1
+  },
+  "gameTool": {
+    "addr": "r2+0x5350",
+    "deref": [
+      "0x2f8"
+    ],
+    "size": 2
+  },
+  "gameDragFlag": {
+    "addr": "r2+0x5350",
+    "deref": [
+      "0x368"
+    ],
+    "size": 1
+  },
+  "cursorPos": {
+    "addr": "r2+0x5350",
+    "deref": [
+      "0x260",
+      "0x64"
+    ],
+    "size": 12
+  },
+  "windowOrigin": {
+    "addr": "r2+0x6730",
+    "size": 4
+  },
+  "viewFloats": {
+    "addr": "r2+0x5388",
+    "size": 16
+  },
+  "f2": {
+    "fpr": 2
+  },
+  "f3": {
+    "fpr": 3
+  },
+  "cursorV": {
+    "addr": "r26+0xdc",
+    "size": 2
+  },
+  "cursorH": {
+    "addr": "r26+0xde",
+    "size": 2
+  },
+  "gaugeState": {
+    "addr": "r3+0x130",
+    "size": "0x40",
+    "at": [
+      "code+0xcf40"
+    ]
+  },
+  "guageFrames": {
+    "addr": "r3+0x134",
+    "deref": [
+      "0x0"
+    ],
+    "size": "0x80",
+    "at": [
+      "code+0xcf40"
+    ]
+  },
+  "ratioF1": {
+    "fpr": 1,
+    "at": [
+      "code+0x6f240"
+    ]
+  },
+  "bt1": {
+    "addr": "r1",
+    "deref": [
+      "0x8"
+    ],
+    "size": 4,
+    "at": [
+      "code+0x6f240",
+      "code+0xcf40"
+    ]
+  },
+  "bt2": {
+    "addr": "r1",
+    "deref": [
+      "0x0",
+      "0x8"
+    ],
+    "size": 4,
+    "at": [
+      "code+0x6f240",
+      "code+0xcf40"
+    ]
+  },
+  "gameMode": {
+    "addr": "r3+0x2f8",
+    "size": 2,
+    "at": [
+      "code+0x3b2c0"
+    ]
+  },
+  "game140": {
+    "addr": "r3+0x130",
+    "size": "0x20",
+    "at": [
+      "code+0x3b2c0"
+    ]
+  }
+}
