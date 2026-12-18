@@ -819,24 +819,19 @@ function drawBall(ctx, game, art) {
       if (b.frame < 0) { b.frame = 0; b.up = true; } else if (b.frame >= n) { b.frame = n - 1; b.up = false; }
     }
   }
-  // RedBallDirect draws into its own 100 × 100 offscreen and copies it to the window whole. The
-  // offscreen is never cleared, so a shut ball draws its frame (mode 0x24) over what the last open
-  // pass left (hacker-1 13200). It starts out holding RedBallBase, so the shut ball's see-through
-  // rim shows the base's dark red, not black, from a level's start (67 pixels in nearly every frame).
-  if (!b.off) {
-    b.off = document.createElement('canvas'); b.off.width = b.off.height = 100;
-    const o = b.off.getContext('2d'); o.fillStyle = '#000'; o.fillRect(0, 0, 100, 100); o.drawImage(tinted(art.ballBase, 1), 0, 0);
-  }
+  // RedBallDirect::AddToScene (AnimGauge::AddToScene) redraws its 100 × 100 offscreen whole every
+  // pass, open or shut: RedBallBase as an opaque copy, then DrawInsideRobot's current picture
+  // whenever one is set, then the RedBall frame in mode 0x24 (hacker-1 13200's shut ball shows
+  // the picture through its rim; a level starts with none, so only the base shows).
+  if (!b.off) { b.off = document.createElement('canvas'); b.off.width = b.off.height = 100; }
   const o = b.off.getContext('2d');
   o.imageSmoothingEnabled = false;
-  if (b.k > 0) {
-    o.drawImage(tinted(art.ballBase, 1), 0, 0);
-    const frames = b.inside && ballPicture(art, b.inside);
-    const img = frames?.[Math.min(b.frame, frames.length - 1)];
-    if (img) {
-      const [x, w, sx, sw] = ballAxis(img.width, b.scale), [y, h, sy, sh] = ballAxis(img.height, b.scale);
-      o.drawImage(shrunk(ballCrop(img, sx, sy, sw, sh), w, h, h), x, y);
-    }
+  o.drawImage(tinted(art.ballBase, 1), 0, 0);
+  const frames = b.inside && ballPicture(art, b.inside);
+  const img = frames?.[Math.min(b.frame, frames.length - 1)];
+  if (img) {
+    const [x, w, sx, sw] = ballAxis(img.width, b.scale), [y, h, sy, sh] = ballAxis(img.height, b.scale);
+    o.drawImage(shrunk(ballCrop(img, sx, sy, sw, sh), w, h, h), x, y);
   }
   o.drawImage(tinted(art.ball[b.k], 1), 0, 0);
   ctx.drawImage(b.off, BALL_X, BALL_Y);
