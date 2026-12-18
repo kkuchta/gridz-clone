@@ -197,6 +197,8 @@ else:       return sqrt(fma(dx, dx, f32(dy·dy)) + f32(dz·dz))   // this + is f
 
 **Board scans** add weights for posts. `Board::ScanBoardBuilder(planted, damaged)` @ `0x10082fe0` visits the robot's **own** post cells from tile·2−8 to tile·2+8 (clamped to the map) in steps of 2. Its weight is `damaged` if flag 4 is set, else `planted` if flag 2, else 0.1 if flag 1. When `16 − d > 0` it calls `AddObstacle(d, angle, trunc(w·(16−d)))`. Builders pass `(2, 1)` with priority 0x85d (build) and `(1, 2)` otherwise (repair).
 
+**Both board scans measure to the post Thing, not to the cell's grid point.** Each visited cell holds its post's Thing pointer (`+0x0` of the 0x14-byte cell). `d` and `angle` come from `GetPosition` of that Thing: `GetDistanceTo(post, robot)` and `AngleToTarget(robot, post)`. Only one post is off its grid point. `Board::PlantPost` @ `0x1007eac0` takes the point from `TileCorner2World(px, py)`, and when both x and z are 0.0 it stores 0.01f (the float at `0x1007ebd4`) in both. So the post at corner (0, 0) sits at (0.01, 0, 0.01). selection-2 shows the difference. At tick 9993 player 2's builder at (4.72005, 1.66093) gets `d` = 4.991 and weight 22 from that post. The grid point would give 5.0037 and weight 21. The tie with sector 11 (22) then goes to sector 4, and the builder turns back to (0, 0). `ScanBoardBuilder` loops x outer, z inner, like `ScanBoardHacker`. That order only changes the sequence of `AddObstacle` calls; the weights it sums come out the same.
+
 `Board::ScanBoardHacker(A, B, C, D)` @ `0x10083680` visits **enemy** post cells from tile·2−8 to tile·2+6, skipping cells off the map:
 
 ```text
