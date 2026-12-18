@@ -752,6 +752,21 @@ An approximation the clone could try: keep a next-fit model that holds only robo
 
 **The level21-1 reuse follows this rule.** `harness/captures/level21-1/allocs-15800.jsonl` hooks `malloc` (`code+0x9d790`) and `free` (`code+0x9d7d0`) directly, so it sees every heap call from tick 15800 to 19500. The hacker built at 15827 got a 0x160 block at 0xe16a6a0 and its 376-byte controller the 0x180 block right after it. At 18203 both are freed, and they merge into one free block. The heap's next call is the new striker's `malloc(334)` at 18243, which takes the front 0x160 at the same address. Its 402-byte controller (block 0x1a0) does not fit the 0x180 left over and goes further on, to 0xe16b230. In the one chunk the log sees created, the checker predicts all 14 large allocations, including two direct collection `malloc`s at 18838.
 
+### The camera's view list grows by 100 slots when a pass files past its end
+
+The view list is an `OrderedCollection` that `Camera::Init` @ `0x100036e0` makes with 0x800 (2048) slots, once, in `Game::Setup` @ `0x10026670`. It allocates two arrays with direct `malloc`: 4 bytes per slot for the Things (`Collection_gdc::ICollection` @ `0x10046850`, 8192 bytes) and 1 byte per slot for the used map (`OrderedCollection::ICollection` @ `0x10045c70`, 2048 bytes). The `OrderedCollection` constructor @ `0x10045b30` sets the growth step `+0x18` to 0x64 (100). `ClearInView` (`OrderedCollection::Clear` @ `0x10046050`) zeroes both arrays each pass and never shrinks them.
+
+**`Add` @ `0x10045e30` grows the list when its search for a free slot reaches the capacity `+0xc`.** It calls `Expand` (vtable 0x3c, `OrderedCollection::Expand` @ `0x10045f90`) and keeps searching at the same index, so pushed Things never wrap to slot 0. `Expand` makes four heap calls, in this order:
+
+1. `malloc(4 · (cap + 100))`, the new Thing array (`0x1004687c`);
+2. `malloc(cap + 100)`, the new used map (`0x10045ca4`);
+3. `free` of the old Thing array, after copying it (`0x10046a40`);
+4. `free` of the old used map, after copying it (`0x10045ff0`).
+
+The capacity then stays at cap + 100 for the rest of the camera's life, so the next growth needs a pass that files past slot cap + 99. Each growth happens during `BuildScene`, after that pass's collisions and before its draw, at the `Add` that first reaches the end. So the engine can predict it only by filing the pass's Things the way the draw list does (see "Sprites are drawn back to front").
+
+**level21-1 shows the first growth at tick 18838 (frame 759).** It logs `malloc(8592)`, which no existing chunk can fit. So `NewPtr(65536)` makes a new chunk at 0xe16e500, which becomes current, and the block lands at 0xe16e520. Then come `malloc(2148)` at 0xe1706c0 (the next block in the new chunk), `free(0xdbb3740)` (the old 8192-byte array) and `free(0xdbb5750)` (the old 2048-byte map) in the old chunk. From frame 760 on, robots go into the new chunk: the next builder's `malloc(334)` at 18848 takes 0xe170f30, and a dead robot's block in the old chunk is reused only once the current chunk can't fit a request. enslaver-2's view list reaches slot 2105, so it grows once there too.
+
 ## Open items
 
 These are not mapped yet. Each one names where to start.
