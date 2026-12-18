@@ -38,3 +38,12 @@ Read at the first `ChangeTime` after the first `MakeRobot` (tick 17489):
 - `inputs.json`, `inputs_applied.jsonl` (the live recording), `run.json`, `state.jsonl`, `qemu_args.json` (the replay). The replay's regions are `examples/gridz_custom_level_regions.json`, which reads the game fields at every `ChangeTime`.
 
 The optional level-1 win with a captured token was not recorded.
+
+## Object ids and Thing list during setup (`setup-object-ids.jsonl`, `setup-thing-slots.jsonl`)
+
+From a replay with `examples/gridz_object_id_setup_slots_regions.json`, in the formats of level18-1's files of the same names. Both run from tick 12685, just after OK; the counter is 748 at 12684. They end at the AI's first think, the first frame where `AIPGController4::PrivateChange` runs, at 17500. The object file keeps rows through 17502.
+
+- Setup makes 1416 objects (ids 748–2163) before the first think. The first think makes 14 more (ids 2164–2177): 6 from `CreateCollection`, 4 from `ComputePostRatios`, and 2 each from `ComputeEnergyRatios` and `ComputeTilePercentRatios`.
+- The board-size part: `MakeAreas` makes 32, `CreateAreaCollection` 2 and `SetMapSize` 1.
+- No `TokenController` is made. The 95 tokens set on the Custom Level screen are the robot budget (`+0xaa8`), not tokens on the board.
+
