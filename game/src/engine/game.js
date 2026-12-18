@@ -407,7 +407,14 @@ export class Game {
     this.camera.controller = new CameraController();
     this.world.add(this.camera);
     // The 3D cursor (TestCursor3dSprite): priority 2, so it updates after the camera.
+    // The original's level setup also files UI Things in the global list: the console's gauges,
+    // its text lines, followers, and parts left by the robot previews. They have no controller and
+    // sit unseen at the origin, but they hold slots, which decides where robots land and so the
+    // update order (collisions.md "Level setup leaves 10n + 63 priority-0 Things", E19).
+    const ui = (type, pri = 0) => { const t = new Thing(type, 0, [0, 0, 0]); t.priority = pri; return this.world.add(t); };
+    ui(0x12, 2); // FastBoard
     this.cursor = this.world.add(makeCursor());
+    ui(2, 3); ui(0x11, 3); // FollowController sprites
     // Area grid: n = size/4 cells per side of 24 units (Ground::LoadMap sizes it at 6 per tile).
     const cells = Math.trunc(size / 4);
     this.world.grid = new AreaGrid(cells, Math.fround(Math.fround(size * 6) / cells));
@@ -420,6 +427,7 @@ export class Game {
     // NewPlayer @ 0x10030ff0: the human is player 1. Offline its piece starts 6 up, 3 units in
     // from the far corner, until MovePlayerToHomeTile runs after the first frame's updates.
     const p1 = this.human = this.addPlayer(1, new HumanController());
+    ui(2); ui(2); ui(2); // EnergyBarDirect, VerticalGuageDirect, Foreground
     const far = f32(f32(size * 6) - 3);
     p1.pos = [far, 6, far];
     p1.buildBox(this.world);
@@ -430,11 +438,14 @@ export class Game {
       // CreateOtherPlayer sizes the piece's sensor with SetBLLnFUROffsets to (12, 12, 8) each way
       // (0x100a4160 + 0x6c, + 0x70).
       this.attachSensor(pl, [[-12, -12, -8], [12, 12, 8]]);
+      ui(2); // VerticalGuageDirect
     }
     // TestCursor3dSprite, after MakePlayerHooks: the selector's rectangle segments and sensor.
     this.cursor.controller.makeRect(this.world, this.cursor);
     // MakePalette: 10 buttons, each drawing its door timer.
     this.palette = makePalette(this.rng, this.robotChoices, getRobotCost);
+    ui(0x11); for (let k = 0; k < 6; k++) ui(2); ui(0x24); for (let k = 0; k < 9; k++) ui(0x11);
+    for (let k = 0; k < 30; k++) ui(2);
     // For each player: CreateHomeTile, then MakeRobot(0x37) at the home tile centre.
     for (const pl of this.players) {
       const [tx, ty] = pl.home;
@@ -442,6 +453,7 @@ export class Game {
       this.makeRobot(T.HOME, pl.owner, tileCenter2World(tx, ty));
     }
     this.makeTokens(s.tokens);
+    ui(2); ui(2);
     this.board.tallyOwnedTiles();
   }
 
