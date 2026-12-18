@@ -25,6 +25,5 @@ done
 echo '== emulator captures'
 # Every capture with game passes must match; captures that log only drawing, menus or ids are listed apart.
 # Full per-capture logs land in /tmp/compare-capture/.
-# gauges-2 diverges at game frame 35 (AI player 9 buys a builder a pass early).
-node game/tools/compare-capture.mjs --all --known gauges-2 || fail=1
+node game/tools/compare-capture.mjs --all || fail=1
 exit $fail

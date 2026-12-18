@@ -508,7 +508,6 @@ export class Game {
     this.artMade = { players: Math.max(n, art?.players ?? 0), tokens: t > 0 || !!art?.tokens, buttons, winSummary: !!art?.winSummary };
     this.world.skipIds(((firstId + ids - this.world.nextId) & 0x7fff));
     this.world.playing = true;
-    this.board.tallyOwnedTiles();
   }
 
   addPlayer(n, controller) {
@@ -745,7 +744,9 @@ export class Game {
       if (t.countdown < 1) t.woken = false;
     }
     this.checkForCollisions(changed);
-    this.board.tallyOwnedTiles(); // DrawMap during the scene build
+    // DrawMap during the scene build is the only writer of the owned-tile counts, so a level's
+    // first pass reads 0 for every player (gauges-2: every AI think matches check-needs.jsonl).
+    this.board.tallyOwnedTiles();
     // The scene build lets the palette button under the click take it (CheckClickedThing).
     // A closed button takes the press too: CheckClickedThing asks only IsClickable and the rect,
     // so its tool holds for one pass until CheckPaletteButtons sends it back (level21-1, 11259).
