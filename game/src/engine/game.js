@@ -58,15 +58,25 @@ import {
 // method 701 credits that owner (AddToken, sound 0x6987); unowned sends 0x7d2, whose method 702
 // debits the owner it was credited to (RemoveToken, sound 0x6988) before +0x7e is cleared. A tile
 // taken straight from one owner by another sends 0x7d1 again, which the script ignores.
+// The token's transfer mode is `t.modeOwner`: the player whose colour SetTransferMode put in it
+// (GetPlayerColor(owner) | 0x24), or 0 for the plain 0x24 that draws it red. A new animation step
+// puts back the plain mode: a capture or a freeing (CheckState changes the list) or the step's
+// deadline (+0x22, `controller.nextStep`, ten ticks on) reached on this update.
 class TokenController extends Controller {
   constructor() { super(); this.script = TOKEN_SCRIPT; this.player = 0; } // +0x7e
   privateChange(t, g) {
     const o = g.board.getTileOwnerAt(t.pos);
-    if (o === 0) { this.checkState(t, g, 0x7d2); this.player = 0; } else { this.player = o; this.checkState(t, g, 0x7d1); }
-    if (o !== 0) t.tokenOwner = o; // SetTransferMode(GetPlayerColor(owner) | 0x24); kept when unowned again
+    const list = this.alst;
+    if (o === 0) { this.checkState(t, g, 0x7d2); this.player = 0; }
+    else { t.modeOwner = o; this.player = o; this.checkState(t, g, 0x7d1); }
+    if (this.alst !== list) t.modeOwner = 0;
     const d = f32(g.dt * 6);
     t.rot = [addAngle(t.rot[0], 0), addAngle(t.rot[1], d), addAngle(t.rot[2], 0)];
     return true;
+  }
+  checkNextStep(t, g) {
+    if (g.lastTime >= this.nextStep) t.modeOwner = 0;
+    super.checkNextStep(t, g);
   }
   doMethod(t, g, m) {
     const pl = g.players[this.player - 1];
@@ -527,6 +537,7 @@ export class Game {
       // A PieceSprite (Maker class 0x9f, template 0x5f); Sprite_gdc::__ct gives it type 0x11.
       const tok = this.world.add(new Thing(0x11, 0, tileCenter2World(tx, ty)));
       tok.token = true;
+      tok.modeOwner = 0;
       tok.controller = new TokenController();
       tok.buildBox(this.world);
       this.board.addToken(tx, ty, tok);

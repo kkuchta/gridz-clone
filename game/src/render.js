@@ -271,7 +271,7 @@ function drawSprites(ctx, game, art, ui, cam) {
     else if (t.token && t.controller?.alst === 1001 && art.activeToken) {
       const { img, flip } = robotImage(art.activeToken, 0, t.rot[1], viewAngle(cam, t.pos));
       add(slot, t.pos, img, art.activeToken, 0, { flip });
-    } else if (t.token) add(slot, t.pos, art.token.frames[0], art.token, t.tokenOwner ?? 0);
+    } else if (t.token) add(slot, t.pos, art.token.frames[0], art.token, t.modeOwner ?? 0);
     // MakeRobot gives Builder 5 and Hacker 5 a shadow (T.SHADOW, which its ShadowController keeps
     // on the ground under the robot while it runs; it is not always-update, so it shows only while
     // woken): an UnderSprite centred on its point (mode 0x11) showing Shadow Control's Alst 1000,
