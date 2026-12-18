@@ -16,8 +16,7 @@ console.log = log;
 const base = 0x3e2cdc40;
 const hooks = readFileSync(root + cap + '/hooks.jsonl', 'utf8').trim().split('\n').map(l => JSON.parse(l)).filter(r => r.hook === 'Random');
 const site = { 0x65cd0: 'stop', 0x65cec: 'dir', 0x65d14: 'stop' };
-// labels include setup draws; align from the end of setup: find offset where counts line up.
-const off = hooks.length - labels.length; // capture may have extra draws after; align from start instead
+// Labels include setup draws, and the capture may have extra draws after the engine stops, so align from the start.
 let bad = 0;
 for (let i = 0; i < labels.length; i++) {
   const h = hooks[i]; const s = site[h.entry_lr - base];
