@@ -29,3 +29,12 @@ Level 18 is record 17 of the level table: a 32-tile board, six computer players,
 - **The hacker tool never appeared**, even at 50 energy. The toolbar offered only the wrench and the saw.
 
 `replay` of this recording, with `MakeRobot` hooked instead of the camera, matches its screens, state, and all 5,419 Random results at every tick both captured.
+
+## Object ids and Thing list during setup (`setup-object-ids.jsonl`, `setup-thing-slots.jsonl`)
+
+From a replay with `examples/gridz_object_id_setup_slots_regions.json`: the hooks of play-1's `setup-object-ids.jsonl` plus the `GDCObject` destructor, and play-1's Add/Remove rows on the global Thing list. Both files run from tick 4826 (the counter is 364 at 4823) and end at the AI's first think, which is the first frame where `AIPGController4::PrivateChange` (code+0x613c0) runs, at 10259. The object file keeps rows through 10261 and the slot file through 10259.
+
+- Setup makes 1773 objects (ids 364–2136) before the first think. The first think makes 42 more (ids 2137–2178): 18 from `CreateCollection`, 12 from `ComputePostRatios`, and 6 each from `ComputeEnergyRatios` and `ComputeTilePercentRatios`.
+- The board-size part: `MakeAreas` makes 128, `CreateAreaCollection` 2 and `SetMapSize` 1.
+- 158 objects are destroyed in the window. The Thing list sees 204 Adds and 47 Removes.
+

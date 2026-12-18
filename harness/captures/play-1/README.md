@@ -94,6 +94,12 @@ From a replay with `examples/gridz_object_id_play_regions.json`: the same hooks 
 
 Rows run from tick 9621 to the end (16458). 88 objects are made (ids 1735–1822), mostly for robots (`Background`, `Controller::MakeObject`, `SpinController`) and the AI's collections. One object is destroyed (an `OffWorld`).
 
+## Draw order around pass 10463 (`draw-order.jsonl`)
+
+From a replay with `examples/gridz_draw_order_regions.json` over ticks 10440–10520, in `enslaver-2`'s format (see its README). `Thing::BuildScene` runs at 10456, 10473, 10492 and 10512; the build at 10473 is pass 10463's. The z key `thing84` is the negated depth, so the post planted at 10461 (`0xe1260d0`) files at −9.0 and the 3D cursor's two Things, the `Sprite_gdc` `0xdf41520` and the cone `PieceSprite` `0xe0a4b40`, at −9.103.
+
+**At 10473 the cone renders after the new post because of a slot pile-up.** The cursor sprite takes slot 2011, and the posts at −9.0 (`0xe11fda0`, `0xe11ff80` and the new `0xe1260d0`) take 2012, 2013 and 2014. The cone is added after them and takes 2015, so `RenderThing` draws cursor sprite, the three posts, then the cone. At 10456 the new post was still in slot 100 and the cone took 2014. At 10492 the cursor has moved: it files at slots 1999 and 2004, and both render before the posts.
+
 ## What it shows
 
 - **A click acts in the first frame after `DoClick`, at the mouse's position then, not at the click point.** Each frame the cursor first follows the camera to (39, 11, 51), then moves to the ground under the mouse, with v = mouse v − 154 and h = mouse h. The plant at 10461 uses the cursor from that same frame, (48.10, 0, 41.90), and plants corner (8, 7). The click at (432, 293) reached `DoClick` at 10540, but by the next frame the mouse was at (365, 225), heading for the wrench. So the plant at 10558 used cursor (45.88, 0, 21.67) and corner (8, 4).
