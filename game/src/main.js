@@ -123,6 +123,10 @@ let nextLevel = false;
 const held = new Set();
 // Keys down at any moment since the last pass read them (MyKeyMap, which CopyKeys ORs into).
 let seen = new Set();
+// MPKeyTask's CopyKeys ORs GetKeys into MyKeyMap every 32 ms, so a pass sees the keys down at
+// those polls since its last snapshot, and a tap that falls between two polls is never seen
+// (play-1 matches only with its logged polls).
+setInterval(() => { for (const k of held) seen.add(k); }, 32);
 let capsLock = false;
 
 function toTitle() { game = null; titleSeq = new TitleSequence(); titleT0 = performance.now(); titleLast = 0; }
@@ -158,16 +162,16 @@ function ticks() { return 1 + Math.floor(((performance.now() - t0) * 60) / 1000)
 // (docs/decompile/player.md).
 const KEY_CODES = { ArrowLeft: KEY.LEFT, ArrowRight: KEY.RIGHT, ArrowUp: KEY.UP, ArrowDown: KEY.DOWN, Shift: KEY.SHIFT,
   1: 0x12, 2: 0x13, 3: 0x14, 4: 0x15, 5: 0x17, 6: 0x16, 7: 0x1a, 8: 0x1c, 9: 0x19, 0: 0x1d };
-// A pass sees every key that was down since the previous pass's snapshot (KeyboardSnapShot), so
-// a tap between passes still counts and a release shows one pass late.
+// A pass takes the keys the polls saw since the previous pass's snapshot (KeyboardSnapShot), so a
+// release shows one pass late.
 function keys() {
-  const k = [...new Set([...held, ...seen])].map(h => KEY_CODES[h]);
-  seen = new Set(held);
+  const k = [...seen].map(h => KEY_CODES[h]);
+  seen = new Set();
   if (capsLock) k.push(KEY.CAPS);
   return k.sort((a, b) => a - b);
 }
 
-function menuKeys() { const k = new Set([...held, ...seen]); seen = new Set(held); return k; }
+function menuKeys() { const k = seen; seen = new Set(); return k; }
 
 // HandleMenu's File menu: Pause (item 1) toggles the pause; Quit (item 3) unpauses and sends the
 // game 0x353, the summary's Done, which ends the game the same way.
@@ -369,7 +373,7 @@ addEventListener('keydown', e => {
   capsLock = e.getModifierState('CapsLock'); optionKey = e.altKey;
   // The modal dialog takes every key while it is up (ModalDialog).
   if (nameDialog) { const b = nameDialog.key(e); if (b) closeNameDialog(b); e.preventDefault(); return; }
-  if (e.key in KEY_CODES) { held.add(e.key); seen.add(e.key); e.preventDefault(); }
+  if (e.key in KEY_CODES) { held.add(e.key); e.preventDefault(); }
   // The File menu's command keys (MenuKey): ⌘P pauses, ⌘Q quits. Ctrl stands in for ⌘.
   if ((e.metaKey || e.ctrlKey) && (e.key === 'p' || e.key === 'q')) { e.preventDefault(); if (e.key === 'p') togglePause(); else quit(); }
 });

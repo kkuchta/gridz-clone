@@ -71,7 +71,12 @@ for (const h of clickLog) {
   while (k + 1 < passes.length && passes[k + 1].icount <= h.icount) k++;
   if (k >= 0) arrowsIn[k].add(h.r4);
 }
-const keyLog = readJsonl('keys.jsonl');
+// play-1 names its KeyMap log keys-measured.jsonl.
+const keyLog = readJsonl('keys.jsonl').length ? readJsonl('keys.jsonl') : readJsonl('keys-measured.jsonl');
+// polls.jsonl (play-1, enslaver-1): MPKeyTask's CopyKeys polls and each pass's KeyboardSnapShot.
+const pollLog = readJsonl('polls.jsonl');
+const copyPolls = pollLog.filter(h => h.hook === 'CopyKeys').map(h => h.icount);
+const snapshots = pollLog.filter(h => h.hook === 'KeyboardSnapShot').map(h => h.icount);
 const ARROWS = [KEY.LEFT, KEY.RIGHT, KEY.DOWN, KEY.UP];
 // Selector drags: each StartDrag to the EndDrag(1) its mouse-up sends, by instruction count.
 const drags = [];
@@ -111,9 +116,22 @@ function inputAt(i) {
   // MyKeyMap every 32 ms, and GetInputs' KeyboardSnapShot copies and clears it once per pass, so a
   // pass sees a key that was down at any moment since the previous pass's snapshot: a release
   // shows one pass late (enslaver-1, ↑ up at 15730 inside the 15720 pass, still held at 15759).
+  const isDown = (k, code) => (Buffer.from(k.KeyMap, 'hex')[code >> 3] >> (code & 7)) & 1;
+  // With the polls logged, a pass sees exactly the KeyMaps CopyKeys read between the previous
+  // pass's snapshot and its own: a key down and up between two polls never shows.
+  if (keyLog.length && snapshots.length) {
+    const to = snapshots.filter(c => c <= r.icount).pop() ?? -Infinity, from = snapshots.filter(c => c < to).pop() ?? -Infinity;
+    const down = new Set();
+    for (const c of copyPolls) {
+      if (c <= from || c > to) continue;
+      const k = keyLog.filter(k => k.icount <= c).pop();
+      if (k) for (const code of ARROWS) if (isDown(k, code)) down.add(code);
+    }
+    if (down.size) input.keys = ARROWS.filter(code => down.has(code));
+    return input;
+  }
   if (keyLog.length) {
     const from = passes[i - 1]?.icount ?? -Infinity, down = new Set();
-    const isDown = (k, code) => (Buffer.from(k.KeyMap, 'hex')[code >> 3] >> (code & 7)) & 1;
     const before = keyLog.filter(k => k.icount <= from).pop();
     for (const k of [before, ...keyLog.filter(k => k.icount > from && k.icount <= r.icount)]) {
       if (k) for (const code of ARROWS) if (isDown(k, code)) down.add(code);
