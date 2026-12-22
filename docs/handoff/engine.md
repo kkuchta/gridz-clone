@@ -1,6 +1,6 @@
 # Engine thread handoff
 
-This is the state of the engine, front end and compare-capture tool as of 2026-12-18, for the thread that takes them over. The engine matches the original tick for tick on every capture that has game passes, gauges-2 included. The open work is the robot choice screen's abacus slide timing, win-1 and the front-end recording (both still being recorded), and a few front-end id counts.
+This is the state of the engine, front end and compare-capture tool as of 2026-12-22, for the thread that takes them over. The engine matches the original tick for tick on every capture that has game passes, gauges-2 included. Work stopped at a clean point: `./ci.sh` is green on main, and nothing is uncommitted. The open work is win-1 and the front-end recordings (still being recorded by the harness), the robot choice screen's abacus slide timing, and a few front-end id counts.
 
 The current engine thread is [T-01a28b1a-ee64-7128-8642-44e2c914cfe5](https://ampcode.com/threads/T-01a28b1a-ee64-7128-8642-44e2c914cfe5). Its predecessor, [T-01a2811e-de17-7436-80b1-442628f0c626](https://ampcode.com/threads/T-01a2811e-de17-7436-80b1-442628f0c626), is paused and too long to read in full; read this page first.
 
@@ -51,9 +51,18 @@ The current engine thread is [T-01a28b1a-ee64-7128-8642-44e2c914cfe5](https://am
 
 ## Pending with other threads
 
-- **Harness:** in its queue order: the `fe4` front-end recording (open item 3), the win-1 re-record (item 2), screen-mode pass logs for the screen thread, then robot-options-2 (item 1). It will reply to this thread when the first two land.
-- **Screen:** nothing outstanding. It knows about the token fields, the abacus draw order and the font-derived glyphs.
+- **Harness** (paused by a usage limit from 12-18 to 12-22, now resuming). It will reply to this thread with the capture names.
+  - The front-end session was recorded as two runs, `fe4a` (planned menus-3: hovers, About, custom keys, Options, all Help sections) and `fe4b` (planned menus-4: New Game, ⌘Q, Saved Game with an entry, resume, a second New Game). Their object-id replays, packing and push are still to do.
+  - The win-1 re-record (`win2`) is part-way: two won levels, Done and a second New Game are recorded; the loss, ⌘Q and Custom Level are not. It logs clicks, key polls, Random and level 2's owned-tile counts. Whether the live session survived the orb's sleep is unknown.
+  - After those: screen-mode pass logs for the screen thread, then robot-options-2 (open item 1).
+- **Screen:** nothing outstanding. It now replays captures through `game/src/capture-game.js`, shared with compare-capture, and models digits-2's token and text pokes (`124a37bb`) from the fields and SetText timing this thread gave it: +0x184/+0x186 are `game.human.tokens`/`tokensCaptured`, and CheckEnergy re-sets the count text only when either changes.
 - **Decompile:** nothing outstanding. No object-id rule has changed since `7d674e2`; the whip box (2, 3, 2) it settled was already in the engine.
+
+## Next steps, in order
+
+1. When the harness's front-end captures land: run `compare-capture --all` and check their object-id counts against `front-ids.js` and collisions.md's front-end table; fill in open item 3.
+2. When the win-1 re-record lands: make sure compare-capture replays it from launch (it adds a loss after wins, ⌘Q and a Custom Level, so open item 4's assumptions get tested), and check level 2's first-pass owned-tile counts.
+3. When robot-options-2 lands: fit the abacus slide timing (open item 1).
 
 ## The previous engine thread can be archived
 
