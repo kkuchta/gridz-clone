@@ -1,6 +1,6 @@
 # Decompile thread handoff
 
-This is the state of the Gridz 1.5.1 decompilation as of 2026-12-18, for the thread that takes it over. The game logic is mapped and documented in `docs/decompile/`. What remains is answering the engine, screen and harness threads as new captures expose gaps, plus three items below that wait on recordings.
+This is the state of the Gridz 1.5.1 decompilation as of 2026-12-18, for the thread that takes it over. The game logic is mapped and documented in `docs/decompile/`. What remains is answering the engine, screen and harness threads as new captures expose gaps, plus the open list below: two items ready to check and one waiting on a recording.
 
 The thread before this one is [T-01a28b1c-6990-7091-bf8e-066a4dd373e3](https://ampcode.com/threads/T-01a28b1c-6990-7091-bf8e-066a4dd373e3), and before it [T-01a280db-1a0a-752f-9485-3d07fd13b011](https://ampcode.com/threads/T-01a280db-1a0a-752f-9485-3d07fd13b011). Their histories are long, so read this page and the docs rather than those threads.
 
