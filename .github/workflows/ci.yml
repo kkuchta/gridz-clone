@@ -21,3 +21,25 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: ./ci.sh
+
+  # Each push to main that passes the checks publishes the game to GitHub Pages
+  # (repository Settings → Pages → Source: GitHub Actions). See game/tools/build-site.sh.
+  deploy:
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}game/
+    steps:
+      - uses: actions/checkout@v5
+      - run: sh game/tools/build-site.sh _site
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

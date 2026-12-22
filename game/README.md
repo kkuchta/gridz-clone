@@ -6,6 +6,8 @@ A JavaScript clone of Gridz 1.5.1, built to match the original tick for tick. Th
 
 Serve the repository root with `game/tools/serve.py` and open `/game/`. It serves the page under the current commit (`/v/<commit>/game/`) and tells the browser to check every file, so a browser never runs files from before a push. In an Amp orb, `.amp/services.yaml` declares it as the `gridz-http` service, so `amp orb services ensure` starts it with its portal at `/game/`. A plain static server such as `python3 -m http.server` works too, but a browser may then keep running old files for hours after they change.
 
+Every push to main that passes CI publishes the game to GitHub Pages at https://kkuchta.github.io/gridz-clone/ (the `deploy` job in `.github/workflows/ci.yml`). `sh game/tools/build-site.sh [out]` builds that site: the page, its code and art, and only the files it reads from `original/` and `re/`, laid out as in the repository so the relative paths work under the `/gridz-clone/` subpath. GitHub Pages lets browsers reuse a file for 10 minutes, so for a few minutes after a deploy a page can mix old and new files; reload once those 10 minutes pass.
+
 ```sh
 python3 game/tools/serve.py 8000  # then open http://localhost:8000/game/?level=1
 node --test game/test            # engine tests
