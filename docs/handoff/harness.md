@@ -103,6 +103,6 @@ The previous thread, T-01a280db-2310-733f-b303-ab1e91393bbc, can be archived. Ea
 
 ## Verification
 
-- `./ci.sh` after `npm ci`: lint, typecheck, tests, engine replays and `compare-capture` for every capture not on the skip list. Run it before every push; a capture with a malformed file breaks it.
+- `./ci.sh` after `npm ci`: lint, typecheck, tests, engine replays and `compare-capture --all` over every capture. Run it before every push; a capture with a malformed file breaks it.
 - `node game/tools/compare-capture.mjs harness/captures/NAME` checks the clone against one capture.
 - After a push, subscribe to CI for that commit.
