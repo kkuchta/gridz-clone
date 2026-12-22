@@ -74,18 +74,22 @@ These were read from the code and match the harness captures. Don't revisit them
 
 ## Open list, in priority order
 
-Every item left waits on a harness recording. The harness thread is rebuilding its emulator, so none has started.
-
-1. **Front-end recording** (harness queue #4): hovers, About and custom keys, screens opened twice, every Help section with Previous from several pages, a skipped title, a second New Game, and Saved Game with entries and resume. Check it against collisions.md's front-end table with `frontend-steps2.mjs`. It settles Help Previous (one sample so far) and the skipped title.
-2. **Re-recorded win-1** (harness queue #5), with full click and Random logs, a loss after a win (⌘Q to leave), and a Custom Level after an earlier game. It settles the loss summary's 15 against 13, the Custom Level's +1, and the first-pass tile counts on level 2. Check ids with `id-landmarks2.mjs` and `id-runs.py`.
-3. **Crash back chain** (harness queue #6, low priority). The old harness thread's unsent chain read UseThing ← `ArmController::DisposeWhip` (code+0x7b204); gridz-reference.md argues `DisposeWhip`'s `ValidateObjectID` should reject a zeroed block, so check it against the fault-time memory. Update gridz-reference.md "Done after a loss" when it lands.
+1. **Check the front-end recording, which has landed** as `harness/captures/menus-3` and `menus-4` (5890cc2d). Neither has been checked against the docs yet. Run `frontend-steps2.mjs` on each and compare with collisions.md's front-end table. The harness reports these counts:
+   - About and custom keys make 0 ids.
+   - Previous to a page already built makes 0, where menus-1's Previous made 92. So a Help page's art is made once per session, and the earlier "destination page's own count" guess is probably wrong.
+   - Each Toolbots page makes 38 and Credits makes 113.
+   - Saved Game with one entry makes 186, resuming from it makes 779 ids of setup, and the second New Game makes 764.
+   - menus-3 also has the skipped title.
+   Settle Help Previous, the skipped title, the Saved Game list and resume in collisions.md, then send the engine any rule that differs.
+2. **Write the Done-crash back chain into gridz-reference.md, "Done after a loss".** The harness gives it at tick 25550 of token-lost-1 (details in docs/handoff/harness.md): `UseThing` (r3 0xe0f0450, whip piece 1448) ← `ArmController::DisposeWhip`+0x54 ← `~ArmController`+0x2c ← `~Thing`+0x48 ← `~Background`+0x30 ← `~Sprite_gdc`+0x30. The Thing is 0xe0f0020 (id 1444) and the controller is 0xe0f0180 (id 1445). So the setup preview Enslaver's arm is destroyed at teardown, and its whip array still points to pieces that `RemovePieces` already freed. This contradicts the doc's argument that `ValidateObjectID` rejects a zeroed block. Read `DisposeWhip` at 0x1007b1b0–0x1007b210 to see which check passes, and correct the "Candidates" note in this handoff.
+3. **Re-recorded win-1** (harness queue, not started). It records a loss after a win, a Custom Level after an earlier game, and the owned-tile counts on level 2's first pass. It settles the loss summary's 15 against 13, the Custom Level's +1, and what a later level's new board holds.
 
 ## Pending with other threads
 
-- **Asked of the harness:** items 1–3 above, including Saved Game entries with resume and the level-2 tile counts (both added on 2026-12-18).
+- **Queued with the harness** (docs/handoff/harness.md): the win-1 re-record (item 3).
 - **Waiting with the screen thread:** whether camera-1 14340 matches once the renderer tracks each token's step deadline `+0x22`. No reply was requested.
-- **Asked of the screen thread:** whether YellowRingRight's last source row (row 166) is index 0 in its PICR, or whether something drawn later covers it. The copy writes that row (screen-mode6-2 shows window y 143 black). If the answer is neither, look for the overdraw next.
-- **Nothing else is owed by this thread.** The thread stopped at a wind-down point on 2026-12-22, and none of the three recordings above had landed. Next: answer the screen thread's row question, then work the open list as each recording arrives.
+- **Waiting with the screen thread:** whether YellowRingRight's last source row (row 166) is index 0. The screen thread applied the 4-pixel column rule in d76a235 and listed the row check in docs/handoff/screen.md. Act only if it reports that the row isn't transparent; then look for whatever draws over it.
+- **Nothing else is owed by this thread.** It stopped at a wind-down point on 2026-12-22 with items 1 and 2 ready to work.
 
 ## Key files
 
