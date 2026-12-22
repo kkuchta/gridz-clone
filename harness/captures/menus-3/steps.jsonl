@@ -1,0 +1,47 @@
+{"name": "launch", "kind": "key", "key": "meta_l-o", "press": 0, "tick": 1199, "shot": "shots/001199-launch.png"}
+{"name": "title-a", "kind": "wait", "press": 1199, "tick": 1499, "shot": "shots/001499-title-a.png"}
+{"name": "title-click", "kind": "click", "x": 320, "y": 240, "press": 1525, "tick": 2128, "shot": "shots/002128-title-click.png"}
+{"name": "hover-new-game", "kind": "hover", "x": 345, "y": 180, "press": 2147, "tick": 2237, "shot": "shots/002237-hover-new-game.png"}
+{"name": "hover-saved-game", "kind": "hover", "x": 448, "y": 205, "press": 2262, "tick": 2352, "shot": "shots/002352-hover-saved-game.png"}
+{"name": "hover-custom-level", "kind": "hover", "x": 418, "y": 300, "press": 2374, "tick": 2464, "shot": "shots/002464-hover-custom-level.png"}
+{"name": "hover-help", "kind": "hover", "x": 85, "y": 95, "press": 2522, "tick": 2612, "shot": "shots/002612-hover-help.png"}
+{"name": "hover-options", "kind": "hover", "x": 110, "y": 225, "press": 2638, "tick": 2728, "shot": "shots/002728-hover-options.png"}
+{"name": "hover-net-play", "kind": "hover", "x": 90, "y": 390, "press": 2759, "tick": 2849, "shot": "shots/002849-hover-net-play.png"}
+{"name": "hover-quit", "kind": "hover", "x": 555, "y": 430, "press": 2920, "tick": 3010, "shot": "shots/003010-hover-quit.png"}
+{"name": "hover-new-game-again", "kind": "hover", "x": 345, "y": 180, "press": 3052, "tick": 3142, "shot": "shots/003142-hover-new-game-again.png"}
+{"name": "about-1", "kind": "menu", "x": 20, "y": 9, "item": [40, 28], "press": 3201, "tick": 3513, "shot": "shots/003513-about-1.png"}
+{"name": "about-1-ok", "kind": "click", "x": 320, "y": 402, "press": 3572, "tick": 3775, "shot": "shots/003775-about-1-ok.png"}
+{"name": "keys-1", "kind": "menu", "x": 141, "y": 9, "item": [160, 46], "press": 3837, "tick": 4154, "shot": "shots/004154-keys-1.png"}
+{"name": "keys-1-cancel", "kind": "click", "x": 277, "y": 403, "press": 4206, "tick": 4409, "shot": "shots/004409-keys-1-cancel.png"}
+{"name": "about-2", "kind": "menu", "x": 20, "y": 9, "item": [40, 28], "press": 4465, "tick": 4783, "shot": "shots/004783-about-2.png"}
+{"name": "about-2-ok", "kind": "click", "x": 320, "y": 402, "press": 4837, "tick": 5040, "shot": "shots/005040-about-2-ok.png"}
+{"name": "keys-2", "kind": "menu", "x": 141, "y": 9, "item": [160, 46], "press": 5096, "tick": 5412, "shot": "shots/005412-keys-2.png"}
+{"name": "keys-2-ok", "kind": "click", "x": 358, "y": 403, "press": 5463, "tick": 5666, "shot": "shots/005666-keys-2-ok.png"}
+{"name": "options-1", "kind": "click", "x": 110, "y": 225, "press": 5703, "tick": 6406, "shot": "shots/006406-options-1.png"}
+{"name": "options-1-done", "kind": "click", "x": 583, "y": 425, "press": 6482, "tick": 7185, "shot": "shots/007185-options-1-done.png"}
+{"name": "options-2", "kind": "click", "x": 110, "y": 225, "press": 7254, "tick": 7957, "shot": "shots/007957-options-2.png"}
+{"name": "options-2-done", "kind": "click", "x": 583, "y": 425, "press": 8025, "tick": 8728, "shot": "shots/008728-options-2-done.png"}
+{"name": "help-hub", "kind": "click", "x": 85, "y": 95, "press": 8791, "tick": 9694, "shot": "shots/009694-help-hub.png"}
+{"name": "htp", "kind": "click", "x": 317, "y": 75, "press": 9740, "tick": 10643, "shot": "shots/010643-htp.png"}
+{"name": "htp-next1", "kind": "click", "x": 375, "y": 430, "press": 10700, "tick": 11603, "shot": "shots/011603-htp-next1.png"}
+{"name": "htp-next2", "kind": "click", "x": 375, "y": 430, "press": 11612, "tick": 12515, "shot": "shots/012515-htp-next2.png"}
+{"name": "htp-prev", "kind": "click", "x": 245, "y": 430, "press": 12536, "tick": 13439, "shot": "shots/013439-htp-prev.png"}
+{"name": "htp-done", "kind": "click", "x": 322, "y": 449, "press": 13460, "tick": 14363, "shot": "shots/014363-htp-done.png"}
+{"name": "controls", "kind": "click", "x": 216, "y": 168, "press": 14412, "tick": 15315, "shot": "shots/015315-controls.png"}
+{"name": "controls-next", "kind": "click", "x": 375, "y": 430, "press": 15358, "tick": 16261, "shot": "shots/016261-controls-next.png"}
+{"name": "controls-prev", "kind": "click", "x": 245, "y": 430, "press": 16291, "tick": 17194, "shot": "shots/017194-controls-prev.png"}
+{"name": "controls-done", "kind": "click", "x": 322, "y": 449, "press": 17214, "tick": 18117, "shot": "shots/018117-controls-done.png"}
+{"name": "toolbot-tech", "kind": "click", "x": 183, "y": 203, "press": 18155, "tick": 19058, "shot": "shots/019058-toolbot-tech.png"}
+{"name": "toolbot-tech-done", "kind": "click", "x": 322, "y": 449, "press": 19106, "tick": 20009, "shot": "shots/020009-toolbot-tech-done.png"}
+{"name": "netgridz", "kind": "click", "x": 158, "y": 236, "press": 20042, "tick": 20945, "shot": "shots/020945-netgridz.png"}
+{"name": "netgridz-next", "kind": "click", "x": 375, "y": 430, "press": 20983, "tick": 21886, "shot": "shots/021886-netgridz-next.png"}
+{"name": "netgridz-prev", "kind": "click", "x": 245, "y": 430, "press": 21918, "tick": 22821, "shot": "shots/022821-netgridz-prev.png"}
+{"name": "netgridz-done", "kind": "click", "x": 322, "y": 449, "press": 22848, "tick": 23751, "shot": "shots/023751-netgridz-done.png"}
+{"name": "toolbots", "kind": "click", "x": 455, "y": 210, "press": 23798, "tick": 24701, "shot": "shots/024701-toolbots.png"}
+{"name": "toolbots-next1", "kind": "click", "x": 435, "y": 445, "press": 24741, "tick": 25644, "shot": "shots/025644-toolbots-next1.png"}
+{"name": "toolbots-next2", "kind": "click", "x": 435, "y": 445, "press": 25646, "tick": 26549, "shot": "shots/026549-toolbots-next2.png"}
+{"name": "toolbots-prev", "kind": "click", "x": 372, "y": 445, "press": 26568, "tick": 27471, "shot": "shots/027471-toolbots-prev.png"}
+{"name": "toolbots-done", "kind": "click", "x": 590, "y": 445, "press": 27505, "tick": 28408, "shot": "shots/028408-toolbots-done.png"}
+{"name": "credits", "kind": "click", "x": 205, "y": 380, "press": 28468, "tick": 29371, "shot": "shots/029371-credits.png"}
+{"name": "credits-done", "kind": "click", "x": 320, "y": 440, "press": 29403, "tick": 30306, "shot": "shots/030306-credits-done.png"}
+{"name": "hub-done", "kind": "click", "x": 460, "y": 405, "press": 30342, "tick": 31245, "shot": "shots/031245-hub-done.png"}

@@ -1,0 +1,13 @@
+{"name": "launch", "kind": "key", "key": "meta_l-o", "press": 0, "tick": 2399, "shot": "shots/002399-launch.png"}
+{"name": "new-game-1", "kind": "click", "x": 345, "y": 180, "press": 2430, "tick": 4733, "shot": "shots/004733-new-game-1.png"}
+{"name": "new-game-1-ok", "kind": "click", "x": 555, "y": 432, "press": 4768, "tick": 10271, "shot": "shots/010271-new-game-1-ok.png"}
+{"name": "play-1", "kind": "wait", "press": 10271, "tick": 10871, "shot": "shots/010871-play-1.png"}
+{"name": "quit-game-1", "kind": "key", "key": "meta_l-q", "press": 10872, "tick": 12371, "shot": "shots/012371-quit-game-1.png"}
+{"name": "saved-game", "kind": "click", "x": 448, "y": 205, "press": 12411, "tick": 14014, "shot": "shots/014014-saved-game.png"}
+{"name": "saved-entry", "kind": "click", "x": 300, "y": 130, "press": 14044, "tick": 14247, "shot": "shots/014247-saved-entry.png"}
+{"name": "saved-ok", "kind": "click", "x": 555, "y": 432, "press": 14293, "tick": 19796, "shot": "shots/019796-saved-ok.png"}
+{"name": "play-2", "kind": "wait", "press": 19796, "tick": 20396, "shot": "shots/020396-play-2.png"}
+{"name": "quit-game-2", "kind": "key", "key": "meta_l-q", "press": 20397, "tick": 21896, "shot": "shots/021896-quit-game-2.png"}
+{"name": "new-game-2", "kind": "click", "x": 345, "y": 180, "press": 21940, "tick": 24243, "shot": "shots/024243-new-game-2.png"}
+{"name": "new-game-2-ok", "kind": "click", "x": 555, "y": 432, "press": 24287, "tick": 29790, "shot": "shots/029790-new-game-2-ok.png"}
+{"name": "play-3", "kind": "wait", "press": 29790, "tick": 30990, "shot": "shots/030990-play-3.png"}

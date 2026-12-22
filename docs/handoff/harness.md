@@ -63,19 +63,43 @@ Every capture's README says how it was made and what each file holds. All were r
 | hacker-blips-1, smarter-enemies-1 | Setup-screen options |
 | robot-options-1, custom-level-1, token-lost-1, win-1 | Between-level screens, Custom Level, a lost level (Done crash), two wins and a second New Game |
 | menus-1, menus-2, command-menu-1, dialog-1 | Front end, menu bar, command menu, About and custom keys; menus-1 has front-end ids and StringWidth |
+| menus-3, menus-4 | The fourth front-end recording, made on the rebuilt machine: every Help section, hovers, About, custom keys and Options twice, a title cut short (menus-3); a saved game resumed and a second New Game (menus-4); object ids throughout |
 | screen-mode5-1, screen-mode6-1, screen-mode6-2 | Screen modes 5 and 6; screen-mode6-2 has passes.jsonl |
 
-`ci.sh` skips the captures the clone can't run yet: energy-gauge-1, addtoscene-1, digits-1, menus-1, menus-2, gauges-1, gauges-2, command-menu-1, dialog-1 and win-1.
+`ci.sh` runs `compare-capture --all`, which checks every capture that logs game passes and lists the rest (front-end, drawing-only and id-only captures such as menus-1…4, dialog-1 and win-1) apart.
 
 ## Queue
 
-1. Done: player 9's territory need merged into gauges-2's `check-needs.jsonl`.
-2. Done in 9eb37615: striker-blade-1 draw order at passes 18242 and 18301. Send it to the new screen thread.
-3. Done: StringWidth logs in menus-1 and play-1 (`stringwidth.jsonl`), for the engine thread.
-4. Fourth front-end recording for decompile: ids from launch with class names and help-line changes; hover each main-menu button; About, custom keys and Options twice; every Help section; Previous from several pages; cut the title short with a click; a second New Game; open Saved Game with at least one saved entry and resume from it.
-5. Re-record win-1 with click, key-poll and Random logs from launch so `compare-capture` runs it; after the wins lose a level, leave with ⌘Q, then start a Custom Level; ids throughout. Also read level 2's new FastBoard owned-tile counts (11 longs at Board+0x2d8, Board = global r2+0x66ec) at the first `UIPGController::CheckEnergy` (code+0x67bd0) of level 2's first pass. Tell engine and decompile.
-6. Stack back chain at the crash after Done on a lost level, for decompile (low priority). The old thread found: fault at tick 25550 of token-lost-1 in UseThing, chain UseThing ← ArmController::DisposeWhip (code+0x7b204) ← ArmController dtor ← Thing dtor ← Background dtor ← Sprite_gdc dtor; objects 0xe0f0020 (id 1444) and controller 0xe0f0180 (id 1445).
-7. Pass logs for a screen-mode capture, for the screen thread.
+The machines in this orb (`harness/work/`, 640×480, and `harness/work-960x720/`) were rebuilt from scratch on 2026-12-18 and load Gridz at `0x3e2cdc40` and `0x3e37dc40`. **No capture recorded before then can be replayed with new hooks**, so requests for new hooks on old captures need fresh recordings.
+
+Done:
+
+1. gauges-2's territory need from the level's first pass (`check-needs.jsonl`), sent to engine.
+2. striker-blade-1 draw order at passes 18242 and 18301 (9eb37615), sent to screen.
+3. StringWidth logs in menus-1 and play-1, sent to engine. Engine's correction: on menus-1 `moveToH` (r29+0x10a) is the TextBackground's positioning mode (0x11, centred), not a pen position; the READMEs say so.
+4. The fourth front-end recording: menus-3 and menus-4. Decompile's extra ask (Saved Game with an entry, and a resume) is in menus-4.
+5. screen-mode6-2's `passes.jsonl` (screen's ask): rows outside the hooked windows no longer name a stale pass (2096970e).
+
+Still to do, in order:
+
+1. **win-1 re-record (decompile and engine).** A run, `harness/out/win2` (not committed, lost with this orb), won levels 1 and 2 with 5 and 13 poked-energy hackers, pressed Done on the won summary and started a second New Game, but was stopped at tick 48885 before the computer player took the home tile. Record again from launch with `.amp/in/orb-backup/win2_live.sh`'s hooks (click set, key polls, Random, token returns, energy pokes on MakeTokens hits 1 and 2, `examples/gridz_owned_tiles_regions.json` at `UIPGController::CheckEnergy` code+0x67bd0 for decompile's level-2 owned-tile counts). After the wins: lose a level faster than waiting (for example, Custom Level against several computer players, or plant nothing and let level 1 run), leave the loss summary with ⌘Q, then start a Custom Level. Then replay with the object-id hooks, pack with `pack_engine_logs.py`, `pack_fe.py`/`link_dtors.py` and `pack_polls.py`, check that `compare-capture --all` now counts win-1 as matching, and tell engine and decompile.
+2. **Stack back chain at the crash after Done on a lost level (decompile, low priority).** Not sent yet. Found by the previous thread in token-lost-1: the fault is at tick 25550 in `UseThing`, called with r3 = 0xe0f0450, with the chain UseThing ← `ArmController::DisposeWhip`+0x54 (code+0x7b204) ← `ArmController::~ArmController`+0x2c (code+0x7ab0c) ← `Thing::~Thing`+0x48 (code+0x288) ← `Background::~Background`+0x30 (code+0x8fb70) ← `Sprite_gdc::~Sprite_gdc`+0x30 (code+0x84f20). Objects: Thing 0xe0f0020 (id 1444), controller 0xe0f0180 (id 1445). Send this to decompile; a fresh lost-level recording is needed for more.
+3. **Pass logs (screen).** A fresh 960×720 capture with window copies hooked for the whole game (`.amp/in/orb-backup/mode6_play.sh` plays screen-mode6-2's inputs on `work-960x720`; it was stopped unfinished). Screen also wants `passes.jsonl` for custom-level-1, token-lost-1, screen-mode5-1, screen-mode6-1, digits-2 and selection-2's Console copies, all needing fresh recordings; custom-level-1 and token-lost-1 matter most. The Space approved replaying a fresh win-1 re-record with the window copies hooked instead; tell screen when it lands.
+4. **Board tile cells after an explosion (screen, for enslaver-2).** A fresh recording with Board cells (Board+0x2c2, 20 bytes each, row stride +0x2c6; +4 image, +8 owner, +0xc dirty, +0x0f–0x13 animation bytes), the tile collection's item pointers (FastBoard+0x12e, items 0–6) and the draw order with window rects, around any robot explosion, with a screenshot or two afterwards.
+5. **robot-options-2 (engine).** Re-record robot-options-1's inputs and pokes, logging both AbacusControllers at every ChangeTime (+0x7e, +0x92, +0x96, +0x9a, shorts +0x9e…+0xa8), the moving token's y (Thing +0x64+4), the velocity global `AbacusController::PrivateChange` (code+0x6a2f0) multiplies by, and each pass's window copy.
+
+## The previous harness thread's leftovers
+
+The previous thread, T-01a280db-2310-733f-b303-ab1e91393bbc, can be archived. Each change it hadn't pushed is now either on `main` or deliberately dropped:
+
+| Change | Where it went |
+|---|---|
+| `examples/gridz_checkneeds_regions.json` (adds `aiController` at PrivateChange) and the untracked `examples/gridz_stringwidth_glue_regions.json` | On main (6e859dc1) |
+| gauges-2 `check-needs.jsonl` rewrite (the failed merge) | Dropped. The merge was redone from its packed rows (`needs2.jsonl`), on main in 6e859dc1 |
+| Packed StringWidth logs (play-1, 873 rows) and the unpacked menus-1 StringWidth replay | Packed and on main as `stringwidth.jsonl` in menus-1 and play-1 (6e859dc1) |
+| Helper scripts in its `.amp/in/orb-backup/` | The ones still in use are on main in `harness/tools/` (live, vmctl, step, pack_clicks, pack_engine_logs, pack_passes, pack_draworder, pack_blade_do, pack_fe, link_dtors, pack_ids, pack_polls, pack_needs, pack_text, pack_stringwidth, crash_chain). One-off packers and command files were dropped: their recordings can't be replayed on a rebuilt machine anyway |
+| Crash back chain log (`chain_log.txt`) and the unfinished `chain2` probe | The chain is written up under "Still to do" item 2 above; the probe printed nothing useful and was dropped |
+| Its disk images and `harness/out/` runs | Dropped. They are never committed, and a rebuilt machine replays only its own recordings |
 
 ## Verification
 

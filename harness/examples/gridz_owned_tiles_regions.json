@@ -1,0 +1,4 @@
+{
+ "boardOwnedTiles": {"addr": "r2+0x66ec", "deref": ["0x2d8"], "size": 44, "at": ["code+0x67bd0"]},
+ "board": {"addr": "r2+0x66ec", "size": 4, "at": ["code+0x67bd0"]}
+}
