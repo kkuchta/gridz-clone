@@ -24,9 +24,11 @@ jobs:
 
   # Each push to main that passes the checks publishes the game to GitHub Pages
   # (repository Settings → Pages → Source: GitHub Actions). See game/tools/build-site.sh.
+  # To redeploy, run the workflow on main from the Actions tab: a rerun of a deploy job
+  # uploads a second site artifact, which deploy-pages refuses.
   deploy:
     needs: check
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
