@@ -56,7 +56,7 @@ These were read from the code and match the harness captures. Don't revisit them
 - `#Img` header fields and the four-range frame layout (ActiveToken: 7 stored, 24 turn).
 - AIPG4's needs formulas, including `ComputeRatio`, player lists and clamp order. They match the engine's `ai.js` exactly.
 - Menu bar, help line, selection rectangles 1 and 2, `FindClearDirection`, drag-rectangle markers.
-- **A level's first pass reads 0 owned tiles.** Only `Board::DrawMap`, in each pass's scene build, writes the counts, so every pass sees the previous draw's tiles and the first pass sees none. This was the AIPG4 territory gap in gauges-2: with it, the engine matches `check-needs.jsonl` think for think and all 161 frames (sent to the engine; it needs one line removed in `game.js`).
+- **A level's first pass reads 0 owned tiles.** Only `Board::DrawMap`, in each pass's scene build, writes the counts, so every pass sees the previous draw's tiles and the first pass sees none. This was the AIPG4 territory gap in gauges-2: with it, the engine matches `check-needs.jsonl` think for think and all 161 frames The engine applied it in 31c6a906, and gauges-2 now runs in CI.
 - **ChangeOwner's +500 / −250 tile bytes never fire.** They live in Ground's tile map, which `InitNewBoard` zeroes; no `tilm` resource exists to load another.
 - **Console pieces lose each row's last `width & 3` columns** on the 1:1 transparent copy (`PixMapCopy8to16_Transparent`). This explains YellowRingTop's 168 and YellowRingRight's 52 columns. It was sent to the screen thread (gridz-reference.md, under the console's draw order).
 - Non-robot control scripts mapped to their `DoMethod` handlers, and the whip's box (lo = hi = (2, 3, 2)).
@@ -83,7 +83,6 @@ Every item left waits on a harness recording. The harness thread is rebuilding i
 ## Pending with other threads
 
 - **Asked of the harness:** items 1–3 above, including Saved Game entries with resume and the level-2 tile counts (both added on 2026-12-18).
-- **Sent to the engine:** remove the setup `tallyOwnedTiles()` call (game.js line 511), regenerate `level1-posts.frames.jsonl`, and take gauges-2 off ci.sh's skip list. No reply was requested.
 - **Waiting with the screen thread:** whether camera-1 14340 matches once the renderer tracks each token's step deadline `+0x22`. No reply was requested.
 - **Asked of the screen thread:** whether YellowRingRight's last source row (row 166) is index 0 in its PICR, or whether something drawn later covers it. The copy writes that row (screen-mode6-2 shows window y 143 black). If the answer is neither, look for the overdraw next.
 - **Nothing else is owed by this thread.** The thread stopped at a wind-down point on 2026-12-22, and none of the three recordings above had landed. Next: answer the screen thread's row question, then work the open list as each recording arrives.
