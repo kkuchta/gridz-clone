@@ -7,13 +7,15 @@ export const ROOT = '../original/resources/Gridz f/GridzTM Data';
 const QUILT = `${ROOT}/GridzTM Bits/quilt`;
 const COMMON = `${ROOT}/Graphics/Common`;
 export const enc = p => p.split('/').map(encodeURIComponent).join('/');
-// The portal proxy stalls some requests for seconds when hundreds share one HTTP/2 connection
-// (250 at once: slowest 24 s; 6 at a time: all in 2 s), so art and sound load 6 files at a time.
-// A finishing load hands its slot straight to the next one waiting.
+// The Amp portal proxy stalls some requests for seconds when hundreds share one HTTP/2 connection
+// (250 at once: slowest 24 s; 6 at a time: all in 2 s), so through a portal art and sound load 6
+// files at a time. Elsewhere, such as GitHub Pages, the title's ~1,200 files at 6 at a time wait
+// on ~200 round trips, so 32 load at once. A finishing load hands its slot straight to the next one.
+const MAX_LOADS = globalThis.location?.hostname.endsWith('.onamp.dev') ? 6 : 32;
 let active = 0;
 const waiting = [];
 export async function limited(f) {
-  if (active < 6) active++;
+  if (active < MAX_LOADS) active++;
   else await new Promise(r => waiting.push(r));
   try { return await f(); } finally { const next = waiting.shift(); if (next) next(); else active--; }
 }
