@@ -712,16 +712,14 @@ function drawHud(ctx, game, art, ui) {
   // rows into the strip's offscreen at x 502, and its top piece straight to the window at screen
   // (-36, 471), so only its last row shows. Its right-hand pieces fall past x 640.
   ctx.drawImage(art.yellowRingBottom, 502, STRIP_Y + 36);
-  // In mode 4 its last column is the screen's, which never shows it (every capture keeps the
-  // Console's pixel at screen (639, 20)).
-  if (!first) ctx.drawImage(art.yellowRingTop, 0, 0, MODE > 4 ? 169 : 168, 57, 471, -56, MODE > 4 ? 169 : 168, 57);
+  if (!first) quads(ctx, art.yellowRingTop, 471, -56);
   // The right-hand pieces show only in screen modes 5 and 6. YellowRingRight goes to the window at
   // (640, −33) (hacker-1 console-draws.jsonl). YellowRingBottomRight is at (640, 0x84) in mode 4, but
   // MakePalette puts it 1 row above the strip in modes 5 and 6 (screen-mode5-1 14010), which also
   // close the strip's ends past the Console with Black80.PICR or Black160.PICR at (−shift, 134) and
   // (640, 134), under the ring.
   if (MODE > 4) {
-    if (!first) ctx.drawImage(art.yellowRingRight, 640, -33);
+    if (!first) quads(ctx, art.yellowRingRight, 640, -33);
     ctx.drawImage(art.stripEnds[MODE], -SHIFT, STRIP_Y);
     ctx.drawImage(art.stripEnds[MODE], 640, STRIP_Y);
     ctx.drawImage(art.yellowRingBottomRight, 640, STRIP_Y - 1);
@@ -1005,6 +1003,16 @@ function drawTokens(ctx, game, art, ring, text) {
   textLine(ctx, art, text ?? (captured ? `${have} + ${captured}` : `${have}`), 36, STRIP_Y + 20, 0x11, YELLOW, 'geneva9b', false, TEMPLATE_CHARS);
 }
 
+// A Console piece copied 1:1 to the window in transparent mode 0x24 goes through
+// PixMapCopy8to16_Transparent @ 0x1005bbb0, which writes whole groups of 4 source pixels per row
+// (width >> 2 passes) and never the remainder, so its last width & 3 columns don't show:
+// YellowRingTop's 169 give 168, YellowRingRight's 53 give 52 (screen-mode6-2). Neither piece is
+// clipped at the window's sides, so the width is the frame's.
+function quads(ctx, img, x, y) {
+  const w = img.width & ~3;
+  ctx.drawImage(img, 0, 0, w, img.height, x, y, w, img.height);
+}
+
 const buffers = new WeakMap();
 // A pass draws in two parts, as the original does: the view at the engine's render point
 // (Game.step's draw), and the Console, whose pieces go straight to the window later in the pass,
@@ -1021,8 +1029,8 @@ export function renderMenuBarConsole(ctx, game, art) {
   ctx.save();
   ctx.beginPath(); ctx.rect(0, 0, ctx.canvas.width, 20); ctx.clip();
   ctx.translate(OX, OY + 20);
-  ctx.drawImage(art.yellowRingTop, 471, -56);
-  if (MODE > 4) ctx.drawImage(art.yellowRingRight, 640, -33);
+  quads(ctx, art.yellowRingTop, 471, -56);
+  if (MODE > 4) quads(ctx, art.yellowRingRight, 640, -33);
   ctx.restore();
 }
 export function renderView(ctx, game, art, ui) {
