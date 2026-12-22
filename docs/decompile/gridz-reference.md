@@ -235,6 +235,8 @@ The window gets each part of the screen in a fixed order (window coordinates, 20
 2. With the flag set, `Render` calls `PGScene::RenderBackground` @ `0x100067b0`, which duplicates the clean console offscreen to `[20,0,480,640]`, centred by the horizontal shift.
 3. The view offscreen goes to `[154,0,478,640]` and the radar `AlignWorld` to `[25,288,153,416]`.
 
+**A 1:1 transparent console copy drops each row's last `width & 3` columns.** `CopyTo(GrafPtr, s, Rect*, s)` @ `0x10050c60` goes to `OffScreen::Copy` @ `0x10055410`. That function clips the destination to the device rect (bottom and right exclusive, with the source shifted to match). For transfer mode 0x24, no h-flip, and scale exactly 1 on both axes, it calls `PixMapCopy8to16_Transparent` @ `0x1005bbb0` (call at `0x10055908`). That loop copies `width >> 2` words of 4 source pixels per row (`srawi` at `0x1005bbb4`) and handles no remainder. It writes every row and skips index 0. So a piece shows `floor(w/4)·4` columns of its clipped width: YellowRingTop (169) shows 168 in every mode, and YellowRingRight (53) shows 52. The scaled and h-flipped paths (`ScalePixMapTransparent*`) copy the remainder. YellowRingRight's black last row in screen-mode6-2 does not come from this copy and is still unexplained.
+
 So **a level's first pass shows the console background, the view and the radar, but none of the console pieces**. From the second pass, nothing covers them (play-1 `level-start-blits.jsonl`).
 
 Two more first-pass details:
